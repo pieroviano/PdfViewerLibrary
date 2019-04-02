@@ -253,7 +253,7 @@
     <value>groupBox1</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
-    <value>Calidad:</value>
+    <value>Quality:</value>
   </data>
   <data name="&gt;&gt;udFromPage.Parent" xml:space="preserve">
     <value>groupBox1</value>
@@ -277,7 +277,7 @@
     <value>5</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
-    <value>Archivo:</value>
+    <value>Archive:</value>
   </data>
   <data name="udQuality.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
     <value>Top, Left, Right</value>
@@ -298,7 +298,7 @@
     <value>6, 13</value>
   </data>
   <data name="label7.Text" xml:space="preserve">
-    <value>a página</value>
+    <value>to page</value>
   </data>
   <data name="label3.TabIndex" type="System.Int32, mscorlib">
     <value>21</value>
@@ -370,7 +370,7 @@
     <value>Bottom, Right</value>
   </data>
   <data name="optFromPage.Text" xml:space="preserve">
-    <value>Desde página</value>
+    <value>From page</value>
   </data>
   <data name="dlgSave.Title" xml:space="preserve">
     <value>Save image</value>
@@ -638,7 +638,7 @@
     <value>2</value>
   </data>
   <data name="optPrintCurrent.Text" xml:space="preserve">
-    <value>Exportar página actual</value>
+    <value>Export current page</value>
   </data>
   <data name="&gt;&gt;label5.Parent" xml:space="preserve">
     <value>groupBox1</value>
@@ -695,7 +695,7 @@
     <value>dlgSave</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>Resolución:</value>
+    <value>Resolution:</value>
   </data>
   <data name="txtFileName.Location" type="System.Drawing.Point, System.Drawing">
     <value>64, 11</value>
@@ -800,7 +800,7 @@
     <value>111, 109</value>
   </data>
   <data name="optPrintAll.Text" xml:space="preserve">
-    <value>Exporta todo</value>
+    <value>Export all</value>
   </data>
   <data name="label3.Size" type="System.Drawing.Size, System.Drawing">
     <value>25, 13</value>

@@ -8,14 +8,14 @@ using System.Windows.Forms;
 
 namespace PDFViewer
 {
-    public partial class frmExportJpg : Form
+    public partial class ExportJpg : Form
     {
         PDFLibNet.PDFWrapper _doc;
         private bool _bCancel = false;
         public delegate bool ProgressInvoker(int pageCount, int currentPage);
         public delegate void FinishedInvoker();
 
-        public frmExportJpg(PDFLibNet.PDFWrapper doc, string fileName)
+        public ExportJpg(PDFLibNet.PDFWrapper doc, string fileName)
         {
             InitializeComponent();
             txtFileName.Text = fileName;

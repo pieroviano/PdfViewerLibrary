@@ -7,9 +7,9 @@ using System.Reflection;
 
 namespace PDFViewer
 {
-    partial class frmAbout : Form
+    partial class About : Form
     {
-        public frmAbout()
+        public About()
         {
             InitializeComponent();
 

@@ -8,15 +8,15 @@ using System.Windows.Forms;
 
 namespace PDFViewer
 {
-    public partial class frmCurrentView : Form
+    public partial class CurrentViewForm : Form
     {
         private float _factor;
         private float _scale;
         
-        public frmCurrentView()
+        public CurrentViewForm()
         {
             InitializeComponent();
-            Factor = (float)pictureBox1.Width / pictureBox1.Height;
+            Factor = (float)pictureBox.Width / pictureBox.Height;
             _scale = 0;
         }
 
@@ -29,10 +29,10 @@ namespace PDFViewer
             set
             {
                 float tranFactor = value/_scale;
-                pictureBox1.Width = (int)(_scale * tranFactor);
-                pictureBox1.Height = (int)(_scale * tranFactor);
-                Width = pictureBox1.Width + 30;
-                Height = pictureBox1.Height + 30;
+                pictureBox.Width = (int)(_scale * tranFactor);
+                pictureBox.Height = (int)(_scale * tranFactor);
+                Width = pictureBox.Width + 30;
+                Height = pictureBox.Height + 30;
                 _scale = value;
             }
         }
@@ -44,13 +44,13 @@ namespace PDFViewer
                 if (_scale == 0)
                     _scale = 1f;
 
-                pictureBox1.Width = (int)(value.Width * _scale);
-                pictureBox1.Height = (int)(value.Height *_scale);
+                pictureBox.Width = (int)(value.Width * _scale);
+                pictureBox.Height = (int)(value.Height *_scale);
                 _factor = value.Width / value.Height;
 
                 bYaEstoy = true;
-                Width = pictureBox1.Width + pictureBox1.Left * 3;
-                Height = pictureBox1.Height + pictureBox1.Top * 6;
+                Width = pictureBox.Width + pictureBox.Left * 3;
+                Height = pictureBox.Height + pictureBox.Top * 6;
                 bYaEstoy = false;
             }
         }
@@ -78,15 +78,15 @@ namespace PDFViewer
             set
             {
                 _currentView = value;
-                _bitmap =new Bitmap(pictureBox1.Width,pictureBox1.Height);
+                _bitmap =new Bitmap(pictureBox.Width,pictureBox.Height);
                 using (Graphics g = Graphics.FromImage(_bitmap))
                 {
                     g.Clear(Color.White);
                     Rectangle escaledView=new Rectangle((int)(_currentView.X * _scale),(int)(_currentView.Y * _scale), (int)(_currentView.Width * _scale),(int)(_currentView.Height * _scale));
                     g.DrawRectangle(Pens.Blue,Rectangle.Round(escaledView));
                 }
-                pictureBox1.Image = _bitmap;
-                pictureBox1.Refresh();
+                pictureBox.Image = _bitmap;
+                pictureBox.Refresh();
             }
         }
         private void frmCurrentView_Load(object sender, EventArgs e)
@@ -98,14 +98,14 @@ namespace PDFViewer
         {
             if (!bYaEstoy)
             {
-                int newWidth = Width - 2 * pictureBox1.Left;
-                int realWidth = (int)(pictureBox1.Width / _scale);
+                int newWidth = Width - 2 * pictureBox.Left;
+                int realWidth = (int)(pictureBox.Width / _scale);
                 _scale = newWidth / realWidth;
-                pictureBox1.Width = newWidth;
-                pictureBox1.Height = (int)(pictureBox1.Width / _factor);
+                pictureBox.Width = newWidth;
+                pictureBox.Height = (int)(pictureBox.Width / _factor);
                 bYaEstoy = true;
-                Width = pictureBox1.Width + pictureBox1.Left * 3;
-                Height = pictureBox1.Height + pictureBox1.Top * 6;
+                Width = pictureBox.Width + pictureBox.Left * 3;
+                Height = pictureBox.Height + pictureBox.Top * 6;
                 bYaEstoy=false;
             }
         }

@@ -14,13 +14,13 @@ namespace PDFViewer
 
         public StatusBusy(string statusText)
         {
-            _oldStatus = frmPDFViewer.Instance.StatusLabel.Text;
+            _oldStatus = PdfViewer.Instance.StatusLabel.Text;
             //_oldWbStatus = FormMainProvider.WorkingBar.Visibility;
-            _oldCursor = frmPDFViewer.Instance.Cursor;
+            _oldCursor = PdfViewer.Instance.Cursor;
 
-            frmPDFViewer.Instance.StatusLabel.Text = statusText;
+            PdfViewer.Instance.StatusLabel.Text = statusText;
             //FormMainProvider.WorkingBar.Visibility = DevExpress.XtraBars.BarItemVisibility.Always;
-            frmPDFViewer.Instance.Cursor = Cursors.WaitCursor;
+            PdfViewer.Instance.Cursor = Cursors.WaitCursor;
             Application.DoEvents();
         }
 
@@ -33,8 +33,8 @@ namespace PDFViewer
             if (!_disposedValue)
                 if (disposing)
                 {
-                    frmPDFViewer.Instance.StatusLabel.Text = _oldStatus;
-                    frmPDFViewer.Instance.Cursor = _oldCursor;
+                    PdfViewer.Instance.StatusLabel.Text = _oldStatus;
+                    PdfViewer.Instance.Cursor = _oldCursor;
                     //FormMainProvider.WorkingBar.Visibility = _oldWbStatus;
                 }
             _disposedValue = true;

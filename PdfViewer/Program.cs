@@ -1,6 +1,9 @@
 ﻿using PDFViewer;
 using System;
+using System.Globalization;
+using System.Threading;
 using System.Windows.Forms;
+using ConfigurationLibrary.Arguments;
 
 namespace PdfViewer
 {
@@ -11,6 +14,9 @@ namespace PdfViewer
         [STAThread]
         static void Main()
         {
+            var valueFromArguments = ArgumentGetter.Instance.GetValueFromArguments("Culture");
+            Thread.CurrentThread.CurrentUICulture = new CultureInfo(valueFromArguments);
+            Thread.CurrentThread.CurrentCulture = new CultureInfo(valueFromArguments);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(PdfViewerUtility.CreateMainForm());

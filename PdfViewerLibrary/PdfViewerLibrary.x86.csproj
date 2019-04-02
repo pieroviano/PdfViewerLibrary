@@ -33,7 +33,8 @@
     <RootNamespace>PDFViewer</RootNamespace>
     <AssemblyName>PdfViewerLibrary</AssemblyName>
     <SignAssembly>false</SignAssembly>
-    <AssemblyOriginatorKeyFile>PDFViewer.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>
+    </AssemblyOriginatorKeyFile>
     <FileUpgradeFlags>
     </FileUpgradeFlags>
     <OldToolsVersion>3.5</OldToolsVersion>
@@ -114,41 +115,41 @@
     <Compile Include="PJLControls\ColourPicker.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="frmExportJpg.cs">
+    <Compile Include="ExportJpg.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmExportJpg.Designer.cs">
-      <DependentUpon>frmExportJpg.cs</DependentUpon>
+    <Compile Include="ExportJpg.Designer.cs">
+      <DependentUpon>ExportJpg.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmAbout.cs">
+    <Compile Include="About.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmAbout.Designer.cs">
-      <DependentUpon>frmAbout.cs</DependentUpon>
+    <Compile Include="About.Designer.cs">
+      <DependentUpon>About.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmCurrentView.cs">
+    <Compile Include="CurrentViewForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmCurrentView.Designer.cs">
-      <DependentUpon>frmCurrentView.cs</DependentUpon>
+    <Compile Include="CurrentViewForm.Designer.cs">
+      <DependentUpon>CurrentViewForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmPassword.cs">
+    <Compile Include="Password.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmPassword.Designer.cs">
-      <DependentUpon>frmPassword.cs</DependentUpon>
+    <Compile Include="Password.Designer.cs">
+      <DependentUpon>Password.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmPDFViewer.cs">
+    <Compile Include="PDFViewer.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmPDFViewer.Designer.cs">
-      <DependentUpon>frmPDFViewer.cs</DependentUpon>
+    <Compile Include="PDFViewer.Designer.cs">
+      <DependentUpon>PDFViewer.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmSearch.cs">
+    <Compile Include="Search.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmSearch.Designer.cs">
-      <DependentUpon>frmSearch.cs</DependentUpon>
+    <Compile Include="Search.Designer.cs">
+      <DependentUpon>Search.cs</DependentUpon>
     </Compile>
     <Compile Include="GDI.cs" />
     <Compile Include="HexEncoding.cs" />
@@ -166,44 +167,29 @@
     </Compile>
     <Compile Include="PdfViewerUtility.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="frmAbout.en.resx">
-      <DependentUpon>frmAbout.cs</DependentUpon>
+    <EmbeddedResource Include="About.it.resx">
+      <DependentUpon>About.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmAbout.it.resx">
-      <DependentUpon>frmAbout.cs</DependentUpon>
+    <EmbeddedResource Include="ExportJpg.it.resx">
+      <DependentUpon>ExportJpg.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmExportJpg.en.resx">
-      <DependentUpon>frmExportJpg.cs</DependentUpon>
+    <EmbeddedResource Include="Password.es.resx">
+      <DependentUpon>Password.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmExportJpg.it.resx">
-      <DependentUpon>frmExportJpg.cs</DependentUpon>
+    <EmbeddedResource Include="Password.it.resx">
+      <DependentUpon>Password.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmPassword.en.resx">
-      <DependentUpon>frmPassword.cs</DependentUpon>
+    <EmbeddedResource Include="PDFViewer.es.resx">
+      <DependentUpon>PDFViewer.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmPassword.es.resx">
-      <DependentUpon>frmPassword.cs</DependentUpon>
+    <EmbeddedResource Include="PDFViewer.it.resx">
+      <DependentUpon>PDFViewer.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmPassword.it.resx">
-      <DependentUpon>frmPassword.cs</DependentUpon>
+    <EmbeddedResource Include="Search.es.resx">
+      <DependentUpon>Search.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmPDFViewer.en.resx">
-      <DependentUpon>frmPDFViewer.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmPDFViewer.es.resx">
-      <DependentUpon>frmPDFViewer.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmPDFViewer.it.resx">
-      <DependentUpon>frmPDFViewer.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmSearch.en.resx">
-      <DependentUpon>frmSearch.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmSearch.es.resx">
-      <DependentUpon>frmSearch.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmSearch.it.resx">
-      <DependentUpon>frmSearch.cs</DependentUpon>
+    <EmbeddedResource Include="Search.it.resx">
+      <DependentUpon>Search.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="PageViewer.resx">
       <DependentUpon>PageViewer.cs</DependentUpon>
@@ -224,33 +210,33 @@
       <DependentUpon>ColourPicker.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmExportJpg.es.resx">
+    <EmbeddedResource Include="ExportJpg.es.resx">
       <SubType>Designer</SubType>
-      <DependentUpon>frmExportJpg.cs</DependentUpon>
+      <DependentUpon>ExportJpg.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmExportJpg.resx">
+    <EmbeddedResource Include="ExportJpg.resx">
       <SubType>Designer</SubType>
-      <DependentUpon>frmExportJpg.cs</DependentUpon>
+      <DependentUpon>ExportJpg.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmAbout.resx">
+    <EmbeddedResource Include="About.resx">
       <SubType>Designer</SubType>
-      <DependentUpon>frmAbout.cs</DependentUpon>
+      <DependentUpon>About.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmCurrentView.resx">
+    <EmbeddedResource Include="CurrentViewForm.resx">
       <SubType>Designer</SubType>
-      <DependentUpon>frmCurrentView.cs</DependentUpon>
+      <DependentUpon>CurrentViewForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmPassword.resx">
+    <EmbeddedResource Include="Password.resx">
       <SubType>Designer</SubType>
-      <DependentUpon>frmPassword.cs</DependentUpon>
+      <DependentUpon>Password.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmPDFViewer.resx">
+    <EmbeddedResource Include="PDFViewer.resx">
       <SubType>Designer</SubType>
-      <DependentUpon>frmPDFViewer.cs</DependentUpon>
+      <DependentUpon>PDFViewer.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmSearch.resx">
+    <EmbeddedResource Include="Search.resx">
       <SubType>Designer</SubType>
-      <DependentUpon>frmSearch.cs</DependentUpon>
+      <DependentUpon>Search.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="PDFImagesThumbView.resx">
       <SubType>Designer</SubType>
@@ -265,6 +251,8 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </EmbeddedResource>
+    <EmbeddedResource Include="Resources\UIStrings.es.resx" />
+    <EmbeddedResource Include="Resources\UIStrings.it.resx" />
     <EmbeddedResource Include="Resources\UIStrings.resx">
       <SubType>Designer</SubType>
       <Generator>ResXFileCodeGenerator</Generator>
@@ -275,8 +263,6 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
-    <None Include="PDFViewer.snk" />
-    <None Include="PDFViewerLib.snk" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -391,6 +377,12 @@
     <PackageReference Include="PDFLibNet.x64">
       <Version>1.0.0</Version>
     </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\button_ok.png" />
+    <Content Include="Resources\cancel_16.png" />
+    <Content Include="Resources\files_export.png" />
+    <Content Include="Resources\match_width_16_hot.png" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

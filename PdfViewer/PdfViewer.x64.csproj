@@ -4,12 +4,18 @@
     <TargetFramework>net46</TargetFramework>
     <ApplicationIcon />
     <StartupObject />
-    <Platforms>AnyCPU;x64</Platforms>
+    <Platforms>x64</Platforms>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutputPath>bin\$(Configuration)\x64</OutputPath>
   </PropertyGroup>
   <ItemGroup>
     <Folder Include="Properties\" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.22" />
     <PackageReference Include="PdfViewerLibrary.PieroViano.x64" Version="1.0.0" />
   </ItemGroup>
   <ItemGroup>

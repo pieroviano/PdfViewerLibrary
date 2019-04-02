@@ -8,9 +8,9 @@ using System.Windows.Forms;
 
 namespace PDFViewer
 {
-    public partial class frmPassword : Form
+    public partial class Password : Form
     {
-        public frmPassword()
+        public Password()
         {
             InitializeComponent();
         }

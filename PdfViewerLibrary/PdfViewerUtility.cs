@@ -7,9 +7,9 @@ namespace PDFViewer
     public static class PdfViewerUtility
     {
        
-        public static frmPDFViewer CreateMainForm()
+        public static PdfViewer CreateMainForm()
         {
-            return new frmPDFViewer();
+            return new PdfViewer();
         }
     }
 }

@@ -13,8 +13,7 @@ Global
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{97461E6A-E08C-41C1-960B-F2D0A7241E86}.Debug|Any CPU.ActiveCfg = Debug|x86
 		{97461E6A-E08C-41C1-960B-F2D0A7241E86}.Debug|Any CPU.Build.0 = Debug|x86
-		{97461E6A-E08C-41C1-960B-F2D0A7241E86}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{97461E6A-E08C-41C1-960B-F2D0A7241E86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{97461E6A-E08C-41C1-960B-F2D0A7241E86}.Release|Any CPU.ActiveCfg = Release|x86
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

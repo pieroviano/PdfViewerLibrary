@@ -1,6 +1,6 @@
 namespace PDFViewer
 {
-    partial class frmExportJpg
+    partial class ExportJpg
     {
         /// <summary>
         /// Required designer variable.
@@ -28,7 +28,7 @@ namespace PDFViewer
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmExportJpg));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ExportJpg));
             this.label1 = new System.Windows.Forms.Label();
             this.txtFileName = new System.Windows.Forms.TextBox();
             this.cmdChoseFile = new System.Windows.Forms.Button();

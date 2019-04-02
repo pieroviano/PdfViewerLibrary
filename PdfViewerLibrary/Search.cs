@@ -8,11 +8,11 @@ using System.Windows.Forms;
 
 namespace PDFViewer
 {
-    public partial class frmSearch : Form
+    public partial class Search : Form
     {
         SearchPdfHandler _callback = null;
         bool _fromBegin = true;
-        public frmSearch(SearchPdfHandler callback)
+        public Search(SearchPdfHandler callback)
         {
             InitializeComponent();
             _callback = callback;
