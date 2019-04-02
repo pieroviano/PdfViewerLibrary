@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
+  <metadata>
+    <id>PDFLibNet.PieroViano.x86</id>
+    <version>1.0.0</version>
+    <title>PDFLibNet</title>
+    <authors>Piero Viano</authors>
+    <owners>Piero Viano</owners>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>PDFLibNet Library.</description>
+  </metadata>
+  <files>
+    <file src="..\bin\x86\PDFLibNet.dll" target="lib\net40\PDFLibNet.dll" />
+  </files>
+</package>
