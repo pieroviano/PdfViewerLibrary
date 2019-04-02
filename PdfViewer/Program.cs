@@ -19,7 +19,7 @@ namespace PdfViewer
             Thread.CurrentThread.CurrentCulture = new CultureInfo(valueFromArguments);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(PdfViewerUtility.CreateMainForm());
+            Application.Run((Form)PdfViewerUtility.CreateMainForm());
         }
     }
 }

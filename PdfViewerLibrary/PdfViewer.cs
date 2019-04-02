@@ -9,11 +9,12 @@ using System.Runtime.InteropServices;
 using System.Configuration;
 using PDFLibNet;
 using System.Management;
+using PDFViewer.Interfaces;
 
 namespace PDFViewer
 {
   
-    public partial class PdfViewer : Form
+    public partial class PdfViewer : Form, IPdfViewer
     {
         private class loadPagesParam
         {

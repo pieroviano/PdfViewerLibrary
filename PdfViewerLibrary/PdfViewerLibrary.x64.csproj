@@ -100,10 +100,13 @@
     <Reference Include="System.XML" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Interfaces\IPdfViewer.cs" />
     <Compile Include="PdfViewer.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="PdfViewer.Designer.cs" />
+    <Compile Include="PdfViewer.Designer.cs">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </Compile>
     <Compile Include="PageViewer.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -171,10 +174,18 @@
     <EmbeddedResource Include="ExportJpg.it.resx">
       <DependentUpon>ExportJpg.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="PdfViewer.en.resx" />
-    <EmbeddedResource Include="PdfViewer.es.resx" />
-    <EmbeddedResource Include="PdfViewer.it.resx" />
-    <EmbeddedResource Include="PdfViewer.resx" />
+    <EmbeddedResource Include="PdfViewer.en.resx">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PdfViewer.es.resx">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PdfViewer.it.resx">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PdfViewer.resx">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Password.es.resx">
       <DependentUpon>Password.cs</DependentUpon>
     </EmbeddedResource>
