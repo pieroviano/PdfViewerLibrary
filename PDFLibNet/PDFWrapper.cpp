@@ -28,7 +28,11 @@ static void RaiseErrorCode(int errCode)
 		}
 	}
 
-namespace PDFLibNet{
+#ifdef _WIN64
+  namespace PDFLibNet64 {
+#else
+  namespace PDFLibNet32 {
+#endif
 	#pragma managed
 	
 
@@ -95,7 +99,7 @@ namespace PDFLibNet{
 				delete _binaryReader;
 				_binaryReader =nullptr;
             }
-			_binaryReader =gcnew PDFLibNet::xPDFBinaryReader(stream);
+			_binaryReader =gcnew xPDFBinaryReader(stream);
 			void *ptr = _binaryReader->GetReadPointer();
 			_bLoading=true;
 			_childrens=nullptr;

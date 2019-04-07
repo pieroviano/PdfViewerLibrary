@@ -1,13 +1,10 @@
-using PDFViewer.Interfaces;
-using System;
-using System.Collections.Generic;
 using System.Windows.Forms;
+using PdfViewerLibrary.Interfaces;
 
-namespace PDFViewer
+namespace PdfViewerLibrary
 {
     public static class PdfViewerUtility
     {
-       
         public static IPdfViewer CreateMainForm()
         {
             var pdfViewer = new PdfViewer();

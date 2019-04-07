@@ -1,4 +1,4 @@
-namespace PDFViewer
+namespace PdfViewerLibrary
 {
     partial class Search
     {
@@ -67,7 +67,7 @@ namespace PDFViewer
             // btnCancelSearch
             // 
             this.btnCancelSearch.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCancelSearch.Image = global::PDFViewer.Properties.Resources.cancel_16;
+            this.btnCancelSearch.Image = PdfViewerLibrary.Properties.Resources.cancel_16;
             resources.ApplyResources(this.btnCancelSearch, "btnCancelSearch");
             this.btnCancelSearch.Name = "btnCancelSearch";
             this.btnCancelSearch.UseVisualStyleBackColor = true;

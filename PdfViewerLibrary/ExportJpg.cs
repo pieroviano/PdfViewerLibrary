@@ -1,21 +1,21 @@
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
+using PdfViewerLibrary.Interfaces;
+using PdfViewerLibrary.Resources;
 
-namespace PDFViewer
+namespace PdfViewerLibrary
 {
     public partial class ExportJpg : Form
     {
-        PDFLibNet.PDFWrapper _doc;
-        private bool _bCancel = false;
-        public delegate bool ProgressInvoker(int pageCount, int currentPage);
         public delegate void FinishedInvoker();
 
-        public ExportJpg(PDFLibNet.PDFWrapper doc, string fileName)
+        public delegate bool ProgressInvoker(int pageCount, int currentPage);
+
+        private readonly IPdfWrapper _doc;
+
+        private bool _bCancel;
+
+        public ExportJpg(IPdfWrapper doc, string fileName)
         {
             InitializeComponent();
             txtFileName.Text = fileName;
@@ -31,29 +31,34 @@ namespace PDFViewer
             pgBar.Value = currentPage;
             return true;
         }
+
         private void Finished()
         {
             if (!_bCancel)
-                MessageBox.Show(Resources.UIStrings.MsgExportFinished, Text,  MessageBoxButtons.OK, MessageBoxIcon.Information);
+            {
+                MessageBox.Show(UIStrings.MsgExportFinished, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             else
-                this.Close();
+            {
+                Close();
+            }
+
             btnExport.Enabled = true;
             btnCancel.Enabled = true;
             cmdChoseFile.Enabled = true;
 
-            _doc.ExportJpgProgress -= new PDFLibNet.ExportJpgProgressHandler(_doc_ExportJpgProgress);
-            _doc.ExportJpgFinished -= new PDFLibNet.ExportJpgFinishedHandler(_doc_ExportJpgFinished);
+            _doc.ExportJpgProgress -= _doc_ExportJpgProgress;
+            _doc.ExportJpgFinished -= _doc_ExportJpgFinished;
         }
 
-        void _doc_ExportJpgFinished()
+        private void _doc_ExportJpgFinished()
         {
             Invoke(new FinishedInvoker(Finished));
         }
 
-        bool _doc_ExportJpgProgress(int pageCount, int currentPage)
+        private bool _doc_ExportJpgProgress(int pageCount, int currentPage)
         {
-            return (bool)Invoke(new ProgressInvoker(UpdateProgress), pageCount, currentPage);
-            
+            return (bool) Invoke(new ProgressInvoker(UpdateProgress), pageCount, currentPage);
         }
 
         private void btnExport_Click(object sender, EventArgs e)
@@ -62,24 +67,38 @@ namespace PDFViewer
             {
                 if (_doc.IsJpgBusy)
                 {
-                    if (MessageBox.Show(Resources.UIStrings.InformationCurrentExportCancelled, Text, MessageBoxButtons.YesNo,  MessageBoxIcon.Question) == DialogResult.No)
+                    if (MessageBox.Show(UIStrings.InformationCurrentExportCancelled, Text, MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Question) == DialogResult.No)
+                    {
                         return;
+                    }
                 }
+
                 btnExport.Enabled = false;
                 cmdChoseFile.Enabled = false;
-                _doc.ExportJpgProgress += new PDFLibNet.ExportJpgProgressHandler(_doc_ExportJpgProgress);
-                _doc.ExportJpgFinished += new PDFLibNet.ExportJpgFinishedHandler(_doc_ExportJpgFinished);
-                string filename = this.txtFileName.Text;
-                if(!filename.Contains("%d"))
-                    filename = filename.Replace(".jpg","-page%d.jpg");
+                _doc.ExportJpgProgress += _doc_ExportJpgProgress;
+                _doc.ExportJpgFinished += _doc_ExportJpgFinished;
+                var filename = txtFileName.Text;
+                if (!filename.Contains("%d"))
+                {
+                    filename = filename.Replace(".jpg", "-page%d.jpg");
+                }
 
                 if (optPrintAll.Checked)
-                    _doc.ExportJpg(filename, 1, (int)_doc.PageCount, Convert.ToDouble(udResolution.Value),(int) udQuality.Value);
-                else if(optFromPage.Checked)
-                    _doc.ExportJpg(filename, (int)udFromPage.Value, (int)udTopage.Value, Convert.ToDouble(udResolution.Value), (int)udQuality.Value);
+                {
+                    _doc.ExportJpg(filename, 1, _doc.PageCount, Convert.ToDouble(udResolution.Value),
+                        (int) udQuality.Value);
+                }
+                else if (optFromPage.Checked)
+                {
+                    _doc.ExportJpg(filename, (int) udFromPage.Value, (int) udTopage.Value,
+                        Convert.ToDouble(udResolution.Value), (int) udQuality.Value);
+                }
                 else
-                    _doc.ExportJpg(filename, (int)_doc.CurrentPage, (int)_doc.CurrentPage, Convert.ToDouble(udResolution.Value), (int)udQuality.Value,-1);
-
+                {
+                    _doc.ExportJpg(filename, _doc.CurrentPage, _doc.CurrentPage, Convert.ToDouble(udResolution.Value),
+                        (int) udQuality.Value, -1);
+                }
             }
         }
 
@@ -90,13 +109,14 @@ namespace PDFViewer
                 txtFileName.Text = dlgSave.FileName;
                 btnExport.Enabled = true;
             }
-
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
             if (btnExport.Enabled)
+            {
                 Close();
+            }
             else
             {
                 _bCancel = true;
@@ -113,8 +133,8 @@ namespace PDFViewer
 
         private void frmExportJpg_FormClosing(object sender, FormClosingEventArgs e)
         {
-            _doc.ExportJpgProgress -= new PDFLibNet.ExportJpgProgressHandler(_doc_ExportJpgProgress);
-            _doc.ExportJpgFinished -= new PDFLibNet.ExportJpgFinishedHandler(_doc_ExportJpgFinished);
+            _doc.ExportJpgProgress -= _doc_ExportJpgProgress;
+            _doc.ExportJpgFinished -= _doc_ExportJpgFinished;
         }
 
         private void optFromPage_CheckedChanged(object sender, EventArgs e)

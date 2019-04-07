@@ -1,6 +1,6 @@
-namespace PDFViewer
+namespace PdfViewerLibrary
 {
-    partial class PDFViewerCtrl
+    partial class PdfViewerCtrl
     {
         /// <summary>
         /// Required designer variable.

@@ -1,0 +1,17 @@
+namespace PdfViewerLibrary.ColorControls.Model
+{
+    /// <summary>
+    ///     This represents the Z Axis of an RGB color cube.
+    /// </summary>
+    public enum ZAxis
+    {
+        /// <summary>The Z Axis is red</summary>
+        Red,
+
+        /// <summary>The Z Axis is blue</summary>
+        Blue,
+
+        /// <summary>The Z Axis is green</summary>
+        Green
+    }
+}

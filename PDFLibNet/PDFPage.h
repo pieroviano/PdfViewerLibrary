@@ -9,8 +9,11 @@ using namespace System;
 using namespace System::Drawing;
 using namespace System::Runtime::InteropServices;
 
-namespace PDFLibNet
-{
+#ifdef _WIN64
+  namespace PDFLibNet64 {
+#else
+  namespace PDFLibNet32 {
+#endif
 	public delegate void WriteToStreamHandler(wchar_t *text, int len);
 	public delegate void ReadFromStreamHandler(unsigned char *buffer,int dir,  int pos, int len);
 	public delegate	void RenderNotifyFinishedHandler(int page, bool bSuccesss);

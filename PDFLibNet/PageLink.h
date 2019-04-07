@@ -2,8 +2,11 @@
 #include "LinkInterop.h"
 #include "LinkDest.h"
 
-namespace PDFLibNet
-{
+#ifdef _WIN64
+  namespace PDFLibNet64 {
+#else
+  namespace PDFLibNet32 {
+#endif
 	ref class PageLinkGoTo;
 	ref class PDFWrapper;
 	public enum class LinkActionKind {

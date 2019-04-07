@@ -3,8 +3,11 @@
 using namespace System;
 using namespace System::Runtime::InteropServices;
 
-namespace PDFLibNet
-{
+#ifdef _WIN64
+  namespace PDFLibNet64 {
+#else
+  namespace PDFLibNet32 {
+#endif
 	xPDFParams::!xPDFParams()
 	{
 			

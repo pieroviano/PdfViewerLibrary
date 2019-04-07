@@ -1,15 +1,18 @@
 #pragma once
-namespace PDFLibNet
-{
+#ifdef _WIN64
+  namespace PDFLibNet64 {
+#else
+  namespace PDFLibNet32 {
+#endif
 	
 	public ref class PDFSearchResult
 	{
 	private:
 		System::Drawing::Rectangle _position;
 		long _pageNumber;
-	internal:
-		PDFSearchResult(long page,int left, int top, int right, int bottom);
 	public:
+		PDFSearchResult(long page, int left, int top, int right, int bottom);
+
 		property System::Drawing::Rectangle Position{
 			 System::Drawing::Rectangle get(){
 				 return _position;

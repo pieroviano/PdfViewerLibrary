@@ -1,7 +1,11 @@
 #include "OutlineItem.h"
 #include "OutlineItemCollection.h"
 #include "PDFWrapper.h"
-namespace PDFLibNet {
+#ifdef _WIN64
+  namespace PDFLibNet64 {
+#else
+  namespace PDFLibNet32 {
+#endif
 
 	OutlineItem::OutlineItem(int ptr, PDFWrapper ^pdfDoc)
 		: _outline(new OutlineItemInterop((void *)ptr,pdfDoc->_pdfDoc))
@@ -13,7 +17,7 @@ namespace PDFLibNet {
 	}
 
 
-	PDFLibNet::LinkActionKind OutlineItem::GetKind(void){
+	LinkActionKind OutlineItem::GetKind(void){
 		long kind =_outline->GetKind();
 		return (LinkActionKind)Enum::ToObject(LinkActionKind::typeid,kind);
 	}

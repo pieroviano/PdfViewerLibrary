@@ -1,4 +1,4 @@
-namespace PDFViewer
+namespace PdfViewerLibrary
 {
     partial class Password
     {
@@ -60,7 +60,7 @@ namespace PDFViewer
             // cmdAccept
             // 
             resources.ApplyResources(this.cmdAccept, "cmdAccept");
-            this.cmdAccept.Image = global::PDFViewer.Properties.Resources.button_ok;
+            this.cmdAccept.Image = PdfViewerLibrary.Properties.Resources.button_ok;
             this.cmdAccept.Name = "cmdAccept";
             this.cmdAccept.UseVisualStyleBackColor = true;
             this.cmdAccept.Click += new System.EventHandler(this.cmdAccept_Click);
@@ -69,7 +69,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.cmCancel, "cmCancel");
             this.cmCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.cmCancel.Image = global::PDFViewer.Properties.Resources.cancel_16;
+            this.cmCancel.Image = PdfViewerLibrary.Properties.Resources.cancel_16;
             this.cmCancel.Name = "cmCancel";
             this.cmCancel.UseVisualStyleBackColor = true;
             // 

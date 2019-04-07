@@ -4,55 +4,56 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace Gma.UserActivityMonitor
+namespace PdfViewerLibrary.UserActivityMonitor
 {
-    static partial class HookManager
+    internal static partial class HookManager
     {
         /// <summary>
-        /// The CallWndProc hook procedure is an application-defined or library-defined callback 
-        /// function used with the SetWindowsHookEx function. The HOOKPROC type defines a pointer 
-        /// to this callback function. CallWndProc is a placeholder for the application-defined 
-        /// or library-defined function name.
+        ///     The CallWndProc hook procedure is an application-defined or library-defined callback
+        ///     function used with the SetWindowsHookEx function. The HOOKPROC type defines a pointer
+        ///     to this callback function. CallWndProc is a placeholder for the application-defined
+        ///     or library-defined function name.
         /// </summary>
         /// <param name="nCode">
-        /// [in] Specifies whether the hook procedure must process the message. 
-        /// If nCode is HC_ACTION, the hook procedure must process the message. 
-        /// If nCode is less than zero, the hook procedure must pass the message to the 
-        /// CallNextHookEx function without further processing and must return the 
-        /// value returned by CallNextHookEx.
+        ///     [in] Specifies whether the hook procedure must process the message.
+        ///     If nCode is HC_ACTION, the hook procedure must process the message.
+        ///     If nCode is less than zero, the hook procedure must pass the message to the
+        ///     CallNextHookEx function without further processing and must return the
+        ///     value returned by CallNextHookEx.
         /// </param>
         /// <param name="wParam">
-        /// [in] Specifies whether the message was sent by the current thread. 
-        /// If the message was sent by the current thread, it is nonzero; otherwise, it is zero. 
+        ///     [in] Specifies whether the message was sent by the current thread.
+        ///     If the message was sent by the current thread, it is nonzero; otherwise, it is zero.
         /// </param>
         /// <param name="lParam">
-        /// [in] Pointer to a CWPSTRUCT structure that contains details about the message. 
+        ///     [in] Pointer to a CWPSTRUCT structure that contains details about the message.
         /// </param>
         /// <returns>
-        /// If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx. 
-        /// If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx 
-        /// and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC 
-        /// hooks will not receive hook notifications and may behave incorrectly as a result. If the hook 
-        /// procedure does not call CallNextHookEx, the return value should be zero. 
+        ///     If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx.
+        ///     If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx
+        ///     and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC
+        ///     hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
+        ///     procedure does not call CallNextHookEx, the return value should be zero.
         /// </returns>
         /// <remarks>
-        /// http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/windowing/hooks/hookreference/hookfunctions/callwndproc.asp
+        ///     http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/windowing/hooks/hookreference/hookfunctions/callwndproc.asp
         /// </remarks>
         private delegate int HookProc(int nCode, int wParam, IntPtr lParam);
 
         //##############################################################################
+
         #region Mouse hook processing
 
         /// <summary>
-        /// This field is not objectively needed but we need to keep a reference on a delegate which will be 
-        /// passed to unmanaged code. To avoid GC to clean it up.
-        /// When passing delegates to unmanaged code, they must be kept alive by the managed application 
-        /// until it is guaranteed that they will never be called.
+        ///     This field is not objectively needed but we need to keep a reference on a delegate which will be
+        ///     passed to unmanaged code. To avoid GC to clean it up.
+        ///     When passing delegates to unmanaged code, they must be kept alive by the managed application
+        ///     until it is guaranteed that they will never be called.
         /// </summary>
         private static HookProc s_MouseDelegate;
 
         /// <summary>
-        /// Stores the handle to the mouse hook procedure.
+        ///     Stores the handle to the mouse hook procedure.
         /// </summary>
         private static int s_MouseHookHandle;
 
@@ -60,42 +61,42 @@ namespace Gma.UserActivityMonitor
         private static int m_OldY;
 
         /// <summary>
-        /// A callback function which will be called every Time a mouse activity detected.
+        ///     A callback function which will be called every Time a mouse activity detected.
         /// </summary>
         /// <param name="nCode">
-        /// [in] Specifies whether the hook procedure must process the message. 
-        /// If nCode is HC_ACTION, the hook procedure must process the message. 
-        /// If nCode is less than zero, the hook procedure must pass the message to the 
-        /// CallNextHookEx function without further processing and must return the 
-        /// value returned by CallNextHookEx.
+        ///     [in] Specifies whether the hook procedure must process the message.
+        ///     If nCode is HC_ACTION, the hook procedure must process the message.
+        ///     If nCode is less than zero, the hook procedure must pass the message to the
+        ///     CallNextHookEx function without further processing and must return the
+        ///     value returned by CallNextHookEx.
         /// </param>
         /// <param name="wParam">
-        /// [in] Specifies whether the message was sent by the current thread. 
-        /// If the message was sent by the current thread, it is nonzero; otherwise, it is zero. 
+        ///     [in] Specifies whether the message was sent by the current thread.
+        ///     If the message was sent by the current thread, it is nonzero; otherwise, it is zero.
         /// </param>
         /// <param name="lParam">
-        /// [in] Pointer to a CWPSTRUCT structure that contains details about the message. 
+        ///     [in] Pointer to a CWPSTRUCT structure that contains details about the message.
         /// </param>
         /// <returns>
-        /// If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx. 
-        /// If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx 
-        /// and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC 
-        /// hooks will not receive hook notifications and may behave incorrectly as a result. If the hook 
-        /// procedure does not call CallNextHookEx, the return value should be zero. 
+        ///     If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx.
+        ///     If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx
+        ///     and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC
+        ///     hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
+        ///     procedure does not call CallNextHookEx, the return value should be zero.
         /// </returns>
         private static int MouseHookProc(int nCode, int wParam, IntPtr lParam)
         {
             if (nCode >= 0)
             {
                 //Marshall the data from callback.
-                MouseLLHookStruct mouseHookStruct = (MouseLLHookStruct)Marshal.PtrToStructure(lParam, typeof(MouseLLHookStruct));
+                var mouseHookStruct = (MouseLLHookStruct) Marshal.PtrToStructure(lParam, typeof(MouseLLHookStruct));
 
                 //detect button clicked
-                MouseButtons button = MouseButtons.None;
+                var button = MouseButtons.None;
                 short mouseDelta = 0;
-                int clickCount = 0;
-                bool mouseDown = false;
-                bool mouseUp = false;
+                var clickCount = 0;
+                var mouseDown = false;
+                var mouseUp = false;
 
                 switch (wParam)
                 {
@@ -133,7 +134,7 @@ namespace Gma.UserActivityMonitor
                         //(value >> 16) & 0xffff; retrieves the high-order word from the given 32-bit value
                         try
                         {
-                            mouseDelta = (short)((mouseHookStruct.MouseData >> 16) & 0xffff);
+                            mouseDelta = (short) ((mouseHookStruct.MouseData >> 16) & 0xffff);
                         }
                         catch (Exception)
                         {
@@ -149,12 +150,12 @@ namespace Gma.UserActivityMonitor
                 }
 
                 //generate event 
-                MouseEventExtArgs e = new MouseEventExtArgs(
-                                                   button,
-                                                   clickCount,
-                                                   mouseHookStruct.Point.X,
-                                                   mouseHookStruct.Point.Y,
-                                                   mouseDelta);
+                var e = new MouseEventExtArgs(
+                    button,
+                    clickCount,
+                    mouseHookStruct.Point.X,
+                    mouseHookStruct.Point.Y,
+                    mouseDelta);
 
                 //Mouse up
                 if (s_MouseUp != null && mouseUp)
@@ -193,7 +194,8 @@ namespace Gma.UserActivityMonitor
                 }
 
                 //If someone listens to move and there was a change in coordinates raise move event
-                if ((s_MouseMove != null || s_MouseMoveExt != null) && (m_OldX != mouseHookStruct.Point.X || m_OldY != mouseHookStruct.Point.Y))
+                if ((s_MouseMove != null || s_MouseMoveExt != null) &&
+                    (m_OldX != mouseHookStruct.Point.X || m_OldY != mouseHookStruct.Point.Y))
                 {
                     m_OldX = mouseHookStruct.Point.X;
                     m_OldY = mouseHookStruct.Point.Y;
@@ -236,7 +238,7 @@ namespace Gma.UserActivityMonitor
                 if (s_MouseHookHandle == 0)
                 {
                     //Returns the error code returned by the last unmanaged function called using platform invoke that has the DllImportAttribute.SetLastError flag set. 
-                    int errorCode = Marshal.GetLastWin32Error();
+                    var errorCode = Marshal.GetLastWin32Error();
                     //do cleanup
 
                     //Initializes and throws a new instance of the Win32Exception class with the specified error. 
@@ -265,7 +267,7 @@ namespace Gma.UserActivityMonitor
             if (s_MouseHookHandle != 0)
             {
                 //uninstall hook
-                int result = UnhookWindowsHookEx(s_MouseHookHandle);
+                var result = UnhookWindowsHookEx(s_MouseHookHandle);
                 //reset invalid handle
                 s_MouseHookHandle = 0;
                 //Free up for GC
@@ -274,7 +276,7 @@ namespace Gma.UserActivityMonitor
                 if (result == 0)
                 {
                     //Returns the error code returned by the last unmanaged function called using platform invoke that has the DllImportAttribute.SetLastError flag set. 
-                    int errorCode = Marshal.GetLastWin32Error();
+                    var errorCode = Marshal.GetLastWin32Error();
                     //Initializes and throws a new instance of the Win32Exception class with the specified error. 
                     throw new Win32Exception(errorCode);
                 }
@@ -284,59 +286,61 @@ namespace Gma.UserActivityMonitor
         #endregion
 
         //##############################################################################
+
         #region Keyboard hook processing
 
         /// <summary>
-        /// This field is not objectively needed but we need to keep a reference on a delegate which will be 
-        /// passed to unmanaged code. To avoid GC to clean it up.
-        /// When passing delegates to unmanaged code, they must be kept alive by the managed application 
-        /// until it is guaranteed that they will never be called.
+        ///     This field is not objectively needed but we need to keep a reference on a delegate which will be
+        ///     passed to unmanaged code. To avoid GC to clean it up.
+        ///     When passing delegates to unmanaged code, they must be kept alive by the managed application
+        ///     until it is guaranteed that they will never be called.
         /// </summary>
         private static HookProc s_KeyboardDelegate;
 
         /// <summary>
-        /// Stores the handle to the Keyboard hook procedure.
+        ///     Stores the handle to the Keyboard hook procedure.
         /// </summary>
         private static int s_KeyboardHookHandle;
 
         /// <summary>
-        /// A callback function which will be called every Time a keyboard activity detected.
+        ///     A callback function which will be called every Time a keyboard activity detected.
         /// </summary>
         /// <param name="nCode">
-        /// [in] Specifies whether the hook procedure must process the message. 
-        /// If nCode is HC_ACTION, the hook procedure must process the message. 
-        /// If nCode is less than zero, the hook procedure must pass the message to the 
-        /// CallNextHookEx function without further processing and must return the 
-        /// value returned by CallNextHookEx.
+        ///     [in] Specifies whether the hook procedure must process the message.
+        ///     If nCode is HC_ACTION, the hook procedure must process the message.
+        ///     If nCode is less than zero, the hook procedure must pass the message to the
+        ///     CallNextHookEx function without further processing and must return the
+        ///     value returned by CallNextHookEx.
         /// </param>
         /// <param name="wParam">
-        /// [in] Specifies whether the message was sent by the current thread. 
-        /// If the message was sent by the current thread, it is nonzero; otherwise, it is zero. 
+        ///     [in] Specifies whether the message was sent by the current thread.
+        ///     If the message was sent by the current thread, it is nonzero; otherwise, it is zero.
         /// </param>
         /// <param name="lParam">
-        /// [in] Pointer to a CWPSTRUCT structure that contains details about the message. 
+        ///     [in] Pointer to a CWPSTRUCT structure that contains details about the message.
         /// </param>
         /// <returns>
-        /// If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx. 
-        /// If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx 
-        /// and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC 
-        /// hooks will not receive hook notifications and may behave incorrectly as a result. If the hook 
-        /// procedure does not call CallNextHookEx, the return value should be zero. 
+        ///     If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx.
+        ///     If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx
+        ///     and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC
+        ///     hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
+        ///     procedure does not call CallNextHookEx, the return value should be zero.
         /// </returns>
-        private static int KeyboardHookProc(int nCode, Int32 wParam, IntPtr lParam)
+        private static int KeyboardHookProc(int nCode, int wParam, IntPtr lParam)
         {
             //indicates if any of underlaing events set e.Handled flag
-            bool handled = false;
+            var handled = false;
 
             if (nCode >= 0)
             {
                 //read structure KeyboardHookStruct at lParam
-                KeyboardHookStruct MyKeyboardHookStruct = (KeyboardHookStruct)Marshal.PtrToStructure(lParam, typeof(KeyboardHookStruct));
+                var MyKeyboardHookStruct =
+                    (KeyboardHookStruct) Marshal.PtrToStructure(lParam, typeof(KeyboardHookStruct));
                 //raise KeyDown
                 if (s_KeyDown != null && (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN))
                 {
-                    Keys keyData = (Keys)MyKeyboardHookStruct.VirtualKeyCode;
-                    KeyEventArgs e = new KeyEventArgs(keyData);
+                    var keyData = (Keys) MyKeyboardHookStruct.VirtualKeyCode;
+                    var e = new KeyEventArgs(keyData);
                     s_KeyDown.Invoke(null, e);
                     handled = e.Handled;
                 }
@@ -344,21 +348,25 @@ namespace Gma.UserActivityMonitor
                 // raise KeyPress
                 if (s_KeyPress != null && wParam == WM_KEYDOWN)
                 {
-                    bool isDownShift = ((GetKeyState(VK_SHIFT) & 0x80) == 0x80 ? true : false);
-                    bool isDownCapslock = (GetKeyState(VK_CAPITAL) != 0 ? true : false);
+                    var isDownShift = (GetKeyState(VK_SHIFT) & 0x80) == 0x80 ? true : false;
+                    var isDownCapslock = GetKeyState(VK_CAPITAL) != 0 ? true : false;
 
-                    byte[] keyState = new byte[256];
+                    var keyState = new byte[256];
                     GetKeyboardState(keyState);
-                    byte[] inBuffer = new byte[2];
+                    var inBuffer = new byte[2];
                     if (ToAscii(MyKeyboardHookStruct.VirtualKeyCode,
-                              MyKeyboardHookStruct.ScanCode,
-                              keyState,
-                              inBuffer,
-                              MyKeyboardHookStruct.Flags) == 1)
+                            MyKeyboardHookStruct.ScanCode,
+                            keyState,
+                            inBuffer,
+                            MyKeyboardHookStruct.Flags) == 1)
                     {
-                        char key = (char)inBuffer[0];
-                        if ((isDownCapslock ^ isDownShift) && Char.IsLetter(key)) key = Char.ToUpper(key);
-                        KeyPressEventArgs e = new KeyPressEventArgs(key);
+                        var key = (char) inBuffer[0];
+                        if (isDownCapslock ^ isDownShift && char.IsLetter(key))
+                        {
+                            key = char.ToUpper(key);
+                        }
+
+                        var e = new KeyPressEventArgs(key);
                         s_KeyPress.Invoke(null, e);
                         handled = handled || e.Handled;
                     }
@@ -367,17 +375,18 @@ namespace Gma.UserActivityMonitor
                 // raise KeyUp
                 if (s_KeyUp != null && (wParam == WM_KEYUP || wParam == WM_SYSKEYUP))
                 {
-                    Keys keyData = (Keys)MyKeyboardHookStruct.VirtualKeyCode;
-                    KeyEventArgs e = new KeyEventArgs(keyData);
+                    var keyData = (Keys) MyKeyboardHookStruct.VirtualKeyCode;
+                    var e = new KeyEventArgs(keyData);
                     s_KeyUp.Invoke(null, e);
                     handled = handled || e.Handled;
                 }
-
             }
 
             //if event handled in application do not handoff to other listeners
             if (handled)
+            {
                 return -1;
+            }
 
             //forward to other application
             return CallNextHookEx(s_KeyboardHookHandle, nCode, wParam, lParam);
@@ -401,7 +410,7 @@ namespace Gma.UserActivityMonitor
                 if (s_KeyboardHookHandle == 0)
                 {
                     //Returns the error code returned by the last unmanaged function called using platform invoke that has the DllImportAttribute.SetLastError flag set. 
-                    int errorCode = Marshal.GetLastWin32Error();
+                    var errorCode = Marshal.GetLastWin32Error();
                     //do cleanup
 
                     //Initializes and throws a new instance of the Win32Exception class with the specified error. 
@@ -428,7 +437,7 @@ namespace Gma.UserActivityMonitor
             if (s_KeyboardHookHandle != 0)
             {
                 //uninstall hook
-                int result = UnhookWindowsHookEx(s_KeyboardHookHandle);
+                var result = UnhookWindowsHookEx(s_KeyboardHookHandle);
                 //reset invalid handle
                 s_KeyboardHookHandle = 0;
                 //Free up for GC
@@ -437,7 +446,7 @@ namespace Gma.UserActivityMonitor
                 if (result == 0)
                 {
                     //Returns the error code returned by the last unmanaged function called using platform invoke that has the DllImportAttribute.SetLastError flag set. 
-                    int errorCode = Marshal.GetLastWin32Error();
+                    var errorCode = Marshal.GetLastWin32Error();
                     //Initializes and throws a new instance of the Win32Exception class with the specified error. 
                     throw new Win32Exception(errorCode);
                 }
@@ -445,6 +454,5 @@ namespace Gma.UserActivityMonitor
         }
 
         #endregion
-
     }
 }

@@ -1,4 +1,4 @@
-namespace PDFViewer
+namespace PdfViewerLibrary
 {
     partial class ExportJpg
     {

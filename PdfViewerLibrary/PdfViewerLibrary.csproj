@@ -1,0 +1,415 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>9.0.21022</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>PdfViewerLibrary</RootNamespace>
+    <AssemblyName>PdfViewerLibrary</AssemblyName>
+    <SignAssembly>false</SignAssembly>
+    <AssemblyOriginatorKeyFile>
+    </AssemblyOriginatorKeyFile>
+    <FileUpgradeFlags>
+    </FileUpgradeFlags>
+    <OldToolsVersion>3.5</OldToolsVersion>
+    <UpgradeBackupLocation>
+    </UpgradeBackupLocation>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <ManifestCertificateThumbprint>EC0783C1615F593143CE8CD99FCDE4A2AFCECB9E</ManifestCertificateThumbprint>
+    <GenerateManifests>true</GenerateManifests>
+    <SignManifests>true</SignManifests>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>1</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <TargetFrameworkProfile>
+    </TargetFrameworkProfile>
+  </PropertyGroup>
+  <PropertyGroup>
+    <StartupObject />
+  </PropertyGroup>
+  <PropertyGroup>
+    <DelaySign>false</DelaySign>
+  </PropertyGroup>
+  <PropertyGroup />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+    <FileAlignment>8192</FileAlignment>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\Release\</OutputPath>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.XML" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ColorControls\Model\ColorPanelClosingEventHandler.cs" />
+    <Compile Include="ColorControls\Model\ColorChangedEventArgs.cs" />
+    <Compile Include="ColorControls\Model\ColorChangedEventHandler.cs" />
+    <Compile Include="ColorControls\Model\ColorSet.cs" />
+    <Compile Include="ColorControls\Model\ColorSortOrder.cs" />
+    <Compile Include="ColorControls\Model\ZAxis.cs" />
+    <Compile Include="Delegates\ExportJpgFinishedHandler.cs" />
+    <Compile Include="Delegates\ExportJpgProgressHandler.cs" />
+    <Compile Include="Delegates\PageChanged.cs" />
+    <Compile Include="Delegates\PageZoomChanged.cs" />
+    <Compile Include="Delegates\PdfLoadBeginHandler.cs" />
+    <Compile Include="Delegates\PdfLoadCompletedHandler.cs" />
+    <Compile Include="Delegates\RenderFinishedHandler.cs" />
+    <Compile Include="Delegates\RenderNotifyFinishedHandler.cs" />
+    <Compile Include="Interfaces\ILinkDest.cs" />
+    <Compile Include="Interfaces\IPageLink.cs" />
+    <Compile Include="Interfaces\IPageLinkAction.cs" />
+    <Compile Include="Interfaces\IPageLinkGoTo.cs" />
+    <Compile Include="Interfaces\IPageLinkUri.cs" />
+    <Compile Include="Interfaces\IPdfPage.cs" />
+    <Compile Include="Interfaces\IPdfSearchResult.cs" />
+    <Compile Include="Interfaces\IPdfTextWord.cs" />
+    <Compile Include="Interfaces\IPdfViewer.cs" />
+    <Compile Include="Interfaces\IPdfWrapper.cs" />
+    <Compile Include="Interfaces\IPdfParam.cs" />
+    <Compile Include="Interfaces\IOutlineItem.cs" />
+    <Compile Include="Model\DrawingMode.cs" />
+    <Compile Include="Model\PenStyles.cs" />
+    <Compile Include="Utility\AssemblyLoader.cs" />
+    <Compile Include="Utility\ExportHtmlParamsHelper.cs" />
+    <Compile Include="Utility\OutlineItemHelper.cs" />
+    <Compile Include="Utility\PageLinkUriHelper.cs" />
+    <Compile Include="Utility\PageLinkGoToHelper.cs" />
+    <Compile Include="Wrapping\x64\ExportHtmlParams.cs" />
+    <Compile Include="Interfaces\IExportHtmlParams.cs" />
+    <Compile Include="Utility\PdfWrapperCreator.cs" />
+    <Compile Include="Utility\X64Detector.cs" />
+    <Compile Include="Model\LinkActionKind.cs" />
+    <Compile Include="Wrapping\x64\LinkDest.cs" />
+    <Compile Include="Wrapping\x64\OutlineItem.cs" />
+    <Compile Include="Wrapping\x64\PageLink.cs" />
+    <Compile Include="Wrapping\x64\PageLinkAction.cs" />
+    <Compile Include="Wrapping\x64\PageLinkUri.cs" />
+    <Compile Include="Wrapping\x64\PageLinkGoTo.cs" />
+    <Compile Include="Wrapping\x64\PdfPage.cs" />
+    <Compile Include="Wrapping\x64\PdfParam.cs" />
+    <Compile Include="Wrapping\x64\PdfSearchResult.cs" />
+    <Compile Include="Wrapping\x64\PdfTextWord.cs" />
+    <Compile Include="Wrapping\x64\PdfWrapper.cs" />
+    <Compile Include="Wrapping\x86\ExportHtmlParams.cs" />
+    <Compile Include="Wrapping\x86\LinkDest.cs" />
+    <Compile Include="Wrapping\x86\OutlineItem.cs" />
+    <Compile Include="Wrapping\x86\PageLink.cs" />
+    <Compile Include="Wrapping\x86\PageLinkAction.cs" />
+    <Compile Include="Wrapping\x86\PageLinkGoTo.cs" />
+    <Compile Include="Wrapping\x86\PageLinkUri.cs" />
+    <Compile Include="Wrapping\x86\PdfPage.cs" />
+    <Compile Include="Wrapping\x86\PdfParam.cs" />
+    <Compile Include="Model\PdfSearchOrder.cs" />
+    <Compile Include="Wrapping\x86\PdfSearchResult.cs" />
+    <Compile Include="Utility\PdfParamHelper.cs" />
+    <Compile Include="Wrapping\x86\PdfTextWord.cs" />
+    <Compile Include="Wrapping\x86\PdfWrapper.cs" />
+    <Compile Include="PdfViewer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="PdfViewer.Designer.cs">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PageViewer.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ColorControls\ColorPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ColorControls\ColorPanelForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ColorControls\ColorPanelWithCapture.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ColorControls\ColorPicker.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ExportJpg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ExportJpg.Designer.cs">
+      <DependentUpon>ExportJpg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="About.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="About.Designer.cs">
+      <DependentUpon>About.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CurrentViewForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CurrentViewForm.Designer.cs">
+      <DependentUpon>CurrentViewForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Password.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Password.Designer.cs">
+      <DependentUpon>Password.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Search.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Search.Designer.cs">
+      <DependentUpon>Search.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Model\GDI.cs" />
+    <Compile Include="Utility\HexEncoding.cs" />
+    <Compile Include="PDFImagesThumbView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="PDFImagesThumbView.Designer.cs">
+      <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PDFViewerCtrl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="PDFViewerCtrl.Designer.cs">
+      <DependentUpon>PDFViewerCtrl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PdfViewerUtility.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="About.it.resx">
+      <DependentUpon>About.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ExportJpg.it.resx">
+      <DependentUpon>ExportJpg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PdfViewer.en.resx">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PdfViewer.es.resx">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PdfViewer.it.resx">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PdfViewer.resx">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Password.es.resx">
+      <DependentUpon>Password.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Password.it.resx">
+      <DependentUpon>Password.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Search.es.resx">
+      <DependentUpon>Search.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Search.it.resx">
+      <DependentUpon>Search.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PageViewer.resx">
+      <DependentUpon>PageViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ColorControls\ColorPanel.resx">
+      <DependentUpon>ColorPanel.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ColorControls\ColorPanelForm.resx">
+      <DependentUpon>ColorPanelForm.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ColorControls\ColorPanelWithCapture.resx">
+      <DependentUpon>ColorPanelWithCapture.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ColorControls\ColorPicker.resx">
+      <DependentUpon>ColorPicker.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ExportJpg.es.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>ExportJpg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ExportJpg.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>ExportJpg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="About.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>About.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CurrentViewForm.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>CurrentViewForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Password.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>Password.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Search.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>Search.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PDFImagesThumbView.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PDFViewerCtrl.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>PDFViewerCtrl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\UIStrings.es.resx" />
+    <EmbeddedResource Include="Resources\UIStrings.it.resx" />
+    <EmbeddedResource Include="Resources\UIStrings.resx">
+      <SubType>Designer</SubType>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>UIStrings.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <Compile Include="RawPrinterHelper.cs" />
+    <Compile Include="Resources\UIStrings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>UIStrings.resx</DependentUpon>
+    </Compile>
+    <Compile Include="StatusBusy.cs" />
+    <Compile Include="UserActivityMonitor\GlobalEventProvider.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UserActivityMonitor\HookManager.Callbacks.cs" />
+    <Compile Include="UserActivityMonitor\HookManager.cs" />
+    <Compile Include="UserActivityMonitor\HookManager.Structures.cs" />
+    <Compile Include="UserActivityMonitor\HookManager.Windows.cs" />
+    <Compile Include="UserActivityMonitor\MouseEventExtArgs.cs" />
+    <Compile Include="ColorControls\Utility\ColorUtility.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\dmdskres_373_9_16x16x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\netshell_1607_9_16x16x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\netshell_1611_1_16x16x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\netshell_21611_1_16x16x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\SearchFolder_323_3_16x16x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\psr_206_4_16x16x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\FeedbackTool_109_12_16x16x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\ZoomIn.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\ZoomOut.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\PrintBrmUi_102_6_16x16x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\tshadowdown.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\tshadowdownleft.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\tshadowdownright.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\tshadowright.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="Resources\tshadowtopright.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Save.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\RefreshDocView.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\button_ok.png" />
+    <Content Include="Resources\cancel_16.png" />
+    <Content Include="Resources\files_export.png" />
+    <Content Include="Resources\match_width_16_hot.png" />
+    <None Include="Resources\tsbVectorAntialias.png" />
+    <None Include="Resources\tsbUseMuPDF.png" />
+    <None Include="Resources\tsbAntialias.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="PDFLibNet.PieroViano">
+      <Version>1.0.0.2</Version>
+    </PackageReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+  <PropertyGroup>
+    <PreBuildEvent>
+    </PreBuildEvent>
+    <PostBuildEvent>
+    </PostBuildEvent>
+  </PropertyGroup>
+</Project>

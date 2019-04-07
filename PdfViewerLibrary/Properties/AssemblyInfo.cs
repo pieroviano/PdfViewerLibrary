@@ -1,16 +1,17 @@
 ﻿using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("PDFViewer")]
-[assembly: AssemblyDescription("Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL")]
+[assembly: AssemblyTitle("PdfViewerLibrary")]
+[assembly:
+    AssemblyDescription(
+        "Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Sandoval Soria Jose Antonio")]
-[assembly: AssemblyProduct("PDFViewer")]
-[assembly: AssemblyCopyright("Copyright ©  2009")]
+[assembly: AssemblyCompany("AutoInform")]
+[assembly: AssemblyProduct("PdfViewerLibrary")]
+[assembly: AssemblyCopyright("Copyright © AutoInform 2019")]
 [assembly: AssemblyTrademark("Microsoft, xpdf")]
 [assembly: AssemblyCulture("")]
 

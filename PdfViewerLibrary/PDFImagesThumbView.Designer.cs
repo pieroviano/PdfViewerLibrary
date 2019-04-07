@@ -1,6 +1,6 @@
-namespace PDFViewer
+namespace PdfViewerLibrary
 {
-    partial class PDFImagesThumbView
+    partial class PdfImagesThumbView
     {
         /// <summary> 
         /// Required designer variable.

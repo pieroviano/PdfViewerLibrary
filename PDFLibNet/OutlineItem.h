@@ -6,8 +6,11 @@ using namespace System;
 using namespace System::Collections;
 using namespace System::Collections::Generic;
 
-namespace PDFLibNet
-{
+#ifdef _WIN64
+  namespace PDFLibNet64 {
+#else
+  namespace PDFLibNet32 {
+#endif
 	ref class PDFWrapper;
 
 	public ref class OutlineItem
@@ -18,8 +21,6 @@ namespace PDFLibNet
 		PDFWrapper ^_pdfDoc;
 		LinkDest ^_dest;
 		System::Collections::Generic::IList<OutlineItem^> ^_childrens;
-	internal:
-		OutlineItem(int ptr,PDFWrapper ^pdfDoc);
 	private:
 		void LoadChildrens();
 		!OutlineItem(){
@@ -27,6 +28,8 @@ namespace PDFLibNet
 		}
 		System::Int32 OutlineItem::GetKidPtr(long i);
 	public:
+		OutlineItem(int ptr, PDFWrapper ^pdfDoc);
+
 		long DoAction();
 		
 		LinkActionKind GetKind(void);

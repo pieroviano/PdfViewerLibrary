@@ -14,7 +14,11 @@ using namespace System;
 using namespace System::Drawing;
 using namespace System::Runtime::InteropServices;
 
-namespace PDFLibNet {
+#ifdef _WIN64
+  namespace PDFLibNet64 {
+#else
+  namespace PDFLibNet32 {
+#endif
 
 	public delegate void PDFLoadCompletedHandler();
 	public delegate void PDFLoadBeginHandler();
@@ -61,7 +65,7 @@ namespace PDFLibNet {
 		String ^_producer;
 		DateTime _creationdate;
 		DateTime _lastmodifieddate;
-		PDFLibNet::xPDFBinaryReader ^_binaryReader;
+		xPDFBinaryReader ^_binaryReader;
 		bool _bLoading;
 		bool _ExportJpgProgress(int pageCount, int currentPage);
 		void _ExportJpgFinished();

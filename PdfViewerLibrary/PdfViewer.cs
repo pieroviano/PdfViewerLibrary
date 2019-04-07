@@ -1,66 +1,28 @@
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
-using System.Runtime.InteropServices;
 using System.Configuration;
-using PDFLibNet;
-using System.Management;
-using PDFViewer.Interfaces;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Security;
+using System.Windows.Forms;
+using Microsoft.Win32;
+using PdfViewerLibrary.Delegates;
+using PdfViewerLibrary.Interfaces;
+using PdfViewerLibrary.Model;
+using PdfViewerLibrary.Resources;
+using PdfViewerLibrary.UserActivityMonitor;
+using PdfViewerLibrary.Utility;
 
-namespace PDFViewer
+namespace PdfViewerLibrary
 {
-  
     public partial class PdfViewer : Form, IPdfViewer
     {
-        private class loadPagesParam
-        {
-            public loadPagesParam(PDFWrapper pdf, ListView lv)
-            {
-                pdfDoc = pdf;
-                listView = lv;
-            }
-            public PDFWrapper pdfDoc;
-            public ListView listView;
-        }
-
         public delegate void RenderNotifyInvoker(int page, bool isCurrent);
 
-        [DllImport("user32.dll")]
-        static extern int GetForegroundWindow();
-
         public static PdfViewer Instance;
-        
-        #region Mouse Scrolling/Navigation Private Fields
-        public enum CursorStatus
-        {
-            Select,
-            Move,
-            Zoom,
-            Snapshot
-        }
 
-        Rectangle EmptyRectangle = new Rectangle(-1, -1, 0, 0);
-        CursorStatus _cursorStatus = CursorStatus.Move;
-        Point _pointStart = Point.Empty;
-        Point _pointCurrent = Point.Empty;
-
-        Point _bMouseCapturedStart = Point.Empty;
-        bool _bMouseCaptured = false;
-        int _pointX = 0;
-        int _pointY = 0;
-        #endregion
-
-        public PDFWrapper PdfDocument { get; private set; } = null;
-
-        public int CurrentTab
-        {
-            get { return tabView.SelectedIndex; }
-            set { tabView.SelectedIndex = value; }
-        } 
+        private FileStream fs;
 
         public PdfViewer()
         {
@@ -69,7 +31,7 @@ namespace PDFViewer
             if (ConfigurationManager.AppSettings.Get("xpdfrc") == "xpdfrc")
             {
                 // Open App.Config of executable
-                Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+                var config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
                 // Add an Application Setting.
                 config.AppSettings.Settings.Remove("xpdfrc");
                 config.AppSettings.Settings.Add("xpdfrc", AppDomain.CurrentDomain.BaseDirectory + "xpdfrc");
@@ -78,216 +40,125 @@ namespace PDFViewer
                 // Force a reload of a changed section.
                 ConfigurationManager.RefreshSection("appSettings");
             }
-            pageViewControl1.PageSize = new Size(pageViewControl1.Width,(int)( pageViewControl1.Width*11/8.5));
+
+            pageViewControl1.PageSize = new Size(pageViewControl1.Width, (int)(pageViewControl1.Width * 11 / 8.5));
             pageViewControl1.Visible = true;
             Instance = this;
-            
-            StatusLabel.Text = Resources.UIStrings.StatusReady;
+
+            StatusLabel.Text = UIStrings.StatusReady;
         }
 
-        void frmPDFViewer_FormClosing(object sender, FormClosingEventArgs e)
+        public IPdfWrapper PdfDocument { get; private set; }
+
+        public int CurrentTab
         {
-            Gma.UserActivityMonitor.HookManager.MouseDown -= new MouseEventHandler(HookManager_MouseDown);
-            Gma.UserActivityMonitor.HookManager.MouseUp -= new MouseEventHandler(HookManager_MouseUp);
-            Gma.UserActivityMonitor.HookManager.MouseMove -= new MouseEventHandler(HookManager_MouseMove);
+            get => tabView.SelectedIndex;
+            set => tabView.SelectedIndex = value;
         }
 
-        #region Mouse Scrolling
-        private CursorStatus getCursorStatus(MouseEventArgs e)
+        public bool LoadStream(Stream fileStream)
         {
-            if (e.Button == MouseButtons.Middle)
+            if (PdfDocument != null)
             {
-                return CursorStatus.Move;
+                PdfDocument.Dispose();
+                PdfDocument = null;
             }
-            return _cursorStatus;
+
+            //if (_pdfDoc == null)
+            //{
+            PdfDocument = new PdfWrapperCreator().GetPdfWrapper();
+            PdfDocument.RenderNotifyFinished += _pdfDoc_RenderNotifyFinished;
+            PdfDocument.PdfLoadCompeted += _pdfDoc_PDFLoadCompeted;
+            PdfDocument.PdfLoadBegin += _pdfDoc_PDFLoadBegin;
+
+            try
+            {
+                if (fs != null)
+                {
+                    fs.Close();
+                    fs = null;
+                }
+
+                //fs = new System.IO.FileStream(filename, System.IO.FileMode.Open);                
+                //return pdfDoc.LoadPDF(fs);                
+                var bRet = PdfDocument.LoadPdf(fileStream);
+                return bRet;
+            }
+            catch (SecurityException ex)
+            {
+                var frm = new Password();
+                if (frm.ShowDialog() == DialogResult.OK)
+                {
+                    if (!frm.UserPassword.Equals(string.Empty))
+                    {
+                        PdfDocument.UserPassword = frm.UserPassword;
+                    }
+
+                    if (!frm.OwnerPassword.Equals(string.Empty))
+                    {
+                        PdfDocument.OwnerPassword = frm.OwnerPassword;
+                    }
+
+                    var bRet = PdfDocument.LoadPdf(fileStream);
+                    return bRet;
+                }
+
+                throw ex;
+            }
         }
-        private bool IsActive
+
+        public bool ShowStream(Stream fileStream)
         {
-            get
+            if (LoadStream(fileStream))
             {
-                return GetForegroundWindow() == this.Handle.ToInt32();
+                Text = string.Format(UIStrings.StatusFormCaption, PdfDocument.Author, PdfDocument.Title);
+                FillTree();
+                PdfDocument.CurrentPage = 1;
+                UpdateText();
+
+                PdfDocument.FitToWidth(pageViewControl1.Handle);
+                PdfDocument.RenderPage(pageViewControl1.Handle);
+
+                Render();
+
+                var pg = PdfDocument.Pages[1];
+                listView2.TileSize = new Size(134, (int)(128 * pg.Height / pg.Width) + 10);
+                listView2.BeginUpdate();
+                listView2.Clear();
+                for (var i = 0; i < PdfDocument.PageCount; ++i)
+                {
+                    listView2.Items.Add((i + 1).ToString());
+                }
+
+                listView2.EndUpdate();
+                return true;
             }
-        }
-        private bool MouseInPage(Point p)
-        {
-            if (IsActive)
-            {
-                return pageViewControl1.MouseInPage(p);
-            }
+
             return false;
         }
 
-        void HookManager_MouseMove(object sender, MouseEventArgs e)
-        {
-            Point pos = pageViewControl1.PointToClient(e.Location);
-            if (PdfDocument != null)
-            {
-                if (MouseInPage(pos) && _bMouseCaptured)
-                {
-                    //Handled by the control
-                }
-                else if (MouseInPage(pos))
-                {
-                    //Check if we have the pointer on a link
-                    if (getCursorStatus(e) == CursorStatus.Move)
-                    {
-                        PDFLibNet.PageLink link = SearchLink(e.Location);
-                        if (link != null)
-                        {
-                            pageViewControl1.Cursor = Cursors.Hand;
-                        }
-                        else
-                        {
-                            pos = pageViewControl1.PointUserToPage(pos);
-                            if (!PdfDocument.IsBusy && PdfDocument.Pages.Count>0 && 
-                                PdfDocument.Pages[PdfDocument.CurrentPage].HasText(pos.X, pos.Y))
-                            {
-                                /*if (_pdfDoc.Pages[_pdfDoc.CurrentPage].ImagesCount > 0)
-                                {
-                                    Image img = _pdfDoc.Pages[_pdfDoc.CurrentPage].GetImage(0);
-                                    img.Save("C:\\image_extracted_0.jpg");
-                                }*/
+        [DllImport("user32.dll")]
+        private static extern int GetForegroundWindow();
 
-                                /*img = _pdfDoc.Pages[_pdfDoc.CurrentPage].GetImage(1);
-                                img.Save("C:\\image_extracted_1.jpg");
-                                img = _pdfDoc.Pages[_pdfDoc.CurrentPage].GetImage(2);
-                                img.Save("C:\\image_extracted_2.jpg");*/
-                                
-                                pageViewControl1.Cursor = Cursors.IBeam;
-                            }
-                            else
-                                pageViewControl1.Cursor = Cursors.Default;
-                        }
-                    }
-                }
-            }
-            _pointCurrent = e.Location; //Update current Point
+        private void frmPDFViewer_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            HookManager.MouseDown -= HookManager_MouseDown;
+            HookManager.MouseUp -= HookManager_MouseUp;
+            HookManager.MouseMove -= HookManager_MouseMove;
         }
 
-        private PDFLibNet.PageLink SearchLink(Point location)
+        private void frmPDFViewer_Resize(object sender, EventArgs e)
         {
             if (PdfDocument != null)
             {
-                Point p = pageViewControl1.PointToClient(location);
-                List<PageLink> links = PdfDocument.GetLinks(PdfDocument.CurrentPage);
-                if (links != null)
-                {
-                    //Search for a link
-                    foreach (PDFLibNet.PageLink pl in links)
-                    {
-                        //Convert coordinates
-                        Point p1 = Point.Ceiling(PdfDocument.PointUserToDev(new PointF(pl.Bounds.Left, pl.Bounds.Top)));
-                        Point p2 = Point.Ceiling(PdfDocument.PointUserToDev(new PointF(pl.Bounds.Right, pl.Bounds.Bottom)));
-                        Rectangle linkLoc = new Rectangle(p1.X, p1.Y, p2.X - p1.X, p1.Y - p2.Y);
-                        //Translate
-                        linkLoc.Offset(-pageViewControl1.CurrentView.X, -pageViewControl1.CurrentView.Y);
-                        linkLoc.Offset(pageViewControl1.PageBounds.X, pageViewControl1.PageBounds.Y);
-                        linkLoc.Offset(0, p2.Y - p1.Y);
-                        if (linkLoc.Contains(p))
-                            //Link found!
-                            return pl;
-                    }
-                }
-            }
-            return null;
-        }
-
-        void HookManager_MouseUp(object sender, MouseEventArgs e)
-        {
-            Point pos = pageViewControl1.PointToClient(e.Location);
-            if (PdfDocument != null && MouseInPage(pos) && _bMouseCaptured)
-            {
-                switch (getCursorStatus(e))
-                {
-                    case CursorStatus.Move:
-                        
-                        break;
-                    case CursorStatus.Zoom:
-                        if (!_pointCurrent.Equals(EmptyPoint))
-                        {
-                            if (e.Button == MouseButtons.Left && PdfDocument!=null)
-                                PdfDocument.ZoomIN();
-                            else if (e.Button == MouseButtons.Right && PdfDocument!=null)
-                                PdfDocument.ZoomOut();
-                        }
-                        else
-                        {
-                            //Zoom on rectangle
-                            
-                        }    
-                        break;
-                }
-                pageViewControl1.Cursor = Cursors.Default;
-            }
-            ReleaseRubberFrame();
-            _bMouseCaptured = false;
-        }
-
-        void HookManager_MouseDown(object sender, MouseEventArgs e)
-        {
-            Point pos = pageViewControl1.PointToClient(e.Location);
-            if (PdfDocument != null && MouseInPage(pos) && e.Button == MouseButtons.Left)
-            {
-                PDFLibNet.PageLink link = SearchLink(e.Location);
-                if (link != null)
-                {
-                    switch (link.Action.Kind)
-                    {
-                        case LinkActionKind.actionGoTo:
-
-                            PDFLibNet.PageLinkGoTo plgo = (link.Action as PDFLibNet.PageLinkGoTo);
-                            if (plgo.Destination != null)
-                            {
-                                PdfDocument.CurrentPage = plgo.Destination.Page;
-                                PointF loc = PdfDocument.PointUserToDev(new PointF((float)plgo.Destination.Left, (float)plgo.Destination.Top));
-                                if (plgo.Destination.ChangeTop)
-                                    ScrolltoTop((int)loc.Y);
-                                else
-                                    ScrolltoTop(0);
-                                PdfDocument.RenderPage(pageViewControl1.Handle);
-                                Render();
-                            }
-                            else if (plgo.DestinationName != null)
-                            {
-                                
-                            }
-                            break;
-                        case LinkActionKind.actionURI:
-                            PDFLibNet.PageLinkURI uri = (link.Action as PDFLibNet.PageLinkURI);
-                            if (MessageBox.Show("Ejecutar aplicación externa?" + Environment.NewLine + uri.URL, Text, MessageBoxButtons.OKCancel) == DialogResult.OK)
-                            {
-                                System.Diagnostics.Process p = new System.Diagnostics.Process();
-                                p.StartInfo.FileName = GetDefaultBrowserPath();
-                                p.StartInfo.Arguments = uri.URL;
-                                p.Start();
-                            }
-                            break;
-                    }
-                }
-                else
-                {
-                    _pointCurrent = e.Location;
-                    _pointStart = e.Location;
-                    _bMouseCaptured = true;
-                }
-            }
-        }
-
-    
-        #endregion
-
-        void frmPDFViewer_Resize(object sender, EventArgs e)
-        {
-            if (PdfDocument != null)
-            {
-                using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusResizing))
+                using (var sb = new StatusBusy(UIStrings.StatusResizing))
                 {
                     FitWidth();
                     Render();
                 }
             }
         }
-        
+
         private void Render()
         {
             pageViewControl1.PageSize = new Size(PdfDocument.PageWidth, PdfDocument.PageHeight);
@@ -299,15 +170,16 @@ namespace PDFViewer
         {
             if (PdfDocument != null && PdfDocument.CurrentPage > 0)
             {
-                using (PictureBox p = new PictureBox())
+                using (var p = new PictureBox())
                 {
                     p.Width = pageViewControl1.ClientSize.Width;
                     PdfDocument.FitToWidth(p.Handle);
                 }
-                PdfDocument.RenderFinished -= new RenderFinishedHandler(_pdfDoc_RenderFinished);
-                PdfDocument.RenderFinished += new RenderFinishedHandler(_pdfDoc_RenderFinished);
 
-                PdfDocument.RenderPageThread(pageViewControl1.Handle,true);
+                PdfDocument.RenderFinished -= _pdfDoc_RenderFinished;
+                PdfDocument.RenderFinished += _pdfDoc_RenderFinished;
+
+                PdfDocument.RenderPageThread(pageViewControl1.Handle, true);
             }
         }
 
@@ -315,99 +187,27 @@ namespace PDFViewer
         {
             if (PdfDocument != null && PdfDocument.CurrentPage > 0)
             {
-                using (PictureBox p = new PictureBox())
+                using (var p = new PictureBox())
                 {
                     p.Width = pageViewControl1.ClientSize.Height;
                     PdfDocument.FitToHeight(p.Handle);
                 }
-                PdfDocument.RenderFinished -= new RenderFinishedHandler(_pdfDoc_RenderFinished);
-                PdfDocument.RenderFinished += new RenderFinishedHandler(_pdfDoc_RenderFinished);
+
+                PdfDocument.RenderFinished -= _pdfDoc_RenderFinished;
+                PdfDocument.RenderFinished += _pdfDoc_RenderFinished;
                 PdfDocument.RenderPageThread(pageViewControl1.Handle, false);
             }
         }
-
-        #region Outline
-        private void FillTree()
-        {
-            tvwOutline.Nodes.Clear();
-            
-		    foreach (PDFLibNet.OutlineItem ol in PdfDocument.Outline)
-            {
-                TreeNode tn = new TreeNode(ol.Title);
-                tn.Tag = ol;
-                if (ol.KidsCount > 0)
-                    tn.Nodes.Add(new TreeNode("dummy"));
-                tvwOutline.Nodes.Add(tn);
-            }
-        }
-
-        void tvwOutline_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
-        {
-            using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusSearchingBookmark))
-            {
-                OutlineItem ol = (OutlineItem)e.Node.Tag;
-                if (ol != null)
-                {
-                    ol.DoAction();
-                    Console.WriteLine(ol.Destination.Page);
-                    switch (ol.GetKind())
-                    {
-                        case LinkActionKind.actionGoTo:
-                        case LinkActionKind.actionGoToR:
-                            //Transform the coordinates
-                            PointF loc = PdfDocument.PointUserToDev(new PointF((float)ol.Destination.Left, (float)ol.Destination.Top));
-                            if (ol.Destination.ChangeTop)
-                                ScrolltoTop((int)loc.Y);
-                            else
-                                ScrolltoTop(0);
-                            break;
-                        case LinkActionKind.actionLaunch:
-                            break;
-                        case LinkActionKind.actionMovie:
-                            break;
-                        case LinkActionKind.actionURI:
-                            break;
-                    }
-                    PdfDocument.RenderPage(pageViewControl1.Handle);
-                    Render();
-                }
-            }
-        }
-
-        void tvwOutline_BeforeExpand(object sender, TreeViewCancelEventArgs e)
-        {
-            using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusSearchingBookmark))
-            {
-
-                OutlineItem ol = (OutlineItem)e.Node.Tag;
-                if (ol != null)
-                {
-                    if (e.Node.Nodes.Count > 0 && e.Node.Nodes[0].Text == "dummy")
-                    {
-                        e.Node.Nodes.Clear();
-                        foreach (OutlineItem col in ol.Childrens)
-                        {
-                            TreeNode tn = new TreeNode(col.Title);
-                            tn.Tag = col;
-                            if (col.KidsCount > 0)
-                                tn.Nodes.Add(new TreeNode("dummy"));
-                            e.Node.Nodes.Add(tn);
-                        }
-                    }
-                }
-            }
-         }
-        #endregion
 
         private void txtPage_KeyDown(object sender, KeyEventArgs e)
         {
             try
             {
-                using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument != null && e.KeyCode == Keys.Return)
                     {
-                        int page = -1;
+                        var page = -1;
                         if (int.TryParse(txtPage.Text, out page))
                         {
                             if (page > 0 && page <= PdfDocument.PageCount)
@@ -418,7 +218,9 @@ namespace PDFViewer
                                 Render();
                             }
                             else
+                            {
                                 page = -1;
+                            }
                         }
                     }
                 }
@@ -432,8 +234,11 @@ namespace PDFViewer
         private void tsbNext_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
+            {
                 return;
-            using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingPage))
+            }
+
+            using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
             {
                 if (PdfDocument != null)
                 {
@@ -441,7 +246,6 @@ namespace PDFViewer
                     UpdateText();
                     PdfDocument.RenderPage(pageViewControl1.Handle);
                     Render();
-                    
                 }
             }
         }
@@ -449,8 +253,11 @@ namespace PDFViewer
         private void tsbPrev_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
+            {
                 return;
-            using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingPage))
+            }
+
+            using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
             {
                 if (PdfDocument != null && !IsDisposed)
                 {
@@ -462,11 +269,25 @@ namespace PDFViewer
             }
         }
 
+        public override string Text
+        {
+            get { return base.Text; }
+            set
+            {
+                if (_text == null)
+                {
+                    _text = value;
+                }
+
+                base.Text = value;
+            }
+        }
+
         private void tsbOpen_Click(object sender, EventArgs e)
         {
             try
             {
-                OpenFileDialog dlg = new OpenFileDialog();
+                var dlg = new OpenFileDialog();
                 dlg.Filter = "Portable Document Format (*.pdf)|*.pdf";
                 if (dlg.ShowDialog() == DialogResult.OK)
                 {
@@ -475,22 +296,23 @@ namespace PDFViewer
                         PdfDocument.Dispose();
                         PdfDocument = null;
                     }
+
                     //if (_pdfDoc == null)
                     //{
-                    PdfDocument = new PDFWrapper();
-                    PdfDocument.RenderNotifyFinished += new RenderNotifyFinishedHandler(_pdfDoc_RenderNotifyFinished);
-                    PdfDocument.PDFLoadCompeted += new PDFLoadCompletedHandler(_pdfDoc_PDFLoadCompeted);
-                    PdfDocument.PDFLoadBegin += new PDFLoadBeginHandler(_pdfDoc_PDFLoadBegin);
+                    PdfDocument = new PdfWrapperCreator().GetPdfWrapper();
+                    PdfDocument.RenderNotifyFinished += _pdfDoc_RenderNotifyFinished;
+                    PdfDocument.PdfLoadCompeted += _pdfDoc_PDFLoadCompeted;
+                    PdfDocument.PdfLoadBegin += _pdfDoc_PDFLoadBegin;
                     //}
-                    //xPDFParams.ErrorQuiet =true;
-                    //xPDFParams.ErrorFile = "C:\\stderr.log";
+                    //PdfParam.Instance.ErrorQuiet =true;
+                    //PdfParam.Instance.ErrorFile = "C:\\stderr.log";
                     //}
-                    int ts = Environment.TickCount;
-                    using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingFile))
+                    var ts = Environment.TickCount;
+                    using (var sb = new StatusBusy(UIStrings.StatusLoadingFile))
                     {
                         if (LoadFile(dlg.FileName, PdfDocument))
                         {
-                            Text = string.Format(Resources.UIStrings.StatusFormCaption, PdfDocument.Author, PdfDocument.Title);
+                            Text = string.Format(string.IsNullOrEmpty(_text) ? UIStrings.StatusFormCaption : _text + ": {0} - {1}", PdfDocument.Author, PdfDocument.Title).Replace(":  -", ":");
                             FillTree();
                             PdfDocument.CurrentPage = 1;
                             UpdateText();
@@ -500,12 +322,15 @@ namespace PDFViewer
 
                             Render();
 
-                            PDFPage pg = PdfDocument.Pages[1];
+                            var pg = PdfDocument.Pages[1];
                             listView2.TileSize = new Size(134, (int)(128 * pg.Height / pg.Width) + 10);
                             listView2.BeginUpdate();
                             listView2.Clear();
-                            for (int i = 0; i < PdfDocument.PageCount; ++i)
+                            for (var i = 0; i < PdfDocument.PageCount; ++i)
+                            {
                                 listView2.Items.Add((i + 1).ToString());
+                            }
+
                             listView2.EndUpdate();
 
                             //pg.LoadThumbnail(128, (int)(128 * pg.Height / pg.Width));
@@ -513,57 +338,52 @@ namespace PDFViewer
                     }
                 }
             }
-            catch (System.IO.IOException ex)
+            catch (IOException ex)
             {
                 MessageBox.Show(ex.Message, "IOException");
             }
-            catch (System.Security.SecurityException ex)
+            catch (SecurityException ex)
             {
                 MessageBox.Show(ex.Message, "SecurityException");
             }
-            catch (System.IO.InvalidDataException ex)
+            catch (InvalidDataException ex)
             {
                 MessageBox.Show(ex.Message, "InvalidDataException");
             }
         }
 
-        void pg_RenderThumbnailFinishedInvoke(int page, bool bSuccesss)
+        private void pg_RenderThumbnailFinishedInvoke(int page, bool bSuccesss)
         {
             if (!bSuccesss)
+            {
                 listView2.Invalidate();
+            }
+
             listView2.Invalidate(listView2.Items[page - 1].Bounds);
             //PDFPage pg = _pdfDoc.Pages[page];
             //Bitmap bmp = pg.LoadThumbnail(imageList1.ImageSize.Width, (int)(imageList1.ImageSize.Width * pg.Height / pg.Width));
         }
-        void pg_RenderThumbnailFinished(int page, bool bSuccesss)
+
+        private void pg_RenderThumbnailFinished(int page, bool bSuccesss)
         {
             Invoke(new RenderNotifyFinishedHandler(pg_RenderThumbnailFinishedInvoke), page, bSuccesss);
         }
 
-        void RenderNotifyFinished(int page, bool isCurrent)
+        private void RenderNotifyFinished(int page, bool isCurrent)
         {
-            if (tabView.SelectedTab.Equals(this.tpvText) && !PdfDocument.IsBusy)
+            if (tabView.SelectedTab.Equals(tpvText) && !PdfDocument.IsBusy)
+            {
                 txtTextView.Text = PdfDocument.Pages[PdfDocument.CurrentPage].Text;
+            }
         }
-        void _pdfDoc_RenderNotifyFinished(int page, bool bSuccesss)
+
+        private void _pdfDoc_RenderNotifyFinished(int page, bool bSuccesss)
         {
             Invoke(new RenderNotifyInvoker(RenderNotifyFinished), page, bSuccesss);
         }
 
-        public bool LoadStream(System.IO.Stream fileStream)
+        private bool LoadFile(string filename, IPdfWrapper pdfDoc)
         {
-            if (PdfDocument != null)
-            {
-                PdfDocument.Dispose();
-                PdfDocument = null;
-            }
-            //if (_pdfDoc == null)
-            //{
-            PdfDocument = new PDFWrapper();
-            PdfDocument.RenderNotifyFinished += new RenderNotifyFinishedHandler(_pdfDoc_RenderNotifyFinished);
-            PdfDocument.PDFLoadCompeted += new PDFLoadCompletedHandler(_pdfDoc_PDFLoadCompeted);
-            PdfDocument.PDFLoadBegin += new PDFLoadBeginHandler(_pdfDoc_PDFLoadBegin);
-
             try
             {
                 if (fs != null)
@@ -571,229 +391,102 @@ namespace PDFViewer
                     fs.Close();
                     fs = null;
                 }
+
                 //fs = new System.IO.FileStream(filename, System.IO.FileMode.Open);                
                 //return pdfDoc.LoadPDF(fs);                
-                bool bRet = PdfDocument.LoadPDF(fileStream);
+                var bRet = pdfDoc.LoadPdf(filename);
                 return bRet;
             }
-            catch (System.Security.SecurityException ex)
+            catch (SecurityException)
             {
-                Password frm = new Password();
+                var frm = new Password();
                 if (frm.ShowDialog() == DialogResult.OK)
                 {
-                    if (!frm.UserPassword.Equals(String.Empty))
-                        PdfDocument.UserPassword = frm.UserPassword;
-                    if (!frm.OwnerPassword.Equals(String.Empty))
-                        PdfDocument.OwnerPassword = frm.OwnerPassword;
-                    bool bRet = PdfDocument.LoadPDF(fileStream);
-                    return bRet;
+                    if (!frm.UserPassword.Equals(string.Empty))
+                    {
+                        pdfDoc.UserPassword = frm.UserPassword;
+                    }
+
+                    if (!frm.OwnerPassword.Equals(string.Empty))
+                    {
+                        pdfDoc.OwnerPassword = frm.OwnerPassword;
+                    }
+
+                    return LoadFile(filename, pdfDoc);
                 }
-                else
-                {
-                    throw ex;
-                }
-            }
-                            
-        }
-        public bool ShowStream(System.IO.Stream fileStream)
-        {
-            if (LoadStream(fileStream))
-            {
 
-                Text = string.Format(Resources.UIStrings.StatusFormCaption, PdfDocument.Author, PdfDocument.Title);
-                FillTree();
-                PdfDocument.CurrentPage = 1;
-                UpdateText();
-
-                PdfDocument.FitToWidth(pageViewControl1.Handle);
-                PdfDocument.RenderPage(pageViewControl1.Handle);
-
-                Render();
-
-                PDFPage pg = PdfDocument.Pages[1];
-                listView2.TileSize = new Size(134, (int)(128 * pg.Height / pg.Width) + 10);
-                listView2.BeginUpdate();
-                listView2.Clear();
-                for (int i = 0; i < PdfDocument.PageCount; ++i)
-                    listView2.Items.Add((i + 1).ToString());
-                listView2.EndUpdate();
-                return true;
-            }
-            return false;
-        }
-
-        System.IO.FileStream fs = null;
-        private bool LoadFile(string filename, PDFLibNet.PDFWrapper pdfDoc)
-        {
-            try
-            {
-                if (fs != null)
-                {
-                    fs.Close();
-                    fs = null;
-                }
-                //fs = new System.IO.FileStream(filename, System.IO.FileMode.Open);                
-                //return pdfDoc.LoadPDF(fs);                
-                bool bRet =  pdfDoc.LoadPDF(filename);               
-                return bRet;                
-            }
-            catch (System.Security.SecurityException)
-            {
-                 Password frm = new Password();
-                 if (frm.ShowDialog() == DialogResult.OK)
-                 {
-                     if (!frm.UserPassword.Equals(String.Empty))
-                         pdfDoc.UserPassword = frm.UserPassword;
-                     if (!frm.OwnerPassword.Equals(String.Empty))
-                         pdfDoc.OwnerPassword = frm.OwnerPassword;
-                     return LoadFile(filename, pdfDoc);
-                 }
-                 else
-                 {
-                     MessageBox.Show(Resources.UIStrings.ErrorFileEncrypted ,Text);
-                     return false;
-                 }
+                MessageBox.Show(UIStrings.ErrorFileEncrypted, Text);
+                return false;
             }
         }
 
-        void _pdfDoc_PDFLoadBegin()
+        private void _pdfDoc_PDFLoadBegin()
         {
             UpdateParamsUI(false);
 
-            tvwOutline.BeforeExpand -= new TreeViewCancelEventHandler(tvwOutline_BeforeExpand);
-            tvwOutline.NodeMouseClick -= new TreeNodeMouseClickEventHandler(tvwOutline_NodeMouseClick);
-            Resize -= new EventHandler(frmPDFViewer_Resize);
-            FormClosing -= new FormClosingEventHandler(frmPDFViewer_FormClosing);
-            
-            Gma.UserActivityMonitor.HookManager.MouseDown -= new MouseEventHandler(HookManager_MouseDown);
-            Gma.UserActivityMonitor.HookManager.MouseUp -= new MouseEventHandler(HookManager_MouseUp);
-            Gma.UserActivityMonitor.HookManager.MouseMove -= new MouseEventHandler(HookManager_MouseMove);
-           
+            tvwOutline.BeforeExpand -= tvwOutline_BeforeExpand;
+            tvwOutline.NodeMouseClick -= tvwOutline_NodeMouseClick;
+            Resize -= frmPDFViewer_Resize;
+            FormClosing -= frmPDFViewer_FormClosing;
+
+            HookManager.MouseDown -= HookManager_MouseDown;
+            HookManager.MouseUp -= HookManager_MouseUp;
+            HookManager.MouseMove -= HookManager_MouseMove;
         }
 
-        void _pdfDoc_PDFLoadCompeted()
+        private void _pdfDoc_PDFLoadCompeted()
         {
-            tvwOutline.BeforeExpand += new TreeViewCancelEventHandler(tvwOutline_BeforeExpand);
-            tvwOutline.NodeMouseClick += new TreeNodeMouseClickEventHandler(tvwOutline_NodeMouseClick);
-            Resize += new EventHandler(frmPDFViewer_Resize);
-            FormClosing += new FormClosingEventHandler(frmPDFViewer_FormClosing);
-            
-            Gma.UserActivityMonitor.HookManager.MouseDown += new MouseEventHandler(HookManager_MouseDown);
-            Gma.UserActivityMonitor.HookManager.MouseUp += new MouseEventHandler(HookManager_MouseUp);
-            Gma.UserActivityMonitor.HookManager.MouseMove += new MouseEventHandler(HookManager_MouseMove);
+            tvwOutline.BeforeExpand += tvwOutline_BeforeExpand;
+            tvwOutline.NodeMouseClick += tvwOutline_NodeMouseClick;
+            Resize += frmPDFViewer_Resize;
+            FormClosing += frmPDFViewer_FormClosing;
+
+            HookManager.MouseDown += HookManager_MouseDown;
+            HookManager.MouseUp += HookManager_MouseUp;
+            HookManager.MouseMove += HookManager_MouseMove;
 
             UpdateParamsUI();
         }
 
         private void tsbAbout_Click(object sender, EventArgs e)
         {
-            About frm = new About();
+            var frm = new About();
             frm.ShowDialog();
         }
 
-        #region Searching
-        private int SearchCallBack(object sender, SearchArgs e)
-        {
-            int lFound=0;
-            if (PdfDocument != null)
-            {
-                //PDFLibNet.xPDFParams.ErrorQuiet = false;
-                //PDFLibNet.xPDFParams.ErrorFile="C:\\errorstd.log";
-                PdfDocument.SearchCaseSensitive = e.Exact;
-                
-                if (e.FromBegin)
-                {
-                    lFound = PdfDocument.FindFirst(e.Text,
-                    e.WholeDoc ? PDFLibNet.PDFSearchOrder.PDFSearchFromdBegin : PDFLibNet.PDFSearchOrder.PDFSearchFromCurrent,
-                    e.Up,
-                    e.WholeWord);
-                }
-                else if (e.FindNext)
-                {   
-                    if (e.Up)
-                        lFound = PdfDocument.FindPrevious(e.Text);
-                    else
-                        lFound = PdfDocument.FindNext(e.Text);    
-                }
-                else
-                {
-                    lFound = PdfDocument.FindText(e.Text,
-                        PdfDocument.CurrentPage,
-                        (e.WholeDoc ? PDFLibNet.PDFSearchOrder.PDFSearchFromdBegin : PDFLibNet.PDFSearchOrder.PDFSearchFromCurrent),
-                        e.Exact,
-                        e.Up,
-                        true,
-                        e.WholeWord);    
-                }
-                if (lFound > 0)
-                {
-                    PdfDocument.CurrentPage = PdfDocument.SearchResults[0].Page;
-                    UpdateText();
-                    PdfDocument.RenderPage(pageViewControl1.Handle);
-                    FocusSearchResult(PdfDocument.SearchResults[0]);
-                    Render();
-                }
-            }
-            return lFound;
-        }
-
-        private void FocusSearchResult(PDFLibNet.PDFSearchResult res)
-        {
-            Point loc = res.Position.Location; 
-            Point dr = pageViewControl1.ScrollPosition;
-            if (PdfDocument.PageWidth > pageViewControl1.Width)
-                dr.X =(int)( loc.X * PdfDocument.RenderDPI / 72) -pageViewControl1.Width ;
-            if (PdfDocument.PageHeight > pageViewControl1.Height)
-                dr.Y =(int) ( loc.Y * PdfDocument.RenderDPI / 72) -pageViewControl1.Height;
-            pageViewControl1.ScrollPosition = dr;
-
-        }
-
-        private void tsbSearch_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (!PdfOK())
-                    return;
-                
-                Search frm = new Search(SearchCallBack);
-                frm.ShowDialog();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
-
-            }
-        }
-
-        #endregion
-
         private void ScrolltoTop(int y)
         {
-            Point dr = this.pageViewControl1.ScrollPosition;
+            var dr = pageViewControl1.ScrollPosition;
             if (PdfDocument.PageHeight > pageViewControl1.Height)
+            {
                 dr.Y = y;
+            }
+
             pageViewControl1.ScrollPosition = dr;
         }
 
         private void toolStripButton1_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
+            {
                 return;
+            }
+
             try
             {
-                string fileName = System.IO.Path.GetTempPath() + Guid.NewGuid().ToString() + ".ps";
+                var fileName = Path.GetTempPath() + Guid.NewGuid() + ".ps";
 
                 if (printDialog1.ShowDialog() == DialogResult.OK)
                 {
-                    using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusPrinting))
+                    using (var sb = new StatusBusy(UIStrings.StatusPrinting))
                     {
                         if (printDialog1.PrinterSettings.PrintToFile)
                         {
                             saveFileDialog1.Filter = "PostScript File (*.ps)|*.ps";
-                            if (this.saveFileDialog1.ShowDialog() == DialogResult.OK)
+                            if (saveFileDialog1.ShowDialog() == DialogResult.OK)
+                            {
                                 PdfDocument.PrintToFile(saveFileDialog1.FileName, 1, PdfDocument.PageCount);
-
+                            }
                         }
                         else
                         {
@@ -802,143 +495,89 @@ namespace PDFViewer
                         }
                     }
                 }
-                
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message);
-
             }
         }
+
         private void tsbZoomIn_Click(object sender, EventArgs e)
         {
             try
             {
-                using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument != null)
                     {
-                        PdfDocument.ZoomIN();
-                        PdfDocument.RenderFinished -= new RenderFinishedHandler(_pdfDoc_RenderFinished);
-                        PdfDocument.RenderFinished += new RenderFinishedHandler(_pdfDoc_RenderFinished);
+                        PdfDocument.ZoomIn();
+                        PdfDocument.RenderFinished -= _pdfDoc_RenderFinished;
+                        PdfDocument.RenderFinished += _pdfDoc_RenderFinished;
                         PdfDocument.RenderPageThread(pageViewControl1.Handle, false);
                         Render();
                     }
                 }
             }
-            catch (Exception) { }
-            
+            catch (Exception)
+            {
+            }
         }
 
-        void _pdfDoc_RenderFinished()
+        private void _pdfDoc_RenderFinished()
         {
             try
             {
                 Invoke(new ExportJpg.FinishedInvoker(Render));
             }
-            catch (Exception) { }
+            catch (Exception)
+            {
+            }
         }
 
         private void tsbZoomOut_Click(object sender, EventArgs e)
         {
             try
             {
-                using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument != null)
                     {
                         PdfDocument.ZoomOut();
-                        PdfDocument.RenderFinished -= new RenderFinishedHandler(_pdfDoc_RenderFinished);
-                        PdfDocument.RenderFinished += new RenderFinishedHandler(_pdfDoc_RenderFinished);
+                        PdfDocument.RenderFinished -= _pdfDoc_RenderFinished;
+                        PdfDocument.RenderFinished += _pdfDoc_RenderFinished;
                         PdfDocument.RenderPageThread(pageViewControl1.Handle, false);
                         Render();
                     }
                 }
             }
-            catch (Exception) { }
+            catch (Exception)
+            {
+            }
         }
 
-        #region Rubber Frame
-        Point EmptyPoint = new Point(-1, -1);
-        Point _lastPoint = new Point(-1, -1);
-        private void DrawRubberFrame()
-        {
-            
-            if (!_lastPoint.Equals(EmptyPoint) ||
-                (_bMouseCaptured && !_pointCurrent.Equals(EmptyPoint))
-            )
-
-                if (!_lastPoint.Equals(EmptyPoint))
-                {
-                    ReleaseRubberFrame();
-                }
-            _lastPoint = _pointCurrent;
-            DrawRubberFrame(_pointStart, _pointCurrent);
-        
-        }
-        private void ReleaseRubberFrame()
-        {
-            if (!_lastPoint.Equals(EmptyPoint))
-            {
-                DrawRubberFrame(_pointStart, _lastPoint);
-            }
-            _lastPoint = EmptyPoint;
-        }
-        private void DrawRubberFrame(Point p1, Point p2)
-        {
-            Rectangle rc = new Rectangle();
-
-            // Convert the points to screen coordinates.
-            //p1 = PointToScreen(p1);
-            //p2 = PointToScreen(p2);
-            // Normalize the rectangle.
-            if (p1.X < p2.X)
-            {
-                rc.X = p1.X;
-                rc.Width = p2.X - p1.X;
-            }
-            else
-            {
-                rc.X = p2.X;
-                rc.Width = p1.X - p2.X;
-            }
-            if (p1.Y < p2.Y)
-            {
-                rc.Y = p1.Y;
-                rc.Height = p2.Y - p1.Y;
-            }
-            else
-            {
-                rc.Y = p2.Y;
-                rc.Height = p1.Y - p2.Y;
-            }
-            // Draw the reversible frame.
-            ControlPaint.DrawReversibleFrame(rc,
-                            Color.Gray, FrameStyle.Dashed);
-
-        }
-        #endregion
         private static string GetDefaultBrowserPath()
         {
-            string key = @"htmlfile\shell\open\command";
-            Microsoft.Win32.RegistryKey registryKey =
-            Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(key, false);
+            var key = @"htmlfile\shell\open\command";
+            var registryKey =
+                Registry.ClassesRoot.OpenSubKey(key, false);
             // get default browser path
             return ((string)registryKey.GetValue(null, null)).Split('"')[1];
-
         }
 
         private void tsbPrintAs_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
+            {
                 return;
+            }
+
             try
             {
-
-                saveFileDialog1.Filter = "PostScript file (*.ps)|*.ps|Plain text (*.txt)|*.txt|HTML Markup(*.html)|*.html|Jpg Image (*.jpg)|*.jpg|SWF Movie Flash (*.swf)|*.swf";
+                saveFileDialog1.Filter =
+                    "PostScript file (*.ps)|*.ps|Plain text (*.txt)|*.txt|HTML Markup(*.html)|*.html|Jpg Image (*.jpg)|*.jpg|SWF Movie Flash (*.swf)|*.swf";
                 if (saveFileDialog1.ShowDialog() == DialogResult.OK)
                 {
-                    using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusExporting))
+                    using (var sb = new StatusBusy(UIStrings.StatusExporting))
                     {
                         if (saveFileDialog1.FileName.EndsWith(".ps"))
                         {
@@ -946,9 +585,9 @@ namespace PDFViewer
                         }
                         else if (saveFileDialog1.FileName.EndsWith(".jpg"))
                         {
-                            PdfDocument.ExportJpgProgress += new ExportJpgProgressHandler(_pdfDoc_ExportJpgProgress);
-                            PdfDocument.ExportJpgFinished += new ExportJpgFinishedHandler(_pdfDoc_ExportJpgFinished);
-                            ExportJpg frm = new ExportJpg(PdfDocument, saveFileDialog1.FileName);
+                            PdfDocument.ExportJpgProgress += _pdfDoc_ExportJpgProgress;
+                            PdfDocument.ExportJpgFinished += _pdfDoc_ExportJpgFinished;
+                            var frm = new ExportJpg(PdfDocument, saveFileDialog1.FileName);
                             frm.Show();
                         }
                         else if (saveFileDialog1.FileName.EndsWith(".txt"))
@@ -957,7 +596,11 @@ namespace PDFViewer
                         }
                         else if (saveFileDialog1.FileName.EndsWith(".html"))
                         {
-                            PdfDocument.ExportHtml(saveFileDialog1.FileName, 1, PdfDocument.PageCount, new ExportHtmlParams() { ImageExtension = "png", JpegQuality = 60 });
+                            var exportHtmlParams = ExportHtmlParamsHelper.GetInstance();
+                            exportHtmlParams.ImageExtension = "png";
+                            exportHtmlParams.JpegQuality = 60;
+                            PdfDocument.ExportHtml(saveFileDialog1.FileName, 1, PdfDocument.PageCount,
+                                exportHtmlParams);
                         }
                         else if (saveFileDialog1.FileName.EndsWith(".eps"))
                         {
@@ -968,8 +611,8 @@ namespace PDFViewer
             }
             catch (Exception ex)
             {
-                PdfDocument.ExportJpgProgress -= new ExportJpgProgressHandler(_pdfDoc_ExportJpgProgress);
-                PdfDocument.ExportJpgFinished -= new ExportJpgFinishedHandler(_pdfDoc_ExportJpgFinished);
+                PdfDocument.ExportJpgProgress -= _pdfDoc_ExportJpgProgress;
+                PdfDocument.ExportJpgFinished -= _pdfDoc_ExportJpgFinished;
                 MessageBox.Show(ex.ToString());
             }
         }
@@ -979,30 +622,29 @@ namespace PDFViewer
             PdfDocument.ExportText(fileName, 1, PdfDocument.PageCount, true, true);
         }
 
-        void _pdfDoc_ExportJpgFinished()
+        private void _pdfDoc_ExportJpgFinished()
         {
-            PdfDocument.ExportJpgProgress -= new ExportJpgProgressHandler(_pdfDoc_ExportJpgProgress);
-            PdfDocument.ExportJpgFinished -= new ExportJpgFinishedHandler(_pdfDoc_ExportJpgFinished);
-            StatusLabel.Text = Resources.UIStrings.StatusReady;
+            PdfDocument.ExportJpgProgress -= _pdfDoc_ExportJpgProgress;
+            PdfDocument.ExportJpgFinished -= _pdfDoc_ExportJpgFinished;
+            StatusLabel.Text = UIStrings.StatusReady;
         }
 
-        bool _pdfDoc_ExportJpgProgress(int pageCount, int currentPage)
+        private bool _pdfDoc_ExportJpgProgress(int pageCount, int currentPage)
         {
-            StatusLabel.Text = string.Format(Resources.UIStrings.StatusExportingPage, currentPage, pageCount);
+            StatusLabel.Text = string.Format(UIStrings.StatusExportingPage, currentPage, pageCount);
             return true;
         }
 
-        private void doubleBufferControl1_PaintControl(object sender,Rectangle view, Point location, Graphics g)
+        private void doubleBufferControl1_PaintControl(object sender, Rectangle view, Point location, Graphics g)
         {
-            
             if (PdfDocument != null)
             {
-                Size sF= new Size(view.Right,view.Bottom);
-                Rectangle r = new Rectangle(location, sF);
+                var sF = new Size(view.Right, view.Bottom);
+                var r = new Rectangle(location, sF);
                 PdfDocument.ClientBounds = r;
                 PdfDocument.CurrentX = view.X;
                 PdfDocument.CurrentY = view.Y;
-                PdfDocument.DrawPageHDC(g.GetHdc());
+                PdfDocument.DrawPageHdc(g.GetHdc());
                 g.ReleaseHdc();
 
                 /*
@@ -1043,7 +685,7 @@ namespace PDFViewer
         {
             //try
             {
-                using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument.CurrentPage < PdfDocument.PageCount)
                     {
@@ -1055,18 +697,18 @@ namespace PDFViewer
                     }
                 }
             }
-          /*  catch (Exception ex)
-            {
-                MessageBox.Show(ex.ToString());
-            }*/
+            /*  catch (Exception ex)
+              {
+                  MessageBox.Show(ex.ToString());
+              }*/
             return false;
         }
 
         private bool doubleBufferControl1_PreviousPage(object sender)
         {
-           // try
+            // try
             {
-                using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument.CurrentPage > 1)
                     {
@@ -1078,20 +720,23 @@ namespace PDFViewer
                     }
                 }
             }
-           /* catch (Exception ex)
-            {
-                MessageBox.Show(ex.ToString());
-            }*/
+            /* catch (Exception ex)
+             {
+                 MessageBox.Show(ex.ToString());
+             }*/
             return false;
         }
 
         private void tsbAntialias_Click(object sender, EventArgs e)
         {
-            PDFLibNet.xPDFParams.Antialias = !PDFLibNet.xPDFParams.Antialias;
-            tsbAntialias.Checked = PDFLibNet.xPDFParams.Antialias;
+            PdfParamHelper.GetInstance().AntiAlias = !PdfParamHelper.GetInstance().AntiAlias;
+            tsbAntialias.Checked = PdfParamHelper.GetInstance().AntiAlias;
             if (!PdfOK())
+            {
                 return;
-            using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingPage))
+            }
+
+            using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
             {
                 if (PdfDocument != null)
                 {
@@ -1104,15 +749,17 @@ namespace PDFViewer
 
         private void tsbVectorAntialias_Click(object sender, EventArgs e)
         {
-            PDFLibNet.xPDFParams.VectorAntialias = !PDFLibNet.xPDFParams.VectorAntialias;
-            tsbVectorAntialias.Checked = PDFLibNet.xPDFParams.VectorAntialias;
+            PdfParamHelper.GetInstance().VectorAntiAlias = !PdfParamHelper.GetInstance().VectorAntiAlias;
+            tsbVectorAntialias.Checked = PdfParamHelper.GetInstance().VectorAntiAlias;
             if (!PdfOK())
+            {
                 return;
-            using (StatusBusy sb = new StatusBusy(Resources.UIStrings.StatusLoadingPage))
+            }
+
+            using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
             {
                 if (PdfDocument != null)
                 {
-
                     PdfDocument.RenderPage(pageViewControl1.Handle, true);
                     Render();
                     pageViewControl1.Invalidate();
@@ -1124,13 +771,14 @@ namespace PDFViewer
         {
             UpdateParamsUI(true);
         }
+
         private void UpdateParamsUI(bool enabled)
         {
-            tsbAntialias.Enabled = PdfDocument != null && enabled; 
+            tsbAntialias.Enabled = PdfDocument != null && enabled;
             tsbVectorAntialias.Enabled = PdfDocument != null && enabled;
 
-            tsbAntialias.Checked = PDFLibNet.xPDFParams.Antialias;
-            tsbVectorAntialias.Checked = PDFLibNet.xPDFParams.VectorAntialias;
+            tsbAntialias.Checked = PdfParamHelper.GetInstance().AntiAlias;
+            tsbVectorAntialias.Checked = PdfParamHelper.GetInstance().VectorAntiAlias;
         }
 
         private void tabView_Selected(object sender, TabControlEventArgs e)
@@ -1144,7 +792,7 @@ namespace PDFViewer
         private void UpdateText()
         {
             //Extract Text from Current Page
-            if (tabView.SelectedTab.Equals(this.tpvText) && PdfDocument != null && !PdfDocument.IsBusy)
+            if (tabView.SelectedTab.Equals(tpvText) && PdfDocument != null && !PdfDocument.IsBusy)
             {
                 txtTextView.Text = PdfDocument.Pages[PdfDocument.CurrentPage].Text;
             }
@@ -1153,35 +801,42 @@ namespace PDFViewer
         private void tsImagesUpdate_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
+            {
                 return;
-            if (PdfDocument!=null /*&& !_pdfDoc.IsBusy*/)
+            }
+
+            if (PdfDocument != null /*&& !_pdfDoc.IsBusy*/
+            )
             {
                 pdfImagesThumbView1.LoadImageList(PdfDocument, PdfDocument.CurrentPage);
             }
+
             /*else if (_pdfDoc != null && _pdfDoc.IsBusy)
             {
                 MessageBox.Show("The document is busy in a background thread, try again in a moment", "PDFLibNet", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }*/
         }
 
-       
 
         private void listView2_DrawItem(object sender, DrawListViewItemEventArgs e)
         {
             if (PdfDocument != null)
             {
-                Rectangle bounds = e.Bounds;
+                var bounds = e.Bounds;
                 bounds.Offset(-1, -5);
 
-                Rectangle shadowRect = new Rectangle(bounds.Location, bounds.Size);
-                Rectangle pageRect = new Rectangle(bounds.Location, bounds.Size);
+                var shadowRect = new Rectangle(bounds.Location, bounds.Size);
+                var pageRect = new Rectangle(bounds.Location, bounds.Size);
 
-                int pgNum = e.ItemIndex + 1;
-                PDFPage pg;
-                if(!PdfDocument.Pages.TryGetValue(pgNum,out pg))
+                var pgNum = e.ItemIndex + 1;
+                IPdfPage pg;
+                if (!PdfDocument.Pages.TryGetValue(pgNum, out pg))
+                {
                     return;
-                pg.RenderThumbnailFinished -= new RenderNotifyFinishedHandler(pg_RenderThumbnailFinished);
-                pg.RenderThumbnailFinished+=new RenderNotifyFinishedHandler(pg_RenderThumbnailFinished);
+                }
+
+                pg.RenderThumbnailFinished -= pg_RenderThumbnailFinished;
+                pg.RenderThumbnailFinished += pg_RenderThumbnailFinished;
 
                 shadowRect.Offset(3, 3);
                 shadowRect.Inflate(-6, -10);
@@ -1189,17 +844,20 @@ namespace PDFViewer
 
                 e.Graphics.FillRectangle(Brushes.LightGray, shadowRect);
 
-                Bitmap bmp = pg.LoadThumbnail(128, (int)(128 * pg.Height / pg.Width));
-                if(bmp!=null)
+                var bmp = pg.LoadThumbnail(128, (int)(128 * pg.Height / pg.Width));
+                if (bmp != null)
+                {
                     e.Graphics.DrawImageUnscaledAndClipped(bmp, pageRect);
+                }
 
                 e.Graphics.DrawRectangle(Pens.LightGray, pageRect);
 
-                StringFormat stringFormat = new StringFormat();
+                var stringFormat = new StringFormat();
                 stringFormat.Alignment = StringAlignment.Center;
                 stringFormat.LineAlignment = StringAlignment.Center;
 
-                e.Graphics.DrawString(e.Item.Text, listView2.Font, Brushes.Black, new RectangleF(e.Bounds.X, e.Bounds.Y + e.Bounds.Height - 10, e.Bounds.Width, 10), stringFormat);
+                e.Graphics.DrawString(e.Item.Text, listView2.Font, Brushes.Black,
+                    new RectangleF(e.Bounds.X, e.Bounds.Y + e.Bounds.Height - 10, e.Bounds.Width, 10), stringFormat);
 
                 e.DrawFocusRectangle();
             }
@@ -1210,24 +868,30 @@ namespace PDFViewer
             /*PDFPage pg = _pdfDoc.Pages[_pdfDoc.CurrentPage];
             Bitmap bmp = pg.GetBitmap(96,false);
             bmp.Save("C:\\bmp.png", System.Drawing.Imaging.ImageFormat.Png); */
-            
         }
 
         private void toolStripButton4_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
+            {
                 return;
-            PDFPage page = PdfDocument.Pages[PdfDocument.CurrentPage];
+            }
+
+            var page = PdfDocument.Pages[PdfDocument.CurrentPage];
             var list = page.WordList;
             listView1.Items.Clear();
             listView1.SuspendLayout();
 
-            int i=0;
+            var i = 0;
             foreach (var w in list)
             {
                 i++;
-                listView1.Items.Add(new ListViewItem(new string[]{ i.ToString(), w.Word, w.FontName, w.FontSize.ToString(), w.ForeColor.ToString(), w.Bounds.ToString()}));
+                listView1.Items.Add(new ListViewItem(new[]
+                {
+                    i.ToString(), w.Word, w.FontName, w.FontSize.ToString(), w.ForeColor.ToString(), w.Bounds.ToString()
+                }));
             }
+
             listView1.ResumeLayout();
         }
 
@@ -1239,12 +903,12 @@ namespace PDFViewer
                 PdfDocument.Dispose();
                 PdfDocument = null;
             }
+
             Close();
         }
 
         private void listView1_SelectedIndexChanged(object sender, EventArgs e)
         {
-
         }
 
         private void toolStripButton3_Click_1(object sender, EventArgs e)
@@ -1259,38 +923,508 @@ namespace PDFViewer
                 PdfDocument.Dispose();
                 PdfDocument = null;
             }
+
             GC.Collect();
         }
 
-        bool PdfOK()
+        private bool PdfOK()
         {
             if (PdfDocument != null && PdfDocument.PageCount > 0)
+            {
                 return true;
+            }
+
             return false;
         }
 
         private void tsImagesSave_Click(object sender, EventArgs e)
         {
-
         }
-    }
 
-    
+        private class loadPagesParam
+        {
+            public ListView listView;
+            public IPdfWrapper pdfDoc;
+
+            public loadPagesParam(IPdfWrapper pdf, ListView lv)
+            {
+                pdfDoc = pdf;
+                listView = lv;
+            }
+        }
+
+        #region Mouse Scrolling/Navigation Private Fields
+
+        public enum CursorStatus
+        {
+            Select,
+            Move,
+            Zoom,
+            Snapshot
+        }
+
+        private Rectangle EmptyRectangle = new Rectangle(-1, -1, 0, 0);
+        private readonly CursorStatus _cursorStatus = CursorStatus.Move;
+        private Point _pointStart = Point.Empty;
+        private Point _pointCurrent = Point.Empty;
+
+        private Point _bMouseCapturedStart = Point.Empty;
+        private bool _bMouseCaptured;
+        private int _pointX = 0;
+        private int _pointY = 0;
+
+        #endregion
+
+        #region Mouse Scrolling
+
+        private CursorStatus getCursorStatus(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Middle)
+            {
+                return CursorStatus.Move;
+            }
+
+            return _cursorStatus;
+        }
+
+        private bool IsActive => GetForegroundWindow() == Handle.ToInt32();
+
+        private bool MouseInPage(Point p)
+        {
+            if (IsActive)
+            {
+                return pageViewControl1.MouseInPage(p);
+            }
+
+            return false;
+        }
+
+        private void HookManager_MouseMove(object sender, MouseEventArgs e)
+        {
+            var pos = pageViewControl1.PointToClient(e.Location);
+            if (PdfDocument != null)
+            {
+                if (MouseInPage(pos) && _bMouseCaptured)
+                {
+                    //Handled by the control
+                }
+                else if (MouseInPage(pos))
+                {
+                    //Check if we have the pointer on a link
+                    if (getCursorStatus(e) == CursorStatus.Move)
+                    {
+                        var link = SearchLink(e.Location);
+                        if (link != null)
+                        {
+                            pageViewControl1.Cursor = Cursors.Hand;
+                        }
+                        else
+                        {
+                            pos = pageViewControl1.PointUserToPage(pos);
+                            if (!PdfDocument.IsBusy && PdfDocument.Pages.Count > 0 &&
+                                PdfDocument.Pages[PdfDocument.CurrentPage].HasText(pos.X, pos.Y))
+                            {
+                                pageViewControl1.Cursor = Cursors.IBeam;
+                            }
+                            else
+                            {
+                                pageViewControl1.Cursor = Cursors.Default;
+                            }
+                        }
+                    }
+                }
+            }
+
+            _pointCurrent = e.Location; //Update current Point
+        }
+
+        private IPageLink SearchLink(Point location)
+        {
+            if (PdfDocument != null)
+            {
+                var p = pageViewControl1.PointToClient(location);
+                var links = PdfDocument.GetLinks(PdfDocument.CurrentPage);
+                if (links != null)
+                {
+                    foreach (var pl in links)
+                    {
+                        //Convert coordinates
+                        var p1 = Point.Ceiling(PdfDocument.PointUserToDev(new PointF(pl.Bounds.Left, pl.Bounds.Top)));
+                        var p2 = Point.Ceiling(
+                            PdfDocument.PointUserToDev(new PointF(pl.Bounds.Right, pl.Bounds.Bottom)));
+                        var linkLoc = new Rectangle(p1.X, p1.Y, p2.X - p1.X, p1.Y - p2.Y);
+                        //Translate
+                        linkLoc.Offset(-pageViewControl1.CurrentView.X, -pageViewControl1.CurrentView.Y);
+                        linkLoc.Offset(pageViewControl1.PageBounds.X, pageViewControl1.PageBounds.Y);
+                        linkLoc.Offset(0, p2.Y - p1.Y);
+                        if (linkLoc.Contains(p))
+                        //Link found!
+                        {
+                            return pl;
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private void HookManager_MouseUp(object sender, MouseEventArgs e)
+        {
+            var pos = pageViewControl1.PointToClient(e.Location);
+            if (PdfDocument != null && MouseInPage(pos) && _bMouseCaptured)
+            {
+                switch (getCursorStatus(e))
+                {
+                    case CursorStatus.Move:
+
+                        break;
+                    case CursorStatus.Zoom:
+                        if (!_pointCurrent.Equals(EmptyPoint))
+                        {
+                            if (e.Button == MouseButtons.Left && PdfDocument != null)
+                            {
+                                PdfDocument.ZoomIn();
+                            }
+                            else if (e.Button == MouseButtons.Right && PdfDocument != null)
+                            {
+                                PdfDocument.ZoomOut();
+                            }
+                        }
+
+                        break;
+                }
+
+                pageViewControl1.Cursor = Cursors.Default;
+            }
+
+            ReleaseRubberFrame();
+            _bMouseCaptured = false;
+        }
+
+        private void HookManager_MouseDown(object sender, MouseEventArgs e)
+        {
+            var pos = pageViewControl1.PointToClient(e.Location);
+            if (PdfDocument != null && MouseInPage(pos) && e.Button == MouseButtons.Left)
+            {
+                var link = SearchLink(e.Location);
+                if (link != null)
+                {
+                    switch (link.Action.Kind)
+                    {
+                        case LinkActionKind.ActionGoTo:
+
+                            var plgo = PageLinkGoToHelper.GetInstance(link.Action.Item);
+                            if (plgo.Destination != null)
+                            {
+                                PdfDocument.CurrentPage = plgo.Destination.Page;
+                                var loc = PdfDocument.PointUserToDev(new PointF((float)plgo.Destination.Left,
+                                    (float)plgo.Destination.Top));
+                                if (plgo.Destination.ChangeTop)
+                                {
+                                    ScrolltoTop((int)loc.Y);
+                                }
+                                else
+                                {
+                                    ScrolltoTop(0);
+                                }
+
+                                PdfDocument.RenderPage(pageViewControl1.Handle);
+                                Render();
+                            }
+                            else if (plgo.DestinationName != null)
+                            {
+                            }
+
+                            break;
+                        case LinkActionKind.ActionUri:
+                            var uri = PageLinkUriHelper.GetInstance(link.Action.Item);
+                            if (MessageBox.Show("Ejecutar aplicación externa?" + Environment.NewLine + uri.Url, Text,
+                                    MessageBoxButtons.OKCancel) == DialogResult.OK)
+                            {
+                                var p = new Process();
+                                p.StartInfo.FileName = GetDefaultBrowserPath();
+                                p.StartInfo.Arguments = uri.Url;
+                                p.Start();
+                            }
+
+                            break;
+                    }
+                }
+                else
+                {
+                    _pointCurrent = e.Location;
+                    _pointStart = e.Location;
+                    _bMouseCaptured = true;
+                }
+            }
+        }
+
+        #endregion
+
+        #region Outline
+
+        private void FillTree()
+        {
+            tvwOutline.Nodes.Clear();
+
+            foreach (var ol in PdfDocument.Outline)
+            {
+                var tn = new TreeNode(ol.Title);
+                tn.Tag = ol;
+                if (ol.KidsCount > 0)
+                {
+                    tn.Nodes.Add(new TreeNode("dummy"));
+                }
+
+                tvwOutline.Nodes.Add(tn);
+            }
+        }
+
+        private void tvwOutline_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
+        {
+            using (var sb = new StatusBusy(UIStrings.StatusSearchingBookmark))
+            {
+                var ol = OutlineItemHelper.GetInstance(e.Node.Tag);
+                if (ol != null)
+                {
+                    ol.DoAction();
+                    Console.WriteLine(ol.Destination.Page);
+                    switch (ol.GetKind())
+                    {
+                        case LinkActionKind.ActionGoTo:
+                        case LinkActionKind.ActionGoToR:
+                            //Transform the coordinates
+                            var loc = PdfDocument.PointUserToDev(new PointF((float)ol.Destination.Left,
+                                (float)ol.Destination.Top));
+                            if (ol.Destination.ChangeTop)
+                            {
+                                ScrolltoTop((int)loc.Y);
+                            }
+                            else
+                            {
+                                ScrolltoTop(0);
+                            }
+
+                            break;
+                        case LinkActionKind.ActionLaunch:
+                            break;
+                        case LinkActionKind.ActionMovie:
+                            break;
+                        case LinkActionKind.ActionUri:
+                            break;
+                    }
+
+                    PdfDocument.RenderPage(pageViewControl1.Handle);
+                    Render();
+                }
+            }
+        }
+
+        private void tvwOutline_BeforeExpand(object sender, TreeViewCancelEventArgs e)
+        {
+            using (var sb = new StatusBusy(UIStrings.StatusSearchingBookmark))
+            {
+                var ol = OutlineItemHelper.GetInstance(e.Node.Tag);
+                if (ol != null)
+                {
+                    if (e.Node.Nodes.Count > 0 && e.Node.Nodes[0].Text == "dummy")
+                    {
+                        e.Node.Nodes.Clear();
+                        foreach (var col in ol.Children)
+                        {
+                            var tn = new TreeNode(col.Title);
+                            tn.Tag = col;
+                            if (col.KidsCount > 0)
+                            {
+                                tn.Nodes.Add(new TreeNode("dummy"));
+                            }
+
+                            e.Node.Nodes.Add(tn);
+                        }
+                    }
+                }
+            }
+        }
+
+        #endregion
+
+        #region Searching
+
+        private int SearchCallBack(object sender, SearchArgs e)
+        {
+            var lFound = 0;
+            if (PdfDocument != null)
+            {
+                //PDFLibNet.PdfParam.Instance.ErrorQuiet = false;
+                //PDFLibNet.PdfParam.Instance.ErrorFile="C:\\errorstd.log";
+                PdfDocument.SearchCaseSensitive = e.Exact;
+
+                if (e.FromBegin)
+                {
+                    lFound = PdfDocument.FindFirst(e.Text,
+                        e.WholeDoc ? PdfSearchOrder.PdfSearchFromBegin : PdfSearchOrder.PdfSearchFromCurrent,
+                        e.Up,
+                        e.WholeWord);
+                }
+                else if (e.FindNext)
+                {
+                    if (e.Up)
+                    {
+                        lFound = PdfDocument.FindPrevious(e.Text);
+                    }
+                    else
+                    {
+                        lFound = PdfDocument.FindNext(e.Text);
+                    }
+                }
+                else
+                {
+                    lFound = PdfDocument.FindText(e.Text,
+                        PdfDocument.CurrentPage,
+                        e.WholeDoc ? PdfSearchOrder.PdfSearchFromBegin : PdfSearchOrder.PdfSearchFromCurrent,
+                        e.Exact,
+                        e.Up,
+                        true,
+                        e.WholeWord);
+                }
+
+                if (lFound > 0)
+                {
+                    PdfDocument.CurrentPage = PdfDocument.SearchResults[0].Page;
+                    UpdateText();
+                    PdfDocument.RenderPage(pageViewControl1.Handle);
+                    FocusSearchResult(PdfDocument.SearchResults[0]);
+                    Render();
+                }
+            }
+
+            return lFound;
+        }
+
+        private void FocusSearchResult(IPdfSearchResult res)
+        {
+            var loc = res.Position.Location;
+            var dr = pageViewControl1.ScrollPosition;
+            if (PdfDocument.PageWidth > pageViewControl1.Width)
+            {
+                dr.X = (int)(loc.X * PdfDocument.RenderDpi / 72) - pageViewControl1.Width;
+            }
+
+            if (PdfDocument.PageHeight > pageViewControl1.Height)
+            {
+                dr.Y = (int)(loc.Y * PdfDocument.RenderDpi / 72) - pageViewControl1.Height;
+            }
+
+            pageViewControl1.ScrollPosition = dr;
+        }
+
+        private void tsbSearch_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!PdfOK())
+                {
+                    return;
+                }
+
+                var frm = new Search(SearchCallBack);
+                frm.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        #endregion
+
+        #region Rubber Frame
+
+        private readonly Point EmptyPoint = new Point(-1, -1);
+        private Point _lastPoint = new Point(-1, -1);
+        private string _text;
+
+        private void DrawRubberFrame()
+        {
+            if (!_lastPoint.Equals(EmptyPoint) ||
+                _bMouseCaptured && !_pointCurrent.Equals(EmptyPoint)
+            )
+
+            {
+                if (!_lastPoint.Equals(EmptyPoint))
+                {
+                    ReleaseRubberFrame();
+                }
+            }
+
+            _lastPoint = _pointCurrent;
+            DrawRubberFrame(_pointStart, _pointCurrent);
+        }
+
+        private void ReleaseRubberFrame()
+        {
+            if (!_lastPoint.Equals(EmptyPoint))
+            {
+                DrawRubberFrame(_pointStart, _lastPoint);
+            }
+
+            _lastPoint = EmptyPoint;
+        }
+
+        private void DrawRubberFrame(Point p1, Point p2)
+        {
+            var rc = new Rectangle();
+
+            // Convert the points to screen coordinates.
+            //p1 = PointToScreen(p1);
+            //p2 = PointToScreen(p2);
+            // Normalize the rectangle.
+            if (p1.X < p2.X)
+            {
+                rc.X = p1.X;
+                rc.Width = p2.X - p1.X;
+            }
+            else
+            {
+                rc.X = p2.X;
+                rc.Width = p1.X - p2.X;
+            }
+
+            if (p1.Y < p2.Y)
+            {
+                rc.Y = p1.Y;
+                rc.Height = p2.Y - p1.Y;
+            }
+            else
+            {
+                rc.Y = p2.Y;
+                rc.Height = p1.Y - p2.Y;
+            }
+
+            // Draw the reversible frame.
+            ControlPaint.DrawReversibleFrame(rc,
+                Color.Gray, FrameStyle.Dashed);
+        }
+
+        #endregion
+    }
 
 
     public delegate int SearchPdfHandler(object sender, SearchArgs e);
 
     public class SearchArgs : EventArgs
     {
-        public string Text;
-        public bool FromBegin;
         public bool Exact;
-        public bool WholeDoc;
         public bool FindNext;
+        public bool FromBegin;
+        public string Text;
         public bool Up;
+        public bool WholeDoc;
         public bool WholeWord;
 
-        internal SearchArgs(string text, bool frombegin, bool exact, bool wholedoc, bool findnext, bool up, bool wholeword)
+        internal SearchArgs(string text, bool frombegin, bool exact, bool wholedoc, bool findnext, bool up,
+            bool wholeword)
         {
             Text = text;
             FromBegin = frombegin;
@@ -1301,7 +1435,4 @@ namespace PDFViewer
             Up = up;
         }
     }
-
-    
-
 }

@@ -1,19 +1,21 @@
+using System.IO;
 using System.Windows.Forms;
-using PDFLibNet;
 
-namespace PDFViewer.Interfaces
+namespace PdfViewerLibrary.Interfaces
 {
     public interface IPdfViewer
     {
-        PDFWrapper PdfDocument { get; }
+        IPdfWrapper PdfDocument { get; }
         int CurrentTab { get; set; }
         FormStartPosition StartPosition { get; set; }
         bool TopMost { get; set; }
         int Height { get; set; }
         int Width { get; set; }
-        bool LoadStream(System.IO.Stream fileStream);
-        bool ShowStream(System.IO.Stream fileStream);
+        bool LoadStream(Stream fileStream);
+        bool ShowStream(Stream fileStream);
         void Close();
+        string Text { get; set; }
+
         DialogResult ShowDialog();
     }
 }

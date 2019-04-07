@@ -5,8 +5,11 @@ using namespace System;
 using namespace System::Threading;
 //using namespace msclr;
 
-namespace PDFLibNet
-{
+#ifdef _WIN64
+  namespace PDFLibNet64 {
+#else
+  namespace PDFLibNet32 {
+#endif
 	PDFPage::PDFPage(AFPDFDocInterop *pdfDoc,PDFPageInterop *page)
 		: _page(page)
 		, _loaded(true)

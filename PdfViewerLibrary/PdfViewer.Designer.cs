@@ -1,4 +1,4 @@
-namespace PDFViewer
+namespace PdfViewerLibrary
 {
     partial class PdfViewer
     {
@@ -38,14 +38,14 @@ namespace PDFViewer
             this.listView2 = new System.Windows.Forms.ListView();
             this.tabView = new System.Windows.Forms.TabControl();
             this.tpvPDF = new System.Windows.Forms.TabPage();
-            this.pageViewControl1 = new PDFViewer.PageViewer();
+            this.pageViewControl1 = new PageViewer();
             this.tpvText = new System.Windows.Forms.TabPage();
             this.txtTextView = new System.Windows.Forms.TextBox();
             this.tpvImages = new System.Windows.Forms.TabPage();
             this.tsImages = new System.Windows.Forms.ToolStrip();
             this.tsImagesUpdate = new System.Windows.Forms.ToolStripButton();
             this.tsImagesSave = new System.Windows.Forms.ToolStripButton();
-            this.pdfImagesThumbView1 = new PDFViewer.PDFImagesThumbView();
+            this.pdfImagesThumbView1 = new PdfImagesThumbView();
             this.tpWordList = new System.Windows.Forms.TabPage();
             this.listView1 = new System.Windows.Forms.ListView();
             this.columnHeader1 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -186,12 +186,12 @@ namespace PDFViewer
             this.pageViewControl1.Name = "pageViewControl1";
             this.pageViewControl1.PageColor = System.Drawing.Color.White;
             this.pageViewControl1.PageSize = new System.Drawing.Size(0, 0);
-            this.pageViewControl1.PaintMethod = PDFViewer.PageViewer.DoubleBufferMethod.BuiltInOptimizedDoubleBuffer;
+            this.pageViewControl1.PaintMethod = PageViewer.DoubleBufferMethod.BuiltInOptimizedDoubleBuffer;
             this.pageViewControl1.ScrollPosition = new System.Drawing.Point(-10, -10);
             this.ttpLink.SetToolTip(this.pageViewControl1, resources.GetString("pageViewControl1.ToolTip"));
-            this.pageViewControl1.NextPage += new PDFViewer.PageViewer.MovePageHandler(this.doubleBufferControl1_NextPage);
-            this.pageViewControl1.PreviousPage += new PDFViewer.PageViewer.MovePageHandler(this.doubleBufferControl1_PreviousPage);
-            this.pageViewControl1.PaintControl += new PDFViewer.PageViewer.PaintControlHandler(this.doubleBufferControl1_PaintControl);
+            this.pageViewControl1.NextPage += new PageViewer.MovePageHandler(this.doubleBufferControl1_NextPage);
+            this.pageViewControl1.PreviousPage += new PageViewer.MovePageHandler(this.doubleBufferControl1_PreviousPage);
+            this.pageViewControl1.PaintControl += new PageViewer.PaintControlHandler(this.doubleBufferControl1_PaintControl);
             // 
             // tpvText
             // 
@@ -229,14 +229,14 @@ namespace PDFViewer
             // tsImagesUpdate
             // 
             resources.ApplyResources(this.tsImagesUpdate, "tsImagesUpdate");
-            this.tsImagesUpdate.Image = global::PDFViewer.Properties.Resources.RefreshDocView;
+            this.tsImagesUpdate.Image = PdfViewerLibrary.Properties.Resources.RefreshDocView;
             this.tsImagesUpdate.Name = "tsImagesUpdate";
             this.tsImagesUpdate.Click += new System.EventHandler(this.tsImagesUpdate_Click);
             // 
             // tsImagesSave
             // 
             resources.ApplyResources(this.tsImagesSave, "tsImagesSave");
-            this.tsImagesSave.Image = global::PDFViewer.Properties.Resources.Save;
+            this.tsImagesSave.Image = PdfViewerLibrary.Properties.Resources.Save;
             this.tsImagesSave.Name = "tsImagesSave";
             this.tsImagesSave.Click += new System.EventHandler(this.tsImagesSave_Click);
             // 
@@ -325,7 +325,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.tsbOpen, "tsbOpen");
             this.tsbOpen.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.tsbOpen.Image = global::PDFViewer.Properties.Resources.dmdskres_373_9_16x16x32;
+            this.tsbOpen.Image = PdfViewerLibrary.Properties.Resources.dmdskres_373_9_16x16x32;
             this.tsbOpen.Name = "tsbOpen";
             this.tsbOpen.Click += new System.EventHandler(this.tsbOpen_Click);
             // 
@@ -333,7 +333,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.tsbPrintAs, "tsbPrintAs");
             this.tsbPrintAs.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.tsbPrintAs.Image = global::PDFViewer.Properties.Resources.PrintBrmUi_102_6_16x16x32;
+            this.tsbPrintAs.Image = PdfViewerLibrary.Properties.Resources.PrintBrmUi_102_6_16x16x32;
             this.tsbPrintAs.Name = "tsbPrintAs";
             this.tsbPrintAs.Click += new System.EventHandler(this.tsbPrintAs_Click);
             // 
@@ -341,7 +341,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.tsbPrev, "tsbPrev");
             this.tsbPrev.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.tsbPrev.Image = global::PDFViewer.Properties.Resources.netshell_21611_1_16x16x32;
+            this.tsbPrev.Image = PdfViewerLibrary.Properties.Resources.netshell_21611_1_16x16x32;
             this.tsbPrev.Name = "tsbPrev";
             this.tsbPrev.Click += new System.EventHandler(this.tsbPrev_Click);
             // 
@@ -355,7 +355,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.tsbNext, "tsbNext");
             this.tsbNext.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.tsbNext.Image = global::PDFViewer.Properties.Resources.netshell_1611_1_16x16x32;
+            this.tsbNext.Image = PdfViewerLibrary.Properties.Resources.netshell_1611_1_16x16x32;
             this.tsbNext.Name = "tsbNext";
             this.tsbNext.Click += new System.EventHandler(this.tsbNext_Click);
             // 
@@ -363,7 +363,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.tsbSearch, "tsbSearch");
             this.tsbSearch.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.tsbSearch.Image = global::PDFViewer.Properties.Resources.SearchFolder_323_3_16x16x32;
+            this.tsbSearch.Image = PdfViewerLibrary.Properties.Resources.SearchFolder_323_3_16x16x32;
             this.tsbSearch.Name = "tsbSearch";
             this.tsbSearch.Click += new System.EventHandler(this.tsbSearch_Click);
             // 
@@ -371,7 +371,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.tsbPrint, "tsbPrint");
             this.tsbPrint.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.tsbPrint.Image = global::PDFViewer.Properties.Resources.FeedbackTool_109_12_16x16x32;
+            this.tsbPrint.Image = PdfViewerLibrary.Properties.Resources.FeedbackTool_109_12_16x16x32;
             this.tsbPrint.Name = "tsbPrint";
             this.tsbPrint.Click += new System.EventHandler(this.toolStripButton1_Click);
             // 
@@ -386,7 +386,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.toolStripButton1, "toolStripButton1");
             this.toolStripButton1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripButton1.Image = global::PDFViewer.Properties.Resources.ZoomIn;
+            this.toolStripButton1.Image = PdfViewerLibrary.Properties.Resources.ZoomIn;
             this.toolStripButton1.Name = "toolStripButton1";
             this.toolStripButton1.Click += new System.EventHandler(this.tsbZoomIn_Click);
             // 
@@ -394,7 +394,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.toolStripButton2, "toolStripButton2");
             this.toolStripButton2.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripButton2.Image = global::PDFViewer.Properties.Resources.ZoomOut;
+            this.toolStripButton2.Image = PdfViewerLibrary.Properties.Resources.ZoomOut;
             this.toolStripButton2.Name = "toolStripButton2";
             this.toolStripButton2.Click += new System.EventHandler(this.tsbZoomOut_Click);
             // 
@@ -434,7 +434,7 @@ namespace PDFViewer
             // 
             resources.ApplyResources(this.tsbAbout, "tsbAbout");
             this.tsbAbout.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.tsbAbout.Image = global::PDFViewer.Properties.Resources.psr_206_4_16x16x32;
+            this.tsbAbout.Image = PdfViewerLibrary.Properties.Resources.psr_206_4_16x16x32;
             this.tsbAbout.Name = "tsbAbout";
             this.tsbAbout.Click += new System.EventHandler(this.tsbAbout_Click);
             // 
@@ -532,7 +532,7 @@ namespace PDFViewer
         private System.Windows.Forms.ToolStrip tsImages;
         private System.Windows.Forms.ToolStripButton tsImagesUpdate;
         private System.Windows.Forms.ToolStripButton tsImagesSave;
-        private PDFImagesThumbView pdfImagesThumbView1;
+        private PdfImagesThumbView pdfImagesThumbView1;
         private System.Windows.Forms.TabControl tabControl1;
         private System.Windows.Forms.TabPage tabPage1;
         private System.Windows.Forms.TabPage tabPage2;
