@@ -1,17 +1,18 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using PdfViewerLibrary.Delegates;
 using PdfViewerLibrary.Model;
+using PdfViewerLibrary.Utility;
 
 namespace PdfViewerLibrary
 {
+    /// <summary>
+    /// PageViewer class
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.UserControl" />
     public class PageViewer : UserControl
     {
-        public delegate bool MovePageHandler(object sender);
-
-        public delegate void PaintControlHandler(object sender, Rectangle view, Point location, Graphics g);
-
         private Color _bgColor;
 
         private int _deltasCount;
@@ -19,11 +20,12 @@ namespace PdfViewerLibrary
 
         private bool _drawShadow;
         private Color _rectColor;
-        private bool bHasMorePagesD = true;
-        private bool bHasMorePagesT = true;
+        private bool _bHasMorePagesD = true;
+        private bool _bHasMorePagesT = true;
 
-        #region ctors
-
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PageViewer"/> class.
+        /// </summary>
         public PageViewer()
         {
             InitializeComponent();
@@ -37,8 +39,12 @@ namespace PdfViewerLibrary
             _rectColor = Color.Black;
         }
 
-        #endregion
-
+        /// <summary>
+        /// Gets or sets a value indicating whether [draw shadow].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [draw shadow]; otherwise, <c>false</c>.
+        /// </value>
         public bool DrawShadow
         {
             get => _drawShadow;
@@ -49,6 +55,12 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [draw border].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [draw border]; otherwise, <c>false</c>.
+        /// </value>
         public bool DrawBorder
         {
             get => _drawRect;
@@ -59,6 +71,12 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Gets or sets the color of the page.
+        /// </summary>
+        /// <value>
+        /// The color of the page.
+        /// </value>
         public Color PageColor
         {
             get => _bgColor;
@@ -70,6 +88,12 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Gets or sets the color of the border.
+        /// </summary>
+        /// <value>
+        /// The color of the border.
+        /// </value>
         public Color BorderColor
         {
             get => _rectColor;
@@ -82,15 +106,32 @@ namespace PdfViewerLibrary
 
         private bool IsActive => true;
 
+        /// <summary>
+        /// Occurs when [next page].
+        /// </summary>
         public event MovePageHandler NextPage;
+
+        /// <summary>
+        /// Occurs when [previous page].
+        /// </summary>
         public event MovePageHandler PreviousPage;
 
+        /// <summary>
+        /// Clients to page.
+        /// </summary>
+        /// <param name="p">The p.</param>
+        /// <returns></returns>
         public Point ClientToPage(Point p)
         {
             var pp = new Point(p.X + Margin.Left + ScrollPosition.X, p.Y + Margin.Top + ScrollPosition.Y);
             return pp;
         }
 
+        /// <summary>
+        /// Points the user to page.
+        /// </summary>
+        /// <param name="p">The p.</param>
+        /// <returns></returns>
         public Point PointUserToPage(Point p)
         {
             /*
@@ -282,16 +323,26 @@ namespace PdfViewerLibrary
             Invalidate();
         }
 
-        private CursorStatus getCursorStatus(MouseEventArgs e)
+        /// <summary>
+        /// Gets the cursor status.
+        /// </summary>
+        /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
+        /// <returns></returns>
+        private PageViewerCursorStatus GetCursorStatus(MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Middle)
             {
-                return CursorStatus.Move;
+                return PageViewerCursorStatus.Move;
             }
 
-            return _cursorStatus;
+            return _pageViewerCursorStatus;
         }
 
+        /// <summary>
+        /// Mouses the in page.
+        /// </summary>
+        /// <param name="p">The p.</param>
+        /// <returns></returns>
         public bool MouseInPage(Point p)
         {
             if (IsActive)
@@ -312,6 +363,10 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseMove" /> event.
+        /// </summary>
+        /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseMove(MouseEventArgs e)
         {
             var pos = e.Location; // PointToClient(e.Location);
@@ -321,9 +376,9 @@ namespace PdfViewerLibrary
                 int offsetX;
                 int offsetY;
 
-                switch (getCursorStatus(e))
+                switch (GetCursorStatus(e))
                 {
-                    case CursorStatus.Move:
+                    case PageViewerCursorStatus.Move:
                         Cursor = Cursors.Hand;
                         offsetX = e.X - _pointCurrent.X;
                         offsetY = e.Y - _pointCurrent.Y;
@@ -341,7 +396,7 @@ namespace PdfViewerLibrary
 
                         ScrollPosition = new Point(_pointX, _pointY);
                         break;
-                    case CursorStatus.Zoom:
+                    case PageViewerCursorStatus.Zoom:
                         Cursor = Cursors.SizeAll;
                         offsetX = e.X - _pointCurrent.X;
                         offsetY = e.Y - _pointCurrent.Y;
@@ -359,6 +414,10 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseDown" /> event.
+        /// </summary>
+        /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseDown(MouseEventArgs e)
         {
             var pos = e.Location; // PointToClient(e.Location);
@@ -373,14 +432,18 @@ namespace PdfViewerLibrary
             base.OnMouseDown(e);
         }
 
+        /// <summary>
+        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseUp" /> event.
+        /// </summary>
+        /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseUp(MouseEventArgs e)
         {
             var pos = e.Location; // PointToClient(e.Location);
             if (MouseInPage(pos) && _bMouseCaptured)
             {
-                switch (getCursorStatus(e))
+                switch (GetCursorStatus(e))
                 {
-                    case CursorStatus.Move:
+                    case PageViewerCursorStatus.Move:
                         ScrollPosition = new Point(_pointX, _pointY);
                         break;
                 }
@@ -393,6 +456,10 @@ namespace PdfViewerLibrary
             //ReleaseRubberFrame();
         }
 
+        /// <summary>
+        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseWheel" /> event.
+        /// </summary>
+        /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             var pos = e.Location; // pnlPageContanier.PointToClient(e.Location);
@@ -437,11 +504,11 @@ namespace PdfViewerLibrary
                             _deltasCount = 0;
                             if (NextPage != null)
                             {
-                                bHasMorePagesD = NextPage.Invoke(this);
+                                _bHasMorePagesD = NextPage.Invoke(this);
                             }
 
-                            bHasMorePagesT = true;
-                            if (bHasMorePagesD)
+                            _bHasMorePagesT = true;
+                            if (_bHasMorePagesD)
                             {
                                 ScrollPosition = new Point(hsb.Value, 0);
                             }
@@ -458,11 +525,11 @@ namespace PdfViewerLibrary
                             //GoBack
                             if (PreviousPage != null)
                             {
-                                bHasMorePagesT = PreviousPage.Invoke(this);
+                                _bHasMorePagesT = PreviousPage.Invoke(this);
                             }
 
-                            bHasMorePagesD = true;
-                            if (bHasMorePagesT)
+                            _bHasMorePagesD = true;
+                            if (_bHasMorePagesT)
                             {
                                 ScrollPosition = new Point(hsb.Value, vsb.Maximum);
                             }
@@ -476,16 +543,8 @@ namespace PdfViewerLibrary
 
         #region Mouse Scrolling/Navigation Private Fields
 
-        public enum CursorStatus
-        {
-            Select,
-            Move,
-            Zoom,
-            Snapshot
-        }
-
         private Rectangle EmptyRectangle = new Rectangle(-1, -1, 0, 0);
-        private readonly CursorStatus _cursorStatus = CursorStatus.Move;
+        private readonly PageViewerCursorStatus _pageViewerCursorStatus = PageViewerCursorStatus.Move;
         private Point _pointStart = Point.Empty;
         private Point _pointCurrent = Point.Empty;
 
@@ -530,6 +589,9 @@ namespace PdfViewerLibrary
         private HScrollBar hsb;
         private VScrollBar vsb;
 
+        /// <summary>
+        /// Occurs when [paint control].
+        /// </summary>
         public event PaintControlHandler PaintControl;
 
         private void InitializeComponent()
@@ -571,6 +633,12 @@ namespace PdfViewerLibrary
             ResumeLayout(false);
         }
 
+        /// <summary>
+        /// Gets or sets the paint method.
+        /// </summary>
+        /// <value>
+        /// The paint method.
+        /// </value>
         public DoubleBufferMethod PaintMethod
         {
             get => _PaintMethod;
@@ -606,15 +674,6 @@ namespace PdfViewerLibrary
             }
         }
 
-        public enum DoubleBufferMethod
-        {
-            NoDoubleBuffer,
-            BuiltInDoubleBuffer,
-            BuiltInOptimizedDoubleBuffer,
-            ManualDoubleBuffer11,
-            ManualDoubleBuffer20
-        }
-
         private void MemoryCleanup(object sender, EventArgs e)
         {
             if (BufferGraphics != NO_BUFFER_GRAPHICS)
@@ -633,6 +692,10 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Raises the <see cref="E:System.Windows.Forms.Control.Paint" /> event.
+        /// </summary>
+        /// <param name="e">A <see cref="T:System.Windows.Forms.PaintEventArgs" /> that contains the event data.</param>
         protected override void OnPaint(PaintEventArgs e)
         {
             if (DesignMode)
@@ -775,14 +838,27 @@ namespace PdfViewerLibrary
         /// </summary>
         public virtual Rectangle PageBounds => _pageBounds;
 
+        /// <summary>
+        /// Gets the page location.
+        /// </summary>
+        /// <value>
+        /// The page location.
+        /// </value>
         public virtual Point PageLocation => _pageLocation;
 
+
+        /// <summary>
+        /// Gets or sets the size of the page.
+        /// </summary>
+        /// <value>
+        /// The size of the page.
+        /// </value>
         public virtual Size PageSize
         {
             get => _pageSize;
             set
             {
-                _Zoom = 1;
+                _zoom = 1;
                 _pageSize = value;
 
                 Resized(); //Calculate
@@ -790,30 +866,44 @@ namespace PdfViewerLibrary
             }
         }
 
-        private float _Zoom = 1;
+        private float _zoom = 1;
 
+        /// <summary>
+        /// Zooms the in.
+        /// </summary>
         public virtual void ZoomIn()
         {
             ZoomIn(4f / 3f);
         }
 
+        /// <summary>
+        /// Zooms the in.
+        /// </summary>
+        /// <param name="factor">The factor.</param>
         public virtual void ZoomIn(float factor)
         {
-            _Zoom *= factor;
+            _zoom *= factor;
             _pageSize = Size.Round(new SizeF(PageSize.Width * factor, PageSize.Height * factor));
 
             Resized(); //Calculate
             Invalidate(); //Redraw
         }
 
+        /// <summary>
+        /// Zooms the out.
+        /// </summary>
         public virtual void ZoomOut()
         {
             ZoomOut(3f / 4f);
         }
 
+        /// <summary>
+        /// Zooms the out.
+        /// </summary>
+        /// <param name="factor">The factor.</param>
         public virtual void ZoomOut(float factor)
         {
-            _Zoom *= factor;
+            _zoom *= factor;
             _pageSize = Size.Round(new SizeF(PageSize.Width * factor, PageSize.Height * factor));
 
             Resized(); //Calculate
@@ -825,8 +915,17 @@ namespace PdfViewerLibrary
         /// </summary>
         public virtual Rectangle ClientBounds => _clientBounds;
 
+        /// <summary>
+        /// Gets the client location.
+        /// </summary>
+        /// <value>
+        /// The client location.
+        /// </value>
         public virtual Point ClientLocation => _clientLocation;
 
+        /// <summary>
+        /// Gets or sets the height and width of the client area of the control.
+        /// </summary>
         public new virtual Size ClientSize => _clientSize;
 
         /// <summary>
@@ -834,12 +933,36 @@ namespace PdfViewerLibrary
         /// </summary>
         public virtual Rectangle ViewBounds => _viewBounds;
 
+        /// <summary>
+        /// Gets the view location.
+        /// </summary>
+        /// <value>
+        /// The view location.
+        /// </value>
         public virtual Point ViewLocation => Point.Empty;
 
+        /// <summary>
+        /// Gets the size of the view.
+        /// </summary>
+        /// <value>
+        /// The size of the view.
+        /// </value>
         public virtual Size ViewSize => _viewSize;
 
+        /// <summary>
+        /// Gets the size of the scroll bar.
+        /// </summary>
+        /// <value>
+        /// The size of the scroll bar.
+        /// </value>
         public virtual Size ScrollBarSize => _scrollbarSize;
 
+        /// <summary>
+        /// Gets or sets the scroll position.
+        /// </summary>
+        /// <value>
+        /// The scroll position.
+        /// </value>
         public virtual Point ScrollPosition
         {
             get
@@ -897,94 +1020,4 @@ namespace PdfViewerLibrary
 
         #endregion
     }
-
-    #region Shadow Drawing
-
-    public class ShadowDrawing
-    {
-        private static readonly int shadowSize = 5;
-        private static readonly int shadowMargin = 2;
-
-        // static for good perfomance 
-        private static readonly Image shadowDownRight = new Bitmap(Properties.Resources.tshadowdownright);
-        private static readonly Image shadowDownLeft = new Bitmap(Properties.Resources.tshadowdownleft);
-        private static readonly Image shadowDown = new Bitmap(Properties.Resources.tshadowdown);
-        private static readonly Image shadowRight = new Bitmap(Properties.Resources.tshadowright);
-        private static readonly Image shadowTopRight = new Bitmap(Properties.Resources.tshadowtopright);
-
-        public static void DrawShadow(Graphics g, Rectangle r)
-        {
-            r.Offset(shadowSize, shadowSize);
-            var shadowRightBrush = new TextureBrush(shadowRight, WrapMode.Tile);
-            var shadowDownBrush = new TextureBrush(shadowDown, WrapMode.Tile);
-
-            // Translate (move) the brushes so the top or left of the image matches the top or left of the
-            // area where it's drawed. If you don't understand why this is necessary, comment it out. 
-            // Hint: The tiling would start at 0,0 of the control, so the shadows will be offset a little.
-            //shadowDownBrush.TranslateTransform(0, r.Height - shadowSize);
-            //shadowRightBrush.TranslateTransform(r.Width - shadowSize, 0);
-            shadowDownBrush.TranslateTransform(0, r.Height + r.Y - shadowSize);
-            shadowRightBrush.TranslateTransform(r.Width + r.X - shadowSize, 0);
-
-            // Define the rectangles that will be filled with the brush.
-            // (where the shadow is drawn)
-
-            var shadowDownRectangle = new Rectangle(
-                r.X + shadowSize + shadowMargin, // X
-                r.Y + r.Height - shadowSize, // Y
-                r.Width - (2 * shadowSize + shadowMargin), // width (stretches)
-                shadowSize // height
-            );
-
-
-            var shadowRightRectangle = new Rectangle(
-                r.Width - shadowSize + r.X, // X
-                shadowSize + shadowMargin + r.Y, // Y
-                shadowSize, // width
-                r.Height - (shadowSize * 2 + shadowMargin) // height (stretches)
-            );
-
-            // And draw the shadow on the right and at the bottom.
-            g.FillRectangle(shadowDownBrush, shadowDownRectangle);
-            g.FillRectangle(shadowRightBrush, shadowRightRectangle);
-
-            // Now for the corners, draw the 3 5x5 pixel images.
-            g.DrawImage(shadowTopRight,
-                new Rectangle(r.Width - shadowSize + r.X, shadowMargin + r.Y, shadowSize, shadowSize));
-            g.DrawImage(shadowDownRight,
-                new Rectangle(r.Width - shadowSize + r.X, r.Height - shadowSize + r.Y, shadowSize, shadowSize));
-            g.DrawImage(shadowDownLeft,
-                new Rectangle(shadowMargin + r.X, r.Height - shadowSize + r.Y, shadowSize, shadowSize));
-
-
-            // Memory efficiency
-            shadowDownBrush.Dispose();
-            shadowRightBrush.Dispose();
-
-            shadowDownBrush = null;
-            shadowRightBrush = null;
-        }
-
-        public static void DrawBorderLeft(Graphics g, Point p)
-        {
-        }
-
-        public static void DrawBorderBottom(Graphics g, Point p)
-        {
-        }
-
-        public static void DrawBorderDownRight(Graphics g, Point p)
-        {
-        }
-
-        public static void DrawBorderRight(Graphics g, Point p)
-        {
-        }
-
-        public static void DrawBorderTopRight(Graphics g, Point p)
-        {
-        }
-    }
-
-    #endregion
 }

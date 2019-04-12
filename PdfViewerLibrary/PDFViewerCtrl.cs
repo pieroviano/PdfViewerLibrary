@@ -7,6 +7,10 @@ using PdfViewerLibrary.Utility;
 
 namespace PdfViewerLibrary
 {
+    /// <summary>
+    /// PdfViewerCtrl class
+    /// </summary>
+    /// <seealso cref="PdfViewerLibrary.PageViewer" />
     public partial class PdfViewerCtrl : PageViewer
     {
         private FileStream _fs;
@@ -14,6 +18,9 @@ namespace PdfViewerLibrary
         private IPdfWrapper _pdfDoc;
         private string _userPassword = string.Empty;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PdfViewerCtrl"/> class.
+        /// </summary>
         public PdfViewerCtrl()
         {
             InitializeComponent();
@@ -88,7 +95,14 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Occurs when [file loaded].
+        /// </summary>
         public event EventHandler FileLoaded;
+
+        /// <summary>
+        /// Occurs when [file rendered].
+        /// </summary>
         public event EventHandler FileRendered;
 
         /// <summary>

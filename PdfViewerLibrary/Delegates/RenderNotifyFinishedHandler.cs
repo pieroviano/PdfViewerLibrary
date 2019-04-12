@@ -2,5 +2,10 @@
 
 namespace PdfViewerLibrary.Delegates
 {
-    public delegate void RenderNotifyFinishedHandler(int page, [MarshalAs(UnmanagedType.U1)] bool bSuccesss);
+    /// <summary>
+    /// RenderNotifyFinishedHandler delegate
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <param name="success">if set to <c>true</c> success.</param>
+    public delegate void RenderNotifyFinishedHandler(int page, bool success);
 }

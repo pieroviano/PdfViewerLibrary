@@ -1,3 +1,6 @@
+using PdfViewerLibrary.Delegates;
+using PdfViewerLibrary.Model;
+
 namespace PdfViewerLibrary
 {
     partial class PdfViewer
@@ -186,12 +189,12 @@ namespace PdfViewerLibrary
             this.pageViewControl1.Name = "pageViewControl1";
             this.pageViewControl1.PageColor = System.Drawing.Color.White;
             this.pageViewControl1.PageSize = new System.Drawing.Size(0, 0);
-            this.pageViewControl1.PaintMethod = PageViewer.DoubleBufferMethod.BuiltInOptimizedDoubleBuffer;
+            this.pageViewControl1.PaintMethod = DoubleBufferMethod.BuiltInOptimizedDoubleBuffer;
             this.pageViewControl1.ScrollPosition = new System.Drawing.Point(-10, -10);
             this.ttpLink.SetToolTip(this.pageViewControl1, resources.GetString("pageViewControl1.ToolTip"));
-            this.pageViewControl1.NextPage += new PageViewer.MovePageHandler(this.doubleBufferControl1_NextPage);
-            this.pageViewControl1.PreviousPage += new PageViewer.MovePageHandler(this.doubleBufferControl1_PreviousPage);
-            this.pageViewControl1.PaintControl += new PageViewer.PaintControlHandler(this.doubleBufferControl1_PaintControl);
+            this.pageViewControl1.NextPage += new MovePageHandler(this.doubleBufferControl1_NextPage);
+            this.pageViewControl1.PreviousPage += new MovePageHandler(this.doubleBufferControl1_PreviousPage);
+            this.pageViewControl1.PaintControl += new PaintControlHandler(this.doubleBufferControl1_PaintControl);
             // 
             // tpvText
             // 
@@ -522,6 +525,9 @@ namespace PdfViewerLibrary
         private System.Windows.Forms.ToolStripButton tsbAntialias;
         private System.Windows.Forms.ToolStripButton tsbVectorAntialias;
         private System.Windows.Forms.StatusStrip statusStrip1;
+        /// <summary>
+        /// The status label
+        /// </summary>
         public System.Windows.Forms.ToolStripStatusLabel StatusLabel;
         private System.Windows.Forms.TabControl tabView;
         private System.Windows.Forms.TabPage tpvPDF;

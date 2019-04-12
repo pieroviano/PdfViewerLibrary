@@ -4,27 +4,55 @@ using PdfViewerLibrary.Model;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
+    /// <summary>
+    /// OutlineItem class
+    /// </summary>
+    /// <seealso cref="PdfViewerLibrary.Interfaces.IOutlineItem" />
     public class OutlineItem : IOutlineItem
     {
         private readonly PDFLibNet32.OutlineItem _item;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="OutlineItem"/> class.
+        /// </summary>
+        /// <param name="item">The item.</param>
         public OutlineItem(PDFLibNet32.OutlineItem item)
         {
             _item = item;
         }
 
+        /// <summary>
+        /// Does the action.
+        /// </summary>
+        /// <returns></returns>
         public int DoAction()
         {
             return _item.DoAction();
         }
 
+        /// <summary>
+        /// Gets the kind.
+        /// </summary>
+        /// <returns></returns>
         public LinkActionKind GetKind()
         {
             return (LinkActionKind) (int) _item.GetKind();
         }
 
+        /// <summary>
+        /// Gets the title.
+        /// </summary>
+        /// <value>
+        /// The title.
+        /// </value>
         public string Title => _item.Title;
 
+        /// <summary>
+        /// Gets the children.
+        /// </summary>
+        /// <value>
+        /// The children.
+        /// </value>
         public IList<IOutlineItem> Children
         {
             get
@@ -40,8 +68,20 @@ namespace PdfViewerLibrary.Wrapping.x86
             }
         }
 
+        /// <summary>
+        /// Gets the kids count.
+        /// </summary>
+        /// <value>
+        /// The kids count.
+        /// </value>
         public int KidsCount => _item.KidsCount;
 
+        /// <summary>
+        /// Gets the destination.
+        /// </summary>
+        /// <value>
+        /// The destination.
+        /// </value>
         public ILinkDest Destination => new LinkDest(_item.Destination);
     }
 }

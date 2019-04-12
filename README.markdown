@@ -12,7 +12,7 @@ see [http://code.google.com/p/pdfviewer-win32](http://code.google.com/p/pdfviewe
 
 ## Building XPdfNet
 
-Building XPdfNet is easiest with Visual Studio 2008 C++ Express.
-Because the target library is .NET 2.0, and Visual Studio 2010 and
+Building XPdfNet is easiest with Visual Studio 2017 C++ Express.
+Because the target library is .NET 4.0, and Visual Studio 2017 and
 higher do not support building this target for C++/CLI, this project
-must be build using Visual Studio 2008.
+must be build using Visual Studio 2017.

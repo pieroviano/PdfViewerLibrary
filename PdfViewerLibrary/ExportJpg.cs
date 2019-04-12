@@ -1,20 +1,26 @@
 using System;
 using System.Windows.Forms;
+using PdfViewerLibrary.Delegates;
 using PdfViewerLibrary.Interfaces;
 using PdfViewerLibrary.Resources;
 
 namespace PdfViewerLibrary
 {
+    /// <summary>
+    /// ExportJpg class
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.Form" />
     public partial class ExportJpg : Form
     {
-        public delegate void FinishedInvoker();
-
-        public delegate bool ProgressInvoker(int pageCount, int currentPage);
-
         private readonly IPdfWrapper _doc;
 
         private bool _bCancel;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ExportJpg"/> class.
+        /// </summary>
+        /// <param name="doc">The document.</param>
+        /// <param name="fileName">Name of the file.</param>
         public ExportJpg(IPdfWrapper doc, string fileName)
         {
             InitializeComponent();

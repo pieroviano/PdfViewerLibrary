@@ -2,8 +2,14 @@
 
 namespace PdfViewerLibrary.Utility
 {
+    /// <summary>
+    /// AssemblyLoader class
+    /// </summary>
     public static class AssemblyLoader
     {
+        /// <summary>
+        /// Initializes the <see cref="AssemblyLoader"/> class.
+        /// </summary>
         static AssemblyLoader()
         {
             if (X64Detector.Is64BitProcess)
@@ -16,6 +22,12 @@ namespace PdfViewerLibrary.Utility
             }
         }
 
+        /// <summary>
+        /// Gets the assembly.
+        /// </summary>
+        /// <value>
+        /// The assembly.
+        /// </value>
         public static Assembly Assembly { get; }
     }
 }

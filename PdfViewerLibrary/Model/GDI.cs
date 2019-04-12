@@ -1,7 +1,5 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
 /* to be example to the xoring problem 
@@ -12,23 +10,37 @@ using System.Runtime.InteropServices;
  * but can easily be enhanged if necessary */
 namespace PdfViewerLibrary.Model
 {
+    /// <summary>
+    /// Gdi class
+    /// </summary>
     public class Gdi
     {
         private readonly Graphics grp;
         private readonly IntPtr hdc;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Gdi"/> class.
+        /// </summary>
+        /// <param name="ptrHdc">The PTR HDC.</param>
         public Gdi(IntPtr ptrHdc)
         {
             grp = null;
             hdc = ptrHdc;
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Gdi"/> class.
+        /// </summary>
+        /// <param name="g">The g.</param>
         public Gdi(Graphics g)
         {
             grp = g;
             hdc = grp.GetHdc();
         }
 
+        /// <summary>
+        /// Finalizes an instance of the <see cref="Gdi"/> class.
+        /// </summary>
         ~Gdi()
         {
             if (grp != null)
@@ -37,18 +49,31 @@ namespace PdfViewerLibrary.Model
             }
         }
 
+        /// <summary>
+        /// Draws the line.
+        /// </summary>
+        /// <param name="color">The color.</param>
+        /// <param name="p1">The p1.</param>
+        /// <param name="p2">The p2.</param>
         public void DrawLine(Color color, Point p1, Point p2)
         {
             SetROP2(DrawingMode.R2_XORPEN);
-            var gdipen = CreatePEN(PenStyles.PS_SOLID, 2, RGB(color.R, color.G, color.B));
+            var gdipen = CreatePEN(PenStyles.PS_SOLID, 2, Rgb(color.R, color.G, color.B));
             IntPtr oldpen;
             oldpen = SelectObject(gdipen);
             MoveTo(p1.X, p1.Y);
             LineTo(p2.X, p2.X);
             SelectObject(oldpen);
-            DeleteOBJECT(gdipen);
+            PublicDeleteObject(gdipen);
         }
 
+        /// <summary>
+        /// Creates the pen.
+        /// </summary>
+        /// <param name="fnPenStyle">The function pen style.</param>
+        /// <param name="nWidth">Width of the n.</param>
+        /// <param name="crColor">Color of the cr.</param>
+        /// <returns></returns>
         public IntPtr CreatePEN(
             PenStyles fnPenStyle, // pen style
             int nWidth, // pen width
@@ -58,11 +83,21 @@ namespace PdfViewerLibrary.Model
             return CreatePen(fnPenStyle, nWidth, crColor);
         }
 
-        public bool DeleteOBJECT(IntPtr hObject)
+        /// <summary>
+        /// Deletes the object.
+        /// </summary>
+        /// <param name="hObject">The h object.</param>
+        /// <returns></returns>
+        public bool PublicDeleteObject(IntPtr hObject)
         {
             return DeleteObject(hObject);
         }
 
+        /// <summary>
+        /// Selects the object.
+        /// </summary>
+        /// <param name="hgdiobj">The hgdiobj.</param>
+        /// <returns></returns>
         public IntPtr SelectObject(
             IntPtr hgdiobj // handle to object
         )
@@ -70,21 +105,42 @@ namespace PdfViewerLibrary.Model
             return SelectObject(hdc, hgdiobj);
         }
 
+        /// <summary>
+        /// Moves to.
+        /// </summary>
+        /// <param name="X">The x.</param>
+        /// <param name="Y">The y.</param>
         public void MoveTo(int X, int Y)
         {
             MoveToEx(hdc, X, Y, 0);
         }
 
+        /// <summary>
+        /// Lines to.
+        /// </summary>
+        /// <param name="X">The x.</param>
+        /// <param name="Y">The y.</param>
         public void LineTo(int X, int Y)
         {
             LineTo(hdc, X, Y);
         }
 
+        /// <summary>
+        /// Sets the ro p2.
+        /// </summary>
+        /// <param name="fnDrawMode">The function draw mode.</param>
+        /// <returns></returns>
         public int SetROP2(DrawingMode fnDrawMode)
         {
             return SetROP2(hdc, fnDrawMode);
         }
 
+        /// <summary>
+        /// Sets the ro p2.
+        /// </summary>
+        /// <param name="hdc">The HDC.</param>
+        /// <param name="fnDrawMode">The function draw mode.</param>
+        /// <returns></returns>
         [DllImport(
             "gdi32.dll")]
         public static extern int SetROP2(
@@ -92,6 +148,14 @@ namespace PdfViewerLibrary.Model
             DrawingMode fnDrawMode // drawing mode
         );
 
+        /// <summary>
+        /// Moves to ex.
+        /// </summary>
+        /// <param name="hdc">The HDC.</param>
+        /// <param name="X">The x.</param>
+        /// <param name="Y">The y.</param>
+        /// <param name="oldp">The oldp.</param>
+        /// <returns></returns>
         [DllImport(
             "gdi32.dll")]
         public static extern bool MoveToEx(
@@ -101,6 +165,13 @@ namespace PdfViewerLibrary.Model
             int oldp // pointer to old current position
         );
 
+        /// <summary>
+        /// Lines to.
+        /// </summary>
+        /// <param name="hdc">The HDC.</param>
+        /// <param name="nXEnd">The n x end.</param>
+        /// <param name="nYEnd">The n y end.</param>
+        /// <returns></returns>
         [DllImport(
             "gdi32.dll")]
         public static extern bool LineTo(
@@ -109,6 +180,13 @@ namespace PdfViewerLibrary.Model
             int nYEnd // y-coordinate of line's ending point
         );
 
+        /// <summary>
+        /// Creates the pen.
+        /// </summary>
+        /// <param name="fnPenStyle">The function pen style.</param>
+        /// <param name="nWidth">Width of the n.</param>
+        /// <param name="crColor">Color of the cr.</param>
+        /// <returns></returns>
         [DllImport(
             "gdi32.dll")]
         public static extern IntPtr CreatePen(
@@ -117,12 +195,23 @@ namespace PdfViewerLibrary.Model
             int crColor // pen color
         );
 
+        /// <summary>
+        /// Deletes the object.
+        /// </summary>
+        /// <param name="hObject">The h object.</param>
+        /// <returns></returns>
         [DllImport(
             "gdi32.dll")]
         public static extern bool DeleteObject(IntPtr hObject
             // handle to graphic object
         );
 
+        /// <summary>
+        /// Selects the object.
+        /// </summary>
+        /// <param name="hdc">The HDC.</param>
+        /// <param name="hgdiobj">The hgdiobj.</param>
+        /// <returns></returns>
         [DllImport(
             "gdi32.dll")]
         public static extern IntPtr SelectObject(
@@ -130,96 +219,16 @@ namespace PdfViewerLibrary.Model
             IntPtr hgdiobj // handle to object
         );
 
-        public static int RGB(int R, int G, int B)
+        /// <summary>
+        /// RGBs the specified r.
+        /// </summary>
+        /// <param name="r">The r.</param>
+        /// <param name="g">The g.</param>
+        /// <param name="b">The b.</param>
+        /// <returns></returns>
+        public static int Rgb(int r, int g, int b)
         {
-            return R | (G << 8) | (B << 16);
-        }
-    }
-
-    public class Utils
-    {
-        public enum AnchorPosition
-        {
-            Top,
-            Center,
-            Bottom,
-            Left,
-            Right
-        }
-
-
-        public static Image Crop(Image imgPhoto, int Width, int Height, AnchorPosition Anchor)
-        {
-            var sourceWidth = imgPhoto.Width;
-            var sourceHeight = imgPhoto.Height;
-            var sourceX = 0;
-            var sourceY = 0;
-            var destX = 0;
-            var destY = 0;
-
-            float nPercent = 0;
-            float nPercentW = 0;
-            float nPercentH = 0;
-
-            nPercentW = Width / (float) sourceWidth;
-            nPercentH = Height / (float) sourceHeight;
-
-            if (nPercentH < nPercentW)
-            {
-                nPercent = nPercentW;
-                switch (Anchor)
-                {
-                    case AnchorPosition.Top:
-                        destY = 0;
-                        break;
-                    case AnchorPosition.Bottom:
-                        destY = (int)
-                            (Height - sourceHeight * nPercent);
-                        break;
-                    default:
-                        destY = (int)
-                            ((Height - sourceHeight * nPercent) / 2);
-                        break;
-                }
-            }
-            else
-            {
-                nPercent = nPercentH;
-                switch (Anchor)
-                {
-                    case AnchorPosition.Left:
-                        destX = 0;
-                        break;
-                    case AnchorPosition.Right:
-                        destX = (int)
-                            (Width - sourceWidth * nPercent);
-                        break;
-                    default:
-                        destX = (int)
-                            ((Width - sourceWidth * nPercent) / 2);
-                        break;
-                }
-            }
-
-            var destWidth = (int) (sourceWidth * nPercent);
-            var destHeight = (int) (sourceHeight * nPercent);
-
-            var bmPhoto = new Bitmap(Width,
-                Height, PixelFormat.Format24bppRgb);
-            bmPhoto.SetResolution(imgPhoto.HorizontalResolution,
-                imgPhoto.VerticalResolution);
-
-            var grPhoto = Graphics.FromImage(bmPhoto);
-            grPhoto.InterpolationMode =
-                InterpolationMode.HighQualityBicubic;
-
-            grPhoto.DrawImage(imgPhoto,
-                new Rectangle(destX, destY, destWidth, destHeight),
-                new Rectangle(sourceX, sourceY, sourceWidth, sourceHeight),
-                GraphicsUnit.Pixel);
-
-            grPhoto.Dispose();
-            return bmPhoto;
+            return r | (g << 8) | (b << 16);
         }
     }
 }

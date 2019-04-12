@@ -68,6 +68,18 @@
     <UseVSHostingProcess>false</UseVSHostingProcess>
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+    <DocumentationFile>bin\Release\PdfViewerLibrary.xml</DocumentationFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ReleaseWithDocs|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\ReleaseWithDocs\</OutputPath>
+    <DocumentationFile>bin\Release\PdfViewerLibrary.xml</DocumentationFile>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
@@ -84,6 +96,7 @@
     <Compile Include="ColorControls\Model\ColorSet.cs" />
     <Compile Include="ColorControls\Model\ColorSortOrder.cs" />
     <Compile Include="ColorControls\Model\ZAxis.cs" />
+    <Compile Include="Model\CursorStatus.cs" />
     <Compile Include="Delegates\ExportJpgFinishedHandler.cs" />
     <Compile Include="Delegates\ExportJpgProgressHandler.cs" />
     <Compile Include="Delegates\PageChanged.cs" />
@@ -92,6 +105,10 @@
     <Compile Include="Delegates\PdfLoadCompletedHandler.cs" />
     <Compile Include="Delegates\RenderFinishedHandler.cs" />
     <Compile Include="Delegates\RenderNotifyFinishedHandler.cs" />
+    <Compile Include="Model\DocInfoA.cs" />
+    <Compile Include="Model\DoubleBufferMethod.cs" />
+    <Compile Include="Delegates\ProgressInvoker.cs" />
+    <Compile Include="Delegates\FinishedInvoker.cs" />
     <Compile Include="Interfaces\ILinkDest.cs" />
     <Compile Include="Interfaces\IPageLink.cs" />
     <Compile Include="Interfaces\IPageLinkAction.cs" />
@@ -104,8 +121,18 @@
     <Compile Include="Interfaces\IPdfWrapper.cs" />
     <Compile Include="Interfaces\IPdfParam.cs" />
     <Compile Include="Interfaces\IOutlineItem.cs" />
+    <Compile Include="Model\AnchorPosition.cs" />
     <Compile Include="Model\DrawingMode.cs" />
+    <Compile Include="Model\GdiUtils.cs" />
     <Compile Include="Model\PenStyles.cs" />
+    <Compile Include="Delegates\MovePageHandler.cs" />
+    <Compile Include="Model\PageViewerCursorStatus.cs" />
+    <Compile Include="Delegates\PaintControlHandler.cs" />
+    <Compile Include="Utility\PrintingUtils.cs" />
+    <Compile Include="RenderNotifyInvoker.cs" />
+    <Compile Include="Model\SearchArgs.cs" />
+    <Compile Include="Delegates\SearchPdfHandler.cs" />
+    <Compile Include="Utility\ShadowDrawing.cs" />
     <Compile Include="Utility\AssemblyLoader.cs" />
     <Compile Include="Utility\ExportHtmlParamsHelper.cs" />
     <Compile Include="Utility\OutlineItemHelper.cs" />
@@ -206,7 +233,7 @@
     <Compile Include="PDFViewerCtrl.Designer.cs">
       <DependentUpon>PDFViewerCtrl.cs</DependentUpon>
     </Compile>
-    <Compile Include="PdfViewerUtility.cs" />
+    <Compile Include="Utility\PdfViewerUtility.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="About.it.resx">
       <DependentUpon>About.cs</DependentUpon>
@@ -321,7 +348,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>UIStrings.resx</DependentUpon>
     </Compile>
-    <Compile Include="StatusBusy.cs" />
+    <Compile Include="Model\StatusBusy.cs" />
     <Compile Include="UserActivityMonitor\GlobalEventProvider.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -394,8 +421,8 @@
     <None Include="Resources\tsbAntialias.png" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="PDFLibNet.PieroViano">
-      <Version>1.0.0.2</Version>
+    <PackageReference Include="PdfLibNet.PieroViano">
+      <Version>1.0.0.3</Version>
     </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
@@ -406,10 +433,9 @@
   <Target Name="AfterBuild">
   </Target>
   -->
-  <PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ReleaseWithDocs|AnyCPU'">
     <PreBuildEvent>
     </PreBuildEvent>
-    <PostBuildEvent>
-    </PostBuildEvent>
+    <PostBuildEvent>"$(SolutionDir)PostBuild.Bat" "$(SolutionDir)" $(ProjectName) "$(ProjectDir)"</PostBuildEvent>
   </PropertyGroup>
 </Project>

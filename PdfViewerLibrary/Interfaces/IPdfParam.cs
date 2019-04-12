@@ -2,12 +2,49 @@
 
 namespace PdfViewerLibrary.Interfaces
 {
+    /// <summary>
+    /// IPdfParam interface
+    /// </summary>
     public interface IPdfParam
     {
+        /// <summary>
+        /// Gets or sets the error file.
+        /// </summary>
+        /// <value>
+        /// The error file.
+        /// </value>
         string ErrorFile { get; set; }
-        bool ErrorQuiet { [return: MarshalAs(UnmanagedType.U1)] get; [param: MarshalAs(UnmanagedType.U1)] set; }
-        bool VectorAntiAlias { [return: MarshalAs(UnmanagedType.U1)] get; [param: MarshalAs(UnmanagedType.U1)] set; }
-        bool AntiAlias { [return: MarshalAs(UnmanagedType.U1)] get; [param: MarshalAs(UnmanagedType.U1)] set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [error quiet].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [error quiet]; otherwise, <c>false</c>.
+        /// </value>
+        bool ErrorQuiet { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [vector anti alias].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [vector anti alias]; otherwise, <c>false</c>.
+        /// </value>
+        bool VectorAntiAlias { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [anti alias].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [anti alias]; otherwise, <c>false</c>.
+        /// </value>
+        bool AntiAlias { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the file.
+        /// </summary>
+        /// <value>
+        /// The name of the file.
+        /// </value>
         string FileName { get; set; }
     }
 }

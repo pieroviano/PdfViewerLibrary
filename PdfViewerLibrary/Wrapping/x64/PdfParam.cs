@@ -4,8 +4,18 @@ using PDFLibNet64;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
+    /// <summary>
+    /// PdfParam class
+    /// </summary>
+    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfParam" />
     public class PdfParam : IPdfParam
     {
+        /// <summary>
+        /// Gets or sets the error file.
+        /// </summary>
+        /// <value>
+        /// The error file.
+        /// </value>
         public virtual string ErrorFile
         {
             get =>
@@ -14,36 +24,54 @@ namespace PdfViewerLibrary.Wrapping.x64
                 xPDFParams.ErrorFile = value;
         }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [error quiet].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [error quiet]; otherwise, <c>false</c>.
+        /// </value>
         public virtual bool ErrorQuiet
         {
-            [return: MarshalAs(UnmanagedType.U1)]
-            get =>
+                        get =>
                 xPDFParams.ErrorQuiet;
-            [param: MarshalAs(UnmanagedType.U1)]
-            set =>
+                        set =>
                 xPDFParams.ErrorQuiet = value;
         }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [vector anti alias].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [vector anti alias]; otherwise, <c>false</c>.
+        /// </value>
         public virtual bool VectorAntiAlias
         {
-            [return: MarshalAs(UnmanagedType.U1)]
-            get =>
+                        get =>
                 xPDFParams.VectorAntialias;
-            [param: MarshalAs(UnmanagedType.U1)]
-            set =>
+                        set =>
                 xPDFParams.VectorAntialias = value;
         }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [anti alias].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [anti alias]; otherwise, <c>false</c>.
+        /// </value>
         public virtual bool AntiAlias
         {
-            [return: MarshalAs(UnmanagedType.U1)]
-            get =>
+                        get =>
                 xPDFParams.Antialias;
-            [param: MarshalAs(UnmanagedType.U1)]
-            set =>
+                        set =>
                 xPDFParams.Antialias = value;
         }
 
+        /// <summary>
+        /// Gets or sets the name of the file.
+        /// </summary>
+        /// <value>
+        /// The name of the file.
+        /// </value>
         public virtual string FileName
         {
             get =>

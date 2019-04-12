@@ -1,13 +1,23 @@
 using System;
 using System.Windows.Forms;
+using PdfViewerLibrary.Delegates;
+using PdfViewerLibrary.Model;
 
 namespace PdfViewerLibrary
 {
+    /// <summary>
+    /// Search class
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.Form" />
     public partial class Search : Form
     {
         private readonly SearchPdfHandler _callback;
         private bool _fromBegin = true;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Search"/> class.
+        /// </summary>
+        /// <param name="callback">The callback.</param>
         public Search(SearchPdfHandler callback)
         {
             InitializeComponent();
@@ -26,6 +36,11 @@ namespace PdfViewerLibrary
             // Gma.UserActivityMonitor.HookManager.KeyUp += new KeyEventHandler(HookManager_KeyUp);
         }
 
+        /// <summary>
+        /// Handles the KeyUp event of the HookManager control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="KeyEventArgs"/> instance containing the event data.</param>
         public void HookManager_KeyUp(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Return)

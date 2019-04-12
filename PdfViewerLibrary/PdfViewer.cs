@@ -16,14 +16,23 @@ using PdfViewerLibrary.Utility;
 
 namespace PdfViewerLibrary
 {
+    /// <summary>
+    /// PdfViewer class
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.Form" />
+    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewer" />
     public partial class PdfViewer : Form, IPdfViewer
     {
-        public delegate void RenderNotifyInvoker(int page, bool isCurrent);
-
+        /// <summary>
+        /// The instance
+        /// </summary>
         public static PdfViewer Instance;
 
-        private FileStream fs;
+        private FileStream _fs;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PdfViewer"/> class.
+        /// </summary>
         public PdfViewer()
         {
             InitializeComponent();
@@ -48,14 +57,31 @@ namespace PdfViewerLibrary
             StatusLabel.Text = UIStrings.StatusReady;
         }
 
+        /// <summary>
+        /// Gets the PDF document.
+        /// </summary>
+        /// <value>
+        /// The PDF document.
+        /// </value>
         public IPdfWrapper PdfDocument { get; private set; }
 
+        /// <summary>
+        /// Gets or sets the current tab.
+        /// </summary>
+        /// <value>
+        /// The current tab.
+        /// </value>
         public int CurrentTab
         {
             get => tabView.SelectedIndex;
             set => tabView.SelectedIndex = value;
         }
 
+        /// <summary>
+        /// Loads the stream.
+        /// </summary>
+        /// <param name="fileStream">The file stream.</param>
+        /// <returns></returns>
         public bool LoadStream(Stream fileStream)
         {
             if (PdfDocument != null)
@@ -73,10 +99,10 @@ namespace PdfViewerLibrary
 
             try
             {
-                if (fs != null)
+                if (_fs != null)
                 {
-                    fs.Close();
-                    fs = null;
+                    _fs.Close();
+                    _fs = null;
                 }
 
                 //fs = new System.IO.FileStream(filename, System.IO.FileMode.Open);                
@@ -107,6 +133,11 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Shows the stream.
+        /// </summary>
+        /// <param name="fileStream">The file stream.</param>
+        /// <returns></returns>
         public bool ShowStream(Stream fileStream)
         {
             if (LoadStream(fileStream))
@@ -137,6 +168,10 @@ namespace PdfViewerLibrary
             return false;
         }
 
+        /// <summary>
+        /// Gets the foreground window.
+        /// </summary>
+        /// <returns></returns>
         [DllImport("user32.dll")]
         private static extern int GetForegroundWindow();
 
@@ -269,6 +304,9 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Gets or sets the text associated with this control.
+        /// </summary>
         public override string Text
         {
             get { return base.Text; }
@@ -386,10 +424,10 @@ namespace PdfViewerLibrary
         {
             try
             {
-                if (fs != null)
+                if (_fs != null)
                 {
-                    fs.Close();
-                    fs = null;
+                    _fs.Close();
+                    _fs = null;
                 }
 
                 //fs = new System.IO.FileStream(filename, System.IO.FileMode.Open);                
@@ -527,7 +565,7 @@ namespace PdfViewerLibrary
         {
             try
             {
-                Invoke(new ExportJpg.FinishedInvoker(Render));
+                Invoke(new FinishedInvoker(Render));
             }
             catch (Exception)
             {
@@ -617,6 +655,10 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        /// Saves as text.
+        /// </summary>
+        /// <param name="fileName">Name of the file.</param>
         public void SaveAsText(string fileName)
         {
             PdfDocument.ExportText(fileName, 1, PdfDocument.PageCount, true, true);
@@ -955,29 +997,19 @@ namespace PdfViewerLibrary
 
         #region Mouse Scrolling/Navigation Private Fields
 
-        public enum CursorStatus
-        {
-            Select,
-            Move,
-            Zoom,
-            Snapshot
-        }
-
-        private Rectangle EmptyRectangle = new Rectangle(-1, -1, 0, 0);
+        private Rectangle _emptyRectangle = new Rectangle(-1, -1, 0, 0);
         private readonly CursorStatus _cursorStatus = CursorStatus.Move;
         private Point _pointStart = Point.Empty;
         private Point _pointCurrent = Point.Empty;
 
         private Point _bMouseCapturedStart = Point.Empty;
         private bool _bMouseCaptured;
-        private int _pointX = 0;
-        private int _pointY = 0;
 
         #endregion
 
         #region Mouse Scrolling
 
-        private CursorStatus getCursorStatus(MouseEventArgs e)
+        private CursorStatus GetCursorStatus(MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Middle)
             {
@@ -1011,7 +1043,7 @@ namespace PdfViewerLibrary
                 else if (MouseInPage(pos))
                 {
                     //Check if we have the pointer on a link
-                    if (getCursorStatus(e) == CursorStatus.Move)
+                    if (GetCursorStatus(e) == CursorStatus.Move)
                     {
                         var link = SearchLink(e.Location);
                         if (link != null)
@@ -1074,7 +1106,7 @@ namespace PdfViewerLibrary
             var pos = pageViewControl1.PointToClient(e.Location);
             if (PdfDocument != null && MouseInPage(pos) && _bMouseCaptured)
             {
-                switch (getCursorStatus(e))
+                switch (GetCursorStatus(e))
                 {
                     case CursorStatus.Move:
 
@@ -1408,31 +1440,5 @@ namespace PdfViewerLibrary
         }
 
         #endregion
-    }
-
-
-    public delegate int SearchPdfHandler(object sender, SearchArgs e);
-
-    public class SearchArgs : EventArgs
-    {
-        public bool Exact;
-        public bool FindNext;
-        public bool FromBegin;
-        public string Text;
-        public bool Up;
-        public bool WholeDoc;
-        public bool WholeWord;
-
-        internal SearchArgs(string text, bool frombegin, bool exact, bool wholedoc, bool findnext, bool up,
-            bool wholeword)
-        {
-            Text = text;
-            FromBegin = frombegin;
-            Exact = exact;
-            WholeDoc = wholedoc;
-            FindNext = findnext;
-            WholeWord = wholeword;
-            Up = up;
-        }
     }
 }

@@ -1,252 +1,117 @@
 using System;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.Drawing.Printing;
 using System.IO;
 using System.Runtime.InteropServices;
-using PdfViewerLibrary.Utility;
+using PdfViewerLibrary.Model;
 
 namespace PdfViewerLibrary
 {
-    public class PrintingUtils
-    {
-        public static Color ColorToGrey(Color c)
-        {
-            var lum = (int) (c.R * 0.3 + c.G * 0.59 + c.B * 0.11);
-            return Color.FromArgb(lum, lum, lum);
-        }
-
-        /// <summary>
-        /// </summary>
-        /// <param name="Bitmap"></param>
-        /// <returns></returns>
-        public static Bitmap GrayScale(Bitmap Bitmap)
-        {
-            var
-                bitmap = (Bitmap) Bitmap.Clone();
-
-            Color color;
-
-            for (var i = 0; i < bitmap.Width; i++)
-            for (var j = 0; j < bitmap.Height; j++)
-            {
-                color = bitmap.GetPixel(i, j);
-                color = ColorToGrey(color);
-                Bitmap.SetPixel(i, j, color);
-            }
-
-            return Bitmap;
-        }
-
-        private static void SetIndexedPixel(int x, int y, BitmapData bmd, bool pixel)
-        {
-            var index = y * bmd.Stride + (x >> 3);
-            var p = Marshal.ReadByte(bmd.Scan0, index);
-            var mask = (byte) (0x80 >> (x & 0x7));
-            if (pixel)
-            {
-                p = (byte) (p | mask);
-            }
-            else
-            {
-                p = (byte) (p & (byte) (mask ^ 0xFF));
-            }
-
-            Marshal.WriteByte(bmd.Scan0, index, p);
-        }
-
-        private static int BitsPerPixel(Bitmap img)
-        {
-            switch (img.PixelFormat)
-            {
-                case PixelFormat.Format8bppIndexed:
-                    return 8;
-                case PixelFormat.Format32bppRgb:
-                case PixelFormat.Format32bppArgb:
-                    return 32;
-                case PixelFormat.Format16bppArgb1555:
-                case PixelFormat.Format16bppGrayScale:
-                case PixelFormat.Format16bppRgb555:
-                case PixelFormat.Format16bppRgb565:
-                    return 16;
-                case PixelFormat.Format48bppRgb:
-                    return 48;
-                case PixelFormat.Format4bppIndexed:
-                    return 4;
-                case PixelFormat.Format1bppIndexed:
-                    return 1;
-                case PixelFormat.Format24bppRgb:
-                    return 24;
-                default:
-                    throw new Exception("Resources.UIStrings.ErrorUnsoportedPixelFormat");
-            }
-        }
-
-        /// <summary>
-        ///     Convertir a blanco y negro en 1 bit.
-        /// </summary>
-        /// <param name="imgSource">Bitmap a convertir</param>
-        /// <returns>Un bitmap a 1 bit de profundidad</returns>
-        public static Bitmap Monocrome(Bitmap imgSource, bool inverted)
-        {
-            var rect = new Rectangle(0, 0, imgSource.Width, imgSource.Height);
-            var imgDest = new Bitmap(imgSource.Width, imgSource.Height, PixelFormat.Format1bppIndexed);
-            var bmdo = imgSource.LockBits(rect, ImageLockMode.ReadOnly, imgSource.PixelFormat);
-            var bmdd = imgDest.LockBits(rect, ImageLockMode.WriteOnly, PixelFormat.Format1bppIndexed);
-
-            for (var y = 0; y < imgDest.Height; y++)
-            for (var x = 0; x < imgDest.Width; x++)
-            {
-                var index = y * bmdo.Stride + x * BitsPerPixel(imgSource) / 8;
-                var color = Color.FromArgb(Marshal.ReadByte(bmdo.Scan0, index + 2),
-                    Marshal.ReadByte(bmdo.Scan0, index + 1),
-                    Marshal.ReadByte(bmdo.Scan0, index));
-                if (!inverted && color.GetBrightness() > 0.55f || inverted && inverted && color.GetBrightness() < 0.55f)
-                {
-                    SetIndexedPixel(x, y, bmdd, true);
-                }
-            }
-
-            imgDest.UnlockBits(bmdd);
-            imgSource.UnlockBits(bmdo);
-            return imgDest;
-        }
-
-        /// <summary>
-        ///     Cambiar tamaño de imagen, utiliza metodos nativos de GDI+
-        /// </summary>
-        /// <param name="bitmap"></param>
-        /// <param name="newSize"></param>
-        /// <returns></returns>
-        public static Bitmap ResizeBitmap(Bitmap bitmap, SizeF newSize)
-        {
-            var result = new Bitmap((int) newSize.Width, (int) newSize.Height);
-            using (var g = Graphics.FromImage(result))
-            {
-                g.DrawImage(bitmap, 0, 0, newSize.Width, newSize.Height);
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        ///     Obtener una imagen desde la informacion RAW en formato hexadecimal
-        /// </summary>
-        /// <param name="hexRaw">RAW en hexadecimal</param>
-        /// <param name="pixelFormat">Profundidad en bits</param>
-        /// <param name="size">Tamaño de la imagen (ancho x alto)</param>
-        /// <returns>Imagen creada</returns>
-        public static Bitmap RawToImage(string hexRaw, PixelFormat pixelFormat, Size size)
-        {
-            Bitmap bmp = null;
-            BitmapData bd = null;
-            try
-            {
-                var discarded = 0;
-                var raw = HexEncoding.GetBytes(hexRaw, out discarded);
-                bmp = new Bitmap(size.Width, size.Height, pixelFormat);
-                bd = bmp.LockBits(new Rectangle(Point.Empty, size), ImageLockMode.WriteOnly, pixelFormat);
-                Marshal.Copy(raw, 0, bd.Scan0, raw.Length);
-                return bmp;
-            }
-            finally
-            {
-                if (bd != null)
-                {
-                    bmp.UnlockBits(bd);
-                }
-            }
-        }
-
-        /// <summary>
-        ///     Obtener la informacion RAW en hexadecimal de la imagen
-        /// </summary>
-        /// <param name="bmBitmap"></param>
-        /// <returns></returns>
-        public static string ImageToRaw(Bitmap bmBitmap)
-        {
-            BitmapData raw = null; //used to get  attributes of the image
-            byte[] rawImage = null; //the image as a byte[]
-
-            try
-            {
-                if (bmBitmap.PixelFormat != PixelFormat.Format1bppIndexed)
-                {
-                    bmBitmap = Monocrome(bmBitmap, false);
-                }
-
-                //'Freeze the image in memory
-                raw = bmBitmap.LockBits(new Rectangle(0, 0, bmBitmap.Width, bmBitmap.Height),
-                    ImageLockMode.ReadOnly,
-                    PixelFormat.Format1bppIndexed);
-                var size = raw.Height * raw.Stride;
-                rawImage = new byte[size];
-
-                //Copy the image into the byte()
-                Marshal.Copy(raw.Scan0, rawImage, 0, size);
-                return HexEncoding.ToString(rawImage);
-            }
-            finally
-            {
-                if (raw != null)
-                {
-                    bmBitmap.UnlockBits(raw);
-                }
-            }
-        }
-    }
-
+    /// <summary>
+    /// RawPrinterHelper class
+    /// </summary>
     public class RawPrinterHelper
     {
+        /// <summary>
+        /// Opens the printer.
+        /// </summary>
+        /// <param name="szPrinter">The sz printer.</param>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <param name="pd">The pd.</param>
+        /// <returns></returns>
         [DllImport("winspool.Drv", EntryPoint = "OpenPrinterA", SetLastError = true, CharSet = CharSet.Ansi,
             ExactSpelling = true, CallingConvention = CallingConvention.StdCall)]
-        public static extern bool OpenPrinter([MarshalAs(UnmanagedType.LPStr)] string szPrinter, out IntPtr hPrinter,
+        public static extern bool OpenPrinter(string szPrinter, out IntPtr hPrinter,
             IntPtr pd);
 
+        /// <summary>
+        /// Closes the printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <returns></returns>
         [DllImport("winspool.Drv", EntryPoint = "ClosePrinter", SetLastError = true, ExactSpelling = true,
             CallingConvention = CallingConvention.StdCall)]
         public static extern bool ClosePrinter(IntPtr hPrinter);
 
+        /// <summary>
+        /// Starts the document printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <param name="level">The level.</param>
+        /// <param name="di">The di.</param>
+        /// <returns></returns>
         [DllImport("winspool.Drv", EntryPoint = "StartDocPrinterA", SetLastError = true, CharSet = CharSet.Ansi,
             ExactSpelling = true, CallingConvention = CallingConvention.StdCall)]
         public static extern bool StartDocPrinter(IntPtr hPrinter, int level, [In] [MarshalAs(UnmanagedType.LPStruct)]
-            DOCINFOA di);
+            DocInfoA di);
 
+        /// <summary>
+        /// Ends the document printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <returns></returns>
         [DllImport("winspool.Drv", EntryPoint = "EndDocPrinter", SetLastError = true, ExactSpelling = true,
             CallingConvention = CallingConvention.StdCall)]
         public static extern bool EndDocPrinter(IntPtr hPrinter);
 
+        /// <summary>
+        /// Starts the page printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <returns></returns>
         [DllImport("winspool.Drv", EntryPoint = "StartPagePrinter", SetLastError = true, ExactSpelling = true,
             CallingConvention = CallingConvention.StdCall)]
         public static extern bool StartPagePrinter(IntPtr hPrinter);
 
+        /// <summary>
+        /// Ends the page printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <returns></returns>
         [DllImport("winspool.Drv", EntryPoint = "EndPagePrinter", SetLastError = true, ExactSpelling = true,
             CallingConvention = CallingConvention.StdCall)]
         public static extern bool EndPagePrinter(IntPtr hPrinter);
 
+        /// <summary>
+        /// Writes the printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <param name="pBytes">The p bytes.</param>
+        /// <param name="dwCount">The dw count.</param>
+        /// <param name="dwWritten">The dw written.</param>
+        /// <returns></returns>
         [DllImport("winspool.Drv", EntryPoint = "WritePrinter", SetLastError = true, ExactSpelling = true,
             CallingConvention = CallingConvention.StdCall)]
         public static extern bool WritePrinter(IntPtr hPrinter, IntPtr pBytes, int dwCount, out int dwWritten);
 
+        /// <summary>
+        /// Gets the device caps.
+        /// </summary>
+        /// <param name="hdc">The HDC.</param>
+        /// <param name="capindex">The capindex.</param>
+        /// <returns></returns>
         [DllImport("gdi32.dll")]
         private static extern int GetDeviceCaps(IntPtr hdc, int capindex);
 
-        // SendBytesToPrinter()
-        // When the function is given a printer name and an unmanaged array
-        // of bytes, the function sends those bytes to the print queue.
-        // Returns true on success, false on failure.
+        /// <summary>
+        /// SendBytesToPrinter()
+        /// When the function is given a printer name and an unmanaged array
+        /// of bytes, the function sends those bytes to the print queue.
+        /// Returns true on success, false on failure.        
+        /// </summary>
+        /// <param name="szPrinterName">Name of the sz printer.</param>
+        /// <param name="pBytes">The p bytes.</param>
+        /// <param name="dwCount">The dw count.</param>
+        /// <returns></returns>
         public static bool SendBytesToPrinter(string szPrinterName, IntPtr pBytes, int dwCount)
         {
-            int dwError = 0, dwWritten = 0;
-            var hPrinter = new IntPtr(0);
-            var di = new DOCINFOA();
+            var di = new DocInfoA();
             var bSuccess = false; // Assume failure unless you specifically succeed.
 
-            di.pDocName = "My C#.NET RAW Document";
-            di.pDataType = "RAW";
+            di.DocName = "My C#.NET RAW Document";
+            di.DataType = "RAW";
 
             // Open the printer.
-            if (OpenPrinter(szPrinterName.Normalize(), out hPrinter, IntPtr.Zero))
+            if (OpenPrinter(szPrinterName.Normalize(), out var hPrinter, IntPtr.Zero))
             {
                 // Start a document.
                 if (StartDocPrinter(hPrinter, 1, di))
@@ -255,7 +120,7 @@ namespace PdfViewerLibrary
                     if (StartPagePrinter(hPrinter))
                     {
                         // Write your bytes.
-                        bSuccess = WritePrinter(hPrinter, pBytes, dwCount, out dwWritten);
+                        bSuccess = WritePrinter(hPrinter, pBytes, dwCount, out _);
                         EndPagePrinter(hPrinter);
                     }
 
@@ -269,12 +134,18 @@ namespace PdfViewerLibrary
             // about why not.
             if (bSuccess == false)
             {
-                dwError = Marshal.GetLastWin32Error();
+                Marshal.GetLastWin32Error();
             }
 
             return bSuccess;
         }
 
+        /// <summary>
+        /// Sends the file to printer.
+        /// </summary>
+        /// <param name="szPrinterName">Name of the sz printer.</param>
+        /// <param name="szFileName">Name of the sz file.</param>
+        /// <returns></returns>
         public static bool SendFileToPrinter(string szPrinterName, string szFileName)
         {
             // Open the file.
@@ -303,6 +174,12 @@ namespace PdfViewerLibrary
             return bSuccess;
         }
 
+        /// <summary>
+        /// Sends the string to printer.
+        /// </summary>
+        /// <param name="szPrinterName">Name of the sz printer.</param>
+        /// <param name="szString">The sz string.</param>
+        /// <returns></returns>
         public static bool SendStringToPrinter(string szPrinterName, string szString)
         {
             IntPtr pBytes;
@@ -318,7 +195,12 @@ namespace PdfViewerLibrary
             return true;
         }
 
-        public static int DotsPerMM(PrinterSettings pr)
+        /// <summary>
+        /// Dots per mm.
+        /// </summary>
+        /// <param name="pr">The pr.</param>
+        /// <returns></returns>
+        public static int DotsPerMm(PrinterSettings pr)
         {
             /*
             Graphics g=null;
@@ -346,17 +228,6 @@ namespace PdfViewerLibrary
             }
 
             return 8;
-        }
-
-        // Structure and API declarions:
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
-        public class DOCINFOA
-        {
-            [MarshalAs(UnmanagedType.LPStr)] public string pDataType;
-
-            [MarshalAs(UnmanagedType.LPStr)] public string pDocName;
-
-            [MarshalAs(UnmanagedType.LPStr)] public string pOutputFile;
         }
     }
 }

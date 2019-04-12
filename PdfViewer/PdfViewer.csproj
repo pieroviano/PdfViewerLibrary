@@ -16,8 +16,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.22" />
-    <PackageReference Include="PDFLibNet.PieroViano" Version="1.0.0.2" />
-    <PackageReference Include="PdfViewerLibrary.PieroViano" Version="1.0.0" />
+    <PackageReference Include="PDFLibNet.PieroViano" Version="1.0.0.3" />
+    <PackageReference Include="PdfViewerLibrary.PieroViano" Version="1.0.0.1" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />

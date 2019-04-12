@@ -6,10 +6,17 @@ using PdfViewerLibrary.Model;
 
 namespace PdfViewerLibrary
 {
+    /// <summary>
+    /// PdfImagesThumbView class
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.ListView" />
     public partial class PdfImagesThumbView : ListView
     {
         private readonly ImageList _largeImages;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PdfImagesThumbView"/> class.
+        /// </summary>
         public PdfImagesThumbView()
         {
             InitializeComponent();
@@ -20,6 +27,11 @@ namespace PdfViewerLibrary
             View = View.LargeIcon;
         }
 
+        /// <summary>
+        /// Loads the image list.
+        /// </summary>
+        /// <param name="pdfDoc">The PDF document.</param>
+        /// <param name="pageNumber">The page number.</param>
         public void LoadImageList(IPdfWrapper pdfDoc, int pageNumber)
         {
             //while (pdfDoc.IsBusy) System.Threading.Thread.Sleep(50);
@@ -50,8 +62,8 @@ namespace PdfViewerLibrary
             for (var i = 0; i < imgCount; ++i)
             {
                 var img = st.pdfDoc.Pages[st.pageNumber].GetImage(i);
-                var thumb = Utils.Crop(img, st.imageList.ImageSize.Width, st.imageList.ImageSize.Height,
-                    Utils.AnchorPosition.Center);
+                var thumb = GdiUtils.Crop(img, st.imageList.ImageSize.Width, st.imageList.ImageSize.Height,
+                    AnchorPosition.Center);
                 st.imageList.Images.Add(thumb);
                 st.listView.Items.Add("Img" + i, i);
             }
@@ -68,8 +80,8 @@ namespace PdfViewerLibrary
                 var img = st.pdfDoc.Pages[st.pageNumber].GetImage(i);
                 if (img != null)
                 {
-                    var thumb = Utils.Crop(img, st.imageList.ImageSize.Width, st.imageList.ImageSize.Height,
-                        Utils.AnchorPosition.Center);
+                    var thumb = GdiUtils.Crop(img, st.imageList.ImageSize.Width, st.imageList.ImageSize.Height,
+                        AnchorPosition.Center);
                     st.imageList.Images.Add(thumb);
                     st.listView.Items.Add("Img" + i, i);
                 }
