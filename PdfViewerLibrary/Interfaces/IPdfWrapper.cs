@@ -8,221 +8,247 @@ using PdfViewerLibrary.Model;
 namespace PdfViewerLibrary.Interfaces
 {
     /// <summary>
-    /// IPdfWrapper interface
+    ///     IPdfWrapper interface
     /// </summary>
     public interface IPdfWrapper
     {
-
         /// <summary>
-        /// Sets the owner password.
+        ///     Sets the owner password.
         /// </summary>
         /// <value>
-        /// The owner password.
+        ///     The owner password.
         /// </value>
         string OwnerPassword { set; }
 
         /// <summary>
-        /// Sets the user password.
+        ///     Sets the user password.
         /// </summary>
         /// <value>
-        /// The user password.
+        ///     The user password.
         /// </value>
         string UserPassword { set; }
 
         /// <summary>
-        /// Gets the search results.
+        ///     Gets the search results.
         /// </summary>
         /// <value>
-        /// The search results.
+        ///     The search results.
         /// </value>
         List<IPdfSearchResult> SearchResults { get; }
 
         /// <summary>
-        /// Gets the outline.
+        ///     Gets the outline.
         /// </summary>
         /// <value>
-        /// The outline.
+        ///     The outline.
         /// </value>
         List<IOutlineItem> Outline { get; }
 
         /// <summary>
-        /// Gets or sets the client bounds.
+        ///     Gets or sets the client bounds.
         /// </summary>
         /// <value>
-        /// The client bounds.
+        ///     The client bounds.
         /// </value>
         Rectangle ClientBounds { get; set; }
 
         /// <summary>
-        /// Gets or sets the current page.
+        ///     Gets or sets the current page.
         /// </summary>
         /// <value>
-        /// The current page.
+        ///     The current page.
         /// </value>
         int CurrentPage { get; set; }
 
         /// <summary>
-        /// Gets the page count.
+        ///     Gets the page count.
         /// </summary>
         /// <value>
-        /// The page count.
+        ///     The page count.
         /// </value>
         int PageCount { get; }
 
         /// <summary>
-        /// Gets or sets the current y.
+        ///     Gets or sets the current y.
         /// </summary>
         /// <value>
-        /// The current y.
+        ///     The current y.
         /// </value>
         int CurrentY { get; set; }
 
         /// <summary>
-        /// Gets or sets the current x.
+        ///     Gets or sets the current x.
         /// </summary>
         /// <value>
-        /// The current x.
+        ///     The current x.
         /// </value>
         int CurrentX { get; set; }
 
         /// <summary>
-        /// Gets the height of the page.
+        ///     Gets the height of the page.
         /// </summary>
         /// <value>
-        /// The height of the page.
+        ///     The height of the page.
         /// </value>
         int PageHeight { get; }
 
         /// <summary>
-        /// Gets the width of the page.
+        ///     Gets the width of the page.
         /// </summary>
         /// <value>
-        /// The width of the page.
+        ///     The width of the page.
         /// </value>
         int PageWidth { get; }
 
         /// <summary>
-        /// Gets or sets the zoom.
+        ///     Gets or sets the zoom.
         /// </summary>
         /// <value>
-        /// The zoom.
+        ///     The zoom.
         /// </value>
         double Zoom { get; set; }
 
         /// <summary>
-        /// Gets the last modified date.
+        ///     Gets the last modified date.
         /// </summary>
         /// <value>
-        /// The last modified date.
+        ///     The last modified date.
         /// </value>
         DateTime LastModifiedDate { get; }
 
         /// <summary>
-        /// Gets the creation date.
+        ///     Gets the creation date.
         /// </summary>
         /// <value>
-        /// The creation date.
+        ///     The creation date.
         /// </value>
         DateTime CreationDate { get; }
 
         /// <summary>
-        /// Gets the producer.
+        ///     Gets the producer.
         /// </summary>
         /// <value>
-        /// The producer.
+        ///     The producer.
         /// </value>
         string Producer { get; }
 
         /// <summary>
-        /// Gets the creator.
+        ///     Gets the creator.
         /// </summary>
         /// <value>
-        /// The creator.
+        ///     The creator.
         /// </value>
         string Creator { get; }
 
         /// <summary>
-        /// Gets the keywords.
+        ///     Gets the keywords.
         /// </summary>
         /// <value>
-        /// The keywords.
+        ///     The keywords.
         /// </value>
         string Keywords { get; }
 
         /// <summary>
-        /// Gets the subject.
+        ///     Gets the subject.
         /// </summary>
         /// <value>
-        /// The subject.
+        ///     The subject.
         /// </value>
         string Subject { get; }
 
         /// <summary>
-        /// Gets the title.
+        ///     Gets the title.
         /// </summary>
         /// <value>
-        /// The title.
+        ///     The title.
         /// </value>
         string Title { get; }
 
         /// <summary>
-        /// Gets the author.
+        ///     Gets the author.
         /// </summary>
         /// <value>
-        /// The author.
+        ///     The author.
         /// </value>
         string Author { get; }
 
         /// <summary>
-        /// Gets or sets the render dpi.
+        ///     Gets or sets the render dpi.
         /// </summary>
         /// <value>
-        /// The render dpi.
+        ///     The render dpi.
         /// </value>
         double RenderDpi { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [search case sensitive].
+        ///     Gets or sets a value indicating whether [search case sensitive].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [search case sensitive]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [search case sensitive]; otherwise, <c>false</c>.
         /// </value>
         bool SearchCaseSensitive { get; set; }
 
         /// <summary>
-        /// Gets or sets the slice box.
+        ///     Gets or sets the slice box.
         /// </summary>
         /// <value>
-        /// The slice box.
+        ///     The slice box.
         /// </value>
         Rectangle SliceBox { get; set; }
 
         /// <summary>
-        /// Gets a value indicating whether this instance is busy.
+        ///     Gets a value indicating whether this instance is busy.
         /// </summary>
         /// <value>
-        ///   <c>true</c> if this instance is busy; otherwise, <c>false</c>.
+        ///     <c>true</c> if this instance is busy; otherwise, <c>false</c>.
         /// </value>
         bool IsBusy { get; }
 
         /// <summary>
-        /// Gets a value indicating whether this instance is JPG busy.
+        ///     Gets a value indicating whether this instance is JPG busy.
         /// </summary>
         /// <value>
-        ///   <c>true</c> if this instance is JPG busy; otherwise, <c>false</c>.
+        ///     <c>true</c> if this instance is JPG busy; otherwise, <c>false</c>.
         /// </value>
         bool IsJpgBusy { get; }
 
         /// <summary>
-        /// Gets the pages.
+        ///     Gets the pages.
         /// </summary>
         /// <value>
-        /// The pages.
+        ///     The pages.
         /// </value>
         Dictionary<int, IPdfPage> Pages { get; }
 
         /// <summary>
-        /// Exports the JPG.
+        ///     Cancels the JPG export.
+        /// </summary>
+        void CancelJpgExport();
+
+        /// <summary>
+        ///     Releases unmanaged and - optionally - managed resources.
+        /// </summary>
+        void Dispose();
+
+        /// <summary>
+        ///     Draws the page HDC.
+        /// </summary>
+        /// <param name="hdc">The HDC.</param>
+        /// <returns></returns>
+        bool DrawPageHdc(IntPtr hdc);
+
+        /// <summary>
+        ///     Exports the HTML.
+        /// </summary>
+        /// <param name="fileName">Name of the file.</param>
+        /// <param name="firstPage">The first page.</param>
+        /// <param name="lastPage">The last page.</param>
+        /// <param name="params">The parameters.</param>
+        /// <returns></returns>
+        int ExportHtml(string fileName, int firstPage, int lastPage, IExportHtmlParams @params);
+
+        /// <summary>
+        ///     Exports the JPG.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="fromPage">From page.</param>
@@ -234,7 +260,7 @@ namespace PdfViewerLibrary.Interfaces
         int ExportJpg(string fileName, int fromPage, int toPage, double renderDpi, int quality, int waitProc);
 
         /// <summary>
-        /// Exports the JPG.
+        ///     Exports the JPG.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="fromPage">From page.</param>
@@ -245,7 +271,7 @@ namespace PdfViewerLibrary.Interfaces
         int ExportJpg(string fileName, int fromPage, int toPage, double renderDpi, int quality);
 
         /// <summary>
-        /// Exports the JPG.
+        ///     Exports the JPG.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="quality">The quality.</param>
@@ -253,12 +279,17 @@ namespace PdfViewerLibrary.Interfaces
         int ExportJpg(string fileName, int quality);
 
         /// <summary>
-        /// Cancels the JPG export.
+        ///     Occurs when [export JPG finished].
         /// </summary>
-        void CancelJpgExport();
+        event ExportJpgFinishedHandler ExportJpgFinished;
 
         /// <summary>
-        /// Exports the text.
+        ///     Occurs when [export JPG progress].
+        /// </summary>
+        event ExportJpgProgressHandler ExportJpgProgress;
+
+        /// <summary>
+        ///     Exports the text.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="firstPage">The first page.</param>
@@ -269,116 +300,38 @@ namespace PdfViewerLibrary.Interfaces
         int ExportText(string fileName, int firstPage, int lastPage, bool physLayout, bool rawOrder);
 
         /// <summary>
-        /// Exports the HTML.
-        /// </summary>
-        /// <param name="fileName">Name of the file.</param>
-        /// <param name="firstPage">The first page.</param>
-        /// <param name="lastPage">The last page.</param>
-        /// <param name="params">The parameters.</param>
-        /// <returns></returns>
-        int ExportHtml(string fileName, int firstPage, int lastPage, IExportHtmlParams @params);
-
-        /// <summary>
-        /// Perfoms the link action.
-        /// </summary>
-        /// <param name="linkPtr">The link PTR.</param>
-        /// <returns></returns>
-        int PerfomLinkAction(int linkPtr);
-
-        /// <summary>
-        /// Loads the PDF.
-        /// </summary>
-        /// <param name="stream">The stream.</param>
-        /// <returns></returns>
-        bool LoadPdf(Stream stream);
-
-        /// <summary>
-        /// Loads the PDF.
-        /// </summary>
-        /// <param name="fileName">Name of the file.</param>
-        /// <returns></returns>
-        bool LoadPdf(string fileName);
-
-        /// <summary>
-        /// Renders the page thread.
-        /// </summary>
-        /// <param name="hwndHandle">The HWND handle.</param>
-        /// <param name="bForce">if set to <c>true</c> [b force].</param>
-        /// <returns></returns>
-        bool RenderPageThread(IntPtr hwndHandle, bool bForce);
-
-        /// <summary>
-        /// Renders the page.
-        /// </summary>
-        /// <param name="handler">The handler.</param>
-        /// <param name="bForce">if set to <c>true</c> [b force].</param>
-        /// <param name="bEnableThread">if set to <c>true</c> [b enable thread].</param>
-        /// <returns></returns>
-        bool RenderPage(IntPtr handler, bool bForce, bool bEnableThread);
-
-        /// <summary>
-        /// Renders the page.
-        /// </summary>
-        /// <param name="handler">The handler.</param>
-        /// <param name="bForce">if set to <c>true</c> [b force].</param>
-        /// <returns></returns>
-        bool RenderPage(IntPtr handler, bool bForce);
-
-        /// <summary>
-        /// Renders the page.
-        /// </summary>
-        /// <param name="handler">The handler.</param>
-        /// <returns></returns>
-        bool RenderPage(IntPtr handler);
-
-        /// <summary>
-        /// Draws the page HDC.
-        /// </summary>
-        /// <param name="hdc">The HDC.</param>
-        /// <returns></returns>
-        bool DrawPageHdc(IntPtr hdc);
-
-        /// <summary>
-        /// Fits to width.
-        /// </summary>
-        /// <param name="handler">The handler.</param>
-        void FitToWidth(IntPtr handler);
-
-        /// <summary>
-        /// Fits to height.
-        /// </summary>
-        /// <param name="handler">The handler.</param>
-        void FitToHeight(IntPtr handler);
-
-        /// <summary>
-        /// Zooms the in.
-        /// </summary>
-        void ZoomIn();
-
-        /// <summary>
-        /// Zooms the out.
-        /// </summary>
-        void ZoomOut();
-
-        /// <summary>
-        /// Next page.
-        /// </summary>
-        void NextPage();
-
-        /// <summary>
-        /// Previous page.
-        /// </summary>
-        void PreviousPage();
-
-        /// <summary>
-        /// Finds the destination.
+        ///     Finds the destination.
         /// </summary>
         /// <param name="destName">Name of the dest.</param>
         /// <returns></returns>
         ILinkDest FindDestination(string destName);
 
         /// <summary>
-        /// Finds the text.
+        ///     Finds the first.
+        /// </summary>
+        /// <param name="sText">The s text.</param>
+        /// <param name="searchOrder">The search order.</param>
+        /// <param name="backward">if set to <c>true</c> [backward].</param>
+        /// <param name="bWholeWord">if set to <c>true</c> [b whole word].</param>
+        /// <returns></returns>
+        int FindFirst(string sText, PdfSearchOrder searchOrder, bool backward, bool bWholeWord);
+
+        /// <summary>
+        ///     Finds the next.
+        /// </summary>
+        /// <param name="sText">The s text.</param>
+        /// <returns></returns>
+        int FindNext(string sText);
+
+        /// <summary>
+        ///     Finds the previous.
+        /// </summary>
+        /// <param name="sText">The s text.</param>
+        /// <returns></returns>
+        int FindPrevious(string sText);
+
+        /// <summary>
+        ///     Finds the text.
         /// </summary>
         /// <param name="sText">The s text.</param>
         /// <param name="iPage">The i page.</param>
@@ -392,7 +345,7 @@ namespace PdfViewerLibrary.Interfaces
             bool bMarkAll, bool bWholeDoc);
 
         /// <summary>
-        /// Finds the text.
+        ///     Finds the text.
         /// </summary>
         /// <param name="sText">The s text.</param>
         /// <param name="iPage">The i page.</param>
@@ -407,7 +360,7 @@ namespace PdfViewerLibrary.Interfaces
             bool bMarkAll, bool bWholeDoc, bool bWholeWord);
 
         /// <summary>
-        /// Finds the text.
+        ///     Finds the text.
         /// </summary>
         /// <param name="sText">The s text.</param>
         /// <param name="iPage">The i page.</param>
@@ -423,31 +376,81 @@ namespace PdfViewerLibrary.Interfaces
             bool bMarkAll, bool bWholeDoc, bool bWholeWord, bool stopOnFirstPageResults);
 
         /// <summary>
-        /// Finds the first.
+        ///     Fits to height.
         /// </summary>
-        /// <param name="sText">The s text.</param>
-        /// <param name="searchOrder">The search order.</param>
-        /// <param name="backward">if set to <c>true</c> [backward].</param>
-        /// <param name="bWholeWord">if set to <c>true</c> [b whole word].</param>
-        /// <returns></returns>
-        int FindFirst(string sText, PdfSearchOrder searchOrder, bool backward, bool bWholeWord);
+        /// <param name="handler">The handler.</param>
+        void FitToHeight(IntPtr handler);
 
         /// <summary>
-        /// Finds the next.
+        ///     Fits to width.
         /// </summary>
-        /// <param name="sText">The s text.</param>
-        /// <returns></returns>
-        int FindNext(string sText);
+        /// <param name="handler">The handler.</param>
+        void FitToWidth(IntPtr handler);
 
         /// <summary>
-        /// Finds the previous.
+        ///     Gets the links.
         /// </summary>
-        /// <param name="sText">The s text.</param>
+        /// <param name="iPage">The i page.</param>
         /// <returns></returns>
-        int FindPrevious(string sText);
+        List<IPageLink> GetLinks(int iPage);
 
         /// <summary>
-        /// Prints to file.
+        ///     Loads the PDF.
+        /// </summary>
+        /// <param name="stream">The stream.</param>
+        /// <returns></returns>
+        bool LoadPdf(Stream stream);
+
+        /// <summary>
+        ///     Loads the PDF.
+        /// </summary>
+        /// <param name="fileName">Name of the file.</param>
+        /// <returns></returns>
+        bool LoadPdf(string fileName);
+
+        /// <summary>
+        ///     Next page.
+        /// </summary>
+        void NextPage();
+
+        /// <summary>
+        ///     Occurs when [PDF load begin].
+        /// </summary>
+        event PdfLoadBeginHandler PdfLoadBegin;
+
+        /// <summary>
+        ///     Occurs when [PDF load competed].
+        /// </summary>
+        event PdfLoadCompletedHandler PdfLoadCompeted;
+
+        /// <summary>
+        ///     Perfoms the link action.
+        /// </summary>
+        /// <param name="linkPtr">The link PTR.</param>
+        /// <returns></returns>
+        int PerfomLinkAction(int linkPtr);
+
+        /// <summary>
+        ///     Points the dev to user.
+        /// </summary>
+        /// <param name="point">The point.</param>
+        /// <returns></returns>
+        PointF PointDevToUser(PointF point);
+
+        /// <summary>
+        ///     Points the user to dev.
+        /// </summary>
+        /// <param name="point">The point.</param>
+        /// <returns></returns>
+        PointF PointUserToDev(PointF point);
+
+        /// <summary>
+        ///     Previous page.
+        /// </summary>
+        void PreviousPage();
+
+        /// <summary>
+        ///     Prints to file.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="fromPage">From page.</param>
@@ -456,59 +459,55 @@ namespace PdfViewerLibrary.Interfaces
         int PrintToFile(string fileName, int fromPage, int toPage);
 
         /// <summary>
-        /// Gets the links.
-        /// </summary>
-        /// <param name="iPage">The i page.</param>
-        /// <returns></returns>
-        List<IPageLink> GetLinks(int iPage);
-
-        /// <summary>
-        /// Points the user to dev.
-        /// </summary>
-        /// <param name="point">The point.</param>
-        /// <returns></returns>
-        PointF PointUserToDev(PointF point);
-
-        /// <summary>
-        /// Points the dev to user.
-        /// </summary>
-        /// <param name="point">The point.</param>
-        /// <returns></returns>
-        PointF PointDevToUser(PointF point);
-
-        /// <summary>
-        /// Releases unmanaged and - optionally - managed resources.
-        /// </summary>
-        void Dispose();
-
-        /// <summary>
-        /// Occurs when [export JPG finished].
-        /// </summary>
-        event ExportJpgFinishedHandler ExportJpgFinished;
-
-        /// <summary>
-        /// Occurs when [export JPG progress].
-        /// </summary>
-        event ExportJpgProgressHandler ExportJpgProgress;
-
-        /// <summary>
-        /// Occurs when [render notify finished].
-        /// </summary>
-        event RenderNotifyFinishedHandler RenderNotifyFinished;
-
-        /// <summary>
-        /// Occurs when [render finished].
+        ///     Occurs when [render finished].
         /// </summary>
         event RenderFinishedHandler RenderFinished;
 
         /// <summary>
-        /// Occurs when [PDF load begin].
+        ///     Occurs when [render notify finished].
         /// </summary>
-        event PdfLoadBeginHandler PdfLoadBegin;
+        event RenderNotifyFinishedHandler RenderNotifyFinished;
 
         /// <summary>
-        /// Occurs when [PDF load competed].
+        ///     Renders the page.
         /// </summary>
-        event PdfLoadCompletedHandler PdfLoadCompeted;
+        /// <param name="handler">The handler.</param>
+        /// <param name="bForce">if set to <c>true</c> [b force].</param>
+        /// <param name="bEnableThread">if set to <c>true</c> [b enable thread].</param>
+        /// <returns></returns>
+        bool RenderPage(IntPtr handler, bool bForce, bool bEnableThread);
+
+        /// <summary>
+        ///     Renders the page.
+        /// </summary>
+        /// <param name="handler">The handler.</param>
+        /// <param name="bForce">if set to <c>true</c> [b force].</param>
+        /// <returns></returns>
+        bool RenderPage(IntPtr handler, bool bForce);
+
+        /// <summary>
+        ///     Renders the page.
+        /// </summary>
+        /// <param name="handler">The handler.</param>
+        /// <returns></returns>
+        bool RenderPage(IntPtr handler);
+
+        /// <summary>
+        ///     Renders the page thread.
+        /// </summary>
+        /// <param name="hwndHandle">The HWND handle.</param>
+        /// <param name="bForce">if set to <c>true</c> [b force].</param>
+        /// <returns></returns>
+        bool RenderPageThread(IntPtr hwndHandle, bool bForce);
+
+        /// <summary>
+        ///     Zooms the in.
+        /// </summary>
+        void ZoomIn();
+
+        /// <summary>
+        ///     Zooms the out.
+        /// </summary>
+        void ZoomOut();
     }
 }

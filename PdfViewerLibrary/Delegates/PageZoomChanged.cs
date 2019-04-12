@@ -3,7 +3,7 @@
 namespace PdfViewerLibrary.Delegates
 {
     /// <summary>
-    /// PageZoomChanged delegate
+    ///     PageZoomChanged delegate
     /// </summary>
     /// <param name="lastSize">The last size.</param>
     /// <param name="newSize">The new size.</param>

@@ -3,7 +3,7 @@
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
-    /// PageLinkGoTo class
+    ///     PageLinkGoTo class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Wrapping.x86.PageLinkAction" />
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPageLinkGoTo" />
@@ -12,7 +12,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         private readonly PDFLibNet32.PageLinkGoTo _item;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PageLinkGoTo"/> class.
+        ///     Initializes a new instance of the <see cref="PageLinkGoTo" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public PageLinkGoTo(object item) : base(item as PDFLibNet32.PageLinkAction)
@@ -21,18 +21,18 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the name of the destination.
+        ///     Gets the name of the destination.
         /// </summary>
         /// <value>
-        /// The name of the destination.
+        ///     The name of the destination.
         /// </value>
         public string DestinationName => _item.DestinationName;
 
         /// <summary>
-        /// Gets the destination.
+        ///     Gets the destination.
         /// </summary>
         /// <value>
-        /// The destination.
+        ///     The destination.
         /// </value>
         public ILinkDest Destination => new LinkDest(_item.Destination);
     }

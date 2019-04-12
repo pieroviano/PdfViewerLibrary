@@ -1,4 +1,5 @@
 using PdfViewerLibrary.Interfaces;
+using PdfViewerLibrary.Wrapping.x64;
 
 namespace PdfViewerLibrary.Utility
 {
@@ -8,7 +9,7 @@ namespace PdfViewerLibrary.Utility
         {
             if (X64Detector.Is64BitProcess)
             {
-                return new Wrapping.x64.PdfParam();
+                return new PdfParam();
             }
 
             return new Wrapping.x86.PdfParam();

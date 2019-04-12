@@ -7,12 +7,74 @@ using PdfViewerLibrary.Model;
 namespace PdfViewerLibrary
 {
     /// <summary>
-    /// RawPrinterHelper class
+    ///     RawPrinterHelper class
     /// </summary>
     public class RawPrinterHelper
     {
         /// <summary>
-        /// Opens the printer.
+        ///     Closes the printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <returns></returns>
+        [DllImport("winspool.Drv", EntryPoint = "ClosePrinter", SetLastError = true, ExactSpelling = true,
+            CallingConvention = CallingConvention.StdCall)]
+        public static extern bool ClosePrinter(IntPtr hPrinter);
+
+        /// <summary>
+        ///     Dots per mm.
+        /// </summary>
+        /// <param name="pr">The pr.</param>
+        /// <returns></returns>
+        public static int DotsPerMm(PrinterSettings pr)
+        {
+            /*
+            Graphics g=null;
+            IntPtr hdc= IntPtr.Zero;
+            try
+            {
+
+                if (pr != null)
+                {
+                    g = pr.CreateMeasurementGraphics();
+                    hdc = g.GetHdc();
+                    return (int)(GetDeviceCaps(hdc, 8)/25.375f);
+                }
+                else
+                    return 8;
+            }
+            finally
+            {
+                if(g!=null)
+                    g.ReleaseHdc(hdc);
+            }*/
+            if (pr != null)
+            {
+                return (int) (pr.DefaultPageSettings.PrinterResolution.X / 25.375f);
+            }
+
+            return 8;
+        }
+
+        /// <summary>
+        ///     Ends the document printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <returns></returns>
+        [DllImport("winspool.Drv", EntryPoint = "EndDocPrinter", SetLastError = true, ExactSpelling = true,
+            CallingConvention = CallingConvention.StdCall)]
+        public static extern bool EndDocPrinter(IntPtr hPrinter);
+
+        /// <summary>
+        ///     Ends the page printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <returns></returns>
+        [DllImport("winspool.Drv", EntryPoint = "EndPagePrinter", SetLastError = true, ExactSpelling = true,
+            CallingConvention = CallingConvention.StdCall)]
+        public static extern bool EndPagePrinter(IntPtr hPrinter);
+
+        /// <summary>
+        ///     Opens the printer.
         /// </summary>
         /// <param name="szPrinter">The sz printer.</param>
         /// <param name="hPrinter">The h printer.</param>
@@ -24,79 +86,10 @@ namespace PdfViewerLibrary
             IntPtr pd);
 
         /// <summary>
-        /// Closes the printer.
-        /// </summary>
-        /// <param name="hPrinter">The h printer.</param>
-        /// <returns></returns>
-        [DllImport("winspool.Drv", EntryPoint = "ClosePrinter", SetLastError = true, ExactSpelling = true,
-            CallingConvention = CallingConvention.StdCall)]
-        public static extern bool ClosePrinter(IntPtr hPrinter);
-
-        /// <summary>
-        /// Starts the document printer.
-        /// </summary>
-        /// <param name="hPrinter">The h printer.</param>
-        /// <param name="level">The level.</param>
-        /// <param name="di">The di.</param>
-        /// <returns></returns>
-        [DllImport("winspool.Drv", EntryPoint = "StartDocPrinterA", SetLastError = true, CharSet = CharSet.Ansi,
-            ExactSpelling = true, CallingConvention = CallingConvention.StdCall)]
-        public static extern bool StartDocPrinter(IntPtr hPrinter, int level, [In] [MarshalAs(UnmanagedType.LPStruct)]
-            DocInfoA di);
-
-        /// <summary>
-        /// Ends the document printer.
-        /// </summary>
-        /// <param name="hPrinter">The h printer.</param>
-        /// <returns></returns>
-        [DllImport("winspool.Drv", EntryPoint = "EndDocPrinter", SetLastError = true, ExactSpelling = true,
-            CallingConvention = CallingConvention.StdCall)]
-        public static extern bool EndDocPrinter(IntPtr hPrinter);
-
-        /// <summary>
-        /// Starts the page printer.
-        /// </summary>
-        /// <param name="hPrinter">The h printer.</param>
-        /// <returns></returns>
-        [DllImport("winspool.Drv", EntryPoint = "StartPagePrinter", SetLastError = true, ExactSpelling = true,
-            CallingConvention = CallingConvention.StdCall)]
-        public static extern bool StartPagePrinter(IntPtr hPrinter);
-
-        /// <summary>
-        /// Ends the page printer.
-        /// </summary>
-        /// <param name="hPrinter">The h printer.</param>
-        /// <returns></returns>
-        [DllImport("winspool.Drv", EntryPoint = "EndPagePrinter", SetLastError = true, ExactSpelling = true,
-            CallingConvention = CallingConvention.StdCall)]
-        public static extern bool EndPagePrinter(IntPtr hPrinter);
-
-        /// <summary>
-        /// Writes the printer.
-        /// </summary>
-        /// <param name="hPrinter">The h printer.</param>
-        /// <param name="pBytes">The p bytes.</param>
-        /// <param name="dwCount">The dw count.</param>
-        /// <param name="dwWritten">The dw written.</param>
-        /// <returns></returns>
-        [DllImport("winspool.Drv", EntryPoint = "WritePrinter", SetLastError = true, ExactSpelling = true,
-            CallingConvention = CallingConvention.StdCall)]
-        public static extern bool WritePrinter(IntPtr hPrinter, IntPtr pBytes, int dwCount, out int dwWritten);
-
-        /// <summary>
-        /// Gets the device caps.
-        /// </summary>
-        /// <param name="hdc">The HDC.</param>
-        /// <param name="capindex">The capindex.</param>
-        /// <returns></returns>
-        [DllImport("gdi32.dll")]
-        private static extern int GetDeviceCaps(IntPtr hdc, int capindex);
-
-        /// <summary>
-        /// SendBytesToPrinter()
-        /// When the function is given a printer name and an unmanaged array
-        /// of bytes, the function sends those bytes to the print queue.
-        /// Returns true on success, false on failure.        
+        ///     SendBytesToPrinter()
+        ///     When the function is given a printer name and an unmanaged array
+        ///     of bytes, the function sends those bytes to the print queue.
+        ///     Returns true on success, false on failure.
         /// </summary>
         /// <param name="szPrinterName">Name of the sz printer.</param>
         /// <param name="pBytes">The p bytes.</param>
@@ -141,7 +134,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Sends the file to printer.
+        ///     Sends the file to printer.
         /// </summary>
         /// <param name="szPrinterName">Name of the sz printer.</param>
         /// <param name="szFileName">Name of the sz file.</param>
@@ -175,7 +168,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Sends the string to printer.
+        ///     Sends the string to printer.
         /// </summary>
         /// <param name="szPrinterName">Name of the sz printer.</param>
         /// <param name="szString">The sz string.</param>
@@ -196,38 +189,45 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Dots per mm.
+        ///     Starts the document printer.
         /// </summary>
-        /// <param name="pr">The pr.</param>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <param name="level">The level.</param>
+        /// <param name="di">The di.</param>
         /// <returns></returns>
-        public static int DotsPerMm(PrinterSettings pr)
-        {
-            /*
-            Graphics g=null;
-            IntPtr hdc= IntPtr.Zero;
-            try
-            {
+        [DllImport("winspool.Drv", EntryPoint = "StartDocPrinterA", SetLastError = true, CharSet = CharSet.Ansi,
+            ExactSpelling = true, CallingConvention = CallingConvention.StdCall)]
+        public static extern bool StartDocPrinter(IntPtr hPrinter, int level, [In] [MarshalAs(UnmanagedType.LPStruct)]
+            DocInfoA di);
 
-                if (pr != null)
-                {
-                    g = pr.CreateMeasurementGraphics();
-                    hdc = g.GetHdc();
-                    return (int)(GetDeviceCaps(hdc, 8)/25.375f);
-                }
-                else
-                    return 8;
-            }
-            finally
-            {
-                if(g!=null)
-                    g.ReleaseHdc(hdc);
-            }*/
-            if (pr != null)
-            {
-                return (int) (pr.DefaultPageSettings.PrinterResolution.X / 25.375f);
-            }
+        /// <summary>
+        ///     Starts the page printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <returns></returns>
+        [DllImport("winspool.Drv", EntryPoint = "StartPagePrinter", SetLastError = true, ExactSpelling = true,
+            CallingConvention = CallingConvention.StdCall)]
+        public static extern bool StartPagePrinter(IntPtr hPrinter);
 
-            return 8;
-        }
+        /// <summary>
+        ///     Writes the printer.
+        /// </summary>
+        /// <param name="hPrinter">The h printer.</param>
+        /// <param name="pBytes">The p bytes.</param>
+        /// <param name="dwCount">The dw count.</param>
+        /// <param name="dwWritten">The dw written.</param>
+        /// <returns></returns>
+        [DllImport("winspool.Drv", EntryPoint = "WritePrinter", SetLastError = true, ExactSpelling = true,
+            CallingConvention = CallingConvention.StdCall)]
+        public static extern bool WritePrinter(IntPtr hPrinter, IntPtr pBytes, int dwCount, out int dwWritten);
+
+        /// <summary>
+        ///     Gets the device caps.
+        /// </summary>
+        /// <param name="hdc">The HDC.</param>
+        /// <param name="capindex">The capindex.</param>
+        /// <returns></returns>
+        [DllImport("gdi32.dll")]
+        private static extern int GetDeviceCaps(IntPtr hdc, int capindex);
     }
 }

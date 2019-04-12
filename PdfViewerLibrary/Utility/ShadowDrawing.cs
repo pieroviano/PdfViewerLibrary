@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    /// ShadowDrawing class
+    ///     ShadowDrawing class
     /// </summary>
     public class ShadowDrawing
     {
@@ -19,7 +19,52 @@ namespace PdfViewerLibrary.Utility
         private static readonly Image ShadowTopRight = new Bitmap(Properties.Resources.tshadowtopright);
 
         /// <summary>
-        /// Draws the shadow.
+        ///     Draws the border bottom.
+        /// </summary>
+        /// <param name="g">The g.</param>
+        /// <param name="p">The p.</param>
+        public static void DrawBorderBottom(Graphics g, Point p)
+        {
+        }
+
+        /// <summary>
+        ///     Draws the border down right.
+        /// </summary>
+        /// <param name="g">The g.</param>
+        /// <param name="p">The p.</param>
+        public static void DrawBorderDownRight(Graphics g, Point p)
+        {
+        }
+
+        /// <summary>
+        ///     Draws the border left.
+        /// </summary>
+        /// <param name="g">The g.</param>
+        /// <param name="p">The p.</param>
+        public static void DrawBorderLeft(Graphics g, Point p)
+        {
+        }
+
+        /// <summary>
+        ///     Draws the border right.
+        /// </summary>
+        /// <param name="g">The g.</param>
+        /// <param name="p">The p.</param>
+        public static void DrawBorderRight(Graphics g, Point p)
+        {
+        }
+
+        /// <summary>
+        ///     Draws the border top right.
+        /// </summary>
+        /// <param name="g">The g.</param>
+        /// <param name="p">The p.</param>
+        public static void DrawBorderTopRight(Graphics g, Point p)
+        {
+        }
+
+        /// <summary>
+        ///     Draws the shadow.
         /// </summary>
         /// <param name="g">The g.</param>
         /// <param name="r">The r.</param>
@@ -74,51 +119,6 @@ namespace PdfViewerLibrary.Utility
 
             shadowDownBrush = null;
             shadowRightBrush = null;
-        }
-
-        /// <summary>
-        /// Draws the border left.
-        /// </summary>
-        /// <param name="g">The g.</param>
-        /// <param name="p">The p.</param>
-        public static void DrawBorderLeft(Graphics g, Point p)
-        {
-        }
-
-        /// <summary>
-        /// Draws the border bottom.
-        /// </summary>
-        /// <param name="g">The g.</param>
-        /// <param name="p">The p.</param>
-        public static void DrawBorderBottom(Graphics g, Point p)
-        {
-        }
-
-        /// <summary>
-        /// Draws the border down right.
-        /// </summary>
-        /// <param name="g">The g.</param>
-        /// <param name="p">The p.</param>
-        public static void DrawBorderDownRight(Graphics g, Point p)
-        {
-        }
-
-        /// <summary>
-        /// Draws the border right.
-        /// </summary>
-        /// <param name="g">The g.</param>
-        /// <param name="p">The p.</param>
-        public static void DrawBorderRight(Graphics g, Point p)
-        {
-        }
-
-        /// <summary>
-        /// Draws the border top right.
-        /// </summary>
-        /// <param name="g">The g.</param>
-        /// <param name="p">The p.</param>
-        public static void DrawBorderTopRight(Graphics g, Point p)
-        {
         }
     }
 }

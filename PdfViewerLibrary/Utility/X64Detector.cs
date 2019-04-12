@@ -5,31 +5,31 @@ using System.Runtime.InteropServices;
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    /// X64Detector class
+    ///     X64Detector class
     /// </summary>
     public static class X64Detector
     {
         /// <summary>
-        /// Gets a value indicating whether [is64 bit process].
+        ///     Gets a value indicating whether [is64 bit process].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [is64 bit process]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [is64 bit process]; otherwise, <c>false</c>.
         /// </value>
         public static bool Is64BitProcess { get; } = IntPtr.Size == 8;
 
         /// <summary>
-        /// Gets a value indicating whether [is64 bit].
+        ///     Gets a value indicating whether [is64 bit].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [is64 bit]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [is64 bit]; otherwise, <c>false</c>.
         /// </value>
         public static bool Is64Bit { get; } = Is64BitProcess || InternalCheckIsWow64;
 
         /// <summary>
-        /// Gets a value indicating whether [internal check is wow64].
+        ///     Gets a value indicating whether [internal check is wow64].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [internal check is wow64]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [internal check is wow64]; otherwise, <c>false</c>.
         /// </value>
         private static bool InternalCheckIsWow64
         {

@@ -5,12 +5,12 @@ using System.Drawing.Imaging;
 namespace PdfViewerLibrary.Model
 {
     /// <summary>
-    /// GdiUtils class
+    ///     GdiUtils class
     /// </summary>
     public class GdiUtils
     {
         /// <summary>
-        /// Crops the specified img photo.
+        ///     Crops the specified img photo.
         /// </summary>
         /// <param name="imgPhoto">The img photo.</param>
         /// <param name="Width">The width.</param>

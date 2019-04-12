@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 namespace PdfViewerLibrary.Model
 {
     /// <summary>
-    /// Gdi class
+    ///     Gdi class
     /// </summary>
     public class Gdi
     {
@@ -19,7 +19,7 @@ namespace PdfViewerLibrary.Model
         private readonly IntPtr hdc;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="Gdi"/> class.
+        ///     Initializes a new instance of the <see cref="Gdi" /> class.
         /// </summary>
         /// <param name="ptrHdc">The PTR HDC.</param>
         public Gdi(IntPtr ptrHdc)
@@ -29,7 +29,7 @@ namespace PdfViewerLibrary.Model
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="Gdi"/> class.
+        ///     Initializes a new instance of the <see cref="Gdi" /> class.
         /// </summary>
         /// <param name="g">The g.</param>
         public Gdi(Graphics g)
@@ -39,18 +39,49 @@ namespace PdfViewerLibrary.Model
         }
 
         /// <summary>
-        /// Finalizes an instance of the <see cref="Gdi"/> class.
+        ///     Creates the pen.
         /// </summary>
-        ~Gdi()
+        /// <param name="fnPenStyle">The function pen style.</param>
+        /// <param name="nWidth">Width of the n.</param>
+        /// <param name="crColor">Color of the cr.</param>
+        /// <returns></returns>
+        [DllImport(
+            "gdi32.dll")]
+        public static extern IntPtr CreatePen(
+            PenStyles fnPenStyle, // pen style
+            int nWidth, // pen width
+            int crColor // pen color
+        );
+
+        /// <summary>
+        ///     Creates the pen.
+        /// </summary>
+        /// <param name="fnPenStyle">The function pen style.</param>
+        /// <param name="nWidth">Width of the n.</param>
+        /// <param name="crColor">Color of the cr.</param>
+        /// <returns></returns>
+        public IntPtr CreatePEN(
+            PenStyles fnPenStyle, // pen style
+            int nWidth, // pen width
+            int crColor // pen color
+        )
         {
-            if (grp != null)
-            {
-                grp.ReleaseHdc(hdc);
-            }
+            return CreatePen(fnPenStyle, nWidth, crColor);
         }
 
         /// <summary>
-        /// Draws the line.
+        ///     Deletes the object.
+        /// </summary>
+        /// <param name="hObject">The h object.</param>
+        /// <returns></returns>
+        [DllImport(
+            "gdi32.dll")]
+        public static extern bool DeleteObject(IntPtr hObject
+            // handle to graphic object
+        );
+
+        /// <summary>
+        ///     Draws the line.
         /// </summary>
         /// <param name="color">The color.</param>
         /// <param name="p1">The p1.</param>
@@ -68,55 +99,7 @@ namespace PdfViewerLibrary.Model
         }
 
         /// <summary>
-        /// Creates the pen.
-        /// </summary>
-        /// <param name="fnPenStyle">The function pen style.</param>
-        /// <param name="nWidth">Width of the n.</param>
-        /// <param name="crColor">Color of the cr.</param>
-        /// <returns></returns>
-        public IntPtr CreatePEN(
-            PenStyles fnPenStyle, // pen style
-            int nWidth, // pen width
-            int crColor // pen color
-        )
-        {
-            return CreatePen(fnPenStyle, nWidth, crColor);
-        }
-
-        /// <summary>
-        /// Deletes the object.
-        /// </summary>
-        /// <param name="hObject">The h object.</param>
-        /// <returns></returns>
-        public bool PublicDeleteObject(IntPtr hObject)
-        {
-            return DeleteObject(hObject);
-        }
-
-        /// <summary>
-        /// Selects the object.
-        /// </summary>
-        /// <param name="hgdiobj">The hgdiobj.</param>
-        /// <returns></returns>
-        public IntPtr SelectObject(
-            IntPtr hgdiobj // handle to object
-        )
-        {
-            return SelectObject(hdc, hgdiobj);
-        }
-
-        /// <summary>
-        /// Moves to.
-        /// </summary>
-        /// <param name="X">The x.</param>
-        /// <param name="Y">The y.</param>
-        public void MoveTo(int X, int Y)
-        {
-            MoveToEx(hdc, X, Y, 0);
-        }
-
-        /// <summary>
-        /// Lines to.
+        ///     Lines to.
         /// </summary>
         /// <param name="X">The x.</param>
         /// <param name="Y">The y.</param>
@@ -126,30 +109,32 @@ namespace PdfViewerLibrary.Model
         }
 
         /// <summary>
-        /// Sets the ro p2.
-        /// </summary>
-        /// <param name="fnDrawMode">The function draw mode.</param>
-        /// <returns></returns>
-        public int SetROP2(DrawingMode fnDrawMode)
-        {
-            return SetROP2(hdc, fnDrawMode);
-        }
-
-        /// <summary>
-        /// Sets the ro p2.
+        ///     Lines to.
         /// </summary>
         /// <param name="hdc">The HDC.</param>
-        /// <param name="fnDrawMode">The function draw mode.</param>
+        /// <param name="nXEnd">The n x end.</param>
+        /// <param name="nYEnd">The n y end.</param>
         /// <returns></returns>
         [DllImport(
             "gdi32.dll")]
-        public static extern int SetROP2(
-            IntPtr hdc, // handle of device context
-            DrawingMode fnDrawMode // drawing mode
+        public static extern bool LineTo(
+            IntPtr hdc, // device context handle
+            int nXEnd, // x-coordinate of line's ending point
+            int nYEnd // y-coordinate of line's ending point
         );
 
         /// <summary>
-        /// Moves to ex.
+        ///     Moves to.
+        /// </summary>
+        /// <param name="X">The x.</param>
+        /// <param name="Y">The y.</param>
+        public void MoveTo(int X, int Y)
+        {
+            MoveToEx(hdc, X, Y, 0);
+        }
+
+        /// <summary>
+        ///     Moves to ex.
         /// </summary>
         /// <param name="hdc">The HDC.</param>
         /// <param name="X">The x.</param>
@@ -166,48 +151,41 @@ namespace PdfViewerLibrary.Model
         );
 
         /// <summary>
-        /// Lines to.
-        /// </summary>
-        /// <param name="hdc">The HDC.</param>
-        /// <param name="nXEnd">The n x end.</param>
-        /// <param name="nYEnd">The n y end.</param>
-        /// <returns></returns>
-        [DllImport(
-            "gdi32.dll")]
-        public static extern bool LineTo(
-            IntPtr hdc, // device context handle
-            int nXEnd, // x-coordinate of line's ending point
-            int nYEnd // y-coordinate of line's ending point
-        );
-
-        /// <summary>
-        /// Creates the pen.
-        /// </summary>
-        /// <param name="fnPenStyle">The function pen style.</param>
-        /// <param name="nWidth">Width of the n.</param>
-        /// <param name="crColor">Color of the cr.</param>
-        /// <returns></returns>
-        [DllImport(
-            "gdi32.dll")]
-        public static extern IntPtr CreatePen(
-            PenStyles fnPenStyle, // pen style
-            int nWidth, // pen width
-            int crColor // pen color
-        );
-
-        /// <summary>
-        /// Deletes the object.
+        ///     Deletes the object.
         /// </summary>
         /// <param name="hObject">The h object.</param>
         /// <returns></returns>
-        [DllImport(
-            "gdi32.dll")]
-        public static extern bool DeleteObject(IntPtr hObject
-            // handle to graphic object
-        );
+        public bool PublicDeleteObject(IntPtr hObject)
+        {
+            return DeleteObject(hObject);
+        }
 
         /// <summary>
-        /// Selects the object.
+        ///     RGBs the specified r.
+        /// </summary>
+        /// <param name="r">The r.</param>
+        /// <param name="g">The g.</param>
+        /// <param name="b">The b.</param>
+        /// <returns></returns>
+        public static int Rgb(int r, int g, int b)
+        {
+            return r | (g << 8) | (b << 16);
+        }
+
+        /// <summary>
+        ///     Selects the object.
+        /// </summary>
+        /// <param name="hgdiobj">The hgdiobj.</param>
+        /// <returns></returns>
+        public IntPtr SelectObject(
+            IntPtr hgdiobj // handle to object
+        )
+        {
+            return SelectObject(hdc, hgdiobj);
+        }
+
+        /// <summary>
+        ///     Selects the object.
         /// </summary>
         /// <param name="hdc">The HDC.</param>
         /// <param name="hgdiobj">The hgdiobj.</param>
@@ -220,15 +198,37 @@ namespace PdfViewerLibrary.Model
         );
 
         /// <summary>
-        /// RGBs the specified r.
+        ///     Sets the ro p2.
         /// </summary>
-        /// <param name="r">The r.</param>
-        /// <param name="g">The g.</param>
-        /// <param name="b">The b.</param>
+        /// <param name="fnDrawMode">The function draw mode.</param>
         /// <returns></returns>
-        public static int Rgb(int r, int g, int b)
+        public int SetROP2(DrawingMode fnDrawMode)
         {
-            return r | (g << 8) | (b << 16);
+            return SetROP2(hdc, fnDrawMode);
+        }
+
+        /// <summary>
+        ///     Sets the ro p2.
+        /// </summary>
+        /// <param name="hdc">The HDC.</param>
+        /// <param name="fnDrawMode">The function draw mode.</param>
+        /// <returns></returns>
+        [DllImport(
+            "gdi32.dll")]
+        public static extern int SetROP2(
+            IntPtr hdc, // handle of device context
+            DrawingMode fnDrawMode // drawing mode
+        );
+
+        /// <summary>
+        ///     Finalizes an instance of the <see cref="Gdi" /> class.
+        /// </summary>
+        ~Gdi()
+        {
+            if (grp != null)
+            {
+                grp.ReleaseHdc(hdc);
+            }
         }
     }
 }

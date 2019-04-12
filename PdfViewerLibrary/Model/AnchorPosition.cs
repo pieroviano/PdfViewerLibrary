@@ -1,32 +1,32 @@
 namespace PdfViewerLibrary.Model
 {
     /// <summary>
-    /// AnchorPosition enum
+    ///     AnchorPosition enum
     /// </summary>
     public enum AnchorPosition
     {
         /// <summary>
-        /// The top
+        ///     The top
         /// </summary>
         Top,
 
         /// <summary>
-        /// The center
+        ///     The center
         /// </summary>
         Center,
 
         /// <summary>
-        /// The bottom
+        ///     The bottom
         /// </summary>
         Bottom,
 
         /// <summary>
-        /// The left
+        ///     The left
         /// </summary>
         Left,
 
         /// <summary>
-        /// The right
+        ///     The right
         /// </summary>
         Right
     }

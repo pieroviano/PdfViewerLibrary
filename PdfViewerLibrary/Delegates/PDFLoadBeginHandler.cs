@@ -1,7 +1,7 @@
 ﻿namespace PdfViewerLibrary.Delegates
 {
     /// <summary>
-    /// PdfLoadBeginHandler delegate
+    ///     PdfLoadBeginHandler delegate
     /// </summary>
     public delegate void PdfLoadBeginHandler();
 }

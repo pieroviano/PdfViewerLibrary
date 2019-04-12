@@ -3,13 +3,12 @@ using System.Globalization;
 using System.Threading;
 using System.Windows.Forms;
 using ConfigurationLibrary.Arguments;
-using PdfViewerLibrary;
 using PdfViewerLibrary.Utility;
 
 namespace PdfViewer
 {
     /// <summary>
-    /// Program class
+    ///     Program class
     /// </summary>
     internal static class Program
     {

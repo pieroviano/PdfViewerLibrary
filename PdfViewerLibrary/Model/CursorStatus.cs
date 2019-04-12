@@ -1,28 +1,27 @@
 namespace PdfViewerLibrary.Model
 {
-
     /// <summary>
-    /// PageViewerCursorStatus enum
+    ///     PageViewerCursorStatus enum
     /// </summary>
     public enum CursorStatus
     {
         /// <summary>
-        /// The select
+        ///     The select
         /// </summary>
         Select,
 
         /// <summary>
-        /// The move
+        ///     The move
         /// </summary>
         Move,
 
         /// <summary>
-        /// The zoom
+        ///     The zoom
         /// </summary>
         Zoom,
 
         /// <summary>
-        /// The snapshot
+        ///     The snapshot
         /// </summary>
         Snapshot
     }

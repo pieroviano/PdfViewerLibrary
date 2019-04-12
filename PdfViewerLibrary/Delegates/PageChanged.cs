@@ -1,7 +1,7 @@
 ﻿namespace PdfViewerLibrary.Delegates
 {
     /// <summary>
-    /// PageChanged delegate
+    ///     PageChanged delegate
     /// </summary>
     /// <param name="lastPage">The last page.</param>
     /// <param name="newPage">The new page.</param>

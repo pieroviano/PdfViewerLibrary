@@ -4,7 +4,7 @@ using PDFLibNet64;
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
-    /// PageLinkUri class
+    ///     PageLinkUri class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Wrapping.x64.PageLinkAction" />
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPageLinkUri" />
@@ -13,7 +13,7 @@ namespace PdfViewerLibrary.Wrapping.x64
         private readonly PageLinkURI _item;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PageLinkUri"/> class.
+        ///     Initializes a new instance of the <see cref="PageLinkUri" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public PageLinkUri(object item) : base(item as PDFLibNet64.PageLinkAction)
@@ -22,10 +22,10 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        /// Gets the URL.
+        ///     Gets the URL.
         /// </summary>
         /// <value>
-        /// The URL.
+        ///     The URL.
         /// </value>
         public string Url => _item.URL;
     }

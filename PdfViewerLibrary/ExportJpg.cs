@@ -7,7 +7,7 @@ using PdfViewerLibrary.Resources;
 namespace PdfViewerLibrary
 {
     /// <summary>
-    /// ExportJpg class
+    ///     ExportJpg class
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Form" />
     public partial class ExportJpg : Form
@@ -17,7 +17,7 @@ namespace PdfViewerLibrary
         private bool _bCancel;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ExportJpg"/> class.
+        ///     Initializes a new instance of the <see cref="ExportJpg" /> class.
         /// </summary>
         /// <param name="doc">The document.</param>
         /// <param name="fileName">Name of the file.</param>
@@ -31,32 +31,6 @@ namespace PdfViewerLibrary
             udTopage.Value = _doc.PageCount;
         }
 
-        private bool UpdateProgress(int pageCount, int currentPage)
-        {
-            pgBar.Maximum = pageCount;
-            pgBar.Value = currentPage;
-            return true;
-        }
-
-        private void Finished()
-        {
-            if (!_bCancel)
-            {
-                MessageBox.Show(UIStrings.MsgExportFinished, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-            {
-                Close();
-            }
-
-            btnExport.Enabled = true;
-            btnCancel.Enabled = true;
-            cmdChoseFile.Enabled = true;
-
-            _doc.ExportJpgProgress -= _doc_ExportJpgProgress;
-            _doc.ExportJpgFinished -= _doc_ExportJpgFinished;
-        }
-
         private void _doc_ExportJpgFinished()
         {
             Invoke(new FinishedInvoker(Finished));
@@ -65,6 +39,20 @@ namespace PdfViewerLibrary
         private bool _doc_ExportJpgProgress(int pageCount, int currentPage)
         {
             return (bool) Invoke(new ProgressInvoker(UpdateProgress), pageCount, currentPage);
+        }
+
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            if (btnExport.Enabled)
+            {
+                Close();
+            }
+            else
+            {
+                _bCancel = true;
+                btnCancel.Enabled = false;
+                _doc.CancelJpgExport();
+            }
         }
 
         private void btnExport_Click(object sender, EventArgs e)
@@ -117,24 +105,23 @@ namespace PdfViewerLibrary
             }
         }
 
-        private void btnCancel_Click(object sender, EventArgs e)
+        private void Finished()
         {
-            if (btnExport.Enabled)
+            if (!_bCancel)
             {
-                Close();
+                MessageBox.Show(UIStrings.MsgExportFinished, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
-                _bCancel = true;
-                btnCancel.Enabled = false;
-                _doc.CancelJpgExport();
+                Close();
             }
-        }
 
-        private void optPrintAll_CheckedChanged(object sender, EventArgs e)
-        {
-            udFromPage.Enabled = optFromPage.Checked;
-            udTopage.Enabled = optFromPage.Checked;
+            btnExport.Enabled = true;
+            btnCancel.Enabled = true;
+            cmdChoseFile.Enabled = true;
+
+            _doc.ExportJpgProgress -= _doc_ExportJpgProgress;
+            _doc.ExportJpgFinished -= _doc_ExportJpgFinished;
         }
 
         private void frmExportJpg_FormClosing(object sender, FormClosingEventArgs e)
@@ -147,6 +134,19 @@ namespace PdfViewerLibrary
         {
             udFromPage.Enabled = optFromPage.Checked;
             udTopage.Enabled = optFromPage.Checked;
+        }
+
+        private void optPrintAll_CheckedChanged(object sender, EventArgs e)
+        {
+            udFromPage.Enabled = optFromPage.Checked;
+            udTopage.Enabled = optFromPage.Checked;
+        }
+
+        private bool UpdateProgress(int pageCount, int currentPage)
+        {
+            pgBar.Maximum = pageCount;
+            pgBar.Value = currentPage;
+            return true;
         }
     }
 }

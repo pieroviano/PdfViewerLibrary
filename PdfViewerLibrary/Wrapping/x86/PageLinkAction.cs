@@ -4,7 +4,7 @@ using PdfViewerLibrary.Model;
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
-    /// PageLinkAction class
+    ///     PageLinkAction class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPageLinkAction" />
     public class PageLinkAction : IPageLinkAction
@@ -12,7 +12,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         private PDFLibNet32.PageLinkAction _item;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PageLinkAction"/> class.
+        ///     Initializes a new instance of the <see cref="PageLinkAction" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public PageLinkAction(PDFLibNet32.PageLinkAction item)
@@ -21,10 +21,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets the item.
+        ///     Gets or sets the item.
         /// </summary>
         /// <value>
-        /// The item.
+        ///     The item.
         /// </value>
         public object Item
         {
@@ -33,10 +33,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the kind.
+        ///     Gets the kind.
         /// </summary>
         /// <value>
-        /// The kind.
+        ///     The kind.
         /// </value>
         public LinkActionKind Kind => (LinkActionKind) (int) _item.Kind;
     }

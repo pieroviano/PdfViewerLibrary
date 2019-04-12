@@ -3,69 +3,12 @@ using System;
 namespace PdfViewerLibrary.Model
 {
     /// <summary>
-    /// 
     /// </summary>
     /// <seealso cref="System.EventArgs" />
     public class SearchArgs : EventArgs
     {
         /// <summary>
-        /// Gets a value indicating whether this <see cref="SearchArgs"/> is exact.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if exact; otherwise, <c>false</c>.
-        /// </value>
-        public bool Exact { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether [find next].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [find next]; otherwise, <c>false</c>.
-        /// </value>
-        public bool FindNext { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether [from begin].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [from begin]; otherwise, <c>false</c>.
-        /// </value>
-        public bool FromBegin { get; }
-
-        /// <summary>
-        /// Gets the text.
-        /// </summary>
-        /// <value>
-        /// The text.
-        /// </value>
-        public string Text { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether this <see cref="SearchArgs"/> is up.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if up; otherwise, <c>false</c>.
-        /// </value>
-        public bool Up { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether [whole document].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [whole document]; otherwise, <c>false</c>.
-        /// </value>
-        public bool WholeDoc { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether [whole word].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [whole word]; otherwise, <c>false</c>.
-        /// </value>
-        public bool WholeWord { get; }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SearchArgs"/> class.
+        ///     Initializes a new instance of the <see cref="SearchArgs" /> class.
         /// </summary>
         /// <param name="text">The text.</param>
         /// <param name="frombegin">if set to <c>true</c> [frombegin].</param>
@@ -85,5 +28,61 @@ namespace PdfViewerLibrary.Model
             WholeWord = wholeword;
             Up = up;
         }
+
+        /// <summary>
+        ///     Gets a value indicating whether this <see cref="SearchArgs" /> is exact.
+        /// </summary>
+        /// <value>
+        ///     <c>true</c> if exact; otherwise, <c>false</c>.
+        /// </value>
+        public bool Exact { get; }
+
+        /// <summary>
+        ///     Gets a value indicating whether [find next].
+        /// </summary>
+        /// <value>
+        ///     <c>true</c> if [find next]; otherwise, <c>false</c>.
+        /// </value>
+        public bool FindNext { get; }
+
+        /// <summary>
+        ///     Gets a value indicating whether [from begin].
+        /// </summary>
+        /// <value>
+        ///     <c>true</c> if [from begin]; otherwise, <c>false</c>.
+        /// </value>
+        public bool FromBegin { get; }
+
+        /// <summary>
+        ///     Gets the text.
+        /// </summary>
+        /// <value>
+        ///     The text.
+        /// </value>
+        public string Text { get; }
+
+        /// <summary>
+        ///     Gets a value indicating whether this <see cref="SearchArgs" /> is up.
+        /// </summary>
+        /// <value>
+        ///     <c>true</c> if up; otherwise, <c>false</c>.
+        /// </value>
+        public bool Up { get; }
+
+        /// <summary>
+        ///     Gets a value indicating whether [whole document].
+        /// </summary>
+        /// <value>
+        ///     <c>true</c> if [whole document]; otherwise, <c>false</c>.
+        /// </value>
+        public bool WholeDoc { get; }
+
+        /// <summary>
+        ///     Gets a value indicating whether [whole word].
+        /// </summary>
+        /// <value>
+        ///     <c>true</c> if [whole word]; otherwise, <c>false</c>.
+        /// </value>
+        public bool WholeWord { get; }
     }
 }

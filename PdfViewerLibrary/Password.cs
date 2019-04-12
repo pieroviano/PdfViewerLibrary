@@ -4,14 +4,13 @@ using System.Windows.Forms;
 namespace PdfViewerLibrary
 {
     /// <summary>
-    /// Password class
+    ///     Password class
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Form" />
     public partial class Password : Form
     {
-
         /// <summary>
-        /// Initializes a new instance of the <see cref="Password"/> class.
+        ///     Initializes a new instance of the <see cref="Password" /> class.
         /// </summary>
         public Password()
         {
@@ -19,18 +18,18 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Gets the user password.
+        ///     Gets the user password.
         /// </summary>
         /// <value>
-        /// The user password.
+        ///     The user password.
         /// </value>
         public string UserPassword => txtUserPwd.Text;
 
         /// <summary>
-        /// Gets the owner password.
+        ///     Gets the owner password.
         /// </summary>
         /// <value>
-        /// The owner password.
+        ///     The owner password.
         /// </value>
         public string OwnerPassword => txtOwnPwd.Text;
 

@@ -7,7 +7,7 @@ using PdfViewerLibrary.Model;
 namespace PdfViewerLibrary
 {
     /// <summary>
-    /// PdfImagesThumbView class
+    ///     PdfImagesThumbView class
     /// </summary>
     /// <seealso cref="System.Windows.Forms.ListView" />
     public partial class PdfImagesThumbView : ListView
@@ -15,7 +15,7 @@ namespace PdfViewerLibrary
         private readonly ImageList _largeImages;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PdfImagesThumbView"/> class.
+        ///     Initializes a new instance of the <see cref="PdfImagesThumbView" /> class.
         /// </summary>
         public PdfImagesThumbView()
         {
@@ -28,7 +28,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Loads the image list.
+        ///     Loads the image list.
         /// </summary>
         /// <param name="pdfDoc">The PDF document.</param>
         /// <param name="pageNumber">The page number.</param>
@@ -42,31 +42,6 @@ namespace PdfViewerLibrary
 
             //bg.RunWorkerAsync(new procData(this,_largeImages, pdfDoc,pageNumber));
             AddImages(new procData(this, _largeImages, pdfDoc, pageNumber));
-        }
-
-        private void bg_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
-        {
-        }
-
-        private void bg_ProgressChanged(object sender, ProgressChangedEventArgs e)
-        {
-        }
-
-        private void bg_DoWork(object sender, DoWorkEventArgs e)
-        {
-            var st = e.Argument as procData;
-            //while (st.pdfDoc.IsBusy) System.Threading.Thread.Sleep(50);
-            var imgCount = st.pdfDoc.Pages[st.pageNumber].ImagesCount;
-            st.imageList.Images.Clear();
-            st.listView.Items.Clear();
-            for (var i = 0; i < imgCount; ++i)
-            {
-                var img = st.pdfDoc.Pages[st.pageNumber].GetImage(i);
-                var thumb = GdiUtils.Crop(img, st.imageList.ImageSize.Width, st.imageList.ImageSize.Height,
-                    AnchorPosition.Center);
-                st.imageList.Images.Add(thumb);
-                st.listView.Items.Add("Img" + i, i);
-            }
         }
 
         private void AddImages(procData st)
@@ -86,6 +61,31 @@ namespace PdfViewerLibrary
                     st.listView.Items.Add("Img" + i, i);
                 }
             }
+        }
+
+        private void bg_DoWork(object sender, DoWorkEventArgs e)
+        {
+            var st = e.Argument as procData;
+            //while (st.pdfDoc.IsBusy) System.Threading.Thread.Sleep(50);
+            var imgCount = st.pdfDoc.Pages[st.pageNumber].ImagesCount;
+            st.imageList.Images.Clear();
+            st.listView.Items.Clear();
+            for (var i = 0; i < imgCount; ++i)
+            {
+                var img = st.pdfDoc.Pages[st.pageNumber].GetImage(i);
+                var thumb = GdiUtils.Crop(img, st.imageList.ImageSize.Width, st.imageList.ImageSize.Height,
+                    AnchorPosition.Center);
+                st.imageList.Images.Add(thumb);
+                st.listView.Items.Add("Img" + i, i);
+            }
+        }
+
+        private void bg_ProgressChanged(object sender, ProgressChangedEventArgs e)
+        {
+        }
+
+        private void bg_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
+        {
         }
 
         private class procData

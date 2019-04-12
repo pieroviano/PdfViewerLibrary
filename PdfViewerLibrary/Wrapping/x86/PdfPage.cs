@@ -8,7 +8,7 @@ using RenderNotifyFinishedHandler = PdfViewerLibrary.Delegates.RenderNotifyFinis
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
-    /// PdfPage class
+    ///     PdfPage class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfPage" />
     public class PdfPage : IPdfPage
@@ -16,7 +16,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         private readonly PDFPage _item;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PdfPage"/> class.
+        ///     Initializes a new instance of the <see cref="PdfPage" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public PdfPage(PDFPage item)
@@ -26,7 +26,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -34,59 +34,59 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the text.
+        ///     Gets the text.
         /// </summary>
         /// <value>
-        /// The text.
+        ///     The text.
         /// </value>
         public string Text => _item.Text;
 
         /// <summary>
-        /// Gets the text stream.
+        ///     Gets the text stream.
         /// </summary>
         /// <value>
-        /// The text stream.
+        ///     The text stream.
         /// </value>
         public StreamWriter TextStream => _item.TextStream;
 
         /// <summary>
-        /// Gets the height.
+        ///     Gets the height.
         /// </summary>
         /// <value>
-        /// The height.
+        ///     The height.
         /// </value>
         public double Height => _item.Height;
 
         /// <summary>
-        /// Gets the width.
+        ///     Gets the width.
         /// </summary>
         /// <value>
-        /// The width.
+        ///     The width.
         /// </value>
         public double Width => _item.Width;
 
         /// <summary>
-        /// Gets the rotation.
+        ///     Gets the rotation.
         /// </summary>
         /// <value>
-        /// The rotation.
+        ///     The rotation.
         /// </value>
         public int Rotation => _item.Rotation;
 
         /// <summary>
-        /// Gets the name of the isoa.
+        ///     Gets the name of the isoa.
         /// </summary>
         /// <value>
-        /// The name of the isoa.
+        ///     The name of the isoa.
         /// </value>
         public string IsoaName => _item.ISOAName;
 
 
         /// <summary>
-        /// Gets the word list.
+        ///     Gets the word list.
         /// </summary>
         /// <value>
-        /// The word list.
+        ///     The word list.
         /// </value>
         public IEnumerable<IPdfTextWord> WordList
         {
@@ -108,20 +108,20 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the images count.
+        ///     Gets the images count.
         /// </summary>
         /// <value>
-        /// The images count.
+        ///     The images count.
         /// </value>
         public int ImagesCount => _item.ImagesCount;
 
         /// <summary>
-        /// Occurs when [render thumbnail finished].
+        ///     Occurs when [render thumbnail finished].
         /// </summary>
         public event RenderNotifyFinishedHandler RenderThumbnailFinished;
 
         /// <summary>
-        /// Extracts the text.
+        ///     Extracts the text.
         /// </summary>
         /// <param name="rect">The rect.</param>
         /// <returns></returns>
@@ -131,7 +131,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the bitmap.
+        ///     Gets the bitmap.
         /// </summary>
         /// <param name="dpi">The dpi.</param>
         /// <returns></returns>
@@ -141,7 +141,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the bitmap.
+        ///     Gets the bitmap.
         /// </summary>
         /// <param name="dpi">The dpi.</param>
         /// <param name="antialias">if set to <c>true</c> [antialias].</param>
@@ -152,7 +152,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the bitmap.
+        ///     Gets the bitmap.
         /// </summary>
         /// <param name="width">The width.</param>
         /// <param name="height">The height.</param>
@@ -163,7 +163,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the bitmap.
+        ///     Gets the bitmap.
         /// </summary>
         /// <param name="width">The width.</param>
         /// <param name="height">The height.</param>
@@ -175,7 +175,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the image.
+        ///     Gets the image.
         /// </summary>
         /// <param name="index">The index.</param>
         /// <returns></returns>
@@ -185,12 +185,12 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Determines whether the specified x has text.
+        ///     Determines whether the specified x has text.
         /// </summary>
         /// <param name="x">The x.</param>
         /// <param name="y">The y.</param>
         /// <returns>
-        ///   <c>true</c> if the specified x has text; otherwise, <c>false</c>.
+        ///     <c>true</c> if the specified x has text; otherwise, <c>false</c>.
         /// </returns>
         public bool HasText(int x, int y)
         {
@@ -198,7 +198,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Loads the thumbnail.
+        ///     Loads the thumbnail.
         /// </summary>
         /// <param name="width">The width.</param>
         /// <param name="height">The height.</param>
@@ -209,7 +209,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Items the render thumbnail finished.
+        ///     Items the render thumbnail finished.
         /// </summary>
         /// <param name="page">The page.</param>
         /// <param name="bSuccesss">if set to <c>true</c> [b successs].</param>

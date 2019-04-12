@@ -3,7 +3,7 @@ using System.Drawing;
 namespace PdfViewerLibrary.Delegates
 {
     /// <summary>
-    /// PaintControlHandler delegate
+    ///     PaintControlHandler delegate
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="view">The view.</param>

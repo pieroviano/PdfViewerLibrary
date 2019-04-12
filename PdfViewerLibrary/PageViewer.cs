@@ -8,23 +8,23 @@ using PdfViewerLibrary.Utility;
 namespace PdfViewerLibrary
 {
     /// <summary>
-    /// PageViewer class
+    ///     PageViewer class
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     public class PageViewer : UserControl
     {
         private Color _bgColor;
+        private bool _bHasMorePagesD = true;
+        private bool _bHasMorePagesT = true;
 
         private int _deltasCount;
         private bool _drawRect;
 
         private bool _drawShadow;
         private Color _rectColor;
-        private bool _bHasMorePagesD = true;
-        private bool _bHasMorePagesT = true;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PageViewer"/> class.
+        ///     Initializes a new instance of the <see cref="PageViewer" /> class.
         /// </summary>
         public PageViewer()
         {
@@ -40,10 +40,10 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [draw shadow].
+        ///     Gets or sets a value indicating whether [draw shadow].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [draw shadow]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [draw shadow]; otherwise, <c>false</c>.
         /// </value>
         public bool DrawShadow
         {
@@ -56,10 +56,10 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [draw border].
+        ///     Gets or sets a value indicating whether [draw border].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [draw border]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [draw border]; otherwise, <c>false</c>.
         /// </value>
         public bool DrawBorder
         {
@@ -72,10 +72,10 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Gets or sets the color of the page.
+        ///     Gets or sets the color of the page.
         /// </summary>
         /// <value>
-        /// The color of the page.
+        ///     The color of the page.
         /// </value>
         public Color PageColor
         {
@@ -89,10 +89,10 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Gets or sets the color of the border.
+        ///     Gets or sets the color of the border.
         /// </summary>
         /// <value>
-        /// The color of the border.
+        ///     The color of the border.
         /// </value>
         public Color BorderColor
         {
@@ -107,17 +107,7 @@ namespace PdfViewerLibrary
         private bool IsActive => true;
 
         /// <summary>
-        /// Occurs when [next page].
-        /// </summary>
-        public event MovePageHandler NextPage;
-
-        /// <summary>
-        /// Occurs when [previous page].
-        /// </summary>
-        public event MovePageHandler PreviousPage;
-
-        /// <summary>
-        /// Clients to page.
+        ///     Clients to page.
         /// </summary>
         /// <param name="p">The p.</param>
         /// <returns></returns>
@@ -128,7 +118,28 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Points the user to page.
+        ///     Mouses the in page.
+        /// </summary>
+        /// <param name="p">The p.</param>
+        /// <returns></returns>
+        public bool MouseInPage(Point p)
+        {
+            if (IsActive)
+            {
+                var rect = new Rectangle(0, 0, CurrentView.Width, CurrentView.Height);
+                return rect.Contains(p);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     Occurs when [next page].
+        /// </summary>
+        public event MovePageHandler NextPage;
+
+        /// <summary>
+        ///     Points the user to page.
         /// </summary>
         /// <param name="p">The p.</param>
         /// <returns></returns>
@@ -163,208 +174,31 @@ namespace PdfViewerLibrary
             return copy;
         }
 
-        private void Render(Graphics TempGraphics)
-        {
-            var page = PageBounds;
-
-            //Clear with backcolor
-            TempGraphics.Clear(BackColor);
-
-            //Draw page background      
-            if (!PageBounds.Size.Equals(Size.Empty))
-            {
-                if (page.Y < Margin.Top)
-                {
-                    page.Height = page.Height + page.Y;
-                }
-
-                if (page.X < Margin.Left)
-                {
-                    page.Width = page.Width + page.X;
-                }
-
-                Brush bg = new SolidBrush(_bgColor);
-                TempGraphics.FillRectangle(bg, page);
-            }
-
-            //Custom Paint!
-            if (PaintControl != null)
-            {
-                PaintControl.Invoke(this, CurrentView, PageLocation, TempGraphics);
-            }
-
-            if (!PageBounds.Size.Equals(Size.Empty))
-            {
-                if (_drawRect)
-                {
-                    var mp = new Pen(_rectColor);
-                    //Draw page margin
-                    TempGraphics.DrawRectangle(mp, page);
-                }
-
-                if (DrawShadow)
-                    //Draw a Shadow
-                {
-                    ShadowDrawing.DrawShadow(TempGraphics, page);
-                }
-            }
-        }
-
-        private void ZoomChanged()
-        {
-            //Resize Page
-            //Page.Size= newSize;
-            Resized(); //Recalculate
-            Invalidate(); //Redraw
-        }
-
-        private void Resized()
-        {
-            //----Window resized----
-            //Save status
-            var bvtoMax = vsb.Value == vsb.Maximum && vsb.Value > 0;
-            var bhtoMax = hsb.Value == hsb.Maximum && hsb.Value > 0;
-
-            //Recalc View
-            var viewWidth = Width;
-            var viewHeight = Height;
-            if (PageSize.Width > Width - Margin.Size.Width)
-            {
-                viewHeight -= ScrollBarSize.Height;
-            }
-
-            if (PageSize.Height > Height - Margin.Size.Height)
-            {
-                viewWidth -= ScrollBarSize.Width;
-            }
-
-            _viewSize = new Size(viewWidth, viewHeight);
-            _viewBounds = new Rectangle(Point.Empty, _viewSize);
-
-            //Recalc ClientSize
-            var clientWidth = viewWidth - Margin.Size.Width;
-            var clientHeight = viewHeight - Margin.Size.Height;
-
-            _clientSize = new Size(clientWidth, clientHeight);
-            _clientBounds = new Rectangle(ClientLocation, _clientSize);
-
-
-            InvalidateScrollBarChanged = false;
-            if (PageSize.Height - ClientSize.Height > 0)
-            {
-                vsb.Maximum = (PageSize.Height - ClientSize.Height) / 2 + Margin.Size.Height;
-                vsb.Visible = true;
-                if (bvtoMax)
-                {
-                    vsb.Value = vsb.Maximum;
-                }
-            }
-            else
-            {
-                vsb.Maximum = 0;
-                vsb.Value = 0;
-                vsb.Visible = false;
-            }
-
-            if (PageSize.Width - ClientSize.Width > 0)
-            {
-                hsb.Maximum = (PageSize.Width - ClientSize.Width) / 2 + Margin.Size.Width;
-                hsb.Visible = true;
-                if (bhtoMax)
-                {
-                    hsb.Value = hsb.Maximum;
-                }
-            }
-            else
-            {
-                hsb.Maximum = 0;
-                hsb.Value = 0;
-                hsb.Visible = false;
-            }
-
-            InvalidateScrollBarChanged = true;
-
-            //Recalc page location
-            RecalcPageLocation();
-        }
-
-        private void RecalcPageLocation()
-        {
-            if (PageSize.Width < ClientBounds.Width && PageSize.Height > ClientBounds.Height)
-                //Center vertically
-            {
-                _pageLocation = new Point((ClientBounds.Width - PageSize.Width) / 2 + Margin.Left,
-                    Margin.Top - vsb.Value);
-            }
-            else if (PageSize.Width > ClientBounds.Width && PageSize.Height < ClientBounds.Height)
-                //Center horizontally
-            {
-                _pageLocation = new Point(Margin.Left - hsb.Value,
-                    (ClientBounds.Height - PageSize.Height) / 2 + Margin.Top);
-            }
-            else if (PageSize.Width < ClientBounds.Width && PageSize.Height < ClientBounds.Height)
-                //center both
-            {
-                _pageLocation = new Point((ClientBounds.Width - PageSize.Width) / 2 + Margin.Left,
-                    (ClientBounds.Height - PageSize.Height) / 2 + Margin.Top);
-            }
-            else
-            {
-                _pageLocation = new Point(Margin.Left - hsb.Value, Margin.Top - vsb.Value);
-            }
-
-            _pageBounds = new Rectangle(_pageLocation, PageSize);
-        }
-
-        private void DoubleBufferControl_MarginChanged(object sender, EventArgs e)
-        {
-            _clientLocation = new Point(Margin.Left, Margin.Top);
-            Resized();
-            Invalidate();
-        }
-
         /// <summary>
-        /// Gets the cursor status.
+        ///     Occurs when [previous page].
         /// </summary>
-        /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
-        /// <returns></returns>
-        private PageViewerCursorStatus GetCursorStatus(MouseEventArgs e)
-        {
-            if (e.Button == MouseButtons.Middle)
-            {
-                return PageViewerCursorStatus.Move;
-            }
-
-            return _pageViewerCursorStatus;
-        }
+        public event MovePageHandler PreviousPage;
 
         /// <summary>
-        /// Mouses the in page.
+        ///     Raises the <see cref="E:System.Windows.Forms.Control.MouseDown" /> event.
         /// </summary>
-        /// <param name="p">The p.</param>
-        /// <returns></returns>
-        public bool MouseInPage(Point p)
+        /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
+        protected override void OnMouseDown(MouseEventArgs e)
         {
-            if (IsActive)
+            var pos = e.Location; // PointToClient(e.Location);
+            if (MouseInPage(pos) && e.Button == MouseButtons.Left)
             {
-                var rect = new Rectangle(0, 0, CurrentView.Width, CurrentView.Height);
-                return rect.Contains(p);
+                _pointCurrent = e.Location;
+                _pointStart = e.Location;
+                _bMouseCaptured = true;
             }
 
-            return false;
-        }
-
-        private void DrawRubberFrame()
-        {
-            using (var g = Graphics.FromHwndInternal(Handle))
-            {
-                var gdi = new Gdi(g);
-                gdi.DrawLine(Color.Gray, _pointStart, _pointCurrent);
-            }
+            e.Location.Offset(Margin.Top, Margin.Bottom);
+            base.OnMouseDown(e);
         }
 
         /// <summary>
-        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseMove" /> event.
+        ///     Raises the <see cref="E:System.Windows.Forms.Control.MouseMove" /> event.
         /// </summary>
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseMove(MouseEventArgs e)
@@ -415,25 +249,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseDown" /> event.
-        /// </summary>
-        /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
-            var pos = e.Location; // PointToClient(e.Location);
-            if (MouseInPage(pos) && e.Button == MouseButtons.Left)
-            {
-                _pointCurrent = e.Location;
-                _pointStart = e.Location;
-                _bMouseCaptured = true;
-            }
-
-            e.Location.Offset(Margin.Top, Margin.Bottom);
-            base.OnMouseDown(e);
-        }
-
-        /// <summary>
-        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseUp" /> event.
+        ///     Raises the <see cref="E:System.Windows.Forms.Control.MouseUp" /> event.
         /// </summary>
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseUp(MouseEventArgs e)
@@ -457,7 +273,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseWheel" /> event.
+        ///     Raises the <see cref="E:System.Windows.Forms.Control.MouseWheel" /> event.
         /// </summary>
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseWheel(MouseEventArgs e)
@@ -541,6 +357,190 @@ namespace PdfViewerLibrary
             base.OnMouseWheel(e);
         }
 
+        private void DoubleBufferControl_MarginChanged(object sender, EventArgs e)
+        {
+            _clientLocation = new Point(Margin.Left, Margin.Top);
+            Resized();
+            Invalidate();
+        }
+
+        private void DrawRubberFrame()
+        {
+            using (var g = Graphics.FromHwndInternal(Handle))
+            {
+                var gdi = new Gdi(g);
+                gdi.DrawLine(Color.Gray, _pointStart, _pointCurrent);
+            }
+        }
+
+        /// <summary>
+        ///     Gets the cursor status.
+        /// </summary>
+        /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
+        /// <returns></returns>
+        private PageViewerCursorStatus GetCursorStatus(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Middle)
+            {
+                return PageViewerCursorStatus.Move;
+            }
+
+            return _pageViewerCursorStatus;
+        }
+
+        private void RecalcPageLocation()
+        {
+            if (PageSize.Width < ClientBounds.Width && PageSize.Height > ClientBounds.Height)
+                //Center vertically
+            {
+                _pageLocation = new Point((ClientBounds.Width - PageSize.Width) / 2 + Margin.Left,
+                    Margin.Top - vsb.Value);
+            }
+            else if (PageSize.Width > ClientBounds.Width && PageSize.Height < ClientBounds.Height)
+                //Center horizontally
+            {
+                _pageLocation = new Point(Margin.Left - hsb.Value,
+                    (ClientBounds.Height - PageSize.Height) / 2 + Margin.Top);
+            }
+            else if (PageSize.Width < ClientBounds.Width && PageSize.Height < ClientBounds.Height)
+                //center both
+            {
+                _pageLocation = new Point((ClientBounds.Width - PageSize.Width) / 2 + Margin.Left,
+                    (ClientBounds.Height - PageSize.Height) / 2 + Margin.Top);
+            }
+            else
+            {
+                _pageLocation = new Point(Margin.Left - hsb.Value, Margin.Top - vsb.Value);
+            }
+
+            _pageBounds = new Rectangle(_pageLocation, PageSize);
+        }
+
+        private void Render(Graphics TempGraphics)
+        {
+            var page = PageBounds;
+
+            //Clear with backcolor
+            TempGraphics.Clear(BackColor);
+
+            //Draw page background      
+            if (!PageBounds.Size.Equals(Size.Empty))
+            {
+                if (page.Y < Margin.Top)
+                {
+                    page.Height = page.Height + page.Y;
+                }
+
+                if (page.X < Margin.Left)
+                {
+                    page.Width = page.Width + page.X;
+                }
+
+                Brush bg = new SolidBrush(_bgColor);
+                TempGraphics.FillRectangle(bg, page);
+            }
+
+            //Custom Paint!
+            if (PaintControl != null)
+            {
+                PaintControl.Invoke(this, CurrentView, PageLocation, TempGraphics);
+            }
+
+            if (!PageBounds.Size.Equals(Size.Empty))
+            {
+                if (_drawRect)
+                {
+                    var mp = new Pen(_rectColor);
+                    //Draw page margin
+                    TempGraphics.DrawRectangle(mp, page);
+                }
+
+                if (DrawShadow)
+                    //Draw a Shadow
+                {
+                    ShadowDrawing.DrawShadow(TempGraphics, page);
+                }
+            }
+        }
+
+        private void Resized()
+        {
+            //----Window resized----
+            //Save status
+            var bvtoMax = vsb.Value == vsb.Maximum && vsb.Value > 0;
+            var bhtoMax = hsb.Value == hsb.Maximum && hsb.Value > 0;
+
+            //Recalc View
+            var viewWidth = Width;
+            var viewHeight = Height;
+            if (PageSize.Width > Width - Margin.Size.Width)
+            {
+                viewHeight -= ScrollBarSize.Height;
+            }
+
+            if (PageSize.Height > Height - Margin.Size.Height)
+            {
+                viewWidth -= ScrollBarSize.Width;
+            }
+
+            _viewSize = new Size(viewWidth, viewHeight);
+            _viewBounds = new Rectangle(Point.Empty, _viewSize);
+
+            //Recalc ClientSize
+            var clientWidth = viewWidth - Margin.Size.Width;
+            var clientHeight = viewHeight - Margin.Size.Height;
+
+            _clientSize = new Size(clientWidth, clientHeight);
+            _clientBounds = new Rectangle(ClientLocation, _clientSize);
+
+
+            InvalidateScrollBarChanged = false;
+            if (PageSize.Height - ClientSize.Height > 0)
+            {
+                vsb.Maximum = (PageSize.Height - ClientSize.Height) / 2 + Margin.Size.Height;
+                vsb.Visible = true;
+                if (bvtoMax)
+                {
+                    vsb.Value = vsb.Maximum;
+                }
+            }
+            else
+            {
+                vsb.Maximum = 0;
+                vsb.Value = 0;
+                vsb.Visible = false;
+            }
+
+            if (PageSize.Width - ClientSize.Width > 0)
+            {
+                hsb.Maximum = (PageSize.Width - ClientSize.Width) / 2 + Margin.Size.Width;
+                hsb.Visible = true;
+                if (bhtoMax)
+                {
+                    hsb.Value = hsb.Maximum;
+                }
+            }
+            else
+            {
+                hsb.Maximum = 0;
+                hsb.Value = 0;
+                hsb.Visible = false;
+            }
+
+            InvalidateScrollBarChanged = true;
+
+            //Recalc page location
+            RecalcPageLocation();
+        }
+
+        private void ZoomChanged()
+        {
+            //Resize Page
+            //Page.Size= newSize;
+            Resized(); //Recalculate
+            Invalidate(); //Redraw
+        }
+
         #region Mouse Scrolling/Navigation Private Fields
 
         private Rectangle EmptyRectangle = new Rectangle(-1, -1, 0, 0);
@@ -590,7 +590,7 @@ namespace PdfViewerLibrary
         private VScrollBar vsb;
 
         /// <summary>
-        /// Occurs when [paint control].
+        ///     Occurs when [paint control].
         /// </summary>
         public event PaintControlHandler PaintControl;
 
@@ -634,10 +634,10 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Gets or sets the paint method.
+        ///     Gets or sets the paint method.
         /// </summary>
         /// <value>
-        /// The paint method.
+        ///     The paint method.
         /// </value>
         public DoubleBufferMethod PaintMethod
         {
@@ -693,7 +693,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Raises the <see cref="E:System.Windows.Forms.Control.Paint" /> event.
+        ///     Raises the <see cref="E:System.Windows.Forms.Control.Paint" /> event.
         /// </summary>
         /// <param name="e">A <see cref="T:System.Windows.Forms.PaintEventArgs" /> that contains the event data.</param>
         protected override void OnPaint(PaintEventArgs e)
@@ -839,19 +839,19 @@ namespace PdfViewerLibrary
         public virtual Rectangle PageBounds => _pageBounds;
 
         /// <summary>
-        /// Gets the page location.
+        ///     Gets the page location.
         /// </summary>
         /// <value>
-        /// The page location.
+        ///     The page location.
         /// </value>
         public virtual Point PageLocation => _pageLocation;
 
 
         /// <summary>
-        /// Gets or sets the size of the page.
+        ///     Gets or sets the size of the page.
         /// </summary>
         /// <value>
-        /// The size of the page.
+        ///     The size of the page.
         /// </value>
         public virtual Size PageSize
         {
@@ -869,7 +869,7 @@ namespace PdfViewerLibrary
         private float _zoom = 1;
 
         /// <summary>
-        /// Zooms the in.
+        ///     Zooms the in.
         /// </summary>
         public virtual void ZoomIn()
         {
@@ -877,7 +877,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Zooms the in.
+        ///     Zooms the in.
         /// </summary>
         /// <param name="factor">The factor.</param>
         public virtual void ZoomIn(float factor)
@@ -890,7 +890,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Zooms the out.
+        ///     Zooms the out.
         /// </summary>
         public virtual void ZoomOut()
         {
@@ -898,7 +898,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Zooms the out.
+        ///     Zooms the out.
         /// </summary>
         /// <param name="factor">The factor.</param>
         public virtual void ZoomOut(float factor)
@@ -916,15 +916,15 @@ namespace PdfViewerLibrary
         public virtual Rectangle ClientBounds => _clientBounds;
 
         /// <summary>
-        /// Gets the client location.
+        ///     Gets the client location.
         /// </summary>
         /// <value>
-        /// The client location.
+        ///     The client location.
         /// </value>
         public virtual Point ClientLocation => _clientLocation;
 
         /// <summary>
-        /// Gets or sets the height and width of the client area of the control.
+        ///     Gets or sets the height and width of the client area of the control.
         /// </summary>
         public new virtual Size ClientSize => _clientSize;
 
@@ -934,34 +934,34 @@ namespace PdfViewerLibrary
         public virtual Rectangle ViewBounds => _viewBounds;
 
         /// <summary>
-        /// Gets the view location.
+        ///     Gets the view location.
         /// </summary>
         /// <value>
-        /// The view location.
+        ///     The view location.
         /// </value>
         public virtual Point ViewLocation => Point.Empty;
 
         /// <summary>
-        /// Gets the size of the view.
+        ///     Gets the size of the view.
         /// </summary>
         /// <value>
-        /// The size of the view.
+        ///     The size of the view.
         /// </value>
         public virtual Size ViewSize => _viewSize;
 
         /// <summary>
-        /// Gets the size of the scroll bar.
+        ///     Gets the size of the scroll bar.
         /// </summary>
         /// <value>
-        /// The size of the scroll bar.
+        ///     The size of the scroll bar.
         /// </value>
         public virtual Size ScrollBarSize => _scrollbarSize;
 
         /// <summary>
-        /// Gets or sets the scroll position.
+        ///     Gets or sets the scroll position.
         /// </summary>
         /// <value>
-        /// The scroll position.
+        ///     The scroll position.
         /// </value>
         public virtual Point ScrollPosition
         {

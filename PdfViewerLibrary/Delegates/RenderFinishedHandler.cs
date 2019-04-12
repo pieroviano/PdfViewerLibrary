@@ -1,7 +1,7 @@
 ﻿namespace PdfViewerLibrary.Delegates
 {
     /// <summary>
-    /// RenderFinishedHandler delegate
+    ///     RenderFinishedHandler delegate
     /// </summary>
     public delegate void RenderFinishedHandler();
 }

@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace PdfViewerLibrary
 {
     /// <summary>
-    /// CurrentViewForm class
+    ///     CurrentViewForm class
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Form" />
     public partial class CurrentViewForm : Form
@@ -16,7 +16,7 @@ namespace PdfViewerLibrary
         private bool _yesNo;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="CurrentViewForm"/> class.
+        ///     Initializes a new instance of the <see cref="CurrentViewForm" /> class.
         /// </summary>
         public CurrentViewForm()
         {
@@ -26,10 +26,10 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Gets or sets the form scale.
+        ///     Gets or sets the form scale.
         /// </summary>
         /// <value>
-        /// The form scale.
+        ///     The form scale.
         /// </value>
         public float FormScale
         {
@@ -46,10 +46,10 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Sets the size of the form.
+        ///     Sets the size of the form.
         /// </summary>
         /// <value>
-        /// The size of the form.
+        ///     The size of the form.
         /// </value>
         public Size FormSize
         {
@@ -62,7 +62,7 @@ namespace PdfViewerLibrary
 
                 pictureBox.Width = (int) (value.Width * _scale);
                 pictureBox.Height = (int) (value.Height * _scale);
-                Factor = (float)value.Width / value.Height;
+                Factor = (float) value.Width / value.Height;
 
                 _yesNo = true;
                 Width = pictureBox.Width + pictureBox.Left * 3;
@@ -72,18 +72,18 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Gets or sets the factor.
+        ///     Gets or sets the factor.
         /// </summary>
         /// <value>
-        /// The factor.
+        ///     The factor.
         /// </value>
         public float Factor { get; set; }
 
         /// <summary>
-        /// Gets or sets the current view.
+        ///     Gets or sets the current view.
         /// </summary>
         /// <value>
-        /// The current view.
+        ///     The current view.
         /// </value>
         public Rectangle CurrentView
         {
@@ -115,7 +115,7 @@ namespace PdfViewerLibrary
             {
                 var newWidth = Width - 2 * pictureBox.Left;
                 var realWidth = (int) (pictureBox.Width / _scale);
-                _scale = (float)newWidth / realWidth;
+                _scale = (float) newWidth / realWidth;
                 pictureBox.Width = newWidth;
                 pictureBox.Height = (int) (pictureBox.Width / Factor);
                 _yesNo = true;

@@ -2,9 +2,8 @@ using PdfViewerLibrary.Model;
 
 namespace PdfViewerLibrary.Delegates
 {
-
     /// <summary>
-    /// SearchPdfHandler delegate
+    ///     SearchPdfHandler delegate
     /// </summary>
     /// <param name="sender"></param>
     /// <param name="e"></param>

@@ -360,6 +360,124 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
+        ///     The ColorChangedEvent event handler.
+        /// </summary>
+        [Browsable(true)]
+        [Category("ColorPicker")]
+        public event ColorChangedEventHandler ColorChanged;
+
+        /// <summary>
+        ///     Design time support to reset the TextRefresh property to it's default value.
+        /// </summary>
+        public void Reset_Text()
+        {
+            Text = "";
+        }
+
+        /// <summary>
+        ///     Design time support to reset the Color property to it's default value.
+        /// </summary>
+        public void ResetColor()
+        {
+            Color = ColorPanel.DefaultColor;
+        }
+
+        /// <summary>
+        ///     Design time support to reset the ColorWellSize property to it's default value.
+        /// </summary>
+        public void ResetColorWellSize()
+        {
+            ColorWellSize = ColorPanel.DefaultColorWellSize;
+        }
+
+        /// <summary>
+        ///     Design time support to reset the CustomColors property to it's default value.
+        /// </summary>
+        public void ResetCustomColors()
+        {
+            CustomColors = ColorPanel.DefaultCustomColors();
+        }
+
+        /// <summary>
+        ///     Design time support to indicate whether the TextRefresh property should be serialized?
+        /// </summary>
+        /// <returns></returns>
+        public bool ShouldSerialize_Text()
+        {
+            return Text != "";
+        }
+
+        /// <summary>
+        ///     Design time support to indicate whether the Color property should be serialized.
+        /// </summary>
+        /// <returns></returns>
+        public bool ShouldSerializeColor()
+        {
+            return Color != ColorPanel.DefaultColor;
+        }
+
+        /// <summary>
+        ///     Design time support to indicate whether the ColorWellSize property should be serialized.
+        /// </summary>
+        /// <returns></returns>
+        public bool ShouldSerializeColorWellSize()
+        {
+            return ColorWellSize != ColorPanel.DefaultColorWellSize;
+        }
+
+        /// <summary>
+        ///     Design time support to indicate whether the CustomColors property should be serialized.
+        /// </summary>
+        /// <returns></returns>
+        public bool ShouldSerializeCustomColors()
+        {
+            return ColorPanel.ShouldSerializeCustomColors(CustomColors);
+        }
+
+        /// <summary>
+        ///     Display the ColorPicker's drop down palette.
+        /// </summary>
+        public void ShowDropdown()
+        {
+            var p = new Point(Left, Bottom);
+            var q = Parent.PointToScreen(p);
+
+            if (null == _popup)
+            {
+                _popup = new ColorPanelForm();
+
+                _popup.Top = q.Y;
+                _popup.Left = q.X;
+
+                _popup.ColorSet = _panelColorSet;
+                _popup.ColorSortOrder = _panelColorSortOrder;
+                _popup.ColorWellSize = _panelColorWellSize;
+                _popup.PanelBorderStyle = _panelPanelBorderStyle;
+                _popup.Columns = _panelColumns;
+                _popup.CustomColors = _panelCustomColors;
+
+                // set color after colorSet since changing the colorSet
+                // resets the color to black
+                _popup.Color = _panelColor;
+
+                if (_panelColumns <= 0)
+                {
+                    Trace.WriteLine(string.Format("Setting '{0}' width = {1}", _popup.Name, Width));
+                    _popup.ParentWidth = Width;
+                }
+            }
+
+            if (DialogResult.OK == _popup.ShowDialog(this))
+            {
+                _panelColor = _popup.Color;
+                OnColorChanged(new ColorChangedEventArgs(_panelColor));
+            }
+
+            _popup.Dispose();
+            _popup = null;
+        }
+
+        /// <summary>
         ///     Overloaded. Releases the resources used by the Component.
         /// </summary>
         protected override void Dispose(bool disposing)
@@ -381,22 +499,69 @@ namespace PdfViewerLibrary.ColorControls
             }
         }
 
-        #region Component Designer generated code
-
         /// <summary>
-        ///     Required method for Designer support - do not modify
-        ///     the contents of this method with the code editor.
+        ///     Overrides IsInputKey.<br></br><br></br>
+        ///     This allows the control to tell the base class that the keys
+        ///     Keys.Down or Keys.Down + Keys.Alt should cause the OnKeyDown event.
         /// </summary>
-        private void InitializeComponent()
+        /// <param name="keyData">One of the <c>System.Windows.Forms.Keys</c> values</param>
+        /// <returns>
+        ///     <B>true</B> if keyData is one of
+        ///     Keys.Down or Keys.Down+Keys.Alt.  Otherwise <B>false</B>.
+        /// </returns>
+        protected override bool IsInputKey(Keys keyData)
         {
-            // 
-            // ColorPicker
-            // 
-            this.Name = "ColorPicker";
-            this.Size = new System.Drawing.Size(184, 32);
+            var bIsInputKey = true;
+
+            if (keyData == Keys.Down || keyData == (Keys.Down | Keys.Alt))
+            {
+                ShowDropdown();
+            }
+            else
+            {
+                bIsInputKey = base.IsInputKey(keyData);
+            }
+
+            return bIsInputKey;
         }
 
-        #endregion
+        /// <summary>
+        ///     Raises the ColorChanged event.
+        /// </summary>
+        /// <param name="e"></param>
+        protected virtual void OnColorChanged(ColorChangedEventArgs e)
+        {
+            if (null != ColorChanged)
+            {
+                ColorChanged(this, e);
+            }
+
+            Refresh();
+        }
+
+        /// <summary>
+        ///     Overrides OnEnabledChanged so the control can redraw itself
+        ///     enabled/disabled.
+        /// </summary>
+        /// <param name="e"></param>
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+
+            _buttonState = Enabled ? ButtonState.Normal : ButtonState.Inactive;
+
+            Refresh();
+        }
+
+        /// <summary>
+        ///     Overrides OnFontChanged so the control can resize/redraw itself appropriately.
+        /// </summary>
+        /// <param name="e"></param>
+        protected override void OnFontChanged(EventArgs e)
+        {
+            SetControlSize();
+            Refresh();
+        }
 
 
         /// <summary>
@@ -420,6 +585,53 @@ namespace PdfViewerLibrary.ColorControls
             base.OnLostFocus(e);
 
             Refresh();
+        }
+
+        /// <summary>
+        ///     Overrides OnMouseDown.
+        /// </summary>
+        /// <remarks>
+        ///     Checks if the MouseDown event occured on the combo button.  If
+        ///     so the control is redrawn in the pushed state.
+        /// </remarks>
+        /// <param name="e"></param>
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+
+            if (MouseOnComboButton(e) && Enabled)
+            {
+                _buttonState = ButtonState.Pushed;
+
+                Invalidate(GetComboButtonRectangle(), false);
+                Update();
+            }
+        }
+
+        /// <summary>
+        ///     Overrides OnMouseUp.
+        /// </summary>
+        /// <remarks>
+        ///     When the user releases the mouse over the combo button after having pressed it, the
+        ///     contained <see cref="ColorPanel">ColorPanel</see> is displayed.
+        /// </remarks>
+        /// <param name="e"></param>
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+
+            if (_buttonState == ButtonState.Pushed)
+            {
+                _buttonState = ButtonState.Normal;
+
+                Invalidate(GetComboButtonRectangle(), false);
+                Update();
+
+                if (MouseOnComboButton(e))
+                {
+                    ShowDropdown();
+                }
+            }
         }
 
 
@@ -508,29 +720,19 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Overrides IsInputKey.<br></br><br></br>
-        ///     This allows the control to tell the base class that the keys
-        ///     Keys.Down or Keys.Down + Keys.Alt should cause the OnKeyDown event.
+        ///     Override OnResize.
         /// </summary>
-        /// <param name="keyData">One of the <c>System.Windows.Forms.Keys</c> values</param>
-        /// <returns>
-        ///     <B>true</B> if keyData is one of
-        ///     Keys.Down or Keys.Down+Keys.Alt.  Otherwise <B>false</B>.
-        /// </returns>
-        protected override bool IsInputKey(Keys keyData)
+        /// <remarks>
+        ///     OnResize is overridden in order to autosize the control.<br></br><br></br>
+        ///     The control's width may be set freely but if the AutoSize property is set to <b>true</b>
+        ///     the control's height is fixed to Font.Height + Border.Height + 4.
+        /// </remarks>
+        /// <param name="e"></param>
+        protected override void OnResize(EventArgs e)
         {
-            var bIsInputKey = true;
+            base.OnResize(e);
 
-            if (keyData == Keys.Down || keyData == (Keys.Down | Keys.Alt))
-            {
-                ShowDropdown();
-            }
-            else
-            {
-                bIsInputKey = base.IsInputKey(keyData);
-            }
-
-            return bIsInputKey;
+            SetControlSize();
         }
 
         private Rectangle GetComboButtonRectangle()
@@ -550,6 +752,23 @@ namespace PdfViewerLibrary.ColorControls
             return _comboButtonRectangle;
         }
 
+        #region Component Designer generated code
+
+        /// <summary>
+        ///     Required method for Designer support - do not modify
+        ///     the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            // 
+            // ColorPicker
+            // 
+            this.Name = "ColorPicker";
+            this.Size = new System.Drawing.Size(184, 32);
+        }
+
+        #endregion
+
         private bool MouseOnComboButton(MouseEventArgs e)
         {
             if (MouseButtons.Left == e.Button)
@@ -558,96 +777,6 @@ namespace PdfViewerLibrary.ColorControls
             }
 
             return false;
-        }
-
-        /// <summary>
-        ///     Overrides OnMouseDown.
-        /// </summary>
-        /// <remarks>
-        ///     Checks if the MouseDown event occured on the combo button.  If
-        ///     so the control is redrawn in the pushed state.
-        /// </remarks>
-        /// <param name="e"></param>
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
-            base.OnMouseDown(e);
-
-            if (MouseOnComboButton(e) && Enabled)
-            {
-                _buttonState = ButtonState.Pushed;
-
-                Invalidate(GetComboButtonRectangle(), false);
-                Update();
-            }
-        }
-
-        /// <summary>
-        ///     Display the ColorPicker's drop down palette.
-        /// </summary>
-        public void ShowDropdown()
-        {
-            var p = new Point(Left, Bottom);
-            var q = Parent.PointToScreen(p);
-
-            if (null == _popup)
-            {
-                _popup = new ColorPanelForm();
-
-                _popup.Top = q.Y;
-                _popup.Left = q.X;
-
-                _popup.ColorSet = _panelColorSet;
-                _popup.ColorSortOrder = _panelColorSortOrder;
-                _popup.ColorWellSize = _panelColorWellSize;
-                _popup.PanelBorderStyle = _panelPanelBorderStyle;
-                _popup.Columns = _panelColumns;
-                _popup.CustomColors = _panelCustomColors;
-
-                // set color after colorSet since changing the colorSet
-                // resets the color to black
-                _popup.Color = _panelColor;
-
-                if (_panelColumns <= 0)
-                {
-                    Trace.WriteLine(string.Format("Setting '{0}' width = {1}", _popup.Name, Width));
-                    _popup.ParentWidth = Width;
-                }
-            }
-
-            if (DialogResult.OK == _popup.ShowDialog(this))
-            {
-                _panelColor = _popup.Color;
-                OnColorChanged(new ColorChangedEventArgs(_panelColor));
-            }
-
-            _popup.Dispose();
-            _popup = null;
-        }
-
-        /// <summary>
-        ///     Overrides OnMouseUp.
-        /// </summary>
-        /// <remarks>
-        ///     When the user releases the mouse over the combo button after having pressed it, the
-        ///     contained <see cref="ColorPanel">ColorPanel</see> is displayed.
-        /// </remarks>
-        /// <param name="e"></param>
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
-            base.OnMouseUp(e);
-
-            if (_buttonState == ButtonState.Pushed)
-            {
-                _buttonState = ButtonState.Normal;
-
-                Invalidate(GetComboButtonRectangle(), false);
-                Update();
-
-                if (MouseOnComboButton(e))
-                {
-                    ShowDropdown();
-                }
-            }
         }
 
         private void SetControlSize()
@@ -673,135 +802,6 @@ namespace PdfViewerLibrary.ColorControls
             _comboButtonRectangle = new Rectangle();
 
             Refresh();
-        }
-
-        /// <summary>
-        ///     Override OnResize.
-        /// </summary>
-        /// <remarks>
-        ///     OnResize is overridden in order to autosize the control.<br></br><br></br>
-        ///     The control's width may be set freely but if the AutoSize property is set to <b>true</b>
-        ///     the control's height is fixed to Font.Height + Border.Height + 4.
-        /// </remarks>
-        /// <param name="e"></param>
-        protected override void OnResize(EventArgs e)
-        {
-            base.OnResize(e);
-
-            SetControlSize();
-        }
-
-        /// <summary>
-        ///     The ColorChangedEvent event handler.
-        /// </summary>
-        [Browsable(true)]
-        [Category("ColorPicker")]
-        public event ColorChangedEventHandler ColorChanged;
-
-        /// <summary>
-        ///     Raises the ColorChanged event.
-        /// </summary>
-        /// <param name="e"></param>
-        protected virtual void OnColorChanged(ColorChangedEventArgs e)
-        {
-            if (null != ColorChanged)
-            {
-                ColorChanged(this, e);
-            }
-
-            Refresh();
-        }
-
-        /// <summary>
-        ///     Design time support to reset the Color property to it's default value.
-        /// </summary>
-        public void ResetColor()
-        {
-            Color = ColorPanel.DefaultColor;
-        }
-
-        /// <summary>
-        ///     Design time support to indicate whether the Color property should be serialized.
-        /// </summary>
-        /// <returns></returns>
-        public bool ShouldSerializeColor()
-        {
-            return Color != ColorPanel.DefaultColor;
-        }
-
-        /// <summary>
-        ///     Design time support to reset the ColorWellSize property to it's default value.
-        /// </summary>
-        public void ResetColorWellSize()
-        {
-            ColorWellSize = ColorPanel.DefaultColorWellSize;
-        }
-
-        /// <summary>
-        ///     Design time support to indicate whether the ColorWellSize property should be serialized.
-        /// </summary>
-        /// <returns></returns>
-        public bool ShouldSerializeColorWellSize()
-        {
-            return ColorWellSize != ColorPanel.DefaultColorWellSize;
-        }
-
-        /// <summary>
-        ///     Overrides OnEnabledChanged so the control can redraw itself
-        ///     enabled/disabled.
-        /// </summary>
-        /// <param name="e"></param>
-        protected override void OnEnabledChanged(EventArgs e)
-        {
-            base.OnEnabledChanged(e);
-
-            _buttonState = Enabled ? ButtonState.Normal : ButtonState.Inactive;
-
-            Refresh();
-        }
-
-        /// <summary>
-        ///     Overrides OnFontChanged so the control can resize/redraw itself appropriately.
-        /// </summary>
-        /// <param name="e"></param>
-        protected override void OnFontChanged(EventArgs e)
-        {
-            SetControlSize();
-            Refresh();
-        }
-
-        /// <summary>
-        ///     Design time support to reset the TextRefresh property to it's default value.
-        /// </summary>
-        public void Reset_Text()
-        {
-            Text = "";
-        }
-
-        /// <summary>
-        ///     Design time support to indicate whether the TextRefresh property should be serialized?
-        /// </summary>
-        /// <returns></returns>
-        public bool ShouldSerialize_Text()
-        {
-            return Text != "";
-        }
-
-        /// <summary>
-        ///     Design time support to reset the CustomColors property to it's default value.
-        /// </summary>
-        public void ResetCustomColors()
-        {
-            CustomColors = ColorPanel.DefaultCustomColors();
-        }
-
-        /// <summary>
-        ///     Design time support to indicate whether the CustomColors property should be serialized.
-        /// </summary>
-        /// <returns></returns>
-        public bool ShouldSerializeCustomColors()
-        {
-            return ColorPanel.ShouldSerializeCustomColors(CustomColors);
         }
     }
 }

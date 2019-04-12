@@ -4,12 +4,12 @@ using PdfViewerLibrary.Interfaces;
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    /// PdfViewerUtility class
+    ///     PdfViewerUtility class
     /// </summary>
     public static class PdfViewerUtility
     {
         /// <summary>
-        /// Creates the main form.
+        ///     Creates the main form.
         /// </summary>
         /// <returns></returns>
         public static IPdfViewer CreateMainForm()

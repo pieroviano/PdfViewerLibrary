@@ -14,7 +14,7 @@ using RenderNotifyFinishedHandler = PdfViewerLibrary.Delegates.RenderNotifyFinis
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
-    /// PdfWrapper class
+    ///     PdfWrapper class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfWrapper" />
     public class PdfWrapper : IPdfWrapper
@@ -22,7 +22,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         private readonly PDFWrapper _item;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PdfWrapper"/> class.
+        ///     Initializes a new instance of the <see cref="PdfWrapper" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public PdfWrapper(PDFWrapper item)
@@ -37,7 +37,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Releases unmanaged and - optionally - managed resources.
+        ///     Releases unmanaged and - optionally - managed resources.
         /// </summary>
         public void Dispose()
         {
@@ -45,40 +45,40 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Occurs when [export JPG finished].
+        ///     Occurs when [export JPG finished].
         /// </summary>
         public event ExportJpgFinishedHandler ExportJpgFinished;
 
         /// <summary>
-        /// Occurs when [export JPG progress].
+        ///     Occurs when [export JPG progress].
         /// </summary>
         public event ExportJpgProgressHandler ExportJpgProgress;
 
         /// <summary>
-        /// Occurs when [render notify finished].
+        ///     Occurs when [render notify finished].
         /// </summary>
         public event RenderNotifyFinishedHandler RenderNotifyFinished;
 
         /// <summary>
-        /// Occurs when [render finished].
+        ///     Occurs when [render finished].
         /// </summary>
         public event RenderFinishedHandler RenderFinished;
 
         /// <summary>
-        /// Occurs when [PDF load begin].
+        ///     Occurs when [PDF load begin].
         /// </summary>
         public event PdfLoadBeginHandler PdfLoadBegin;
 
         /// <summary>
-        /// Occurs when [PDF load competed].
+        ///     Occurs when [PDF load competed].
         /// </summary>
         public event PdfLoadCompletedHandler PdfLoadCompeted;
 
         /// <summary>
-        /// Sets the owner password.
+        ///     Sets the owner password.
         /// </summary>
         /// <value>
-        /// The owner password.
+        ///     The owner password.
         /// </value>
         public string OwnerPassword
         {
@@ -86,10 +86,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Sets the user password.
+        ///     Sets the user password.
         /// </summary>
         /// <value>
-        /// The user password.
+        ///     The user password.
         /// </value>
         public string UserPassword
         {
@@ -97,10 +97,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the search results.
+        ///     Gets the search results.
         /// </summary>
         /// <value>
-        /// The search results.
+        ///     The search results.
         /// </value>
         public List<IPdfSearchResult> SearchResults
         {
@@ -118,10 +118,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the outline.
+        ///     Gets the outline.
         /// </summary>
         /// <value>
-        /// The outline.
+        ///     The outline.
         /// </value>
         public List<IOutlineItem> Outline
         {
@@ -139,10 +139,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets the client bounds.
+        ///     Gets or sets the client bounds.
         /// </summary>
         /// <value>
-        /// The client bounds.
+        ///     The client bounds.
         /// </value>
         public Rectangle ClientBounds
         {
@@ -151,10 +151,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets the current page.
+        ///     Gets or sets the current page.
         /// </summary>
         /// <value>
-        /// The current page.
+        ///     The current page.
         /// </value>
         public int CurrentPage
         {
@@ -163,18 +163,18 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the page count.
+        ///     Gets the page count.
         /// </summary>
         /// <value>
-        /// The page count.
+        ///     The page count.
         /// </value>
         public int PageCount => _item.PageCount;
 
         /// <summary>
-        /// Gets or sets the current y.
+        ///     Gets or sets the current y.
         /// </summary>
         /// <value>
-        /// The current y.
+        ///     The current y.
         /// </value>
         public int CurrentY
         {
@@ -183,10 +183,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets the current x.
+        ///     Gets or sets the current x.
         /// </summary>
         /// <value>
-        /// The current x.
+        ///     The current x.
         /// </value>
         public int CurrentX
         {
@@ -195,26 +195,26 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the height of the page.
+        ///     Gets the height of the page.
         /// </summary>
         /// <value>
-        /// The height of the page.
+        ///     The height of the page.
         /// </value>
         public int PageHeight => _item.PageHeight;
 
         /// <summary>
-        /// Gets the width of the page.
+        ///     Gets the width of the page.
         /// </summary>
         /// <value>
-        /// The width of the page.
+        ///     The width of the page.
         /// </value>
         public int PageWidth => _item.PageWidth;
 
         /// <summary>
-        /// Gets or sets the zoom.
+        ///     Gets or sets the zoom.
         /// </summary>
         /// <value>
-        /// The zoom.
+        ///     The zoom.
         /// </value>
         public double Zoom
         {
@@ -223,74 +223,74 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the last modified date.
+        ///     Gets the last modified date.
         /// </summary>
         /// <value>
-        /// The last modified date.
+        ///     The last modified date.
         /// </value>
         public DateTime LastModifiedDate => _item.LastModifiedDate;
 
         /// <summary>
-        /// Gets the creation date.
+        ///     Gets the creation date.
         /// </summary>
         /// <value>
-        /// The creation date.
+        ///     The creation date.
         /// </value>
         public DateTime CreationDate => _item.CreationDate;
 
         /// <summary>
-        /// Gets the producer.
+        ///     Gets the producer.
         /// </summary>
         /// <value>
-        /// The producer.
+        ///     The producer.
         /// </value>
         public string Producer => _item.Producer;
 
         /// <summary>
-        /// Gets the creator.
+        ///     Gets the creator.
         /// </summary>
         /// <value>
-        /// The creator.
+        ///     The creator.
         /// </value>
         public string Creator => _item.Creator;
 
         /// <summary>
-        /// Gets the keywords.
+        ///     Gets the keywords.
         /// </summary>
         /// <value>
-        /// The keywords.
+        ///     The keywords.
         /// </value>
         public string Keywords => _item.Keywords;
 
         /// <summary>
-        /// Gets the subject.
+        ///     Gets the subject.
         /// </summary>
         /// <value>
-        /// The subject.
+        ///     The subject.
         /// </value>
         public string Subject => _item.Subject;
 
         /// <summary>
-        /// Gets the title.
+        ///     Gets the title.
         /// </summary>
         /// <value>
-        /// The title.
+        ///     The title.
         /// </value>
         public string Title => _item.Title;
 
         /// <summary>
-        /// Gets the author.
+        ///     Gets the author.
         /// </summary>
         /// <value>
-        /// The author.
+        ///     The author.
         /// </value>
         public string Author => _item.Author;
 
         /// <summary>
-        /// Gets or sets the render dpi.
+        ///     Gets or sets the render dpi.
         /// </summary>
         /// <value>
-        /// The render dpi.
+        ///     The render dpi.
         /// </value>
         public double RenderDpi
         {
@@ -299,10 +299,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [search case sensitive].
+        ///     Gets or sets a value indicating whether [search case sensitive].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [search case sensitive]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [search case sensitive]; otherwise, <c>false</c>.
         /// </value>
         public bool SearchCaseSensitive
         {
@@ -311,10 +311,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets the slice box.
+        ///     Gets or sets the slice box.
         /// </summary>
         /// <value>
-        /// The slice box.
+        ///     The slice box.
         /// </value>
         public Rectangle SliceBox
         {
@@ -323,26 +323,26 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets a value indicating whether this instance is busy.
+        ///     Gets a value indicating whether this instance is busy.
         /// </summary>
         /// <value>
-        ///   <c>true</c> if this instance is busy; otherwise, <c>false</c>.
+        ///     <c>true</c> if this instance is busy; otherwise, <c>false</c>.
         /// </value>
-       public bool IsBusy => _item.IsBusy;
+        public bool IsBusy => _item.IsBusy;
 
         /// <summary>
-        /// Gets a value indicating whether this instance is JPG busy.
+        ///     Gets a value indicating whether this instance is JPG busy.
         /// </summary>
         /// <value>
-        ///   <c>true</c> if this instance is JPG busy; otherwise, <c>false</c>.
+        ///     <c>true</c> if this instance is JPG busy; otherwise, <c>false</c>.
         /// </value>
         public bool IsJpgBusy => _item.IsJpgBusy;
 
         /// <summary>
-        /// Gets the pages.
+        ///     Gets the pages.
         /// </summary>
         /// <value>
-        /// The pages.
+        ///     The pages.
         /// </value>
         public Dictionary<int, IPdfPage> Pages
         {
@@ -360,7 +360,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Exports the JPG.
+        ///     Exports the JPG.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="fromPage">From page.</param>
@@ -375,7 +375,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Exports the JPG.
+        ///     Exports the JPG.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="fromPage">From page.</param>
@@ -389,7 +389,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Exports the JPG.
+        ///     Exports the JPG.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="quality">The quality.</param>
@@ -400,7 +400,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Cancels the JPG export.
+        ///     Cancels the JPG export.
         /// </summary>
         public void CancelJpgExport()
         {
@@ -408,7 +408,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Exports the text.
+        ///     Exports the text.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="firstPage">The first page.</param>
@@ -422,7 +422,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Exports the HTML.
+        ///     Exports the HTML.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="firstPage">The first page.</param>
@@ -435,7 +435,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Perfoms the link action.
+        ///     Perfoms the link action.
         /// </summary>
         /// <param name="linkPtr">The link PTR.</param>
         /// <returns></returns>
@@ -445,7 +445,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Loads the PDF.
+        ///     Loads the PDF.
         /// </summary>
         /// <param name="stream">The stream.</param>
         /// <returns></returns>
@@ -455,7 +455,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Loads the PDF.
+        ///     Loads the PDF.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <returns></returns>
@@ -465,7 +465,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Renders the page thread.
+        ///     Renders the page thread.
         /// </summary>
         /// <param name="hwndHandle">The HWND handle.</param>
         /// <param name="bForce">if set to <c>true</c> [b force].</param>
@@ -476,7 +476,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Renders the page.
+        ///     Renders the page.
         /// </summary>
         /// <param name="handler">The handler.</param>
         /// <param name="bForce">if set to <c>true</c> [b force].</param>
@@ -488,7 +488,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Renders the page.
+        ///     Renders the page.
         /// </summary>
         /// <param name="handler">The handler.</param>
         /// <param name="bForce">if set to <c>true</c> [b force].</param>
@@ -499,7 +499,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Renders the page.
+        ///     Renders the page.
         /// </summary>
         /// <param name="handler">The handler.</param>
         /// <returns></returns>
@@ -509,7 +509,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Draws the page HDC.
+        ///     Draws the page HDC.
         /// </summary>
         /// <param name="hdc">The HDC.</param>
         /// <returns></returns>
@@ -519,7 +519,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Fits to width.
+        ///     Fits to width.
         /// </summary>
         /// <param name="handler">The handler.</param>
         public void FitToWidth(IntPtr handler)
@@ -528,7 +528,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Fits to height.
+        ///     Fits to height.
         /// </summary>
         /// <param name="handler">The handler.</param>
         public void FitToHeight(IntPtr handler)
@@ -537,7 +537,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Zooms the in.
+        ///     Zooms the in.
         /// </summary>
         public void ZoomIn()
         {
@@ -545,7 +545,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Zooms the out.
+        ///     Zooms the out.
         /// </summary>
         public void ZoomOut()
         {
@@ -553,7 +553,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Next page.
+        ///     Next page.
         /// </summary>
         public void NextPage()
         {
@@ -561,7 +561,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Previous page.
+        ///     Previous page.
         /// </summary>
         public void PreviousPage()
         {
@@ -569,7 +569,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Finds the destination.
+        ///     Finds the destination.
         /// </summary>
         /// <param name="destName">Name of the dest.</param>
         /// <returns></returns>
@@ -579,7 +579,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Finds the text.
+        ///     Finds the text.
         /// </summary>
         /// <param name="sText">The s text.</param>
         /// <param name="iPage">The i page.</param>
@@ -598,7 +598,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Finds the text.
+        ///     Finds the text.
         /// </summary>
         /// <param name="sText">The s text.</param>
         /// <param name="iPage">The i page.</param>
@@ -618,7 +618,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Finds the text.
+        ///     Finds the text.
         /// </summary>
         /// <param name="sText">The s text.</param>
         /// <param name="iPage">The i page.</param>
@@ -639,7 +639,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Finds the first.
+        ///     Finds the first.
         /// </summary>
         /// <param name="sText">The s text.</param>
         /// <param name="SearchOrder">The search order.</param>
@@ -652,7 +652,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Finds the next.
+        ///     Finds the next.
         /// </summary>
         /// <param name="sText">The s text.</param>
         /// <returns></returns>
@@ -662,7 +662,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Finds the previous.
+        ///     Finds the previous.
         /// </summary>
         /// <param name="sText">The s text.</param>
         /// <returns></returns>
@@ -672,7 +672,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Prints to file.
+        ///     Prints to file.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="fromPage">From page.</param>
@@ -684,7 +684,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the links.
+        ///     Gets the links.
         /// </summary>
         /// <param name="iPage">The i page.</param>
         /// <returns></returns>
@@ -701,7 +701,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Points the user to dev.
+        ///     Points the user to dev.
         /// </summary>
         /// <param name="point">The point.</param>
         /// <returns></returns>
@@ -711,7 +711,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Points the dev to user.
+        ///     Points the dev to user.
         /// </summary>
         /// <param name="point">The point.</param>
         /// <returns></returns>
@@ -721,41 +721,15 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// PDFs the wrapper PDF load competed.
+        ///     PDFs the wrapper export JPG finished.
         /// </summary>
-        private void PdfWrapper_PDFLoadCompeted()
+        private void PdfWrapper_ExportJpgFinished()
         {
-            PdfLoadCompeted?.Invoke();
+            ExportJpgFinished?.Invoke();
         }
 
         /// <summary>
-        /// PDFs the wrapper PDF load begin.
-        /// </summary>
-        private void PdfWrapper_PDFLoadBegin()
-        {
-            PdfLoadBegin?.Invoke();
-        }
-
-        /// <summary>
-        /// PDFs the wrapper render finished.
-        /// </summary>
-        private void PdfWrapper_RenderFinished()
-        {
-            RenderFinished?.Invoke();
-        }
-
-        /// <summary>
-        /// PDFs the wrapper render notify finished.
-        /// </summary>
-        /// <param name="page">The page.</param>
-        /// <param name="bSuccesss">if set to <c>true</c> [b successs].</param>
-        private void PdfWrapper_RenderNotifyFinished(int page, bool bSuccesss)
-        {
-            RenderNotifyFinished?.Invoke(page, bSuccesss);
-        }
-
-        /// <summary>
-        /// PDFs the wrapper export JPG progress.
+        ///     PDFs the wrapper export JPG progress.
         /// </summary>
         /// <param name="pageCount">The page count.</param>
         /// <param name="currentPage">The current page.</param>
@@ -766,11 +740,37 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// PDFs the wrapper export JPG finished.
+        ///     PDFs the wrapper PDF load begin.
         /// </summary>
-        private void PdfWrapper_ExportJpgFinished()
+        private void PdfWrapper_PDFLoadBegin()
         {
-            ExportJpgFinished?.Invoke();
+            PdfLoadBegin?.Invoke();
+        }
+
+        /// <summary>
+        ///     PDFs the wrapper PDF load competed.
+        /// </summary>
+        private void PdfWrapper_PDFLoadCompeted()
+        {
+            PdfLoadCompeted?.Invoke();
+        }
+
+        /// <summary>
+        ///     PDFs the wrapper render finished.
+        /// </summary>
+        private void PdfWrapper_RenderFinished()
+        {
+            RenderFinished?.Invoke();
+        }
+
+        /// <summary>
+        ///     PDFs the wrapper render notify finished.
+        /// </summary>
+        /// <param name="page">The page.</param>
+        /// <param name="bSuccesss">if set to <c>true</c> [b successs].</param>
+        private void PdfWrapper_RenderNotifyFinished(int page, bool bSuccesss)
+        {
+            RenderNotifyFinished?.Invoke(page, bSuccesss);
         }
     }
 }

@@ -3,13 +3,13 @@
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
-    /// ExportHtmlParams class
+    ///     ExportHtmlParams class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IExportHtmlParams" />
     public class ExportHtmlParams : IExportHtmlParams
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="ExportHtmlParams"/> class.
+        ///     Initializes a new instance of the <see cref="ExportHtmlParams" /> class.
         /// </summary>
         public ExportHtmlParams()
         {
@@ -17,7 +17,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ExportHtmlParams"/> class.
+        ///     Initializes a new instance of the <see cref="ExportHtmlParams" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public ExportHtmlParams(PDFLibNet32.ExportHtmlParams item)
@@ -26,18 +26,18 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the item.
+        ///     Gets the item.
         /// </summary>
         /// <value>
-        /// The item.
+        ///     The item.
         /// </value>
         public PDFLibNet32.ExportHtmlParams Item { get; }
 
         /// <summary>
-        /// Gets or sets the image extension.
+        ///     Gets or sets the image extension.
         /// </summary>
         /// <value>
-        /// The image extension.
+        ///     The image extension.
         /// </value>
         public string ImageExtension
         {
@@ -46,10 +46,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets the name of the encode.
+        ///     Gets or sets the name of the encode.
         /// </summary>
         /// <value>
-        /// The name of the encode.
+        ///     The name of the encode.
         /// </value>
         public string EncodeName
         {
@@ -58,10 +58,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [output hidden text].
+        ///     Gets or sets a value indicating whether [output hidden text].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [output hidden text]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [output hidden text]; otherwise, <c>false</c>.
         /// </value>
         public bool OutputHiddenText
         {
@@ -70,10 +70,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [ignore images].
+        ///     Gets or sets a value indicating whether [ignore images].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [ignore images]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [ignore images]; otherwise, <c>false</c>.
         /// </value>
         public bool IgnoreImages
         {
@@ -82,10 +82,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [HTML links].
+        ///     Gets or sets a value indicating whether [HTML links].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [HTML links]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [HTML links]; otherwise, <c>false</c>.
         /// </value>
         public bool HtmlLinks
         {
@@ -94,10 +94,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [complex mode].
+        ///     Gets or sets a value indicating whether [complex mode].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [complex mode]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [complex mode]; otherwise, <c>false</c>.
         /// </value>
         public bool ComplexMode
         {
@@ -106,10 +106,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [no frames].
+        ///     Gets or sets a value indicating whether [no frames].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [no frames]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [no frames]; otherwise, <c>false</c>.
         /// </value>
         public bool NoFrames
         {
@@ -118,10 +118,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets the zoom.
+        ///     Gets or sets the zoom.
         /// </summary>
         /// <value>
-        /// The zoom.
+        ///     The zoom.
         /// </value>
         public double Zoom
         {
@@ -130,10 +130,10 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets the JPEG quality.
+        ///     Gets or sets the JPEG quality.
         /// </summary>
         /// <value>
-        /// The JPEG quality.
+        ///     The JPEG quality.
         /// </value>
         public int JpegQuality
         {

@@ -1,17 +1,17 @@
 using System;
 using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Wrapping.x64;
+using PdfViewerLibrary.Wrapping.x86;
 using PDFLibNet64;
 
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    /// PdfWrapperCreator class
+    ///     PdfWrapperCreator class
     /// </summary>
     public class PdfWrapperCreator
     {
         /// <summary>
-        /// Gets the PDF wrapper.
+        ///     Gets the PDF wrapper.
         /// </summary>
         /// <returns></returns>
         public IPdfWrapper GetPdfWrapper()
@@ -35,7 +35,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        /// Gets the PDF wrapper32.
+        ///     Gets the PDF wrapper32.
         /// </summary>
         /// <param name="pdfWrapper">The PDF wrapper.</param>
         /// <returns></returns>
@@ -49,7 +49,7 @@ namespace PdfViewerLibrary.Utility
                 {
                     var item = (PDFLibNet32.PDFWrapper) constructorInfo.Invoke(new object[0]);
                     {
-                        pdfWrapper = new Wrapping.x86.PdfWrapper(item);
+                        pdfWrapper = new PdfWrapper(item);
                         return true;
                     }
                 }
@@ -60,7 +60,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        /// Gets the PDF wrapper64.
+        ///     Gets the PDF wrapper64.
         /// </summary>
         /// <param name="pdfWrapper">The PDF wrapper.</param>
         /// <returns></returns>
@@ -74,7 +74,7 @@ namespace PdfViewerLibrary.Utility
                 {
                     var item = (PDFWrapper) constructorInfo.Invoke(new object[0]);
                     {
-                        pdfWrapper = new PdfWrapper(item);
+                        pdfWrapper = new Wrapping.x64.PdfWrapper(item);
                         return true;
                     }
                 }

@@ -1,21 +1,20 @@
-﻿using System.Runtime.InteropServices;
-using PdfViewerLibrary.Interfaces;
+﻿using PdfViewerLibrary.Interfaces;
 using PDFLibNet32;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
-    /// PdfParam class
+    ///     PdfParam class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfParam" />
     public class PdfParam
         : IPdfParam
     {
         /// <summary>
-        /// Gets or sets the error file.
+        ///     Gets or sets the error file.
         /// </summary>
         /// <value>
-        /// The error file.
+        ///     The error file.
         /// </value>
         public virtual string ErrorFile
         {
@@ -26,52 +25,52 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [error quiet].
+        ///     Gets or sets a value indicating whether [error quiet].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [error quiet]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [error quiet]; otherwise, <c>false</c>.
         /// </value>
         public virtual bool ErrorQuiet
         {
-                        get =>
+            get =>
                 xPDFParams.ErrorQuiet;
-                        set =>
+            set =>
                 xPDFParams.ErrorQuiet = value;
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [vector anti alias].
+        ///     Gets or sets a value indicating whether [vector anti alias].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [vector anti alias]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [vector anti alias]; otherwise, <c>false</c>.
         /// </value>
         public virtual bool VectorAntiAlias
         {
-                        get =>
+            get =>
                 xPDFParams.VectorAntialias;
-                        set =>
+            set =>
                 xPDFParams.VectorAntialias = value;
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [anti alias].
+        ///     Gets or sets a value indicating whether [anti alias].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [anti alias]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [anti alias]; otherwise, <c>false</c>.
         /// </value>
         public virtual bool AntiAlias
         {
-                        get =>
+            get =>
                 xPDFParams.Antialias;
-                        set =>
+            set =>
                 xPDFParams.Antialias = value;
         }
 
         /// <summary>
-        /// Gets or sets the name of the file.
+        ///     Gets or sets the name of the file.
         /// </summary>
         /// <value>
-        /// The name of the file.
+        ///     The name of the file.
         /// </value>
         public virtual string FileName
         {

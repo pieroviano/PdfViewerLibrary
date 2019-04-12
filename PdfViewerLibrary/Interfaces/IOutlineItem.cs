@@ -4,50 +4,50 @@ using PdfViewerLibrary.Model;
 namespace PdfViewerLibrary.Interfaces
 {
     /// <summary>
-    /// IOutlineItem interface
+    ///     IOutlineItem interface
     /// </summary>
     public interface IOutlineItem
     {
         /// <summary>
-        /// Gets the title.
+        ///     Gets the title.
         /// </summary>
         /// <value>
-        /// The title.
+        ///     The title.
         /// </value>
         string Title { get; }
 
         /// <summary>
-        /// Gets the children.
+        ///     Gets the children.
         /// </summary>
         /// <value>
-        /// The children.
+        ///     The children.
         /// </value>
         IList<IOutlineItem> Children { get; }
 
         /// <summary>
-        /// Gets the kids count.
+        ///     Gets the kids count.
         /// </summary>
         /// <value>
-        /// The kids count.
+        ///     The kids count.
         /// </value>
         int KidsCount { get; }
 
         /// <summary>
-        /// Gets the destination.
+        ///     Gets the destination.
         /// </summary>
         /// <value>
-        /// The destination.
+        ///     The destination.
         /// </value>
         ILinkDest Destination { get; }
 
         /// <summary>
-        /// Does the action.
+        ///     Does the action.
         /// </summary>
         /// <returns></returns>
         int DoAction();
 
         /// <summary>
-        /// Gets the kind.
+        ///     Gets the kind.
         /// </summary>
         /// <returns></returns>
         LinkActionKind GetKind();

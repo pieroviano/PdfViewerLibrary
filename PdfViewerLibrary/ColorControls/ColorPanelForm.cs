@@ -123,6 +123,39 @@ namespace PdfViewerLibrary.ColorControls
             base.Dispose(disposing);
         }
 
+        protected override void OnDeactivate(EventArgs e)
+        {
+            base.OnDeactivate(e);
+
+            if (DialogResult != DialogResult.OK)
+            {
+                DialogResult = DialogResult.Cancel;
+            }
+        }
+
+        private void colorPanel_ColorChanged(object sender, ColorChangedEventArgs e)
+        {
+            DialogResult = DialogResult.OK;
+        }
+
+        private void colorPanel_PanelClosing(object sender, EventArgs e)
+        {
+            if (DialogResult != DialogResult.OK)
+            {
+                DialogResult = DialogResult.Cancel;
+            }
+        }
+
+        private void colorPanel_Resize(object sender, EventArgs e)
+        {
+            // make the form the same size as the panel
+            _colorPanel.Top = 0;
+            _colorPanel.Left = 0;
+
+            Width = _colorPanel.Width;
+            Height = _colorPanel.Height;
+        }
+
         #region Windows Form Designer generated code
 
         /// <summary>
@@ -172,38 +205,5 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         #endregion
-
-        private void colorPanel_ColorChanged(object sender, ColorChangedEventArgs e)
-        {
-            DialogResult = DialogResult.OK;
-        }
-
-        private void colorPanel_PanelClosing(object sender, EventArgs e)
-        {
-            if (DialogResult != DialogResult.OK)
-            {
-                DialogResult = DialogResult.Cancel;
-            }
-        }
-
-        private void colorPanel_Resize(object sender, EventArgs e)
-        {
-            // make the form the same size as the panel
-            _colorPanel.Top = 0;
-            _colorPanel.Left = 0;
-
-            Width = _colorPanel.Width;
-            Height = _colorPanel.Height;
-        }
-
-        protected override void OnDeactivate(EventArgs e)
-        {
-            base.OnDeactivate(e);
-
-            if (DialogResult != DialogResult.OK)
-            {
-                DialogResult = DialogResult.Cancel;
-            }
-        }
     }
 }

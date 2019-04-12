@@ -1,7 +1,7 @@
 namespace PdfViewerLibrary
 {
     /// <summary>
-    /// RenderNotifyInvoker class
+    ///     RenderNotifyInvoker class
     /// </summary>
     /// <param name="page">The page.</param>
     /// <param name="isCurrent">if set to <c>true</c> [is current].</param>

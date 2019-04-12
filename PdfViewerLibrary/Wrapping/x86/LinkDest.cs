@@ -3,7 +3,7 @@
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
-    /// LinkDest class
+    ///     LinkDest class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.ILinkDest" />
     public class LinkDest : ILinkDest
@@ -11,7 +11,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         private readonly PDFLibNet32.LinkDest _item;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="LinkDest"/> class.
+        ///     Initializes a new instance of the <see cref="LinkDest" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public LinkDest(PDFLibNet32.LinkDest item)
@@ -20,74 +20,74 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the page.
+        ///     Gets the page.
         /// </summary>
         /// <value>
-        /// The page.
+        ///     The page.
         /// </value>
         public int Page => _item.Page;
 
         /// <summary>
-        /// Gets a value indicating whether [change zoom].
+        ///     Gets a value indicating whether [change zoom].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [change zoom]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [change zoom]; otherwise, <c>false</c>.
         /// </value>
         public bool ChangeZoom => _item.ChangeZoom;
 
         /// <summary>
-        /// Gets a value indicating whether [change top].
+        ///     Gets a value indicating whether [change top].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [change top]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [change top]; otherwise, <c>false</c>.
         /// </value>
         public bool ChangeTop => _item.ChangeTop;
 
         /// <summary>
-        /// Gets a value indicating whether [change left].
+        ///     Gets a value indicating whether [change left].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [change left]; otherwise, <c>false</c>.
+        ///     <c>true</c> if [change left]; otherwise, <c>false</c>.
         /// </value>
         public bool ChangeLeft => _item.ChangeLeft;
 
         /// <summary>
-        /// Gets the zoom.
+        ///     Gets the zoom.
         /// </summary>
         /// <value>
-        /// The zoom.
+        ///     The zoom.
         /// </value>
         public double Zoom => _item.Zoom;
 
         /// <summary>
-        /// Gets the bottom.
+        ///     Gets the bottom.
         /// </summary>
         /// <value>
-        /// The bottom.
+        ///     The bottom.
         /// </value>
         public double Bottom => _item.Bottom;
 
         /// <summary>
-        /// Gets the top.
+        ///     Gets the top.
         /// </summary>
         /// <value>
-        /// The top.
+        ///     The top.
         /// </value>
         public double Top => _item.Top;
 
         /// <summary>
-        /// Gets the right.
+        ///     Gets the right.
         /// </summary>
         /// <value>
-        /// The right.
+        ///     The right.
         /// </value>
         public double Right => _item.Right;
 
         /// <summary>
-        /// Gets the left.
+        ///     Gets the left.
         /// </summary>
         /// <value>
-        /// The left.
+        ///     The left.
         /// </value>
         public double Left => _item.Left;
     }

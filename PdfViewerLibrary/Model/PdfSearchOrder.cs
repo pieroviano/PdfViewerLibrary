@@ -1,18 +1,17 @@
 ﻿namespace PdfViewerLibrary.Model
 {
-
     /// <summary>
-    /// PdfSearchOrder enum
+    ///     PdfSearchOrder enum
     /// </summary>
     public enum PdfSearchOrder
     {
         /// <summary>
-        /// The PDF search from begin
+        ///     The PDF search from begin
         /// </summary>
         PdfSearchFromBegin,
 
         /// <summary>
-        /// The PDF search from current
+        ///     The PDF search from current
         /// </summary>
         PdfSearchFromCurrent
     }

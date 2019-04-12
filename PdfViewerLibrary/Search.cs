@@ -6,7 +6,7 @@ using PdfViewerLibrary.Model;
 namespace PdfViewerLibrary
 {
     /// <summary>
-    /// Search class
+    ///     Search class
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Form" />
     public partial class Search : Form
@@ -15,7 +15,7 @@ namespace PdfViewerLibrary
         private bool _fromBegin = true;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="Search"/> class.
+        ///     Initializes a new instance of the <see cref="Search" /> class.
         /// </summary>
         /// <param name="callback">The callback.</param>
         public Search(SearchPdfHandler callback)
@@ -26,21 +26,11 @@ namespace PdfViewerLibrary
             FormClosing += frmSearch_FormClosing;
         }
 
-        private void frmSearch_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            //   Gma.UserActivityMonitor.HookManager.KeyUp -= new KeyEventHandler(HookManager_KeyUp);
-        }
-
-        private void frmSearch_Load(object sender, EventArgs e)
-        {
-            // Gma.UserActivityMonitor.HookManager.KeyUp += new KeyEventHandler(HookManager_KeyUp);
-        }
-
         /// <summary>
-        /// Handles the KeyUp event of the HookManager control.
+        ///     Handles the KeyUp event of the HookManager control.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
-        /// <param name="e">The <see cref="KeyEventArgs"/> instance containing the event data.</param>
+        /// <param name="e">The <see cref="KeyEventArgs" /> instance containing the event data.</param>
         public void HookManager_KeyUp(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Return)
@@ -92,6 +82,16 @@ namespace PdfViewerLibrary
                     btnSearch.PerformClick();
                 }
             }
+        }
+
+        private void frmSearch_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            //   Gma.UserActivityMonitor.HookManager.KeyUp -= new KeyEventHandler(HookManager_KeyUp);
+        }
+
+        private void frmSearch_Load(object sender, EventArgs e)
+        {
+            // Gma.UserActivityMonitor.HookManager.KeyUp += new KeyEventHandler(HookManager_KeyUp);
         }
     }
 }

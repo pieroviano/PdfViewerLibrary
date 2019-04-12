@@ -8,7 +8,7 @@ using PdfViewerLibrary.Utility;
 namespace PdfViewerLibrary
 {
     /// <summary>
-    /// PdfViewerCtrl class
+    ///     PdfViewerCtrl class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.PageViewer" />
     public partial class PdfViewerCtrl : PageViewer
@@ -19,7 +19,7 @@ namespace PdfViewerLibrary
         private string _userPassword = string.Empty;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PdfViewerCtrl"/> class.
+        ///     Initializes a new instance of the <see cref="PdfViewerCtrl" /> class.
         /// </summary>
         public PdfViewerCtrl()
         {
@@ -96,14 +96,26 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Occurs when [file loaded].
+        ///     Occurs when [file loaded].
         /// </summary>
         public event EventHandler FileLoaded;
 
         /// <summary>
-        /// Occurs when [file rendered].
+        ///     Occurs when [file rendered].
         /// </summary>
         public event EventHandler FileRendered;
+
+        /// <summary>
+        ///     Go to page number
+        /// </summary>
+        /// <param name="page">Absolute page number</param>
+        public void GotoPage(int page)
+        {
+            CheckStatus();
+            _pdfDoc.CurrentPage = page;
+            _pdfDoc.RenderPage(Handle);
+            Invalidate();
+        }
 
         /// <summary>
         ///     Load PDF from stream
@@ -144,16 +156,41 @@ namespace PdfViewerLibrary
             }
         }
 
-        private void _pdfDoc_RenderNotifyFinished(int page, bool bSuccesss)
+        /// <summary>
+        ///     Go to next page
+        /// </summary>
+        public new void NextPage()
         {
+            CheckStatus();
+            _pdfDoc.NextPage();
+            _pdfDoc.RenderPage(Handle);
+            Invalidate();
         }
 
-        private void _pdfDoc_PDFLoadBegin()
+        /// <summary>
+        ///     Go to previous page
+        /// </summary>
+        public new void PreviousPage()
         {
+            CheckStatus();
+            _pdfDoc.PreviousPage();
+            _pdfDoc.RenderPage(Handle);
+            Invalidate();
         }
 
-        private void _pdfDoc_PDFLoadCompeted()
+        /// <summary>
+        ///     Scroll page to position y
+        /// </summary>
+        /// <param name="y">Y position</param>
+        public void ScrolltoTop(int y)
         {
+            var dr = ScrollPosition;
+            if (_pdfDoc.PageHeight > Height)
+            {
+                dr.Y = y;
+            }
+
+            ScrollPosition = dr;
         }
 
         /// <summary>
@@ -178,38 +215,16 @@ namespace PdfViewerLibrary
             Invalidate();
         }
 
-        /// <summary>
-        ///     Go to next page
-        /// </summary>
-        public new void NextPage()
+        private void _pdfDoc_PDFLoadBegin()
         {
-            CheckStatus();
-            _pdfDoc.NextPage();
-            _pdfDoc.RenderPage(Handle);
-            Invalidate();
         }
 
-        /// <summary>
-        ///     Go to previous page
-        /// </summary>
-        public new void PreviousPage()
+        private void _pdfDoc_PDFLoadCompeted()
         {
-            CheckStatus();
-            _pdfDoc.PreviousPage();
-            _pdfDoc.RenderPage(Handle);
-            Invalidate();
         }
 
-        /// <summary>
-        ///     Go to page number
-        /// </summary>
-        /// <param name="page">Absolute page number</param>
-        public void GotoPage(int page)
+        private void _pdfDoc_RenderNotifyFinished(int page, bool bSuccesss)
         {
-            CheckStatus();
-            _pdfDoc.CurrentPage = page;
-            _pdfDoc.RenderPage(Handle);
-            Invalidate();
         }
 
         private void CheckStatus()
@@ -247,21 +262,6 @@ namespace PdfViewerLibrary
 
                 return LoadFile(filename, pdfDoc);
             }
-        }
-
-        /// <summary>
-        ///     Scroll page to position y
-        /// </summary>
-        /// <param name="y">Y position</param>
-        public void ScrolltoTop(int y)
-        {
-            var dr = ScrollPosition;
-            if (_pdfDoc.PageHeight > Height)
-            {
-                dr.Y = y;
-            }
-
-            ScrollPosition = dr;
         }
     }
 }

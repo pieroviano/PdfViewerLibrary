@@ -48,21 +48,44 @@ namespace PdfViewerLibrary.ColorControls
             base.Dispose(disposing);
         }
 
-        #region Designer generated code
-
         /// <summary>
-        ///     Required method for Designer support - do not modify
-        ///     the contents of this method with the code editor.
+        ///     Override the base class preferred width to be that of the
+        ///     our parent ColorPicker control.
         /// </summary>
-        private void InitializeComponent()
+        /// <returns></returns>
+        protected override int GetPreferredWidth()
         {
-            // 
-            // ColorPanelWithCapture
-            // 
-            this.Name = "ColorPanelWithCapture";
+            return _parentWidth;
         }
 
-        #endregion
+        protected virtual void OnClosePanel()
+        {
+            if (null != PanelClosing)
+            {
+                PanelClosing(this, new EventArgs());
+            }
+        }
+
+        /// <summary>
+        ///     Overrides OnGotFocus in order to grab Mouse Capture.
+        /// </summary>
+        /// <param name="e"></param>
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+
+            Capture = true;
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+
+            if (e.KeyCode == Keys.Escape)
+            {
+                OnClosePanel();
+            }
+        }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
@@ -86,47 +109,24 @@ namespace PdfViewerLibrary.ColorControls
             Capture = true;
         }
 
-        protected override void OnKeyDown(KeyEventArgs e)
-        {
-            base.OnKeyDown(e);
-
-            if (e.KeyCode == Keys.Escape)
-            {
-                OnClosePanel();
-            }
-        }
-
         [Browsable(true)]
         [Category("ColorPanel")]
         internal event ColorPanelClosingEventHandler PanelClosing;
 
-        protected virtual void OnClosePanel()
-        {
-            if (null != PanelClosing)
-            {
-                PanelClosing(this, new EventArgs());
-            }
-        }
+        #region Designer generated code
 
         /// <summary>
-        ///     Override the base class preferred width to be that of the
-        ///     our parent ColorPicker control.
+        ///     Required method for Designer support - do not modify
+        ///     the contents of this method with the code editor.
         /// </summary>
-        /// <returns></returns>
-        protected override int GetPreferredWidth()
+        private void InitializeComponent()
         {
-            return _parentWidth;
+            // 
+            // ColorPanelWithCapture
+            // 
+            this.Name = "ColorPanelWithCapture";
         }
 
-        /// <summary>
-        ///     Overrides OnGotFocus in order to grab Mouse Capture.
-        /// </summary>
-        /// <param name="e"></param>
-        protected override void OnGotFocus(EventArgs e)
-        {
-            base.OnGotFocus(e);
-
-            Capture = true;
-        }
+        #endregion
     }
 }

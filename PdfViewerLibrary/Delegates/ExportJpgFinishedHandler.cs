@@ -1,7 +1,7 @@
 ﻿namespace PdfViewerLibrary.Delegates
 {
     /// <summary>
-    /// ExportJpgFinishedHandler delegate
+    ///     ExportJpgFinishedHandler delegate
     /// </summary>
     public delegate void ExportJpgFinishedHandler();
 }

@@ -1,7 +1,7 @@
 namespace PdfViewerLibrary.Delegates
 {
     /// <summary>
-    /// MovePageHandler delegate
+    ///     MovePageHandler delegate
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <returns></returns>

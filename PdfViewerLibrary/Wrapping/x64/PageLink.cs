@@ -4,7 +4,7 @@ using PdfViewerLibrary.Interfaces;
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
-    /// PageLink class
+    ///     PageLink class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPageLink" />
     public class PageLink : IPageLink
@@ -12,7 +12,7 @@ namespace PdfViewerLibrary.Wrapping.x64
         private readonly PDFLibNet64.PageLink _item;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PageLink"/> class.
+        ///     Initializes a new instance of the <see cref="PageLink" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public PageLink(PDFLibNet64.PageLink item)
@@ -21,18 +21,18 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        /// Gets the bounds.
+        ///     Gets the bounds.
         /// </summary>
         /// <value>
-        /// The bounds.
+        ///     The bounds.
         /// </value>
         public Rectangle Bounds => _item.Bounds;
 
         /// <summary>
-        /// Gets the action.
+        ///     Gets the action.
         /// </summary>
         /// <value>
-        /// The action.
+        ///     The action.
         /// </value>
         public IPageLinkAction Action => new PageLinkAction(_item.Action);
     }

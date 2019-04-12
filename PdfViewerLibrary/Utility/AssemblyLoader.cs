@@ -3,12 +3,12 @@
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    /// AssemblyLoader class
+    ///     AssemblyLoader class
     /// </summary>
     public static class AssemblyLoader
     {
         /// <summary>
-        /// Initializes the <see cref="AssemblyLoader"/> class.
+        ///     Initializes the <see cref="AssemblyLoader" /> class.
         /// </summary>
         static AssemblyLoader()
         {
@@ -23,10 +23,10 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        /// Gets the assembly.
+        ///     Gets the assembly.
         /// </summary>
         /// <value>
-        /// The assembly.
+        ///     The assembly.
         /// </value>
         public static Assembly Assembly { get; }
     }

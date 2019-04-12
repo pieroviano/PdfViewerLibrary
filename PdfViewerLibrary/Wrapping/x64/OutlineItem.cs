@@ -5,7 +5,7 @@ using PdfViewerLibrary.Model;
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
-    /// OutlineItem class
+    ///     OutlineItem class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IOutlineItem" />
     public class OutlineItem : IOutlineItem
@@ -13,7 +13,7 @@ namespace PdfViewerLibrary.Wrapping.x64
         private readonly PDFLibNet64.OutlineItem _item;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="OutlineItem"/> class.
+        ///     Initializes a new instance of the <see cref="OutlineItem" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public OutlineItem(PDFLibNet64.OutlineItem item)
@@ -22,7 +22,7 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        /// Does the action.
+        ///     Does the action.
         /// </summary>
         /// <returns></returns>
         public int DoAction()
@@ -31,7 +31,7 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        /// Gets the kind.
+        ///     Gets the kind.
         /// </summary>
         /// <returns></returns>
         public LinkActionKind GetKind()
@@ -40,18 +40,18 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        /// Gets the title.
+        ///     Gets the title.
         /// </summary>
         /// <value>
-        /// The title.
+        ///     The title.
         /// </value>
         public string Title => _item.Title;
 
         /// <summary>
-        /// Gets the children.
+        ///     Gets the children.
         /// </summary>
         /// <value>
-        /// The children.
+        ///     The children.
         /// </value>
         public IList<IOutlineItem> Children
         {
@@ -69,18 +69,18 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        /// Gets the kids count.
+        ///     Gets the kids count.
         /// </summary>
         /// <value>
-        /// The kids count.
+        ///     The kids count.
         /// </value>
         public int KidsCount => _item.KidsCount;
 
         /// <summary>
-        /// Gets the destination.
+        ///     Gets the destination.
         /// </summary>
         /// <value>
-        /// The destination.
+        ///     The destination.
         /// </value>
         public ILinkDest Destination => new LinkDest(_item.Destination);
     }

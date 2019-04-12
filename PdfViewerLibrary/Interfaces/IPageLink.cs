@@ -3,23 +3,23 @@
 namespace PdfViewerLibrary.Interfaces
 {
     /// <summary>
-    /// IPageLink interface
+    ///     IPageLink interface
     /// </summary>
     public interface IPageLink
     {
         /// <summary>
-        /// Gets the bounds.
+        ///     Gets the bounds.
         /// </summary>
         /// <value>
-        /// The bounds.
+        ///     The bounds.
         /// </value>
         Rectangle Bounds { get; }
 
         /// <summary>
-        /// Gets the action.
+        ///     Gets the action.
         /// </summary>
         /// <value>
-        /// The action.
+        ///     The action.
         /// </value>
         IPageLinkAction Action { get; }
     }

@@ -5,7 +5,7 @@ using PDFLibNet32;
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
-    /// PdfTextWord class
+    ///     PdfTextWord class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfTextWord" />
     public class PdfTextWord : IPdfTextWord
@@ -13,7 +13,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         private readonly PDFTextWord _item;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PdfTextWord"/> class.
+        ///     Initializes a new instance of the <see cref="PdfTextWord" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public PdfTextWord(PDFTextWord item)
@@ -22,50 +22,50 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        /// Gets the word.
+        ///     Gets the word.
         /// </summary>
         /// <value>
-        /// The word.
+        ///     The word.
         /// </value>
         public string Word => _item.Word;
 
         /// <summary>
-        /// Gets the color of the fore.
+        ///     Gets the color of the fore.
         /// </summary>
         /// <value>
-        /// The color of the fore.
+        ///     The color of the fore.
         /// </value>
         public Color ForeColor => _item.ForeColor;
 
         /// <summary>
-        /// Gets the bounds.
+        ///     Gets the bounds.
         /// </summary>
         /// <value>
-        /// The bounds.
+        ///     The bounds.
         /// </value>
         public Rectangle Bounds => _item.Bounds;
 
         /// <summary>
-        /// Gets the size of the font.
+        ///     Gets the size of the font.
         /// </summary>
         /// <value>
-        /// The size of the font.
+        ///     The size of the font.
         /// </value>
         public double FontSize => _item.FontSize;
 
         /// <summary>
-        /// Gets the name of the font.
+        ///     Gets the name of the font.
         /// </summary>
         /// <value>
-        /// The name of the font.
+        ///     The name of the font.
         /// </value>
         public string FontName => _item.FontName;
 
         /// <summary>
-        /// Gets the length.
+        ///     Gets the length.
         /// </summary>
         /// <value>
-        /// The length.
+        ///     The length.
         /// </value>
         public int Length => _item.Length;
     }
