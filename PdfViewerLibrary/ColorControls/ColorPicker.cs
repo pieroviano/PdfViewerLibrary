@@ -364,7 +364,7 @@ namespace PdfViewerLibrary.ColorControls
         /// </summary>
         [Browsable(true)]
         [Category("ColorPicker")]
-        public event ColorChangedEventHandler ColorChanged;
+        public event EventHandler<ColorChangedEventArgs> ColorChanged;
 
         /// <summary>
         ///     Design time support to reset the TextRefresh property to it's default value.

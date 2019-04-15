@@ -1,5 +1,6 @@
 using System;
 using System.Windows.Forms;
+using PdfViewerLibrary.Forms;
 
 namespace PdfViewerLibrary.Model
 {

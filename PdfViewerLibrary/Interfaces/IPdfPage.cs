@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using PdfViewerLibrary.Delegates;
+using PdfViewerLibrary.Model.EventArgs;
 
 namespace PdfViewerLibrary.Interfaces
 {
@@ -143,6 +143,6 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         ///     Occurs when [render thumbnail finished].
         /// </summary>
-        event RenderNotifyFinishedHandler RenderThumbnailFinished;
+        event EventHandler<RenderNotifyFinishedArgs> RenderThumbnailFinished;
     }
 }

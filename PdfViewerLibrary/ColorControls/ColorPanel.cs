@@ -327,7 +327,7 @@ namespace PdfViewerLibrary.ColorControls
         /// </summary>
         [Browsable(true)]
         [Category("ColorPanel")]
-        public event ColorChangedEventHandler ColorChanged;
+        public event EventHandler<ColorChangedEventArgs> ColorChanged;
 
         /// <summary>
         ///     Design time support to reset the Color property to it's default value.

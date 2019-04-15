@@ -181,4 +181,16 @@
   <data name="files_export" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\files_export.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="PdfFilter" xml:space="preserve">
+    <value>Portable Document Format (*.pdf)|*.pdf</value>
+  </data>
+  <data name="PdfViewer_tsbOpen_Click_IOException" xml:space="preserve">
+    <value>IOException</value>
+  </data>
+  <data name="PdfViewer_tsbOpen_Click_SecurityException" xml:space="preserve">
+    <value>SecurityException</value>
+  </data>
+  <data name="PdfViewer_tsbOpen_Click_InvalidDataException" xml:space="preserve">
+    <value>InvalidDataException</value>
+  </data>
 </root>

@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using PdfViewerLibrary.Delegates;
-using PdfViewerLibrary.Model;
+using PdfViewerLibrary.Model.Enums;
+using PdfViewerLibrary.Model.EventArgs;
 
 namespace PdfViewerLibrary.Interfaces
 {
@@ -281,12 +281,12 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         ///     Occurs when [export JPG finished].
         /// </summary>
-        event ExportJpgFinishedHandler ExportJpgFinished;
+        event EventHandler ExportJpgFinished;
 
         /// <summary>
         ///     Occurs when [export JPG progress].
         /// </summary>
-        event ExportJpgProgressHandler ExportJpgProgress;
+        event EventHandler<ExportJpgProgressArgs> ExportJpgProgress;
 
         /// <summary>
         ///     Exports the text.
@@ -416,12 +416,12 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         ///     Occurs when [PDF load begin].
         /// </summary>
-        event PdfLoadBeginHandler PdfLoadBegin;
+        event EventHandler PdfLoadBegin;
 
         /// <summary>
         ///     Occurs when [PDF load competed].
         /// </summary>
-        event PdfLoadCompletedHandler PdfLoadCompeted;
+        event EventHandler PdfLoadCompeted;
 
         /// <summary>
         ///     Perfoms the link action.
@@ -461,12 +461,12 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         ///     Occurs when [render finished].
         /// </summary>
-        event RenderFinishedHandler RenderFinished;
+        event EventHandler RenderFinished;
 
         /// <summary>
         ///     Occurs when [render notify finished].
         /// </summary>
-        event RenderNotifyFinishedHandler RenderNotifyFinished;
+        event EventHandler<RenderNotifyFinishedArgs> RenderNotifyFinished;
 
         /// <summary>
         ///     Renders the page.

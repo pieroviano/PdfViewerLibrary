@@ -1,9 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using PdfViewerLibrary.Interfaces;
+using PdfViewerLibrary.Model.EventArgs;
 using PDFLibNet32;
-using RenderNotifyFinishedHandler = PdfViewerLibrary.Delegates.RenderNotifyFinishedHandler;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
@@ -118,7 +119,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <summary>
         ///     Occurs when [render thumbnail finished].
         /// </summary>
-        public event RenderNotifyFinishedHandler RenderThumbnailFinished;
+        public event EventHandler<RenderNotifyFinishedArgs> RenderThumbnailFinished;
 
         /// <summary>
         ///     Extracts the text.
@@ -215,7 +216,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <param name="bSuccesss">if set to <c>true</c> [b successs].</param>
         private void _item_RenderThumbnailFinished(int page, bool bSuccesss)
         {
-            RenderThumbnailFinished?.Invoke(page, bSuccesss);
+            RenderThumbnailFinished?.Invoke(this, new RenderNotifyFinishedArgs(page, bSuccesss));
         }
     }
 }

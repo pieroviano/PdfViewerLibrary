@@ -2,14 +2,10 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using PdfViewerLibrary.Delegates;
 using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Model;
+using PdfViewerLibrary.Model.Enums;
+using PdfViewerLibrary.Model.EventArgs;
 using PDFLibNet64;
-using ExportJpgFinishedHandler = PdfViewerLibrary.Delegates.ExportJpgFinishedHandler;
-using ExportJpgProgressHandler = PdfViewerLibrary.Delegates.ExportJpgProgressHandler;
-using RenderFinishedHandler = PdfViewerLibrary.Delegates.RenderFinishedHandler;
-using RenderNotifyFinishedHandler = PdfViewerLibrary.Delegates.RenderNotifyFinishedHandler;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
@@ -47,32 +43,32 @@ namespace PdfViewerLibrary.Wrapping.x64
         /// <summary>
         ///     Occurs when [export JPG finished].
         /// </summary>
-        public event ExportJpgFinishedHandler ExportJpgFinished;
+        public event EventHandler ExportJpgFinished;
 
         /// <summary>
         ///     Occurs when [export JPG progress].
         /// </summary>
-        public event ExportJpgProgressHandler ExportJpgProgress;
+        public event EventHandler<ExportJpgProgressArgs> ExportJpgProgress;
 
         /// <summary>
         ///     Occurs when [render notify finished].
         /// </summary>
-        public event RenderNotifyFinishedHandler RenderNotifyFinished;
+        public event EventHandler<RenderNotifyFinishedArgs> RenderNotifyFinished;
 
         /// <summary>
         ///     Occurs when [render finished].
         /// </summary>
-        public event RenderFinishedHandler RenderFinished;
+        public event EventHandler RenderFinished;
 
         /// <summary>
         ///     Occurs when [PDF load begin].
         /// </summary>
-        public event PdfLoadBeginHandler PdfLoadBegin;
+        public event EventHandler PdfLoadBegin;
 
         /// <summary>
         ///     Occurs when [PDF load competed].
         /// </summary>
-        public event PdfLoadCompletedHandler PdfLoadCompeted;
+        public event EventHandler PdfLoadCompeted;
 
         /// <summary>
         ///     Sets the owner password.
@@ -722,17 +718,25 @@ namespace PdfViewerLibrary.Wrapping.x64
 
         private void PdfWrapper_ExportJpgFinished()
         {
-            ExportJpgFinished?.Invoke();
+            ExportJpgFinished?.Invoke(this, EventArgs.Empty);
         }
 
         private bool PdfWrapper_ExportJpgProgress(int pageCount, int currentPage)
         {
-            return ExportJpgProgress?.Invoke(pageCount, currentPage) ?? false;
+            var pdfWrapperExportJpgProgress = false;
+            if (ExportJpgProgress != null)
+            {
+                var exportJpgProgressArgs = new ExportJpgProgressArgs(pageCount, currentPage);
+                ExportJpgProgress.Invoke(this, exportJpgProgressArgs);
+                pdfWrapperExportJpgProgress = exportJpgProgressArgs.ReturnValue;
+            }
+
+            return  pdfWrapperExportJpgProgress;
         }
 
         private void PdfWrapper_PDFLoadBegin()
         {
-            PdfLoadBegin?.Invoke();
+            PdfLoadBegin?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>
@@ -740,17 +744,17 @@ namespace PdfViewerLibrary.Wrapping.x64
         /// </summary>
         private void PdfWrapper_PDFLoadCompeted()
         {
-            PdfLoadCompeted?.Invoke();
+            PdfLoadCompeted?.Invoke(this, EventArgs.Empty);
         }
 
         private void PdfWrapper_RenderFinished()
         {
-            RenderFinished?.Invoke();
+            RenderFinished?.Invoke(this, EventArgs.Empty);
         }
 
         private void PdfWrapper_RenderNotifyFinished(int page, bool bSuccesss)
         {
-            RenderNotifyFinished?.Invoke(page, bSuccesss);
+            RenderNotifyFinished?.Invoke(this, new RenderNotifyFinishedArgs(page, bSuccesss));
         }
     }
 }

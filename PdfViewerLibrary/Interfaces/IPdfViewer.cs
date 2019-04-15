@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Windows.Forms;
 
@@ -9,12 +10,41 @@ namespace PdfViewerLibrary.Interfaces
     public interface IPdfViewer
     {
         /// <summary>
+        /// Occurs when [load].
+        /// </summary>
+        event EventHandler Load;
+
+        /// <summary>
+        /// Loads the PDF.
+        /// </summary>
+        void LoadPdf();
+
+        /// <summary>
+        /// Loads the PDF.
+        /// </summary>
+        /// <param name="pdfFileName">Name of the PDF file.</param>
+        void LoadPdf(string pdfFileName);
+
+        /// <summary>
+        /// Saves the PDF as text.
+        /// </summary>
+        void SavePdfAsText();
+
+        /// <summary>
         ///     Gets the PDF document.
         /// </summary>
         /// <value>
         ///     The PDF document.
         /// </value>
         IPdfWrapper PdfDocument { get; }
+
+        /// <summary>
+        /// Gets or sets the PDF initial directory.
+        /// </summary>
+        /// <value>
+        /// The PDF initial directory.
+        /// </value>
+        string PdfInitialDirectory { get; set; }
 
         /// <summary>
         ///     Gets or sets the current tab.
@@ -63,6 +93,8 @@ namespace PdfViewerLibrary.Interfaces
         ///     The text.
         /// </value>
         string Text { get; set; }
+
+        string SaveTextInitialDirectory { get; set; }
 
         /// <summary>
         ///     Closes this instance.

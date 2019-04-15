@@ -111,7 +111,7 @@ namespace PdfViewerLibrary.ColorControls
 
         [Browsable(true)]
         [Category("ColorPanel")]
-        internal event ColorPanelClosingEventHandler PanelClosing;
+        internal event EventHandler PanelClosing;
 
         #region Designer generated code
 

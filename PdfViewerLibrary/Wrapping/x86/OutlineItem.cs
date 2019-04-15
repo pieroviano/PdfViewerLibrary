@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using PdfViewerLibrary.Interfaces;
 using PdfViewerLibrary.Model;
+using PdfViewerLibrary.Model.Enums;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {

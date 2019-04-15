@@ -1,0 +1,37 @@
+﻿using System.Drawing;
+
+namespace PdfViewerLibrary.Model.EventArgs
+{
+    /// <summary>
+    ///     PageZoomArgs class
+    /// </summary>
+    public class PageZoomArgs: System.EventArgs
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PageZoomArgs"/> class.
+        /// </summary>
+        /// <param name="lastSize">The last size.</param>
+        /// <param name="newSize">The new size.</param>
+        PageZoomArgs(Size lastSize, Size newSize)
+        {
+            LastSize= lastSize;
+            NewSize = newSize;
+        }
+
+        /// <summary>
+        /// Gets or sets the new size.
+        /// </summary>
+        /// <value>
+        /// The new size.
+        /// </value>
+        public Size NewSize { get; set; }
+
+        /// <summary>
+        /// Gets or sets the last size.
+        /// </summary>
+        /// <value>
+        /// The last size.
+        /// </value>
+        public Size LastSize { get; set; }
+    } 
+}

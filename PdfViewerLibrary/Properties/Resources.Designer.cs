@@ -151,6 +151,42 @@ namespace PdfViewerLibrary.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Portable Document Format (*.pdf)|*.pdf.
+        /// </summary>
+        internal static string PdfFilter {
+            get {
+                return ResourceManager.GetString("PdfFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to InvalidDataException.
+        /// </summary>
+        internal static string PdfViewer_tsbOpen_Click_InvalidDataException {
+            get {
+                return ResourceManager.GetString("PdfViewer_tsbOpen_Click_InvalidDataException", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IOException.
+        /// </summary>
+        internal static string PdfViewer_tsbOpen_Click_IOException {
+            get {
+                return ResourceManager.GetString("PdfViewer_tsbOpen_Click_IOException", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SecurityException.
+        /// </summary>
+        internal static string PdfViewer_tsbOpen_Click_SecurityException {
+            get {
+                return ResourceManager.GetString("PdfViewer_tsbOpen_Click_SecurityException", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
         internal static System.Drawing.Bitmap PrintBrmUi_102_6_16x16x32 {

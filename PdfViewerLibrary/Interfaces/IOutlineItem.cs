@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using PdfViewerLibrary.Model;
+using PdfViewerLibrary.Model.Enums;
 
 namespace PdfViewerLibrary.Interfaces
 {

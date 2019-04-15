@@ -183,8 +183,8 @@ namespace PdfViewerLibrary.ColorControls
             this._colorPanel.Name = "_colorPanel";
             this._colorPanel.Size = new System.Drawing.Size(292, 132);
             this._colorPanel.TabIndex = 0;
-            this._colorPanel.ColorChanged += new ColorChangedEventHandler(this.colorPanel_ColorChanged);
-            this._colorPanel.PanelClosing += new ColorPanelClosingEventHandler(this.colorPanel_PanelClosing);
+            this._colorPanel.ColorChanged += new EventHandler<ColorChangedEventArgs>(this.colorPanel_ColorChanged);
+            this._colorPanel.PanelClosing += new EventHandler(this.colorPanel_PanelClosing);
             this._colorPanel.Resize += new System.EventHandler(this.colorPanel_Resize);
             // 
             // ColorPanelForm
