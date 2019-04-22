@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace PdfViewerLibrary.UserActivityMonitor
 {
-    internal static partial class HookManager
+    public static partial class HookManager
     {
         #region Windows constants
 

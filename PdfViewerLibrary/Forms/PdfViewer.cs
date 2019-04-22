@@ -3,6 +3,7 @@ using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Windows.Forms;
@@ -28,6 +29,18 @@ namespace PdfViewerLibrary.Forms
         ///     The instance
         /// </summary>
         public static PdfViewer Instance;
+
+        /// <summary>
+        /// Gets or sets the hinstance.
+        /// </summary>
+        /// <value>
+        /// The hinstance.
+        /// </value>
+        public IntPtr Hinstance
+        {
+            get { return HookManager.Hinstance;}
+            set { HookManager.Hinstance = value; }
+        }
 
         private FileStream _fs;
 
@@ -192,6 +205,15 @@ namespace PdfViewerLibrary.Forms
         /// <param name="fileName">Name of the file.</param>
         public void SaveAsText(string fileName)
         {
+            if (fileName == null)
+            {
+                InitializeSaveFile(out var directory, out fileName);
+                fileName = Path.Combine(directory, fileName);
+                if (!Directory.Exists(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+            }
             PdfDocument.ExportText(fileName, 1, PdfDocument.PageCount, true, true);
         }
 
@@ -220,6 +242,12 @@ namespace PdfViewerLibrary.Forms
             HookManager.MouseDown -= HookManager_MouseDown;
             HookManager.MouseUp -= HookManager_MouseUp;
             HookManager.MouseMove -= HookManager_MouseMove;
+        }
+
+        public Assembly EntryAssembly
+        {
+            get { return HookManager.EntryAssembly; }
+            set { HookManager.EntryAssembly= value; }
         }
 
         private void _pdfDoc_PDFLoadCompeted(object sender, EventArgs e)
@@ -264,7 +292,7 @@ namespace PdfViewerLibrary.Forms
                         PdfDocument.NextPage();
                         PdfDocument.RenderPage(pageViewControl1.Handle);
                         Render(null, null);
-                        e.ReturnValue= true;
+                        e.ReturnValue = true;
                     }
                 }
             }
@@ -272,7 +300,7 @@ namespace PdfViewerLibrary.Forms
               {
                   MessageBox.Show(ex.ToString());
               }*/
-            e.ReturnValue= false;
+            e.ReturnValue = false;
         }
 
         private void doubleBufferControl1_PaintControl(object sender, PaintArgs e)
@@ -333,7 +361,7 @@ namespace PdfViewerLibrary.Forms
                         UpdateText();
                         PdfDocument.RenderPage(pageViewControl1.Handle);
                         Render(null, null);
-                        e.ReturnValue= true;
+                        e.ReturnValue = true;
                     }
                 }
             }
@@ -341,7 +369,7 @@ namespace PdfViewerLibrary.Forms
              {
                  MessageBox.Show(ex.ToString());
              }*/
-            e.ReturnValue= false;
+            e.ReturnValue = false;
         }
 
         private void FitHeight()
@@ -523,7 +551,7 @@ namespace PdfViewerLibrary.Forms
 
         private void pg_RenderThumbnailFinished(object sender, RenderNotifyFinishedArgs e)
         {
-            Invoke(new EventHandler<RenderNotifyFinishedArgs>(pg_RenderThumbnailFinishedInvoke),this, e);
+            Invoke(new EventHandler<RenderNotifyFinishedArgs>(pg_RenderThumbnailFinishedInvoke), this, e);
         }
 
         private void pg_RenderThumbnailFinishedInvoke(object sender, RenderNotifyFinishedArgs e)
@@ -708,7 +736,7 @@ namespace PdfViewerLibrary.Forms
             LoadPdf();
         }
 
-        public void LoadPdf()
+        public string LoadPdf()
         {
             try
             {
@@ -734,10 +762,14 @@ namespace PdfViewerLibrary.Forms
             {
                 MessageBox.Show(ex.Message, Properties.Resources.PdfViewer_tsbOpen_Click_InvalidDataException);
             }
+
+            return PdfFileName;
         }
 
         public void LoadPdf(string pdfFileName)
         {
+            PdfFileName = Path.GetFileName(pdfFileName);
+            PdfInitialDirectory = Path.GetDirectoryName(pdfFileName);
             if (PdfDocument != null)
             {
                 PdfDocument.Dispose();
@@ -767,7 +799,7 @@ namespace PdfViewerLibrary.Forms
                     Render(null, null);
 
                     var pg = PdfDocument.Pages[1];
-                    listView2.TileSize = new Size(134, (int) (128 * pg.Height / pg.Width) + 10);
+                    listView2.TileSize = new Size(134, (int)(128 * pg.Height / pg.Width) + 10);
                     listView2.BeginUpdate();
                     listView2.Clear();
                     for (var i = 0; i < PdfDocument.PageCount; ++i)
@@ -784,7 +816,22 @@ namespace PdfViewerLibrary.Forms
 
         public string PdfFileName
         {
-            get { return _openFileDialog.FileName; }
+            get
+            {
+                if (_openFileDialog == null)
+                {
+                    _openFileDialog= new OpenFileDialog();
+                }
+                return _openFileDialog.FileName;
+            }
+            set
+            {
+                if (_openFileDialog == null)
+                {
+                    _openFileDialog = new OpenFileDialog();
+                }
+                _openFileDialog.FileName = value;
+            }
         }
 
         /// <summary>
@@ -1355,7 +1402,7 @@ namespace PdfViewerLibrary.Forms
                 }
             }
 
-            e.ReturnValue= lFound;
+            e.ReturnValue = lFound;
         }
 
         private void FocusSearchResult(IPdfSearchResult res)
@@ -1468,27 +1515,60 @@ namespace PdfViewerLibrary.Forms
 
         private void SaveToTextClick(object sender, EventArgs e)
         {
-            SavePdfAsText();
+            SavePdfAsTextGraphically();
         }
 
+        /// <summary>
+        /// Saves the PDF as text graphically.
+        /// </summary>
+        public void SavePdfAsTextGraphically()
+        {
+            var saveFileDialog = new SaveFileDialog();
+            InitializeSaveFile(out var initialDirectory, out var name);
+            saveFileDialog.InitialDirectory = initialDirectory;
+            saveFileDialog.FileName = name;
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                var fileName = saveFileDialog.FileName;
+                SavePdfAsText(fileName);
+            }
+        }
+
+        /// <summary>
+        /// Saves the PDF as text.
+        /// </summary>
         public void SavePdfAsText()
+        {
+            SaveAsText(null);
+        }
+
+        private void SavePdfAsText(string fileName)
+        {
+            if (fileName == null)
+            {
+                InitializeSaveFile(out var directory, out fileName);
+                fileName = Path.Combine(directory, fileName);
+            }
+
+            tabView.SelectedIndex = 1;
+            var selectedTabControl = tabView.SelectedTab.Controls[0];
+            if (File.Exists(fileName))
+            {
+                File.Delete(fileName);
+            }
+            var streamWriter = new StreamWriter(File.OpenWrite(fileName));
+            streamWriter.Write(selectedTabControl.Text);
+            streamWriter.Close();
+            Close();
+        }
+
+        private void InitializeSaveFile(out string initialDirectory, out string name)
         {
             var formattableString = string.IsNullOrEmpty(PdfFileName)
                 ? $"{PdfDocument.Title}.txt"
                 : Path.ChangeExtension(PdfFileName, ".txt");
-            var saveFileDialog = new SaveFileDialog();
-            saveFileDialog.InitialDirectory = SaveTextInitialDirectory;
-            saveFileDialog.FileName = Path.GetFileName(formattableString);
-
-            if (saveFileDialog.ShowDialog() == DialogResult.OK)
-            {
-                tabView.SelectedIndex = 1;
-                var selectedTabControl = tabView.SelectedTab.Controls[0];
-                var streamWriter = new StreamWriter(File.OpenWrite(saveFileDialog.FileName));
-                streamWriter.Write(selectedTabControl.Text);
-                streamWriter.Close();
-                Close();
-            }
+            initialDirectory = SaveTextInitialDirectory;
+            name = Path.GetFileName(formattableString);
         }
 
         public string SaveTextInitialDirectory { get; set; }

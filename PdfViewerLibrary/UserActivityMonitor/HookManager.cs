@@ -7,7 +7,7 @@ namespace PdfViewerLibrary.UserActivityMonitor
     ///     This class monitors all mouse activities globally (also outside of the application)
     ///     and provides appropriate events.
     /// </summary>
-    internal static partial class HookManager
+    public static partial class HookManager
     {
         //################################################################
 

@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace PdfViewerLibrary.UserActivityMonitor
 {
-    internal static partial class HookManager
+    public static partial class HookManager
     {
         /// <summary>
         ///     The CallWndProc hook procedure is an application-defined or library-defined callback
@@ -89,7 +89,7 @@ namespace PdfViewerLibrary.UserActivityMonitor
             if (nCode >= 0)
             {
                 //Marshall the data from callback.
-                var mouseHookStruct = (MouseLLHookStruct) Marshal.PtrToStructure(lParam, typeof(MouseLLHookStruct));
+                var mouseHookStruct = (MouseLLHookStruct)Marshal.PtrToStructure(lParam, typeof(MouseLLHookStruct));
 
                 //detect button clicked
                 var button = MouseButtons.None;
@@ -134,7 +134,7 @@ namespace PdfViewerLibrary.UserActivityMonitor
                         //(value >> 16) & 0xffff; retrieves the high-order word from the given 32-bit value
                         try
                         {
-                            mouseDelta = (short) ((mouseHookStruct.MouseData >> 16) & 0xffff);
+                            mouseDelta = (short)((mouseHookStruct.MouseData >> 16) & 0xffff);
                         }
                         catch (Exception)
                         {
@@ -231,8 +231,7 @@ namespace PdfViewerLibrary.UserActivityMonitor
                 s_MouseHookHandle = SetWindowsHookEx(
                     WH_MOUSE_LL,
                     s_MouseDelegate,
-                    Marshal.GetHINSTANCE(
-                        Assembly.GetEntryAssembly().GetModules()[0]),
+                    Hinstance,
                     0);
                 //If SetWindowsHookEx fails.
                 if (s_MouseHookHandle == 0)
@@ -246,6 +245,14 @@ namespace PdfViewerLibrary.UserActivityMonitor
                 }
             }
         }
+
+        /// <summary>
+        /// Gets or sets the hinstance.
+        /// </summary>
+        /// <value>
+        /// The hinstance.
+        /// </value>
+        public static IntPtr Hinstance { get; set; }
 
         private static void TryUnsubscribeFromGlobalMouseEvents()
         {
@@ -303,6 +310,17 @@ namespace PdfViewerLibrary.UserActivityMonitor
         private static int s_KeyboardHookHandle;
 
         /// <summary>
+        /// Initializes the <see cref="HookManager"/> class.
+        /// </summary>
+        static HookManager()
+        {
+            if (EntryAssembly != null)
+            {
+                Hinstance = Marshal.GetHINSTANCE(EntryAssembly.GetModules()[0]);
+            }
+        }
+
+        /// <summary>
         ///     A callback function which will be called every Time a keyboard activity detected.
         /// </summary>
         /// <param name="nCode">
@@ -335,11 +353,11 @@ namespace PdfViewerLibrary.UserActivityMonitor
             {
                 //read structure KeyboardHookStruct at lParam
                 var MyKeyboardHookStruct =
-                    (KeyboardHookStruct) Marshal.PtrToStructure(lParam, typeof(KeyboardHookStruct));
+                    (KeyboardHookStruct)Marshal.PtrToStructure(lParam, typeof(KeyboardHookStruct));
                 //raise KeyDown
                 if (s_KeyDown != null && (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN))
                 {
-                    var keyData = (Keys) MyKeyboardHookStruct.VirtualKeyCode;
+                    var keyData = (Keys)MyKeyboardHookStruct.VirtualKeyCode;
                     var e = new KeyEventArgs(keyData);
                     s_KeyDown.Invoke(null, e);
                     handled = e.Handled;
@@ -360,7 +378,7 @@ namespace PdfViewerLibrary.UserActivityMonitor
                             inBuffer,
                             MyKeyboardHookStruct.Flags) == 1)
                     {
-                        var key = (char) inBuffer[0];
+                        var key = (char)inBuffer[0];
                         if (isDownCapslock ^ isDownShift && char.IsLetter(key))
                         {
                             key = char.ToUpper(key);
@@ -375,7 +393,7 @@ namespace PdfViewerLibrary.UserActivityMonitor
                 // raise KeyUp
                 if (s_KeyUp != null && (wParam == WM_KEYUP || wParam == WM_SYSKEYUP))
                 {
-                    var keyData = (Keys) MyKeyboardHookStruct.VirtualKeyCode;
+                    var keyData = (Keys)MyKeyboardHookStruct.VirtualKeyCode;
                     var e = new KeyEventArgs(keyData);
                     s_KeyUp.Invoke(null, e);
                     handled = handled || e.Handled;
@@ -403,8 +421,7 @@ namespace PdfViewerLibrary.UserActivityMonitor
                 s_KeyboardHookHandle = SetWindowsHookEx(
                     WH_KEYBOARD_LL,
                     s_KeyboardDelegate,
-                    Marshal.GetHINSTANCE(
-                        Assembly.GetModules()[0]),
+                    Hinstance,
                     0);
                 //If SetWindowsHookEx fails.
                 if (s_KeyboardHookHandle == 0)
@@ -419,7 +436,13 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
-        public static Assembly Assembly { get; set; } = Assembly.GetEntryAssembly();
+        /// <summary>
+        /// Gets or sets the entry assembly.
+        /// </summary>
+        /// <value>
+        /// The entry assembly.
+        /// </value>
+        public static Assembly EntryAssembly { get; set; } = Assembly.GetEntryAssembly();
 
         private static void TryUnsubscribeFromGlobalKeyboardEvents()
         {

@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Windows.Forms;
+using PdfViewerLibrary.UserActivityMonitor;
 
 namespace PdfViewerLibrary.Interfaces
 {
@@ -10,6 +12,26 @@ namespace PdfViewerLibrary.Interfaces
     public interface IPdfViewer
     {
         /// <summary>
+        /// Gets or sets the entry assembly.
+        /// </summary>
+        /// <value>
+        /// The entry assembly.
+        /// </value>
+        Assembly EntryAssembly
+        {
+            get ;
+            set ;
+        }
+
+        /// <summary>
+        /// Gets or sets the hinstance.
+        /// </summary>
+        /// <value>
+        /// The hinstance.
+        /// </value>
+        IntPtr Hinstance { get; set; }
+
+        /// <summary>
         /// Occurs when [load].
         /// </summary>
         event EventHandler Load;
@@ -17,13 +39,25 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         /// Loads the PDF.
         /// </summary>
-        void LoadPdf();
+        string LoadPdf();
 
         /// <summary>
         /// Loads the PDF.
         /// </summary>
         /// <param name="pdfFileName">Name of the PDF file.</param>
         void LoadPdf(string pdfFileName);
+
+        /// <summary>
+        /// Gets or sets the name of the PDF file.
+        /// </summary>
+        /// <value>
+        /// The name of the PDF file.
+        /// </value>
+        string PdfFileName
+        {
+            get;
+            set;
+        }
 
         /// <summary>
         /// Saves the PDF as text.

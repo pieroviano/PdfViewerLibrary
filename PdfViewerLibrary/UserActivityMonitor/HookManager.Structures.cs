@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace PdfViewerLibrary.UserActivityMonitor
 {
-    internal static partial class HookManager
+    public static partial class HookManager
     {
         /// <summary>
         ///     The Point structure defines the X- and Y- coordinates of a point.
