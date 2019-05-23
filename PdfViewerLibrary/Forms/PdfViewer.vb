@@ -26,9 +26,9 @@ Namespace PdfViewerLibrary.Forms
 		Inherits Form
 		Implements IPdfViewer
 
-		Private Event IPdfViewer_Load As System.EventHandler Implements IPdfViewer.Load
+        Private Shadows Event Load As System.EventHandler Implements IPdfViewer.Load
 
-		Private Property IPdfViewer_StartPosition() As FormStartPosition Implements IPdfViewer.StartPosition
+        Private Property IPdfViewer_StartPosition() As FormStartPosition Implements IPdfViewer.StartPosition
 			Get
 				Return MyBase.StartPosition
 			End Get
@@ -94,38 +94,43 @@ Namespace PdfViewerLibrary.Forms
 
 		Private _fs As FileStream
 
-		''' <summary>
-		'''     Initializes a new instance of the <see cref="PdfViewer" /> class.
-		''' </summary>
-		Public Sub New()
-			InitializeComponent()
-			'Update path to xpdfrc
-			If ConfigurationManager.AppSettings.Get("xpdfrc") = "xpdfrc" Then
-				' Open App.Config of executable
-				Dim config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None)
-				' Add an Application Setting.
-				config.AppSettings.Settings.Remove("xpdfrc")
-				config.AppSettings.Settings.Add("xpdfrc", AppDomain.CurrentDomain.BaseDirectory & "xpdfrc")
-				' Save the configuration file.
-				config.Save(ConfigurationSaveMode.Modified)
-				' Force a reload of a changed section.
-				ConfigurationManager.RefreshSection("appSettings")
-			End If
+        ''' <summary>
+        '''     Initializes a new instance of the <see cref="PdfViewer" /> class.
+        ''' </summary>
+        Public Sub New()
+            InitializeComponent()
+            'Update path to xpdfrc
+            If ConfigurationManager.AppSettings.Get("xpdfrc") = "xpdfrc" Then
+                ' Open App.Config of executable
+                Dim config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None)
+                ' Add an Application Setting.
+                config.AppSettings.Settings.Remove("xpdfrc")
+                config.AppSettings.Settings.Add("xpdfrc", AppDomain.CurrentDomain.BaseDirectory & "xpdfrc")
+                ' Save the configuration file.
+                config.Save(ConfigurationSaveMode.Modified)
+                ' Force a reload of a changed section.
+                ConfigurationManager.RefreshSection("appSettings")
+            End If
 
-			pageViewControl1.PageSize = New Size(pageViewControl1.Width, CInt(Math.Truncate(pageViewControl1.Width * 11 / 8.5)))
-			pageViewControl1.Visible = True
-			Instance = Me
+            pageViewControl1.PageSize = New Size(pageViewControl1.Width, CInt(Math.Truncate(pageViewControl1.Width * 11 / 8.5)))
+            pageViewControl1.Visible = True
+            Instance = Me
 
-			StatusLabel.Text = UIStrings.StatusReady
-		End Sub
+            AddHandler MyBase.Load, AddressOf MyBase_Load
+            StatusLabel.Text = UIStrings.StatusReady
+        End Sub
 
-		''' <summary>
-		'''     Gets the PDF document.
-		''' </summary>
-		''' <value>
-		'''     The PDF document.
-		''' </value>
-		Private privatePdfDocument As IPdfWrapper
+        Private Sub MyBase_Load(sender As Object, e As EventArgs)
+            RaiseEvent Load(Me, EventArgs.Empty)
+        End Sub
+
+        ''' <summary>
+        '''     Gets the PDF document.
+        ''' </summary>
+        ''' <value>
+        '''     The PDF document.
+        ''' </value>
+        Private privatePdfDocument As IPdfWrapper
 		Public Property PdfDocument() As IPdfWrapper Implements IPdfViewer.PdfDocument
 			Get
 				Return privatePdfDocument
@@ -258,8 +263,8 @@ Namespace PdfViewerLibrary.Forms
                     IO.Directory.CreateDirectory(directory)
                 End If
             End If
-			PdfDocument.ExportText(fileName, 1, PdfDocument.PageCount, True, True)
-		End Sub
+            PdfDocument?.ExportText(fileName, 1, PdfDocument.PageCount, True, True)
+        End Sub
 
 		Private Sub _pdfDoc_ExportJpgFinished(ByVal sender As Object, ByVal e As EventArgs)
 			RemoveHandler PdfDocument.ExportJpgProgress, AddressOf _pdfDoc_ExportJpgProgress
@@ -693,18 +698,18 @@ Namespace PdfViewerLibrary.Forms
 		End Sub
 
 		Private Sub tsbOpen_Click(ByVal sender As Object, ByVal e As EventArgs) Handles tsbOpen.Click
-			LoadPdf()
-		End Sub
+            LoadPdf(True)
+        End Sub
 
-		Public Function LoadPdf() As String Implements IPdfViewer.LoadPdf
-			Try
-				_openFileDialog = New OpenFileDialog With {
-					.InitialDirectory = PdfInitialDirectory,
-					.Filter = My.Resources.PdfFilter
-				}
-				If _openFileDialog.ShowDialog() = System.Windows.Forms.DialogResult.OK Then
-					LoadPdf(PdfFileName)
-				End If
+        Public Function LoadPdf(doRender As Boolean) As String Implements IPdfViewer.LoadPdf
+            Try
+                _openFileDialog = New OpenFileDialog With {
+                    .InitialDirectory = PdfInitialDirectory,
+                    .Filter = My.Resources.PdfFilter
+                }
+                If _openFileDialog.ShowDialog() = System.Windows.Forms.DialogResult.OK Then
+                    LoadPdf(PdfFileName, doRender)
+                End If
 			Catch ex As IOException
 				MessageBox.Show(ex.Message, My.Resources.PdfViewer_tsbOpen_Click_IOException)
 			Catch ex As SecurityException
@@ -716,47 +721,52 @@ Namespace PdfViewerLibrary.Forms
 			Return PdfFileName
 		End Function
 
-		Public Sub LoadPdf(ByVal pdfFileName As String) Implements IPdfViewer.LoadPdf
-			Me.PdfFileName = Path.GetFileName(pdfFileName)
-			PdfInitialDirectory = Path.GetDirectoryName(pdfFileName)
-			If PdfDocument IsNot Nothing Then
-				PdfDocument.Dispose()
-				PdfDocument = Nothing
-			End If
+        ''' <summary>
+        ''' Loads the PDF.
+        ''' </summary>
+        ''' <param name="pdfFileName">Name of the PDF file.</param>
+        ''' <param name="doRender">if set to <c>true</c> [render].</param>
+        Public Sub LoadPdf(ByVal pdfFileName As String, doRender As Boolean) Implements IPdfViewer.LoadPdf
+            Me.PdfFileName = Path.GetFileName(pdfFileName)
+            PdfInitialDirectory = Path.GetDirectoryName(pdfFileName)
+            If PdfDocument IsNot Nothing Then
+                PdfDocument.Dispose()
+                PdfDocument = Nothing
+            End If
 
-			PdfDocument = (New PdfWrapperCreator()).GetPdfWrapper()
-			AddHandler PdfDocument.RenderNotifyFinished, AddressOf _pdfDoc_RenderNotifyFinished
-			AddHandler PdfDocument.PdfLoadCompeted, AddressOf _pdfDoc_PDFLoadCompeted
-			AddHandler PdfDocument.PdfLoadBegin, AddressOf _pdfDoc_PDFLoadBegin
-			Dim ts = Environment.TickCount
-			Using sb = New StatusBusy(UIStrings.StatusLoadingFile)
-				If LoadFile(pdfFileName, PdfDocument) Then
-					Text = String.Format(If(String.IsNullOrEmpty(_text), UIStrings.StatusFormCaption, _text & ": {0} - {1}"), PdfDocument.Author, PdfDocument.Title).Replace(":  -", ":")
-					FillTree()
-					PdfDocument.CurrentPage = 1
-					UpdateText()
+            PdfDocument = (New PdfWrapperCreator()).GetPdfWrapper()
+            AddHandler PdfDocument.RenderNotifyFinished, AddressOf _pdfDoc_RenderNotifyFinished
+            AddHandler PdfDocument.PdfLoadCompeted, AddressOf _pdfDoc_PDFLoadCompeted
+            AddHandler PdfDocument.PdfLoadBegin, AddressOf _pdfDoc_PDFLoadBegin
+            Dim ts = Environment.TickCount
+            Using sb = New StatusBusy(UIStrings.StatusLoadingFile)
+                If LoadFile(pdfFileName, PdfDocument) AndAlso doRender Then
+                    Text = String.Format(If(String.IsNullOrEmpty(_text), UIStrings.StatusFormCaption, _text & ": {0} - {1}"), PdfDocument.Author, PdfDocument.Title).Replace(":  -", ":")
+                    FillTree()
+                    PdfDocument.CurrentPage = 1
+                    UpdateText()
 
-					PdfDocument.FitToWidth(pageViewControl1.Handle)
-					PdfDocument.RenderPage(pageViewControl1.Handle)
+                    PdfDocument.FitToWidth(pageViewControl1.Handle)
+                    PdfDocument.RenderPage(pageViewControl1.Handle)
 
-					Render(Nothing, Nothing)
+                    Render(Nothing, Nothing)
 
-					Dim pg = PdfDocument.Pages(1)
+                    Dim pg = PdfDocument.Pages(1)
                     listView2.TileSize = New Size(134, CInt(128 * CLng(pg.Height) \ CLng(pg.Width)) + 10)
                     listView2.BeginUpdate()
-					listView2.Clear()
-					For i = 0 To PdfDocument.PageCount - 1
-						listView2.Items.Add((i + 1).ToString())
-					Next i
+                    listView2.Clear()
+                    For i = 0 To PdfDocument.PageCount - 1
+                        listView2.Items.Add((i + 1).ToString())
+                    Next i
 
-					listView2.EndUpdate()
-				End If
-			End Using
+                    listView2.EndUpdate()
+                End If
+            End Using
 
-			SaveToText.Enabled = True
-		End Sub
+            SaveToText.Enabled = True
+        End Sub
 
-		Public Property PdfFileName() As String Implements IPdfViewer.PdfFileName
+        Public Property PdfFileName() As String Implements IPdfViewer.PdfFileName
 			Get
 				If _openFileDialog Is Nothing Then
 					_openFileDialog= New OpenFileDialog()
@@ -1327,8 +1337,8 @@ Namespace PdfViewerLibrary.Forms
 		End Sub
 
 		Private Sub InitializeSaveFile(ByRef initialDirectory As String, ByRef name As String)
-			Dim formattableString = If(String.IsNullOrEmpty(PdfFileName), $"{PdfDocument.Title}.txt", Path.ChangeExtension(PdfFileName, ".txt"))
-			initialDirectory = SaveTextInitialDirectory
+            Dim formattableString = If(String.IsNullOrEmpty(PdfFileName), $"{PdfDocument?.Title}.txt", Path.ChangeExtension(PdfFileName, ".txt"))
+            initialDirectory = SaveTextInitialDirectory
 			name = Path.GetFileName(formattableString)
 		End Sub
 

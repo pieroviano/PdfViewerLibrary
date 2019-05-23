@@ -214,7 +214,7 @@ namespace PdfViewerLibrary.Forms
                     Directory.CreateDirectory(directory);
                 }
             }
-            PdfDocument.ExportText(fileName, 1, PdfDocument.PageCount, true, true);
+            PdfDocument?.ExportText(fileName, 1, PdfDocument.PageCount, true, true);
         }
 
         private void _pdfDoc_ExportJpgFinished(object sender, EventArgs e)
@@ -747,7 +747,7 @@ namespace PdfViewerLibrary.Forms
                 };
                 if (_openFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    LoadPdf(PdfFileName);
+                    LoadPdf(PdfFileName, true);
                 }
             }
             catch (IOException ex)
@@ -766,7 +766,7 @@ namespace PdfViewerLibrary.Forms
             return PdfFileName;
         }
 
-        public void LoadPdf(string pdfFileName)
+        public void LoadPdf(string pdfFileName, bool render)
         {
             PdfFileName = Path.GetFileName(pdfFileName);
             PdfInitialDirectory = Path.GetDirectoryName(pdfFileName);
@@ -783,7 +783,7 @@ namespace PdfViewerLibrary.Forms
             var ts = Environment.TickCount;
             using (var sb = new StatusBusy(UIStrings.StatusLoadingFile))
             {
-                if (LoadFile(pdfFileName, PdfDocument))
+                if (LoadFile(pdfFileName, PdfDocument) && render)
                 {
                     Text = string
                         .Format(
@@ -1542,7 +1542,11 @@ namespace PdfViewerLibrary.Forms
             SaveAsText(null);
         }
 
-        private void SavePdfAsText(string fileName)
+        /// <summary>
+        /// Saves the PDF as text.
+        /// </summary>
+        /// <param name="fileName">Name of the file.</param>
+        public void SavePdfAsText(string fileName)
         {
             if (fileName == null)
             {
@@ -1556,6 +1560,12 @@ namespace PdfViewerLibrary.Forms
             {
                 File.Delete(fileName);
             }
+
+            var directoryName = Path.GetDirectoryName(fileName);
+            if (!Directory.Exists(directoryName))
+            {
+                Directory.CreateDirectory(directoryName);
+            }
             var streamWriter = new StreamWriter(File.OpenWrite(fileName));
             streamWriter.Write(selectedTabControl.Text);
             streamWriter.Close();
@@ -1565,7 +1575,7 @@ namespace PdfViewerLibrary.Forms
         private void InitializeSaveFile(out string initialDirectory, out string name)
         {
             var formattableString = string.IsNullOrEmpty(PdfFileName)
-                ? $"{PdfDocument.Title}.txt"
+                ? $"{PdfDocument?.Title}.txt"
                 : Path.ChangeExtension(PdfFileName, ".txt");
             initialDirectory = SaveTextInitialDirectory;
             name = Path.GetFileName(formattableString);

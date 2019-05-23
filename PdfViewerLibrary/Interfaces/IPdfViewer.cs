@@ -45,7 +45,8 @@ namespace PdfViewerLibrary.Interfaces
         /// Loads the PDF.
         /// </summary>
         /// <param name="pdfFileName">Name of the PDF file.</param>
-        void LoadPdf(string pdfFileName);
+        /// <param name="render"></param>
+        void LoadPdf(string pdfFileName, bool render);
 
         /// <summary>
         /// Gets or sets the name of the PDF file.
@@ -64,6 +65,12 @@ namespace PdfViewerLibrary.Interfaces
         /// </summary>
         void SavePdfAsText();
 
+        /// <summary>
+        /// Saves the PDF as text.
+        /// </summary>
+        /// <param name="fileName">Name of the file.</param>
+        void SavePdfAsText(string fileName);
+        
         /// <summary>
         ///     Gets the PDF document.
         /// </summary>
