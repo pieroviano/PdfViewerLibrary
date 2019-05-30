@@ -11,12 +11,12 @@ Namespace PdfViewerLibrary.Utility
 			Return PageLinkUriX86(item)
 		End Function
 
-		Private Function PageLinkUriX86(ByVal item As Object) As Wrapping.x86.PageLinkUri
-			Return New Wrapping.x86.PageLinkUri(item)
-		End Function
+        Private Function PageLinkUriX86(ByVal item As Object) As IPageLinkUri
+            Return New Wrapping.x86.PageLinkUri(item)
+        End Function
 
-		Private Function PageLinkUriX64(ByVal item As Object) As PageLinkUri
-			Return New PageLinkUri(item)
-		End Function
-	End Module
+        Private Function PageLinkUriX64(ByVal item As Object) As IPageLinkUri
+            Return New PageLinkUri(item)
+        End Function
+    End Module
 End Namespace

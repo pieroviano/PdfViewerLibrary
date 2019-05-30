@@ -11,12 +11,12 @@ Namespace PdfViewerLibrary.Utility
 			Return ExportHtmlParamsX86()
 		End Function
 
-		Private Function ExportHtmlParamsX86() As Wrapping.x86.ExportHtmlParams
-			Return New Wrapping.x86.ExportHtmlParams()
-		End Function
+        Private Function ExportHtmlParamsX86() As IExportHtmlParams
+            Return New Wrapping.x86.ExportHtmlParams()
+        End Function
 
-		Private Function ExportHtmlParamsX64() As ExportHtmlParams
-			Return New ExportHtmlParams()
-		End Function
-	End Module
+        Private Function ExportHtmlParamsX64() As IExportHtmlParams
+            Return New ExportHtmlParams()
+        End Function
+    End Module
 End Namespace

@@ -15,12 +15,12 @@ namespace PdfViewerLibrary.Utility
             return OutlineItemX86(item);
         }
 
-        private static Wrapping.x86.OutlineItem OutlineItemX86(object item)
+        private static IOutlineItem OutlineItemX86(object item)
         {
             return new Wrapping.x86.OutlineItem((item as Wrapping.x86.OutlineItem)?.Item);
         }
 
-        private static OutlineItem OutlineItemX64(object item)
+        private static IOutlineItem OutlineItemX64(object item)
         {
             return new OutlineItem((item as OutlineItem)?.Item);
         }

@@ -15,12 +15,12 @@ namespace PdfViewerLibrary.Utility
             return PageLinkGoToX86(item);
         }
 
-        private static Wrapping.x86.PageLinkGoTo PageLinkGoToX86(object item)
+        private static IPageLinkGoTo PageLinkGoToX86(object item)
         {
             return new Wrapping.x86.PageLinkGoTo(item);
         }
 
-        private static PageLinkGoTo PageLinkGoToX64(object item)
+        private static IPageLinkGoTo PageLinkGoToX64(object item)
         {
             return new PageLinkGoTo(item);
         }

@@ -15,12 +15,12 @@ namespace PdfViewerLibrary.Utility
             return ExportHtmlParamsX86();
         }
 
-        private static Wrapping.x86.ExportHtmlParams ExportHtmlParamsX86()
+        private static IExportHtmlParams ExportHtmlParamsX86()
         {
             return new Wrapping.x86.ExportHtmlParams();
         }
 
-        private static ExportHtmlParams ExportHtmlParamsX64()
+        private static IExportHtmlParams ExportHtmlParamsX64()
         {
             return new ExportHtmlParams();
         }

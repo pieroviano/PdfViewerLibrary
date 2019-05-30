@@ -15,12 +15,12 @@ namespace PdfViewerLibrary.Utility
             return PdfParamX86();
         }
 
-        private static Wrapping.x86.PdfParam PdfParamX86()
+        private static IPdfParam PdfParamX86()
         {
             return new Wrapping.x86.PdfParam();
         }
 
-        private static PdfParam PdfParamX64()
+        private static IPdfParam PdfParamX64()
         {
             return new PdfParam();
         }

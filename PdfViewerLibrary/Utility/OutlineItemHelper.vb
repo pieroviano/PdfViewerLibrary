@@ -11,12 +11,12 @@ Namespace PdfViewerLibrary.Utility
 			Return OutlineItemX86(item)
 		End Function
 
-		Private Function OutlineItemX86(ByVal item As Object) As Wrapping.x86.OutlineItem
-			Return New Wrapping.x86.OutlineItem((TryCast(item, Wrapping.x86.OutlineItem))?.Item)
-		End Function
+        Private Function OutlineItemX86(ByVal item As Object) As IOutlineItem
+            Return New Wrapping.x86.OutlineItem((TryCast(item, Wrapping.x86.OutlineItem))?.Item)
+        End Function
 
-		Private Function OutlineItemX64(ByVal item As Object) As OutlineItem
-			Return New OutlineItem((TryCast(item, OutlineItem))?.Item)
-		End Function
-	End Module
+        Private Function OutlineItemX64(ByVal item As Object) As IOutlineItem
+            Return New OutlineItem((TryCast(item, OutlineItem))?.Item)
+        End Function
+    End Module
 End Namespace

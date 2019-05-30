@@ -15,12 +15,12 @@ namespace PdfViewerLibrary.Utility
             return PageLinkUriX86(item);
         }
 
-        private static Wrapping.x86.PageLinkUri PageLinkUriX86(object item)
+        private static IPageLinkUri PageLinkUriX86(object item)
         {
             return new Wrapping.x86.PageLinkUri(item);
         }
 
-        private static PageLinkUri PageLinkUriX64(object item)
+        private static IPageLinkUri PageLinkUriX64(object item)
         {
             return new PageLinkUri(item);
         }
