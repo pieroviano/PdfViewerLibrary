@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using CoreLibrary.Logging;
 using PdfViewerLibrary.Interfaces;
 using PdfViewerLibrary.Model;
 using PdfViewerLibrary.Model.Enums;
@@ -28,7 +30,15 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <returns></returns>
         public int DoAction()
         {
-            return _item.DoAction();
+            try
+            {
+                return Item.DoAction();
+            }
+            catch (Exception e)
+            {
+                LoggerFactory.Instance.GetLogger().Fatal(e.ToString());
+                return -1;
+            }
         }
 
         /// <summary>
@@ -37,7 +47,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <returns></returns>
         public LinkActionKind GetKind()
         {
-            return (LinkActionKind) (int) _item.GetKind();
+            return (LinkActionKind) (int) Item.GetKind();
         }
 
         /// <summary>
@@ -46,7 +56,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <value>
         ///     The title.
         /// </value>
-        public string Title => _item.Title;
+        public string Title => Item.Title;
 
         /// <summary>
         ///     Gets the children.
@@ -59,7 +69,7 @@ namespace PdfViewerLibrary.Wrapping.x86
             get
             {
                 var outlineItems = new List<IOutlineItem>();
-                var itemChildrens = _item.Childrens;
+                var itemChildrens = Item.Childrens;
                 foreach (var itemChildren in itemChildrens)
                 {
                     outlineItems.Add(new OutlineItem(itemChildren));
@@ -75,7 +85,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <value>
         ///     The kids count.
         /// </value>
-        public int KidsCount => _item.KidsCount;
+        public int KidsCount => Item.KidsCount;
 
         /// <summary>
         ///     Gets the destination.
@@ -83,6 +93,11 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <value>
         ///     The destination.
         /// </value>
-        public ILinkDest Destination => new LinkDest(_item.Destination);
+        public ILinkDest Destination => new LinkDest(Item.Destination);
+
+        public PDFLibNet32.OutlineItem Item
+        {
+            get { return _item; }
+        }
     }
 }

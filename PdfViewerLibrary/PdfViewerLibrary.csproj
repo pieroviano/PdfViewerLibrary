@@ -411,6 +411,9 @@
     <None Include="Resources\tsbAntialias.png" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="CoreLibrary.PieroViano">
+      <Version>1.0.0.69</Version>
+    </PackageReference>
     <PackageReference Include="PdfLibNet.PieroViano">
       <Version>1.0.0.3</Version>
     </PackageReference>

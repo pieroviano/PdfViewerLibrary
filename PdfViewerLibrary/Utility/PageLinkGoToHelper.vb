@@ -5,10 +5,18 @@ Namespace PdfViewerLibrary.Utility
 	Friend Module PageLinkGoToHelper
 		Public Function GetInstance(ByVal item As Object) As IPageLinkGoTo
 			If X64Detector.Is64BitProcess Then
-				Return New PageLinkGoTo(item)
+				Return PageLinkGoToX64(item)
 			End If
 
+			Return PageLinkGoToX86(item)
+		End Function
+
+		Private Function PageLinkGoToX86(ByVal item As Object) As Wrapping.x86.PageLinkGoTo
 			Return New Wrapping.x86.PageLinkGoTo(item)
+		End Function
+
+		Private Function PageLinkGoToX64(ByVal item As Object) As PageLinkGoTo
+			Return New PageLinkGoTo(item)
 		End Function
 	End Module
 End Namespace

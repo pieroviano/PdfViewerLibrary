@@ -1,13 +1,22 @@
 ﻿Imports PdfViewerLibrary.Interfaces
+Imports PdfViewerLibrary.Wrapping.x64
 
 Namespace PdfViewerLibrary.Utility
 	Friend Module OutlineItemHelper
 		Public Function GetInstance(ByVal item As Object) As IOutlineItem
 			If X64Detector.Is64BitProcess Then
-				Return New PdfViewerLibrary.Wrapping.x64.OutlineItem(TryCast(item, PDFLibNet64.OutlineItem))
+				Return OutlineItemX64(item)
 			End If
 
-			Return New Wrapping.x86.OutlineItem(TryCast(item, PDFLibNet32.OutlineItem))
+			Return OutlineItemX86(item)
+		End Function
+
+		Private Function OutlineItemX86(ByVal item As Object) As Wrapping.x86.OutlineItem
+			Return New Wrapping.x86.OutlineItem((TryCast(item, Wrapping.x86.OutlineItem))?.Item)
+		End Function
+
+		Private Function OutlineItemX64(ByVal item As Object) As OutlineItem
+			Return New OutlineItem((TryCast(item, OutlineItem))?.Item)
 		End Function
 	End Module
 End Namespace

@@ -1,4 +1,5 @@
 using PdfViewerLibrary.Interfaces;
+using PdfViewerLibrary.Wrapping.x64;
 
 namespace PdfViewerLibrary.Utility
 {
@@ -8,10 +9,20 @@ namespace PdfViewerLibrary.Utility
         {
             if (X64Detector.Is64BitProcess)
             {
-                return new PdfViewerLibrary.Wrapping.x64.OutlineItem(item as PDFLibNet64.OutlineItem);
+                return OutlineItemX64(item);
             }
 
-            return new Wrapping.x86.OutlineItem(item as PDFLibNet32.OutlineItem);
+            return OutlineItemX86(item);
+        }
+
+        private static Wrapping.x86.OutlineItem OutlineItemX86(object item)
+        {
+            return new Wrapping.x86.OutlineItem((item as Wrapping.x86.OutlineItem)?.Item);
+        }
+
+        private static OutlineItem OutlineItemX64(object item)
+        {
+            return new OutlineItem((item as OutlineItem)?.Item);
         }
     }
 }

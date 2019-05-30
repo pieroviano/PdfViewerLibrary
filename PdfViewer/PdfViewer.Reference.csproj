@@ -18,6 +18,9 @@
     <DocumentationFile>bin\Release\AnyCPU\PdfViewer.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="Program.vb" />
+  </ItemGroup>
+  <ItemGroup>
     <Folder Include="Properties\" />
   </ItemGroup>
   <ItemGroup>

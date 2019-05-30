@@ -5,10 +5,18 @@ Namespace PdfViewerLibrary.Utility
 	Friend Module PageLinkUriHelper
 		Public Function GetInstance(ByVal item As Object) As IPageLinkUri
 			If X64Detector.Is64BitProcess Then
-				Return New PageLinkUri(item)
+				Return PageLinkUriX64(item)
 			End If
 
+			Return PageLinkUriX86(item)
+		End Function
+
+		Private Function PageLinkUriX86(ByVal item As Object) As Wrapping.x86.PageLinkUri
 			Return New Wrapping.x86.PageLinkUri(item)
+		End Function
+
+		Private Function PageLinkUriX64(ByVal item As Object) As PageLinkUri
+			Return New PageLinkUri(item)
 		End Function
 	End Module
 End Namespace
