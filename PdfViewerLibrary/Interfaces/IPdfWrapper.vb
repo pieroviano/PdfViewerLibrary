@@ -423,7 +423,7 @@ Namespace PdfViewerLibrary.Interfaces
 		''' </summary>
 		''' <param name="linkPtr">The link PTR.</param>
 		''' <returns></returns>
-		Function PerfomLinkAction(ByVal linkPtr As Integer) As Integer
+		Function PerfomLinkAction(ByVal linkPtr As IntPtr) As Integer
 
 		''' <summary>
 		'''     Points the dev to user.

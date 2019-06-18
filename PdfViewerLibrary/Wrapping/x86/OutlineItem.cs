@@ -56,7 +56,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <value>
         ///     The title.
         /// </value>
-        public string Title => Item.Title;
+        public string Title => Item?.Title;
 
         /// <summary>
         ///     Gets the children.

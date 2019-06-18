@@ -428,7 +428,7 @@ namespace PdfViewerLibrary.Interfaces
         /// </summary>
         /// <param name="linkPtr">The link PTR.</param>
         /// <returns></returns>
-        int PerfomLinkAction(int linkPtr);
+        int PerfomLinkAction(IntPtr linkPtr);
 
         /// <summary>
         ///     Points the dev to user.

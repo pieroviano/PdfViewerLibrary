@@ -60,7 +60,7 @@ static void RaiseErrorCode(int errCode)
 		return RenderPage(handler,false,true);
 	}
 
-	long PDFWrapper::PerfomLinkAction(void* linkPtr)
+	long PDFWrapper::PerfomLinkAction(IntPtr linkPtr)
 	{
 		return _pdfDoc->ProcessLinkAction((void*)linkPtr);
 	}

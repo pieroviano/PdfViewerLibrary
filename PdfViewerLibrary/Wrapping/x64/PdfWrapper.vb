@@ -495,9 +495,10 @@ Namespace PdfViewerLibrary.Wrapping.x64
 		''' </summary>
 		''' <param name="linkPtr">The link PTR.</param>
 		''' <returns></returns>
-		Public Function PerfomLinkAction(ByVal linkPtr As Integer) As Integer Implements IPdfWrapper.PerfomLinkAction
-			Return _item.PerfomLinkAction(linkPtr)
-		End Function
+        Public Function PerfomLinkAction(ByVal linkPtr As IntPtr) As Integer Implements IPdfWrapper.PerfomLinkAction
+
+            Return _item.PerfomLinkAction(linkPtr)
+        End Function
 
 		''' <summary>
 		'''     Loads the PDF.

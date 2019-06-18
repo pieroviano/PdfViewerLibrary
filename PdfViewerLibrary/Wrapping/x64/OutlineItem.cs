@@ -47,7 +47,7 @@ namespace PdfViewerLibrary.Wrapping.x64
         /// <returns></returns>
         public LinkActionKind GetKind()
         {
-            return (LinkActionKind) (int) Item.GetKind();
+            return (LinkActionKind)(int)Item.GetKind();
         }
 
         /// <summary>
@@ -56,7 +56,21 @@ namespace PdfViewerLibrary.Wrapping.x64
         /// <value>
         ///     The title.
         /// </value>
-        public string Title => Item.Title;
+        public string Title
+        {
+            get
+            {
+                try
+                {
+                    return Item?.Title;
+                }
+                catch (Exception e)
+                {
+                    LoggerFactory.Instance.GetLogger().Error(e.Message);
+                    return "";
+                }
+            }
+        }
 
         /// <summary>
         ///     Gets the children.

@@ -38,7 +38,7 @@
 	long OutlineItem::DoAction()
 	{
 		void* lptr = _outline->GetLinkAction();
-		return _pdfDoc->PerfomLinkAction(lptr);
+		return _pdfDoc->PerfomLinkAction((IntPtr)lptr);
 	}
 
 };

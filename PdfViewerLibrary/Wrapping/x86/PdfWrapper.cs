@@ -435,7 +435,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// </summary>
         /// <param name="linkPtr">The link PTR.</param>
         /// <returns></returns>
-        public int PerfomLinkAction(int linkPtr)
+        public unsafe int PerfomLinkAction(IntPtr linkPtr)
         {
             return _item.PerfomLinkAction(linkPtr);
         }

@@ -1,5 +1,6 @@
 ﻿Imports System
 Imports System.Windows.Forms
+Imports PdfViewerLibrary.Controls
 Imports PdfViewerLibrary.Forms
 
 Namespace PdfViewerLibrary.Model
@@ -13,11 +14,11 @@ Namespace PdfViewerLibrary.Model
 
 
 		Public Sub New(ByVal statusText As String)
-			_oldStatus = PdfViewer.Instance.StatusLabel.Text
-			_oldCursor = PdfViewer.Instance.Cursor
+			_oldStatus = PdfViewerControl.Instance.StatusLabel.Text
+			_oldCursor = PdfViewerControl.Instance.Cursor
 
-			PdfViewer.Instance.StatusLabel.Text = statusText
-			PdfViewer.Instance.Cursor = Cursors.WaitCursor
+			PdfViewerControl.Instance.StatusLabel.Text = statusText
+			PdfViewerControl.Instance.Cursor = Cursors.WaitCursor
 			Application.DoEvents()
 		End Sub
 
@@ -29,8 +30,8 @@ Namespace PdfViewerLibrary.Model
 		Protected Sub Dispose(ByVal disposing As Boolean)
 			If Not _disposedValue Then
 				If disposing Then
-					PdfViewer.Instance.StatusLabel.Text = _oldStatus
-					PdfViewer.Instance.Cursor = _oldCursor
+					PdfViewerControl.Instance.StatusLabel.Text = _oldStatus
+					PdfViewerControl.Instance.Cursor = _oldCursor
 				End If
 			End If
 

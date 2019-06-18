@@ -1,5 +1,6 @@
 using System;
 using System.Windows.Forms;
+using PdfViewerLibrary.Controls;
 using PdfViewerLibrary.Forms;
 
 namespace PdfViewerLibrary.Model
@@ -14,11 +15,11 @@ namespace PdfViewerLibrary.Model
 
         public StatusBusy(string statusText)
         {
-            _oldStatus = PdfViewer.Instance.StatusLabel.Text;
-            _oldCursor = PdfViewer.Instance.Cursor;
+            _oldStatus = PdfViewerControl.Instance.StatusLabel.Text;
+            _oldCursor = PdfViewerControl.Instance.Cursor;
 
-            PdfViewer.Instance.StatusLabel.Text = statusText;
-            PdfViewer.Instance.Cursor = Cursors.WaitCursor;
+            PdfViewerControl.Instance.StatusLabel.Text = statusText;
+            PdfViewerControl.Instance.Cursor = Cursors.WaitCursor;
             Application.DoEvents();
         }
 
@@ -34,8 +35,8 @@ namespace PdfViewerLibrary.Model
             {
                 if (disposing)
                 {
-                    PdfViewer.Instance.StatusLabel.Text = _oldStatus;
-                    PdfViewer.Instance.Cursor = _oldCursor;
+                    PdfViewerControl.Instance.StatusLabel.Text = _oldStatus;
+                    PdfViewerControl.Instance.Cursor = _oldCursor;
                 }
             }
 

@@ -52,7 +52,7 @@ Namespace PdfViewerLibrary.Wrapping.x86
 		''' </value>
 		Public ReadOnly Property Title() As String Implements IOutlineItem.Title
 			Get
-				Return Item.Title
+				Return If(Item Is Nothing, Nothing ,Item.Title)
 			End Get
 		End Property
 

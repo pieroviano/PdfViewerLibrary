@@ -58,6 +58,7 @@
     <UseVSHostingProcess>false</UseVSHostingProcess>
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
@@ -69,6 +70,7 @@
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
     <DocumentationFile>bin\Release\PdfViewerLibrary.xml</DocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ReleaseWithDocs|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
@@ -94,6 +96,16 @@
     <Compile Include="ColorControls\Model\ColorSet.cs" />
     <Compile Include="ColorControls\Model\ColorSortOrder.cs" />
     <Compile Include="ColorControls\Model\ZAxis.cs" />
+    <Compile Include="Controls\PageViewer.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\PDFImagesThumbView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\PDFImagesThumbView.Designer.cs">
+      <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Interfaces\IPdfViewerControl.cs" />
     <Compile Include="Model\Enums\CursorStatus.cs" />
     <Compile Include="Model\EventArgs\ExportJpgProgressArgs.cs" />
     <Compile Include="Model\EventArgs\PageChangedArgs.cs" />
@@ -116,6 +128,12 @@
     <Compile Include="Model\Enums\AnchorPosition.cs" />
     <Compile Include="Model\Enums\DrawingMode.cs" />
     <Compile Include="Model\EventArgs\ReturnValueArgs.cs" />
+    <Compile Include="Forms\PdfViewer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\PdfViewer.Designer.cs">
+      <DependentUpon>PdfViewer.cs</DependentUpon>
+    </Compile>
     <Compile Include="Utility\GdiUtils.cs" />
     <Compile Include="Model\Enums\PenStyles.cs" />
     <Compile Include="Model\Enums\PageViewerCursorStatus.cs" />
@@ -128,6 +146,7 @@
     <Compile Include="Utility\OutlineItemHelper.cs" />
     <Compile Include="Utility\PageLinkUriHelper.cs" />
     <Compile Include="Utility\PageLinkGoToHelper.cs" />
+    <Compile Include="Utility\StringUtilityExtension.cs" />
     <Compile Include="Wrapping\x64\ExportHtmlParams.cs" />
     <Compile Include="Interfaces\IExportHtmlParams.cs" />
     <Compile Include="Utility\PdfWrapperCreator.cs" />
@@ -158,14 +177,11 @@
     <Compile Include="Utility\PdfParamHelper.cs" />
     <Compile Include="Wrapping\x86\PdfTextWord.cs" />
     <Compile Include="Wrapping\x86\PdfWrapper.cs" />
-    <Compile Include="Forms\PdfViewer.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\PdfViewer.Designer.cs">
-      <DependentUpon>PdfViewer.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Controls\PageViewer.cs">
+    <Compile Include="Controls\PdfViewerControl.cs">
       <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\PdfViewerControl.Designer.cs">
+      <DependentUpon>PdfViewerControl.cs</DependentUpon>
     </Compile>
     <Compile Include="ColorControls\ColorPanel.cs">
       <SubType>UserControl</SubType>
@@ -211,12 +227,6 @@
     </Compile>
     <Compile Include="Utility\GdiInterop.cs" />
     <Compile Include="Utility\HexEncoding.cs" />
-    <Compile Include="Controls\PDFImagesThumbView.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Controls\PDFImagesThumbView.Designer.cs">
-      <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
-    </Compile>
     <Compile Include="Controls\PDFViewerCtrl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -225,23 +235,34 @@
     </Compile>
     <Compile Include="Utility\PdfViewerUtility.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="Controls\PageViewer.resx">
+      <DependentUpon>PageViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\PDFImagesThumbView.resx">
+      <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\About.it.resx">
       <DependentUpon>About.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\ExportJpg.it.resx">
       <DependentUpon>ExportJpg.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Forms\PdfViewer.en.resx">
-      <DependentUpon>PdfViewer.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\PdfViewer.es.resx">
-      <DependentUpon>PdfViewer.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\PdfViewer.it.resx">
-      <DependentUpon>PdfViewer.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Forms\PdfViewer.resx">
       <DependentUpon>PdfViewer.cs</DependentUpon>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>PdfViewer1.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\PdfViewerControl.en.resx">
+      <DependentUpon>PdfViewerControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\PdfViewerControl.es.resx">
+      <DependentUpon>PdfViewerControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\PdfViewerControl.it.resx">
+      <DependentUpon>PdfViewerControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\PdfViewerControl.resx">
+      <DependentUpon>PdfViewerControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Password.es.resx">
       <DependentUpon>Password.cs</DependentUpon>
@@ -254,9 +275,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Search.it.resx">
       <DependentUpon>Search.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Controls\PageViewer.resx">
-      <DependentUpon>PageViewer.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ColorControls\ColorPanel.resx">
       <DependentUpon>ColorPanel.cs</DependentUpon>
@@ -297,10 +315,6 @@
     <EmbeddedResource Include="Forms\Search.resx">
       <SubType>Designer</SubType>
       <DependentUpon>Search.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Controls\PDFImagesThumbView.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\PDFViewerCtrl.resx">
       <SubType>Designer</SubType>
@@ -406,16 +420,20 @@
     <Content Include="Resources\cancel_16.png" />
     <Content Include="Resources\files_export.png" />
     <Content Include="Resources\match_width_16_hot.png" />
+    <None Include="Resources\PdfIcon.ico" />
     <None Include="Resources\tsbVectorAntialias.png" />
     <None Include="Resources\tsbUseMuPDF.png" />
     <None Include="Resources\tsbAntialias.png" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="ConfigurationLibrary.PieroViano">
+      <Version>1.2.0.22</Version>
+    </PackageReference>
     <PackageReference Include="CoreLibrary.PieroViano">
       <Version>1.0.0.69</Version>
     </PackageReference>
     <PackageReference Include="PdfLibNet.PieroViano">
-      <Version>1.0.0.3</Version>
+      <Version>1.0.0.5</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup />

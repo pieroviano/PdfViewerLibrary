@@ -104,6 +104,11 @@
     <Compile Include="ColorControls\Model\ColorSet.vb" />
     <Compile Include="ColorControls\Model\ColorSortOrder.vb" />
     <Compile Include="ColorControls\Model\ZAxis.vb" />
+    <Compile Include="Controls\PdfViewerControl.Designer.vb">
+      <DependentUpon>PdfViewerControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\PdfViewerControl.vb" />
+    <Compile Include="Interfaces\IPdfViewerControl.vb" />
     <Compile Include="Model\Enums\CursorStatus.vb" />
     <Compile Include="Model\EventArgs\ExportJpgProgressArgs.vb" />
     <Compile Include="Model\EventArgs\PageChangedArgs.vb" />
@@ -138,6 +143,7 @@
     <Compile Include="Utility\OutlineItemHelper.vb" />
     <Compile Include="Utility\PageLinkUriHelper.vb" />
     <Compile Include="Utility\PageLinkGoToHelper.vb" />
+    <Compile Include="Utility\StringUtilityExtension.vb" />
     <Compile Include="Wrapping\x64\ExportHtmlParams.vb" />
     <Compile Include="Interfaces\IExportHtmlParams.vb" />
     <Compile Include="Utility\PdfWrapperCreator.vb" />
@@ -168,87 +174,64 @@
     <Compile Include="Utility\PdfParamHelper.vb" />
     <Compile Include="Wrapping\x86\PdfTextWord.vb" />
     <Compile Include="Wrapping\x86\PdfWrapper.vb" />
-    <Compile Include="Forms\PdfViewer.vb">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="Forms\PdfViewer.vb" />
     <Compile Include="Forms\PdfViewer.Designer.vb">
       <DependentUpon>PdfViewer.vb</DependentUpon>
     </Compile>
-    <Compile Include="Controls\PageViewer.vb">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="ColorControls\ColorPanel.vb">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="ColorControls\ColorPanelForm.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ColorControls\ColorPanelWithCapture.vb">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="ColorControls\ColorPicker.vb">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="Forms\ExportJpg.vb">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="Controls\PageViewer.vb" />
+    <Compile Include="ColorControls\ColorPanel.vb" />
+    <Compile Include="ColorControls\ColorPanelForm.vb" />
+    <Compile Include="ColorControls\ColorPanelWithCapture.vb" />
+    <Compile Include="ColorControls\ColorPicker.vb" />
+    <Compile Include="Forms\ExportJpg.vb" />
     <Compile Include="Forms\ExportJpg.Designer.vb">
       <DependentUpon>ExportJpg.vb</DependentUpon>
     </Compile>
-    <Compile Include="Forms\About.vb">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="Forms\About.vb" />
     <Compile Include="Forms\About.Designer.vb">
       <DependentUpon>About.vb</DependentUpon>
     </Compile>
-    <Compile Include="Forms\CurrentViewForm.vb">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="Forms\CurrentViewForm.vb" />
     <Compile Include="Forms\CurrentViewForm.Designer.vb">
       <DependentUpon>CurrentViewForm.vb</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Password.vb">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="Forms\Password.vb" />
     <Compile Include="Forms\Password.Designer.vb">
       <DependentUpon>Password.vb</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Search.vb">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="Forms\Search.vb" />
     <Compile Include="Forms\Search.Designer.vb">
       <DependentUpon>Search.vb</DependentUpon>
     </Compile>
     <Compile Include="Utility\GdiInterop.vb" />
     <Compile Include="Utility\HexEncoding.vb" />
-    <Compile Include="Controls\PDFImagesThumbView.vb">
-      <SubType>Component</SubType>
-    </Compile>
+    <Compile Include="Controls\PDFImagesThumbView.vb" />
     <Compile Include="Controls\PDFImagesThumbView.Designer.vb">
       <DependentUpon>PDFImagesThumbView.vb</DependentUpon>
     </Compile>
-    <Compile Include="Controls\PDFViewerCtrl.vb">
-      <SubType>UserControl</SubType>
-    </Compile>
+    <Compile Include="Controls\PDFViewerCtrl.vb" />
     <Compile Include="Controls\PDFViewerCtrl.Designer.vb">
       <DependentUpon>PDFViewerCtrl.vb</DependentUpon>
     </Compile>
     <Compile Include="Utility\PdfViewerUtility.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
+    <EmbeddedResource Include="Controls\PdfViewerControl.en.resx">
+      <DependentUpon>PdfViewerControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\PdfViewerControl.es.resx">
+      <DependentUpon>PdfViewerControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\PdfViewerControl.it.resx">
+      <DependentUpon>PdfViewerControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\PdfViewerControl.resx">
+      <DependentUpon>PdfViewerControl.vb</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\About.it.resx">
       <DependentUpon>About.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\ExportJpg.it.resx">
       <DependentUpon>ExportJpg.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\PdfViewer.en.resx">
-      <DependentUpon>PdfViewer.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\PdfViewer.es.resx">
-      <DependentUpon>PdfViewer.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\PdfViewer.it.resx">
-      <DependentUpon>PdfViewer.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\PdfViewer.resx">
       <DependentUpon>PdfViewer.vb</DependentUpon>
@@ -352,9 +335,7 @@
       <DependentUpon>UIStrings.resx</DependentUpon>
     </Compile>
     <Compile Include="Model\StatusBusy.vb" />
-    <Compile Include="UserActivityMonitor\GlobalEventProvider.vb">
-      <SubType>Component</SubType>
-    </Compile>
+    <Compile Include="UserActivityMonitor\GlobalEventProvider.vb" />
     <Compile Include="UserActivityMonitor\HookManager.Callbacks.vb" />
     <Compile Include="UserActivityMonitor\HookManager.vb" />
     <Compile Include="UserActivityMonitor\HookManager.Structures.vb" />
@@ -419,6 +400,7 @@
     <Content Include="Resources\cancel_16.png" />
     <Content Include="Resources\files_export.png" />
     <Content Include="Resources\match_width_16_hot.png" />
+    <EmbeddedResource Include="Resources\PdfIcon.ico" />
     <None Include="Resources\tsbVectorAntialias.png" />
     <None Include="Resources\tsbUseMuPDF.png" />
     <None Include="Resources\tsbAntialias.png" />
@@ -428,7 +410,7 @@
       <Version>1.2.0.22</Version>
     </PackageReference>
     <PackageReference Include="PdfLibNet.PieroViano">
-      <Version>1.0.0.3</Version>
+      <Version>1.0.0.5</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup />
