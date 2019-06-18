@@ -25,20 +25,31 @@ using namespace System::Collections::Generic;
 		void LoadChildrens();
 		!OutlineItem(){
 			_outline=nullptr;
+			_title = nullptr;
+			_dest = nullptr;
 		}
-		System::Int32 OutlineItem::GetKidPtr(long i);
+
+		void* OutlineItem::GetKidPtr(long i);
 	public:
-		OutlineItem(int ptr, PDFWrapper ^pdfDoc);
+		OutlineItem(void* ptr, PDFWrapper ^pdfDoc);
 
 		long DoAction();
 		
+
 		LinkActionKind GetKind(void);
 		//System::Int32  GetLinkAction(void);
 
 		property LinkDest ^Destination{
 			LinkDest ^get(){
 				if(_dest==nullptr)
-					_dest =gcnew LinkDest(_outline->getDest());
+					if (_outline != nullptr)
+					{
+						_dest = gcnew LinkDest(_outline->getDest());
+					}
+					else
+					{
+						_dest = gcnew LinkDest(nullptr);
+					}
 				
 				return _dest;
 			}
@@ -46,7 +57,7 @@ using namespace System::Collections::Generic;
 		property System::Int32 KidsCount
 		{
 			System::Int32 get(){
-				if(_outline!=0)
+				if(_outline!=nullptr)
 					return _outline->GetKidsCount();
 				return 0;
 			}
@@ -63,9 +74,16 @@ using namespace System::Collections::Generic;
 			System::String ^get()
 			{
 				if(_title==nullptr){
-					wchar_t *title=_outline->GetTitle();
-					_title= gcnew String(title);
-					delete title;
+					if (_outline != nullptr)
+					{
+						wchar_t *title = _outline->GetTitle();
+						_title = gcnew String(title);
+						delete title;
+					}
+					else
+					{
+						_title = String::Empty;
+					}
 				}
 				return _title;
 			}

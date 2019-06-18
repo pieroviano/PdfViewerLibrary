@@ -1906,7 +1906,7 @@
 	}
 
 
-	long AFPDFDoc::GetOutlinePtr(long iOutline)
+void* AFPDFDoc::GetOutlinePtr(long iOutline)
 	{
 		
 		if(m_Outline){
@@ -1914,7 +1914,7 @@
 				if (iOutline > 0 && iOutline <= m_Outline->getItems()->getLength()){
 					OutlineItem *ol;
 					ol =(OutlineItem *) m_Outline->getItems()->get(iOutline-1);
-					return (long)ol;
+					return (void*)ol;
 				}
 			}
 		}
@@ -1922,7 +1922,7 @@
 		return 0;
 	}
 
-	long AFPDFDoc::ProcessLinkAction(long lPtrLinkAction)
+	long AFPDFDoc::ProcessLinkAction(void* lPtrLinkAction)
 	{
 		
 		LinkAction * link = (LinkAction *)lPtrLinkAction;

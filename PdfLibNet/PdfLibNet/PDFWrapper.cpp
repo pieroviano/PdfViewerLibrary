@@ -38,7 +38,7 @@ static void RaiseErrorCode(int errCode)
 
 	bool PDFWrapper::RenderPage(IntPtr handler, System::Boolean bForce, System::Boolean bEnableThread)
 	{
-		long hwnd=(long)handler.ToPointer();
+		auto hwnd=(intptr_t)handler;
 		if(this->_internalRenderNotifyFinished==nullptr){		
 			_internalRenderNotifyFinished=gcnew RenderNotifyFinishedHandler(this,&PDFWrapper::_RenderNotifyFinished);
 			_gchRenderNotifyFinished = GCHandle::Alloc(_internalRenderNotifyFinished);
@@ -60,13 +60,13 @@ static void RaiseErrorCode(int errCode)
 		return RenderPage(handler,false,true);
 	}
 
-	long PDFWrapper::PerfomLinkAction(System::Int32 linkPtr)
+	long PDFWrapper::PerfomLinkAction(void* linkPtr)
 	{
-		return _pdfDoc->ProcessLinkAction((long)linkPtr);
+		return _pdfDoc->ProcessLinkAction((void*)linkPtr);
 	}
 
 	bool PDFWrapper::DrawPageHDC(IntPtr hdc){
-		long lhdc =(long)hdc.ToPointer();
+		auto lhdc =(intptr_t)hdc;
 		_pdfDoc->RenderHDC(lhdc);
 		return true;
 	}
@@ -79,13 +79,13 @@ static void RaiseErrorCode(int errCode)
 	void PDFWrapper::FitToWidth(IntPtr handler){
 		//if(doc.IsNull())
 		//	throw gcnew System::NullReferenceException();
-		long hwnd=(long)handler.ToPointer();
+		auto hwnd=(intptr_t)handler;
 		_pdfDoc->FitScreenWidth(hwnd);
 	}
 	void PDFWrapper::FitToHeight(IntPtr handler){
 		//if(doc.IsNull())
 		//	throw gcnew System::NullReferenceException();
-		long hwnd=(long)handler.ToPointer();
+		auto hwnd=(intptr_t)handler;
 		_pdfDoc->FitScreenHeight(hwnd);
 	}
 

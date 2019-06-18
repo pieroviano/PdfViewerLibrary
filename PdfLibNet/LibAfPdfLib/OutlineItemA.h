@@ -17,9 +17,9 @@ public:
 	wchar_t *GetTitle(void);
 	long GetKind(void);
 	long GetKidsCount(void);
-	long SetOutlineItemXPDF(long lPtr);
-	long GetKidPtr(long iKid);
-	long GetLinkAction(void);
+	long SetOutlineItemXPDF(void* lPtr);
+	void* GetKidPtr(int iKid);
+	void* GetLinkAction(void);
 
 	
 };

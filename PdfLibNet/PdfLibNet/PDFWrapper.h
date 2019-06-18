@@ -178,7 +178,7 @@ using namespace System::Runtime::InteropServices;
 		}
 		long ExportText(System::String ^fileName, System::Int32 firstPage, System::Int32 lastPage,System::Boolean physLayout,System::Boolean rawOrder);
 		long ExportHtml(System::String ^fileName, System::Int32 firstPage, System::Int32 lastPage, ExportHtmlParams ^params);
-		long PerfomLinkAction(System::Int32 linkPtr);
+		long PerfomLinkAction(void* linkPtr);
 		bool LoadPDF(System::String ^fileName);
 		bool LoadPDF(System::IO::Stream ^stream);
 		

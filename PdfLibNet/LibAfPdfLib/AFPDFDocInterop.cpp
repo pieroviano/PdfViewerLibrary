@@ -24,18 +24,18 @@ long AFPDFDocInterop::LoadFromFile(char * sFileName){
 long AFPDFDocInterop::LoadFromStream(void *callback,int lenght){
 	return ((AFPDFDoc *)_ptr)->LoadFromStream(callback,lenght,0,0);
 }
-long AFPDFDocInterop::RenderPage(long lhWnd, bool bForce){
+long AFPDFDocInterop::RenderPage(intptr_t lhWnd, bool bForce){
 	return ((AFPDFDoc *)_ptr)->RenderPage(lhWnd,bForce);
 }
 
-long AFPDFDocInterop::RenderPage(long lhWnd, bool bForce, bool enableThread){
+long AFPDFDocInterop::RenderPage(intptr_t lhWnd, bool bForce, bool enableThread){
 	return ((AFPDFDoc *)_ptr)->RenderPage(lhWnd,bForce,enableThread);
 }
 
 long AFPDFDocInterop::RenderPageThread(long lhWnd, bool bForce){
 	return ((AFPDFDoc *)_ptr)->RenderPageThread(lhWnd,bForce);
 }
-long AFPDFDocInterop::RenderPage(long lhWnd){
+long AFPDFDocInterop::RenderPage(intptr_t lhWnd){
 	return ((AFPDFDoc *)_ptr)->RenderPage(lhWnd);
 }
 long AFPDFDocInterop::GetCurrentX(void){
@@ -67,10 +67,10 @@ void AFPDFDocInterop::SetCurrentPage(long newVal){
 long AFPDFDocInterop::GetPageCount(void){
 	return ((AFPDFDoc *)_ptr)->GetPageCount();
 }
-long AFPDFDocInterop::FitScreenWidth(long lhWnd){
+long AFPDFDocInterop::FitScreenWidth(intptr_t lhWnd){
 	return ((AFPDFDoc *)_ptr)->FitScreenWidth(lhWnd);
 }
-long AFPDFDocInterop::FitScreenHeight(long lhWnd){
+long AFPDFDocInterop::FitScreenHeight(intptr_t lhWnd){
 	return ((AFPDFDoc *)_ptr)->FitScreenHeight(lhWnd);
 }
 long AFPDFDocInterop::GetPageWidth(void){
@@ -83,10 +83,11 @@ long AFPDFDocInterop::GetPageHeight(void){
 long AFPDFDocInterop::GetOutlineCount(void){
 	return ((AFPDFDoc *)_ptr)->GetOutlineCount();
 }
-long AFPDFDocInterop::GetOutlinePtr(long iOutline){
+
+void* AFPDFDocInterop::GetOutlinePtr(long iOutline){
 	return ((AFPDFDoc *)_ptr)->GetOutlinePtr(iOutline);
 }
-long AFPDFDocInterop::ProcessLinkAction(long lPtrLinkAction){
+long AFPDFDocInterop::ProcessLinkAction(void* lPtrLinkAction){
 	return ((AFPDFDoc *)_ptr)->ProcessLinkAction(lPtrLinkAction);
 }	
 void AFPDFDocInterop::Dispose(){
@@ -114,7 +115,7 @@ long AFPDFDocInterop::FindPrior(const wchar_t *sText){
 long AFPDFDocInterop::FindFirst(const wchar_t *sText, long SearchOrder, bool Backward, bool WholeWord){
 	return ((AFPDFDoc *)_ptr)->FindFirst(sText,SearchOrder,Backward, WholeWord);
 }
-long AFPDFDocInterop::RenderHDC(long lHdc){
+long AFPDFDocInterop::RenderHDC(intptr_t lHdc){
 	return ((AFPDFDoc *)_ptr)->RenderHDC(lHdc);
 }
 long AFPDFDocInterop::GetSearchPage(void){

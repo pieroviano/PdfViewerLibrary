@@ -6,7 +6,7 @@ OutlineItemInterop::OutlineItemInterop(void *lptr, AFPDFDocInterop *pdfdoc)
 : m_Item(new OutlineItemA)
 , _pdfDoc(pdfdoc)
 {
-	((OutlineItemA *)m_Item)->SetOutlineItemXPDF((long)lptr);
+	((OutlineItemA *)m_Item)->SetOutlineItemXPDF((void*)lptr);
 }
 OutlineItemInterop::~OutlineItemInterop(){
 	m_Item=0;
@@ -22,13 +22,14 @@ long OutlineItemInterop::GetKidsCount(void){
 		return ((OutlineItemA *)m_Item)->GetKidsCount();
 	return 0;
 }
-long OutlineItemInterop::SetOutlineItemXPDF(long lPtr){
+long OutlineItemInterop::SetOutlineItemXPDF(void* lPtr){
 	return ((OutlineItemA *)m_Item)->SetOutlineItemXPDF(lPtr);
 }
-long OutlineItemInterop::GetKidPtr(long iKid){
+void* OutlineItemInterop::GetKidPtr(int iKid){
 	return ((OutlineItemA *)m_Item)->GetKidPtr(iKid);
 }
-long OutlineItemInterop::GetLinkAction(void){
+
+void* OutlineItemInterop::GetLinkAction(void){
 	return ((OutlineItemA *)m_Item)->GetLinkAction();
 }
 

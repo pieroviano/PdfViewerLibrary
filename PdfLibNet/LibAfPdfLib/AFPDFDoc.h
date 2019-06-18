@@ -184,8 +184,8 @@ public:
 	long GetPageHeight(void);
 	OutlineItemA* GetOutline(long iOutline);
 	long GetOutlineCount(void);
-	long GetOutlinePtr(long iOutline);
-	long ProcessLinkAction(long lPtrLinkAction);
+	void* GetOutlinePtr(long iOutline);
+	long ProcessLinkAction(void* lPtrLinkAction);
 	float GetRenderDPI(void);
 	void SetRenderDPI(FLOAT newVal);
 	wchar_t *GetPDFVersion(void);

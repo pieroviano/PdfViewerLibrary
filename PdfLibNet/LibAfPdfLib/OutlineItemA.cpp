@@ -65,31 +65,31 @@ long OutlineItemA::GetKidsCount(void)
 	return 0;
 }
 
-long OutlineItemA::SetOutlineItemXPDF(long lPtr)
+long OutlineItemA::SetOutlineItemXPDF(void* lPtr)
 {
 	
 	m_Item =(OutlineItem *)lPtr;
 	return 0;
 }
 
-long OutlineItemA::GetKidPtr(long iKid)
+void* OutlineItemA::GetKidPtr(int iKid)
 {
 	
 	
 	if(m_Item && m_Item->getKids() && m_Item->getKids()->getLength()>0)
 	{
 		if(iKid>0 && iKid<= m_Item->getKids()->getLength()){
-			return (long) m_Item->getKids()->get(iKid-1);
+			return (void*) m_Item->getKids()->get(iKid-1);
 		}
 	}
 	return 0;
 }
 
-long OutlineItemA::GetLinkAction(void)
+void* OutlineItemA::GetLinkAction(void)
 {
 	
 
 	if(m_Item)
-		return (long)m_Item->getAction();
+		return (void*)m_Item->getAction();
 	return 0;
 }

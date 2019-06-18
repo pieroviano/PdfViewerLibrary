@@ -7,7 +7,7 @@
   namespace PDFLibNet32 {
 #endif
 
-	OutlineItem::OutlineItem(int ptr, PDFWrapper ^pdfDoc)
+	OutlineItem::OutlineItem(void* ptr, PDFWrapper ^pdfDoc)
 		: _outline(new OutlineItemInterop((void *)ptr,pdfDoc->_pdfDoc))
 		, _pdfDoc(pdfDoc)
 		, _childrens(nullptr)
@@ -22,7 +22,7 @@
 		return (LinkActionKind)Enum::ToObject(LinkActionKind::typeid,kind);
 	}
 
-	System::Int32 OutlineItem::GetKidPtr(long i){
+	  void* OutlineItem::GetKidPtr(long i){
 		return _outline->GetKidPtr(i);
 	}
 
@@ -37,7 +37,7 @@
 
 	long OutlineItem::DoAction()
 	{
-		long lptr = _outline->GetLinkAction();
+		void* lptr = _outline->GetLinkAction();
 		return _pdfDoc->PerfomLinkAction(lptr);
 	}
 

@@ -3,6 +3,7 @@
 #include "SearchResultInterop.h"
 #include "PageLinksInterop.h"
 #include "PDFPageInterop.h"
+#include <assert.h>
 
 typedef int (__stdcall *NOTIFYHANDLE)();
 typedef int (__stdcall *PROGRESSHANDLE)(int, int);
@@ -18,9 +19,9 @@ public:
 	virtual ~AFPDFDocInterop();
 	long LoadFromFile(char * sFileName);
 	long LoadFromStream(void *callback,int lenght);
-	long RenderPage(long lhWnd);
-	long RenderPage(long lhWnd, bool bForce);
-	long RenderPage(long lhWnd, bool bForce, bool enableThread);
+	long RenderPage(intptr_t lhWnd);
+	long RenderPage(intptr_t lhWnd, bool bForce);
+	long RenderPage(intptr_t lhWnd, bool bForce, bool enableThread);
 	long RenderPageThread(long lhWnd, bool bForce);
 	long DrawPage(int page, long hdc, int width, int height, double pdi, bool bThread, void *callback, bool bAntialising);
 	bool ThumbInQueue(int page);
@@ -68,13 +69,13 @@ public:
 
 	long GetPageCount(void);
 	
-	long FitScreenWidth(long lhWnd);
-	long FitScreenHeight(long lhWnd);
+	long FitScreenWidth(intptr_t lhWnd);
+	long FitScreenHeight(intptr_t lhWnd);
 	long GetPageWidth(void);
 	long GetPageHeight(void);
 	long GetOutlineCount(void);
-	long GetOutlinePtr(long iOutline);
-	long ProcessLinkAction(long lPtrLinkAction);
+	void* GetOutlinePtr(long iOutline);
+	long ProcessLinkAction(void* lPtrLinkAction);
 	PageLinksInterop *getPageLinksInterop(long iPage);
 	LinkDestInterop *findDest(char *destName);
 	int findPage(int num, int gen);
@@ -89,7 +90,7 @@ public:
 	long FindNext(const wchar_t *sText);
 	long FindPrior(const wchar_t *sText);
 	long FindFirst(const wchar_t *sText, long SearchOrder, bool Backward, bool WholeWord);
-	long RenderHDC(long lHdc);
+	long RenderHDC(intptr_t lHdc);
 
 
 	long GetSearchPage(void);
