@@ -8,6 +8,7 @@ Imports System.Runtime.InteropServices
 Imports System.Security
 Imports System.Text
 Imports System.Windows.Forms
+Imports CoreLibrary.Logging
 Imports CoreLibrary.StringManipulation
 Imports Microsoft.Win32
 Imports PdfViewerLibrary.Forms
@@ -436,9 +437,13 @@ Namespace PdfViewerLibrary.Controls
 		End Sub
 
 		Private Sub frmPDFViewer_FormClosing(ByVal sender As Object, ByVal e As FormClosingEventArgs)
+            Try
 			RemoveHandler HookManager.MouseDown, AddressOf HookManager_MouseDown
 			RemoveHandler HookManager.MouseUp, AddressOf HookManager_MouseUp
 			RemoveHandler HookManager.MouseMove, AddressOf HookManager_MouseMove
+            Catch ex As Exception
+                LoggerFactory.Instance.GetLogger().Error(exception.Message);
+            End Try
 		End Sub
 
 		Private Sub frmPDFViewer_Resize(ByVal sender As Object, ByVal e As EventArgs)

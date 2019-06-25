@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Windows.Forms;
+using CoreLibrary.Logging;
 using CoreLibrary.StringManipulation;
 using Microsoft.Win32;
 using PdfViewerLibrary.Forms;
@@ -443,9 +444,16 @@ namespace PdfViewerLibrary.Controls
 
         private void frmPDFViewer_FormClosing(object sender, FormClosingEventArgs e)
         {
-            HookManager.MouseDown -= HookManager_MouseDown;
-            HookManager.MouseUp -= HookManager_MouseUp;
-            HookManager.MouseMove -= HookManager_MouseMove;
+            try
+            {
+                HookManager.MouseDown -= HookManager_MouseDown;
+                HookManager.MouseUp -= HookManager_MouseUp;
+                HookManager.MouseMove -= HookManager_MouseMove;
+            }
+            catch (Exception exception)
+            {
+                LoggerFactory.Instance.GetLogger().Error(exception.Message);
+            }
         }
 
         private void frmPDFViewer_Resize(object sender, EventArgs e)
