@@ -22,8 +22,8 @@ public:
 	long RenderPage(intptr_t lhWnd);
 	long RenderPage(intptr_t lhWnd, bool bForce);
 	long RenderPage(intptr_t lhWnd, bool bForce, bool enableThread);
-	long RenderPageThread(long lhWnd, bool bForce);
-	long DrawPage(int page, long hdc, int width, int height, double pdi, bool bThread, void *callback, bool bAntialising);
+	long RenderPageThread(intptr_t lhWnd, bool bForce);
+	long DrawPage(int page, intptr_t hdc, int width, int height, double pdi, bool bThread, void *callback, bool bAntialising);
 	bool ThumbInQueue(int page);
 	void SetUserPassword(char *pass);
 	void SetOwnerPassword(char *pass);

@@ -419,7 +419,7 @@ double PDFPageInterop::getPageHeight(){
 	return 254*h/72;
 }
 
-void PDFPageInterop::RenderSelection(double dpi, long hdc,unsigned long color,unsigned long linecolor,int linewidth)
+void PDFPageInterop::RenderSelection(double dpi, intptr_t hdc,unsigned long color,unsigned long linecolor,int linewidth)
 {
 	HDC dc =(HDC)hdc;
 	DynArray<pdfPageSelection> *arr= (DynArray<pdfPageSelection> *)this->_selectionArray;

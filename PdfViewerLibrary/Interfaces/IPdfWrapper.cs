@@ -10,7 +10,7 @@ namespace PdfViewerLibrary.Interfaces
     /// <summary>
     ///     IPdfWrapper interface
     /// </summary>
-    public interface IPdfWrapper
+    public interface IPdfWrapper: IDisposable
     {
         /// <summary>
         ///     Sets the owner password.

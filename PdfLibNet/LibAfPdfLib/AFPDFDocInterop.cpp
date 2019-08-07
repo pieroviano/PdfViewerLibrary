@@ -32,7 +32,7 @@ long AFPDFDocInterop::RenderPage(intptr_t lhWnd, bool bForce, bool enableThread)
 	return ((AFPDFDoc *)_ptr)->RenderPage(lhWnd,bForce,enableThread);
 }
 
-long AFPDFDocInterop::RenderPageThread(long lhWnd, bool bForce){
+long AFPDFDocInterop::RenderPageThread(intptr_t lhWnd, bool bForce){
 	return ((AFPDFDoc *)_ptr)->RenderPageThread(lhWnd,bForce);
 }
 long AFPDFDocInterop::RenderPage(intptr_t lhWnd){
@@ -291,7 +291,7 @@ void AFPDFDocInterop::SetSearchCaseSensitive(bool newVal){
 		return 0;
 	}
 
-	long AFPDFDocInterop::DrawPage(int page, long hdc, int width, int height, double pdi, bool bThread, void *callback, bool bAntialising)
+	long AFPDFDocInterop::DrawPage(int page, intptr_t hdc, int width, int height, double pdi, bool bThread, void *callback, bool bAntialising)
 	{
 		AFPDFDoc *doc =((AFPDFDoc *)_ptr);
 		return doc->DrawPage(page,hdc,width,height,pdi,bThread,callback, bAntialising);

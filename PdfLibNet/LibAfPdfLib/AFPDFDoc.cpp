@@ -972,7 +972,7 @@
 	}
 
 
-	long AFPDFDoc::RenderPageThread(long lhWnd, bool bForce)
+	long AFPDFDoc::RenderPageThread(intptr_t lhWnd, bool bForce)
 	{
 		if (m_PDFDoc != NULL) {
 
@@ -1154,16 +1154,16 @@
 		
 		return 0;
 	}
-	long AFPDFDoc::RenderPage(long lhWnd)
+	long AFPDFDoc::RenderPage(intptr_t lhWnd)
 	{
 		return RenderPage(lhWnd,false);
 	}
-	long AFPDFDoc::RenderPage(long lhWnd, bool bForce)
+	long AFPDFDoc::RenderPage(intptr_t lhWnd, bool bForce)
 	{
 		return RenderPage(lhWnd,bForce,true);
 	}
 
-	long AFPDFDoc::RenderPage(long lhWnd, bool bForce, bool enableThread)
+	long AFPDFDoc::RenderPage(intptr_t lhWnd, bool bForce, bool enableThread)
 	{
 
 		if (m_PDFDoc != NULL) {
@@ -1313,7 +1313,7 @@
 		return false;
 	}
 
-	long AFPDFDoc::DrawPage(int page, long hdc, int width, int height, double dpi,bool bThread, void *callback, bool bAntialising)
+	long AFPDFDoc::DrawPage(int page, intptr_t hdc, int width, int height, double dpi,bool bThread, void *callback, bool bAntialising)
 	{
 		//Establecemos el color del papel
 		SplashColor paperColor;
@@ -1565,7 +1565,7 @@
 
 
 	//Render from x to x+w, y to y+h
-	long AFPDFDoc::RenderHDC(long lHdc)
+	long AFPDFDoc::RenderHDC(intptr_t lHdc)
 	{
 		HDC dc=(HDC)lHdc;
 		if (m_Bitmap != NULL) 
@@ -1762,7 +1762,7 @@
 		return m_renderDPI;
 	}
 
-	double AFPDFDoc::FitScreenWidth(long lhWnd)
+	double AFPDFDoc::FitScreenWidth(intptr_t lhWnd)
 	{
 		
 		if (m_PDFDoc!=NULL)
@@ -1812,7 +1812,7 @@
 		return m_renderDPI;
 	}
 
-	double AFPDFDoc::FitScreenHeight(long lhWnd)
+	double AFPDFDoc::FitScreenHeight(intptr_t lhWnd)
 	{
 		
 

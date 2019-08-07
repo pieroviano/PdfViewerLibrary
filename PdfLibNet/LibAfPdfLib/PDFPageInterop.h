@@ -1,6 +1,7 @@
 #pragma once
 #include "PageLinksInterop.h"
 #include "PDFTextBlockInterop.h"
+#include <cstdint>
 
 class PDFPageInterop 
 {
@@ -50,7 +51,7 @@ public:
 	int getPageRotate();
 	char *PDFPageInterop::getISOANum();
 	//void *getFonts();
-	void RenderSelection(double dpi, long hdc,unsigned long color,unsigned long linecolor,int linewidth);
+	void RenderSelection(double dpi, intptr_t hdc,unsigned long color,unsigned long linecolor,int linewidth);
 
 	PDFTextBlockInterop *getBlocks();
 	PDFTextWordInterop *getRawWordList();

@@ -124,7 +124,7 @@ public:
 	}
 	int GetRotation() { return m_Rotation; }
 	CRect GetSliceBox() { return m_sliceBox; }
-	long DrawPage(int page,long hdc, int width, int height, double dpi,bool bThread, void *callback, bool bAntialising);
+	long DrawPage(int page, intptr_t hdc, int width, int height, double dpi,bool bThread, void *callback, bool bAntialising);
 	bool ThumbInQueue(int page);
 	long LoadFromStream(void *callback,long fullLenght, char *user_password, char *owner_password);
 	long LoadFromFile(char *FileName, char *user_password, char *owner_password);
@@ -133,10 +133,10 @@ public:
 	void SetUserPassword(char *user_password);
 	void SetOwnerPassword(char *owner_password);
 	void SetSliceBox(int x, int y, int w, int h);
-	long RenderPage(long lhWnd);
-	long RenderPage(long lhWnd, bool bForce);
-	long RenderPage(long lhWnd, bool bForce, bool enableThread);
-	long RenderPageThread(long lhWnd, bool bForce);
+	long RenderPage(intptr_t lhWnd);
+	long RenderPage(intptr_t lhWnd, bool bForce);
+	long RenderPage(intptr_t lhWnd, bool bForce, bool enableThread);
+	long RenderPageThread(intptr_t lhWnd, bool bForce);
 	long GetCurrentPage(void);
 	void SetCurrentPage(long newVal);
 	long GetCurrentX(void);
@@ -178,8 +178,8 @@ public:
 	long GotoPage(long PageNumber);
 	double ZoomIN(void);
 	double ZoomOut(void);
-	double FitScreenWidth(long lhWnd);
-	double FitScreenHeight(long lhWnd);
+	double FitScreenWidth(intptr_t lhWnd);
+	double FitScreenHeight(intptr_t lhWnd);
 	long GetPageWidth(void);
 	long GetPageHeight(void);
 	OutlineItemA* GetOutline(long iOutline);
@@ -193,7 +193,7 @@ public:
 	long FindNext(const wchar_t *sText);
 	long FindPrior(const wchar_t *sText);
 	long FindFirst(const wchar_t *sText, long SearchOrder, bool Backward, bool WholeWord);
-	long RenderHDC(long lHdc);
+	long RenderHDC(intptr_t lHdc);
 	Links *GetLinksPage(long iPage);
 	LinkDest *findDest(char *destName);
 	void cvtUserToDev(double ux, double uy, int *dx, int *dy);
