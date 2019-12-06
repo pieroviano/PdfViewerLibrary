@@ -17,6 +17,7 @@
             {
                 components.Dispose();
             }
+            Instance.Dispose();
             base.Dispose(disposing);
         }
 

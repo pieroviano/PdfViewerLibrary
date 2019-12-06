@@ -17,6 +17,7 @@ namespace PdfViewerLibrary.Controls
             {
                 components.Dispose();
             }
+            PdfDocument.Dispose();
             base.Dispose(disposing);
         }
 
