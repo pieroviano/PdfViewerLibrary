@@ -50,16 +50,20 @@
 			resources.ApplyResources(Me.btnSearch, "btnSearch")
 			Me.btnSearch.Name = "btnSearch"
 			Me.btnSearch.UseVisualStyleBackColor = True
-            ' 
-            ' btnSearchNext
-            ' 
-            resources.ApplyResources(Me.btnSearchNext, "btnSearchNext")
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.btnSearch.Click += new System.EventHandler(this.btnSearch_Click);
+			' 
+			' btnSearchNext
+			' 
+			resources.ApplyResources(Me.btnSearchNext, "btnSearchNext")
 			Me.btnSearchNext.Name = "btnSearchNext"
 			Me.btnSearchNext.UseVisualStyleBackColor = True
-            ' 
-            ' btnCancelSearch
-            ' 
-            Me.btnCancelSearch.DialogResult = System.Windows.Forms.DialogResult.Cancel
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.btnSearchNext.Click += new System.EventHandler(this.btnSearchNext_Click);
+			' 
+			' btnCancelSearch
+			' 
+			Me.btnCancelSearch.DialogResult = System.Windows.Forms.DialogResult.Cancel
 			Me.btnCancelSearch.Image = My.Resources.cancel_16
 			resources.ApplyResources(Me.btnCancelSearch, "btnCancelSearch")
 			Me.btnCancelSearch.Name = "btnCancelSearch"

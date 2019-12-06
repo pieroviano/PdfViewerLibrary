@@ -58,10 +58,12 @@
 			Me.cmdAccept.Image = My.Resources.button_ok
 			Me.cmdAccept.Name = "cmdAccept"
 			Me.cmdAccept.UseVisualStyleBackColor = True
-            ' 
-            ' cmCancel
-            ' 
-            resources.ApplyResources(Me.cmCancel, "cmCancel")
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.cmdAccept.Click += new System.EventHandler(this.cmdAccept_Click);
+			' 
+			' cmCancel
+			' 
+			resources.ApplyResources(Me.cmCancel, "cmCancel")
 			Me.cmCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel
 			Me.cmCancel.Image = My.Resources.cancel_16
 			Me.cmCancel.Name = "cmCancel"

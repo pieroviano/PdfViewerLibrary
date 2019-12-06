@@ -2,7 +2,8 @@
 Imports System.Runtime.InteropServices
 
 Namespace PdfViewerLibrary.UserActivityMonitor
-    Partial Public Class HookManager
+    Public Module HookManager
+
 #Region "Windows constants"
 
         'values from Winuser.h in Microsoft SDK.
@@ -147,8 +148,9 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         ''' <remarks>
         '''     http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/windowing/hooks/hookreference/hookfunctions/setwindowshookex.asp
         ''' </remarks>
-        <DllImport("user32.dll", CharSet:=CharSet.Auto, CallingConvention:=CallingConvention.StdCall)>
-        Private Shared Function CallNextHookEx(ByVal idHook As Integer, ByVal nCode As Integer, ByVal wParam As Integer, ByVal lParam As IntPtr) As Integer
+        <DllImport("user32.dll", CharSet := CharSet.Auto, CallingConvention := CallingConvention.StdCall)>
+        Private Function CallNextHookEx(idHook As Integer, nCode As Integer, wParam As Integer, lParam As IntPtr) _
+            As Integer
         End Function
 
 
@@ -182,8 +184,12 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         ''' <remarks>
         '''     http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/windowing/hooks/hookreference/hookfunctions/setwindowshookex.asp
         ''' </remarks>
-        <DllImport("user32.dll", CharSet:=CharSet.Auto, CallingConvention:=CallingConvention.StdCall, SetLastError:=True)>
-        Private Shared Function SetWindowsHookEx(ByVal idHook As Integer, ByVal lpfn As HookProc, ByVal hMod As IntPtr, ByVal dwThreadId As Integer) As Integer
+        <
+            DllImport _
+                ("user32.dll", CharSet := CharSet.Auto, CallingConvention := CallingConvention.StdCall,
+                 SetLastError := True)>
+        Private Function SetWindowsHookEx(idHook As Integer, lpfn As HookProc, hMod As IntPtr, dwThreadId As Integer) _
+            As Integer
         End Function
 
         ''' <summary>
@@ -201,8 +207,11 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         ''' <remarks>
         '''     http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/windowing/hooks/hookreference/hookfunctions/setwindowshookex.asp
         ''' </remarks>
-        <DllImport("user32.dll", CharSet:=CharSet.Auto, CallingConvention:=CallingConvention.StdCall, SetLastError:=True)>
-        Private Shared Function UnhookWindowsHookEx(ByVal idHook As Integer) As Integer
+        <
+            DllImport _
+                ("user32.dll", CharSet := CharSet.Auto, CallingConvention := CallingConvention.StdCall,
+                 SetLastError := True)>
+        Private Function UnhookWindowsHookEx(idHook As Integer) As Integer
         End Function
 
         ''' <summary>
@@ -219,7 +228,7 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         '''     http://msdn.microsoft.com/en-us/library/ms646258(VS.85).aspx
         ''' </remarks>
         <DllImport("user32")>
-        Public Shared Function GetDoubleClickTime() As Integer
+        Public Function GetDoubleClickTime() As Integer
         End Function
 
         ''' <summary>
@@ -261,7 +270,8 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         '''     http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/userinput/keyboardinput/keyboardinputreference/keyboardinputfunctions/toascii.asp
         ''' </remarks>
         <DllImport("user32")>
-        Private Shared Function ToAscii(ByVal uVirtKey As Integer, ByVal uScanCode As Integer, ByVal lpbKeyState() As Byte, ByVal lpwTransKey() As Byte, ByVal fuState As Integer) As Integer
+        Private Function ToAscii(uVirtKey As Integer, uScanCode As Integer, lpbKeyState() As Byte, lpwTransKey() As Byte,
+                                 fuState As Integer) As Integer
         End Function
 
         ''' <summary>
@@ -279,7 +289,7 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         '''     http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/userinput/keyboardinput/keyboardinputreference/keyboardinputfunctions/toascii.asp
         ''' </remarks>
         <DllImport("user32")>
-        Private Shared Function GetKeyboardState(ByVal pbKeyState() As Byte) As Integer
+        Private Function GetKeyboardState(pbKeyState() As Byte) As Integer
         End Function
 
         ''' <summary>
@@ -300,10 +310,10 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         '''     on when the key is toggled, and off when the key is untoggled.
         ''' </returns>
         ''' <remarks>http://msdn.microsoft.com/en-us/library/ms646301.aspx</remarks>
-        <DllImport("user32.dll", CharSet:=CharSet.Auto, CallingConvention:=CallingConvention.StdCall)>
-        Private Shared Function GetKeyState(ByVal vKey As Integer) As Short
+        <DllImport("user32.dll", CharSet := CharSet.Auto, CallingConvention := CallingConvention.StdCall)>
+        Private Function GetKeyState(vKey As Integer) As Short
         End Function
 
 #End Region
-    End Class
+    End Module
 End Namespace

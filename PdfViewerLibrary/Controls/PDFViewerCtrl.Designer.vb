@@ -13,6 +13,7 @@
 			If disposing AndAlso (components IsNot Nothing) Then
 				components.Dispose()
 			End If
+			_pdfDoc.Dispose()
 			MyBase.Dispose(disposing)
 		End Sub
 

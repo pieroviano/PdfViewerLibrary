@@ -77,10 +77,12 @@
 			Me.cmdChoseFile.Font = Nothing
 			Me.cmdChoseFile.Name = "cmdChoseFile"
 			Me.cmdChoseFile.UseVisualStyleBackColor = True
-            ' 
-            ' groupBox1
-            ' 
-            Me.groupBox1.AccessibleDescription = Nothing
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.cmdChoseFile.Click += new System.EventHandler(this.cmdChoseFile_Click);
+			' 
+			' groupBox1
+			' 
+			Me.groupBox1.AccessibleDescription = Nothing
 			Me.groupBox1.AccessibleName = Nothing
 			resources.ApplyResources(Me.groupBox1, "groupBox1")
 			Me.groupBox1.BackgroundImage = Nothing
@@ -139,10 +141,12 @@
 			Me.optFromPage.Font = Nothing
 			Me.optFromPage.Name = "optFromPage"
 			Me.optFromPage.UseVisualStyleBackColor = True
-            ' 
-            ' optPrintAll
-            ' 
-            Me.optPrintAll.AccessibleDescription = Nothing
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.optFromPage.CheckedChanged += new System.EventHandler(this.optFromPage_CheckedChanged);
+			' 
+			' optPrintAll
+			' 
+			Me.optPrintAll.AccessibleDescription = Nothing
 			Me.optPrintAll.AccessibleName = Nothing
 			resources.ApplyResources(Me.optPrintAll, "optPrintAll")
 			Me.optPrintAll.BackgroundImage = Nothing
@@ -151,10 +155,12 @@
 			Me.optPrintAll.Name = "optPrintAll"
 			Me.optPrintAll.TabStop = True
 			Me.optPrintAll.UseVisualStyleBackColor = True
-            ' 
-            ' label7
-            ' 
-            Me.label7.AccessibleDescription = Nothing
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.optPrintAll.CheckedChanged += new System.EventHandler(this.optPrintAll_CheckedChanged);
+			' 
+			' label7
+			' 
+			Me.label7.AccessibleDescription = Nothing
 			Me.label7.AccessibleName = Nothing
 			resources.ApplyResources(Me.label7, "label7")
 			Me.label7.Font = Nothing
@@ -231,10 +237,12 @@
 			Me.btnExport.Font = Nothing
 			Me.btnExport.Name = "btnExport"
 			Me.btnExport.UseVisualStyleBackColor = True
-            ' 
-            ' btnCancel
-            ' 
-            Me.btnCancel.AccessibleDescription = Nothing
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.btnExport.Click += new System.EventHandler(this.btnExport_Click);
+			' 
+			' btnCancel
+			' 
+			Me.btnCancel.AccessibleDescription = Nothing
 			Me.btnCancel.AccessibleName = Nothing
 			resources.ApplyResources(Me.btnCancel, "btnCancel")
 			Me.btnCancel.BackgroundImage = Nothing
@@ -242,10 +250,12 @@
 			Me.btnCancel.Font = Nothing
 			Me.btnCancel.Name = "btnCancel"
 			Me.btnCancel.UseVisualStyleBackColor = True
-            ' 
-            ' dlgSave
-            ' 
-            resources.ApplyResources(Me.dlgSave, "dlgSave")
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
+			' 
+			' dlgSave
+			' 
+			resources.ApplyResources(Me.dlgSave, "dlgSave")
 			' 
 			' frmExportJpg
 			' 
@@ -265,8 +275,10 @@
 			Me.Controls.Add(Me.label1)
 			Me.Font = Nothing
 			Me.Name = "frmExportJpg"
-            Me.groupBox1.ResumeLayout(False)
-            Me.groupBox1.PerformLayout()
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.frmExportJpg_FormClosing);
+			Me.groupBox1.ResumeLayout(False)
+			Me.groupBox1.PerformLayout()
 			CType(Me.udTopage, System.ComponentModel.ISupportInitialize).EndInit()
 			CType(Me.udFromPage, System.ComponentModel.ISupportInitialize).EndInit()
 			CType(Me.udQuality, System.ComponentModel.ISupportInitialize).EndInit()

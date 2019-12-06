@@ -130,7 +130,7 @@ namespace PdfViewerLibrary.Controls
         {
             if (PdfDocument != null)
             {
-                PdfDocument.Dispose();
+                PdfDocument?.Dispose();
                 PdfDocument = null;
             }
 
@@ -439,7 +439,7 @@ namespace PdfViewerLibrary.Controls
         {
             if (PdfDocument != null)
             {
-                PdfDocument.Dispose();
+                PdfDocument?.Dispose();
                 PdfDocument = null;
             }
 
@@ -716,7 +716,7 @@ namespace PdfViewerLibrary.Controls
             listView2.Items.Clear();
             if (PdfDocument != null)
             {
-                PdfDocument.Dispose();
+                PdfDocument?.Dispose();
                 PdfDocument = null;
             }
 
@@ -864,7 +864,7 @@ namespace PdfViewerLibrary.Controls
             PdfInitialDirectory = Path.GetDirectoryName(pdfFileName);
             if (PdfDocument != null)
             {
-                PdfDocument.Dispose();
+                PdfDocument?.Dispose();
                 PdfDocument = null;
             }
 

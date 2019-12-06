@@ -1,9 +1,4 @@
-﻿Imports System
-Imports PdfViewerLibrary.Controls
-Imports PdfViewerLibrary.Model.Enums
-Imports PdfViewerLibrary.Model.EventArgs
-
-Namespace PdfViewerLibrary.Controls
+﻿Namespace PdfViewerLibrary.Controls
 	Partial Public Class PdfViewerControl
 		''' <summary>
 		''' Required designer variable.
@@ -18,6 +13,7 @@ Namespace PdfViewerLibrary.Controls
 			If disposing AndAlso (components IsNot Nothing) Then
 				components.Dispose()
 			End If
+			PdfDocument?.Dispose()
 			MyBase.Dispose(disposing)
 		End Sub
 

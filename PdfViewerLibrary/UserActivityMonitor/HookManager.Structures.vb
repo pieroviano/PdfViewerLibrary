@@ -1,7 +1,7 @@
 ﻿Imports System.Runtime.InteropServices
 
 Namespace PdfViewerLibrary.UserActivityMonitor
-    Partial Public Class HookManager
+    Public Module HookManager
         ''' <summary>
         '''     The Point structure defines the X- and Y- coordinates of a point.
         ''' </summary>
@@ -102,5 +102,5 @@ Namespace PdfViewerLibrary.UserActivityMonitor
             ''' </summary>
             Public ReadOnly ExtraInfo As Integer
         End Structure
-    End Class
+    End Module
 End Namespace

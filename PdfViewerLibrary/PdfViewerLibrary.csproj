@@ -134,10 +134,13 @@
     <Compile Include="Forms\PdfViewer.Designer.cs">
       <DependentUpon>PdfViewer.cs</DependentUpon>
     </Compile>
+    <Compile Include="Utility\PdfToTextUtility.cs" />
     <Compile Include="Utility\GdiUtils.cs" />
     <Compile Include="Model\Enums\PenStyles.cs" />
     <Compile Include="Model\Enums\PageViewerCursorStatus.cs" />
     <Compile Include="Model\EventArgs\PaintArgs.cs" />
+    <Compile Include="Interfaces\IPdfToTextUtility.cs" />
+    <Compile Include="Internals\PdfToTextUtilityInternal.cs" />
     <Compile Include="Utility\PrintingUtils.cs" />
     <Compile Include="Model\EventArgs\SearchArgs.cs" />
     <Compile Include="Utility\ShadowDrawing.cs" />

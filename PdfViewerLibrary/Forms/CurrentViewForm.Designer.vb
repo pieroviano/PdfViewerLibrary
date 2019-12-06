@@ -45,8 +45,12 @@
 			Me.Controls.Add(Me.pictureBox)
 			Me.Name = "frmCurrentView"
 			Me.Text = "frmCurrentView"
-            CType(Me.pictureBox, System.ComponentModel.ISupportInitialize).EndInit()
-            Me.ResumeLayout(False)
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.Load += new System.EventHandler(this.frmCurrentView_Load);
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.Resize += new System.EventHandler(this.frmCurrentView_Resize);
+			CType(Me.pictureBox, System.ComponentModel.ISupportInitialize).EndInit()
+			Me.ResumeLayout(False)
 
 		End Sub
 

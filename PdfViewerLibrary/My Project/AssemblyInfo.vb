@@ -5,7 +5,11 @@ Imports System.Runtime.InteropServices
 ' set of attributes. Change these attribute values to modify the information
 ' associated with an assembly.
 <Assembly: AssemblyTitle("PdfViewerLibrary")>
-<Assembly: AssemblyDescription("Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL")>
+<
+    Assembly: AssemblyDescription _
+        (
+            "Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL")
+    >
 <Assembly: AssemblyConfiguration("")>
 <Assembly: AssemblyCompany("AutoInform")>
 <Assembly: AssemblyProduct("PdfViewerLibrary")>
@@ -28,5 +32,5 @@ Imports System.Runtime.InteropServices
 '      Build Number
 '      Revision
 '
-<Assembly: AssemblyVersion("1.0.12.0")>
-<Assembly: AssemblyFileVersion("1.0.12.0")>
+<Assembly: AssemblyVersion("1.0.13.0")>
+<Assembly: AssemblyFileVersion("1.0.13.0")>

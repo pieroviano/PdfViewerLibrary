@@ -2,11 +2,10 @@
 Imports System.ComponentModel
 Imports System.Reflection
 Imports System.Runtime.InteropServices
-Imports System.Text
 Imports System.Windows.Forms
 
 Namespace PdfViewerLibrary.UserActivityMonitor
-    Partial Public Class HookManager
+    Public Module HookManager
         ''' <summary>
         '''     The CallWndProc hook procedure is an application-defined or library-defined callback
         '''     function used with the SetWindowsHookEx function. The HOOKPROC type defines a pointer
@@ -37,7 +36,7 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         ''' <remarks>
         '''     http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/windowing/hooks/hookreference/hookfunctions/callwndproc.asp
         ''' </remarks>
-        Private Delegate Function HookProc(ByVal nCode As Integer, ByVal wParam As Integer, ByVal lParam As IntPtr) As Integer
+        Private Delegate Function HookProc(nCode As Integer, wParam As Integer, lParam As IntPtr) As Integer
 
         '##############################################################################
 
@@ -49,15 +48,15 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         '''     When passing delegates to unmanaged code, they must be kept alive by the managed application
         '''     until it is guaranteed that they will never be called.
         ''' </summary>
-        Private Shared s_MouseDelegate As HookProc
+        Private s_MouseDelegate As HookProc
 
         ''' <summary>
         '''     Stores the handle to the mouse hook procedure.
         ''' </summary>
-        Private Shared s_MouseHookHandle As Integer
+        Private s_MouseHookHandle As Integer
 
-        Private Shared m_OldX As Integer
-        Private Shared m_OldY As Integer
+        Private m_OldX As Integer
+        Private m_OldY As Integer
 
         ''' <summary>
         '''     A callback function which will be called every Time a mouse activity detected.
@@ -83,10 +82,11 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         '''     hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
         '''     procedure does not call CallNextHookEx, the return value should be zero.
         ''' </returns>
-        Private Shared Function MouseHookProc(ByVal nCode As Integer, ByVal wParam As Integer, ByVal lParam As IntPtr) As Integer
+        Private Function MouseHookProc(nCode As Integer, wParam As Integer, lParam As IntPtr) As Integer
             If nCode >= 0 Then
                 'Marshall the data from callback.
-                Dim mouseHookStruct = DirectCast(Marshal.PtrToStructure(lParam, GetType(MouseLLHookStruct)), MouseLLHookStruct)
+                Dim mouseHookStruct = DirectCast(Marshal.PtrToStructure(lParam, GetType(MouseLLHookStruct)),
+                                                 MouseLLHookStruct)
 
                 'detect button clicked
                 Dim button = MouseButtons.None
@@ -123,7 +123,7 @@ Namespace PdfViewerLibrary.UserActivityMonitor
                         'One wheel click is defined as WHEEL_DELTA, which is 120. 
                         '(value >> 16) & 0xffff; retrieves the high-order word from the given 32-bit value
                         Try
-                            mouseDelta = CShort((mouseHookStruct.MouseData >> 16) And &HFFFF)
+                            mouseDelta = CShort((mouseHookStruct.MouseData >> 16) And &Hffff)
                         Catch e1 As Exception
                         End Try
 
@@ -136,7 +136,8 @@ Namespace PdfViewerLibrary.UserActivityMonitor
                 End Select
 
                 'generate event 
-                Dim e = New MouseEventExtArgs(button, clickCount, mouseHookStruct.Point.X, mouseHookStruct.Point.Y, mouseDelta)
+                Dim e = New MouseEventExtArgs(button, clickCount, mouseHookStruct.Point.X, mouseHookStruct.Point.Y,
+                                              mouseDelta)
 
                 'Mouse up
                 If s_MouseUpEvent IsNot Nothing AndAlso mouseUp Then
@@ -169,7 +170,9 @@ Namespace PdfViewerLibrary.UserActivityMonitor
                 End If
 
                 'If someone listens to move and there was a change in coordinates raise move event
-                If (s_MouseMoveEvent IsNot Nothing OrElse s_MouseMoveExtEvent IsNot Nothing) AndAlso (m_OldX <> mouseHookStruct.Point.X OrElse m_OldY <> mouseHookStruct.Point.Y) Then
+                If _
+                    (s_MouseMoveEvent IsNot Nothing OrElse s_MouseMoveExtEvent IsNot Nothing) AndAlso
+                    (m_OldX <> mouseHookStruct.Point.X OrElse m_OldY <> mouseHookStruct.Point.Y) Then
                     m_OldX = mouseHookStruct.Point.X
                     m_OldY = mouseHookStruct.Point.Y
                     If s_MouseMoveEvent IsNot Nothing Then
@@ -182,7 +185,7 @@ Namespace PdfViewerLibrary.UserActivityMonitor
                 End If
 
                 If e.Handled Then
-                    Return -1
+                    Return - 1
                 End If
             End If
 
@@ -190,7 +193,7 @@ Namespace PdfViewerLibrary.UserActivityMonitor
             Return CallNextHookEx(s_MouseHookHandle, nCode, wParam, lParam)
         End Function
 
-        Private Shared Sub EnsureSubscribedToGlobalMouseEvents()
+        Private Sub EnsureSubscribedToGlobalMouseEvents()
             ' install Mouse hook only if it is not installed and must be installed
             If s_MouseHookHandle = 0 Then
                 'See comment of this field. To avoid GC to clean it up.
@@ -210,21 +213,24 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         End Sub
 
         ''' <summary>
-        ''' Gets or sets the hinstance.
+        '''     Gets or sets the hinstance.
         ''' </summary>
         ''' <value>
-        ''' The hinstance.
+        '''     The hinstance.
         ''' </value>
-        Public Shared Property Hinstance() As IntPtr
+        Public Property Hinstance As IntPtr
 
-        Private Shared Sub TryUnsubscribeFromGlobalMouseEvents()
+        Private Sub TryUnsubscribeFromGlobalMouseEvents()
             'if no subsribers are registered unsubsribe from hook
-            If s_MouseClickEvent Is Nothing AndAlso s_MouseDownEvent Is Nothing AndAlso s_MouseMoveEvent Is Nothing AndAlso s_MouseUpEvent Is Nothing AndAlso s_MouseClickExtEvent Is Nothing AndAlso s_MouseMoveExtEvent Is Nothing AndAlso s_MouseWheelEvent Is Nothing Then
+            If _
+                s_MouseClickEvent Is Nothing AndAlso s_MouseDownEvent Is Nothing AndAlso s_MouseMoveEvent Is Nothing AndAlso
+                s_MouseUpEvent Is Nothing AndAlso s_MouseClickExtEvent Is Nothing AndAlso s_MouseMoveExtEvent Is Nothing AndAlso
+                s_MouseWheelEvent Is Nothing Then
                 ForceUnsunscribeFromGlobalMouseEvents()
             End If
         End Sub
 
-        Private Shared Sub ForceUnsunscribeFromGlobalMouseEvents()
+        Private Sub ForceUnsunscribeFromGlobalMouseEvents()
             If s_MouseHookHandle <> 0 Then
                 'uninstall hook
                 Dim result = UnhookWindowsHookEx(s_MouseHookHandle)
@@ -254,15 +260,15 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         '''     When passing delegates to unmanaged code, they must be kept alive by the managed application
         '''     until it is guaranteed that they will never be called.
         ''' </summary>
-        Private Shared s_KeyboardDelegate As HookProc
+        Private s_KeyboardDelegate As HookProc
 
         ''' <summary>
         '''     Stores the handle to the Keyboard hook procedure.
         ''' </summary>
-        Private Shared s_KeyboardHookHandle As Integer
+        Private s_KeyboardHookHandle As Integer
 
         ''' <summary>
-        ''' Initializes the <see cref="HookManager"/> class.
+        '''     Initializes the <see cref="HookManager" /> class.
         ''' </summary>
         Sub New()
             If EntryAssembly IsNot Nothing Then
@@ -294,13 +300,14 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         '''     hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
         '''     procedure does not call CallNextHookEx, the return value should be zero.
         ''' </returns>
-        Private Shared Function KeyboardHookProc(ByVal nCode As Integer, ByVal wParam As Integer, ByVal lParam As IntPtr) As Integer
+        Private Function KeyboardHookProc(nCode As Integer, wParam As Integer, lParam As IntPtr) As Integer
             'indicates if any of underlaing events set e.Handled flag
             Dim handled = False
 
             If nCode >= 0 Then
                 'read structure KeyboardHookStruct at lParam
-                Dim MyKeyboardHookStruct = DirectCast(Marshal.PtrToStructure(lParam, GetType(KeyboardHookStruct)), KeyboardHookStruct)
+                Dim MyKeyboardHookStruct = DirectCast(Marshal.PtrToStructure(lParam, GetType(KeyboardHookStruct)),
+                                                      KeyboardHookStruct)
                 'raise KeyDown
                 If s_KeyDownEvent IsNot Nothing AndAlso (wParam = WM_KEYDOWN OrElse wParam = WM_SYSKEYDOWN) Then
                     Dim keyData = CType(MyKeyboardHookStruct.VirtualKeyCode, Keys)
@@ -317,8 +324,10 @@ Namespace PdfViewerLibrary.UserActivityMonitor
                     Dim keyState = New Byte(255) {}
                     GetKeyboardState(keyState)
                     Dim inBuffer = New Byte(1) {}
-                    If ToAscii(MyKeyboardHookStruct.VirtualKeyCode, MyKeyboardHookStruct.ScanCode, keyState, inBuffer, MyKeyboardHookStruct.Flags) = 1 Then
-                        Dim key = Convert.ToChar(CByte(inBuffer(0)))
+                    If _
+                        ToAscii(MyKeyboardHookStruct.VirtualKeyCode, MyKeyboardHookStruct.ScanCode, keyState, inBuffer,
+                                MyKeyboardHookStruct.Flags) = 1 Then
+                        Dim key = ChrW(inBuffer(0))
                         If isDownCapslock Xor isDownShift AndAlso Char.IsLetter(key) Then
                             key = Char.ToUpper(key)
                         End If
@@ -340,14 +349,14 @@ Namespace PdfViewerLibrary.UserActivityMonitor
 
             'if event handled in application do not handoff to other listeners
             If handled Then
-                Return -1
+                Return - 1
             End If
 
             'forward to other application
             Return CallNextHookEx(s_KeyboardHookHandle, nCode, wParam, lParam)
         End Function
 
-        Private Shared Sub EnsureSubscribedToGlobalKeyboardEvents()
+        Private Sub EnsureSubscribedToGlobalKeyboardEvents()
             ' install Keyboard hook only if it is not installed and must be installed
             If s_KeyboardHookHandle = 0 Then
                 'See comment of this field. To avoid GC to clean it up.
@@ -367,21 +376,21 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         End Sub
 
         ''' <summary>
-        ''' Gets or sets the entry assembly.
+        '''     Gets or sets the entry assembly.
         ''' </summary>
         ''' <value>
-        ''' The entry assembly.
+        '''     The entry assembly.
         ''' </value>
-        Public Shared Property EntryAssembly() As System.Reflection.Assembly = System.Reflection.Assembly.GetEntryAssembly()
+        Public Property EntryAssembly As Assembly = Assembly.GetEntryAssembly()
 
-        Private Shared Sub TryUnsubscribeFromGlobalKeyboardEvents()
+        Private Sub TryUnsubscribeFromGlobalKeyboardEvents()
             'if no subsribers are registered unsubsribe from hook
             If s_KeyDownEvent Is Nothing AndAlso s_KeyUpEvent Is Nothing AndAlso s_KeyPressEvent Is Nothing Then
                 ForceUnsunscribeFromGlobalKeyboardEvents()
             End If
         End Sub
 
-        Private Shared Sub ForceUnsunscribeFromGlobalKeyboardEvents()
+        Private Sub ForceUnsunscribeFromGlobalKeyboardEvents()
             If s_KeyboardHookHandle <> 0 Then
                 'uninstall hook
                 Dim result = UnhookWindowsHookEx(s_KeyboardHookHandle)
@@ -400,5 +409,5 @@ Namespace PdfViewerLibrary.UserActivityMonitor
         End Sub
 
 #End Region
-    End Class
+    End Module
 End Namespace

@@ -99,8 +99,10 @@
 			Me.Name = "frmAbout"
 			Me.ShowIcon = False
 			Me.ShowInTaskbar = False
-            Me.tableLayoutPanel.ResumeLayout(False)
-            Me.tableLayoutPanel.PerformLayout()
+'INSTANT VB NOTE: The following InitializeComponent event wireup was converted to a 'Handles' clause:
+'ORIGINAL LINE: this.Load += new System.EventHandler(this.frmAbout_Load);
+			Me.tableLayoutPanel.ResumeLayout(False)
+			Me.tableLayoutPanel.PerformLayout()
 			CType(Me.logoPictureBox, System.ComponentModel.ISupportInitialize).EndInit()
 			Me.ResumeLayout(False)
 
