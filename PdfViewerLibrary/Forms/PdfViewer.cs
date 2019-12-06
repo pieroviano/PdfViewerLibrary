@@ -79,9 +79,9 @@ namespace PdfViewerLibrary.Forms
         ///     Loads the PDF.
         /// </summary>
         /// <returns></returns>
-        public string LoadPdf()
+        public string LoadPdf(ref bool result)
         {
-            return Instance.LoadPdf();
+            return Instance.LoadPdf(ref result);
         }
 
         /// <summary>
@@ -99,9 +99,9 @@ namespace PdfViewerLibrary.Forms
         /// </summary>
         /// <param name="pdfFileName">Name of the PDF file.</param>
         /// <param name="render"></param>
-        public void LoadPdf(string pdfFileName, bool render)
+        public void LoadPdf(string pdfFileName, bool render, ref bool result)
         {
-            Instance.LoadPdf(pdfFileName, render);
+            Instance.LoadPdf(pdfFileName, render, ref result);
         }
 
         /// <summary>
@@ -154,7 +154,7 @@ namespace PdfViewerLibrary.Forms
         /// <exception cref="NotImplementedException"></exception>
         public string SavePdfAsText(ref string fileName)
         {
-            throw new NotImplementedException();
+            return Instance.SavePdfAsText(ref fileName);
         }
 
         /// <summary>

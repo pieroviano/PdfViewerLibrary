@@ -59,7 +59,7 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         /// Loads the PDF.
         /// </summary>
-        string LoadPdf();
+        string LoadPdf(ref bool result);
 
         /// <summary>
         /// Updates the text.
@@ -73,7 +73,7 @@ namespace PdfViewerLibrary.Interfaces
         /// </summary>
         /// <param name="pdfFileName">Name of the PDF file.</param>
         /// <param name="render"></param>
-        void LoadPdf(string pdfFileName, bool render);
+        void LoadPdf(string pdfFileName, bool render, ref bool result);
 
         /// <summary>
         /// Convert a PDF document to text for each page.

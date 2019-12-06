@@ -6,6 +6,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
+using System.Threading;
 using System.Windows.Forms;
 using CoreLibrary.Logging;
 using CoreLibrary.StringManipulation;
@@ -28,6 +29,9 @@ namespace PdfViewerLibrary.Controls
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewer" />
     public partial class PdfViewerControl : UserControl, IPdfViewerControl
     {
+        private static AutoResetEvent autoEvent = new AutoResetEvent(false);
+        private static bool tryLoadPdfOK;
+
         /// <summary>
         ///     The instance
         /// </summary>
@@ -766,10 +770,30 @@ namespace PdfViewerLibrary.Controls
 
         private void tsbOpen_Click(object sender, EventArgs e)
         {
-            LoadPdf();
+            bool result = false;
+            LoadPdf(ref result);
         }
 
-        public string LoadPdf()
+        public static void TryLoadPdf(string pdfFileName, AutoResetEvent autoEvent)
+        {
+            try
+            {
+                Control control = new Control();
+
+                IPdfWrapper pdfDoc = new PdfWrapperCreator().GetPdfWrapper();
+                pdfDoc.LoadPdf(pdfFileName);
+                pdfDoc.RenderPage(control.Handle);
+                tryLoadPdfOK = true;
+                autoEvent.Set();
+            }
+            catch (Exception ex)
+            {
+            }
+
+            
+        }
+
+        public string LoadPdf(ref bool result)
         {
             try
             {
@@ -780,7 +804,24 @@ namespace PdfViewerLibrary.Controls
                 };
                 if (_openFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    LoadPdf(PdfFileName, true);
+                    tryLoadPdfOK = false;
+                    autoEvent.Reset();
+
+                    Thread tryOpenPdfThread = new Thread(() => TryLoadPdf(PdfFileName, autoEvent));
+                    tryOpenPdfThread.Start();
+
+                    autoEvent.WaitOne(2000);
+
+                    if(tryLoadPdfOK)
+                    {
+                        result = true;
+                        LoadPdf(PdfFileName, true, ref result);
+                    }
+                    else
+                    {
+                        result = false;
+                        tryOpenPdfThread.Abort(); 
+                    }                   
                 }
             }
             catch (IOException ex)
@@ -799,8 +840,25 @@ namespace PdfViewerLibrary.Controls
             return PdfFileName;
         }
 
-        public void LoadPdf(string pdfFileName, bool render)
+        public void LoadPdf(string pdfFileName, bool render, ref bool result)
         {
+            tryLoadPdfOK = false;
+            autoEvent.Reset();
+
+            Thread tryOpenPdfThread = new Thread(() => TryLoadPdf(pdfFileName, autoEvent));
+            tryOpenPdfThread.Start();
+
+            autoEvent.WaitOne(2000);
+
+            if (!tryLoadPdfOK)
+            {
+                tryOpenPdfThread.Abort();
+                result = false;
+                return;
+            }
+
+            result = true;
+
             PdfFullPath = pdfFileName;
             PdfFileName = Path.GetFileName(pdfFileName);
             PdfInitialDirectory = Path.GetDirectoryName(pdfFileName);

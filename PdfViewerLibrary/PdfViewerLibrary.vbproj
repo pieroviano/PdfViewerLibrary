@@ -410,7 +410,7 @@
       <Version>1.2.0.22</Version>
     </PackageReference>
     <PackageReference Include="PdfLibNet.PieroViano">
-      <Version>1.0.0.5</Version>
+      <Version>1.0.0.6</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup />
