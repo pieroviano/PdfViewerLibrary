@@ -7,7 +7,7 @@ namespace PdfViewerLibrary.Interfaces
     /// <summary>
     ///     IPdfViewerControl interface
     /// </summary>
-    public interface IPdfViewerControl
+    public interface IPdfViewerControl : IDisposable
     {
 
         /// <summary>
