@@ -9,6 +9,11 @@ namespace PdfViewerLibrary.Interfaces
     public interface IPdfViewer : IPdfViewerControl
     {
         /// <summary>
+        /// Occurs when handle is available.
+        /// </summary>
+        event System.EventHandler HandleAvailable;
+
+        /// <summary>
         ///     Shows the dialog.
         /// </summary>
         /// <returns></returns>

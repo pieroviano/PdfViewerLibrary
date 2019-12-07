@@ -2,12 +2,13 @@
 using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
+using WindowsFormsLibrary.Forms;
 using PdfViewerLibrary.Controls;
 using PdfViewerLibrary.Interfaces;
 
 namespace PdfViewerLibrary.Forms
 {
-    public partial class PdfViewer : Form, IPdfViewer
+    public partial class PdfViewer : HiddenForm, IPdfViewer
     {
         /// <summary>
         ///     The instance
@@ -17,7 +18,15 @@ namespace PdfViewerLibrary.Forms
         /// <summary>
         ///     Initializes a new instance of the <see cref="PdfViewer" /> class.
         /// </summary>
-        public PdfViewer()
+        public PdfViewer() : this(false)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PdfViewer"/> class.
+        /// </summary>
+        /// <param name="startHidden">if set to <c>true</c> [start hidden].</param>
+        public PdfViewer(bool startHidden) : base(startHidden)
         {
             InitializeComponent();
             Instance = new PdfViewerControl();

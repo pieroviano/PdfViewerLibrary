@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Windows.Forms;
 using PdfViewerLibrary.Interfaces;
 using PdfViewerLibrary.Utility;
 
@@ -22,14 +24,16 @@ namespace PdfViewerLibrary.Internals
 
         public string RecognizeFile(string fileName)
         {
-            string pdfViewerPageText;
-            using (var pdfViewer = PdfViewerUtility.CreateMainForm())
-            {
-                pdfViewer.PdfFileName = fileName;
-                pdfViewer.Load += PdfViewer_Load;
-                pdfViewer.ShowDialog();
-            }
-
+            var thread =
+                new Thread(() =>
+                {
+                    var pdfViewer = PdfViewerUtility.CreateMainForm(true);
+                    pdfViewer.PdfFileName = fileName;
+                    pdfViewer.HandleAvailable += PdfViewer_Load;
+                    Application.Run((Form) pdfViewer);
+                });
+            thread.Start();
+            thread.Join();
             return _output;
         }
 

@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
   <metadata>
     <id>PdfViewerLibrary.PieroViano</id>
-    <version>1.0.0.15</version>
+    <version>1.0.0.16</version>
     <title>PdfViewerLibrary</title>
     <authors>Piero Viano</authors>
     <owners>Piero Viano</owners>
@@ -13,7 +13,13 @@
         <dependency id="PdfLibNet.PieroViano" version="1.0.0.6" />
       </group>
       <group targetFramework=".NETFramework4.0">
-        <dependency id="ConfigurationLibrary.PieroViano" version="1.2.0.22" />
+        <dependency id="ConfigurationLibrary.PieroViano" version="1.2.0.26" />
+      </group>
+      <group targetFramework=".NETFramework4.0">
+        <dependency id="CoreLibrary.PieroViano" version="1.0.0.74" />
+      </group>
+      <group targetFramework=".NETFramework4.0">
+        <dependency id="WindowsFormsLibrary.PieroViano" version="1.0.0.25" />
       </group>
     </dependencies>
   </metadata>
