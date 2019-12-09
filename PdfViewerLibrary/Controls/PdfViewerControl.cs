@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
@@ -1728,16 +1729,49 @@ namespace PdfViewerLibrary.Controls
             return format;
         }
 
+        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
+        public new Point Location
+        {
+            get => (DesignMode) ? default(Point):base.Location;
+            set
+            {
+                if (!DesignMode)
+                {
+                    base.Location = value;
+                }
+            }
+        }
+
+        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
+        public new string Name
+        {
+            get => (DesignMode)?null:base.Name;
+            set
+            {
+                if (!DesignMode)
+                {
+                    base.Name = value;
+                }
+            }
+        }
+
         /// <summary>
         /// Gets or sets the page separator.
         /// </summary>
         /// <value>
         /// The page separator.
         /// </value>
+        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         public string PageSeparator
         {
-            get { return _pageSeparator; }
-            set { _pageSeparator = value; }
+            get => (DesignMode) ? null : _pageSeparator;
+            set
+            {
+                if (!DesignMode)
+                {
+                    _pageSeparator = value;
+                }
+            }
         }
 
         private void InitializeSaveFile(out string initialDirectory, out string name)

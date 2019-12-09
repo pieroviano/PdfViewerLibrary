@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
@@ -150,6 +151,7 @@ namespace PdfViewerLibrary.Forms
         /// <value>
         ///     The page separator.
         /// </value>
+        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         public string PageSeparator
         {
             get => Instance.PageSeparator;
