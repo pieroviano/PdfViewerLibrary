@@ -27,10 +27,12 @@ namespace PdfViewerLibrary.Internals
             var thread =
                 new Thread(() =>
                 {
-                    var pdfViewer = PdfViewerUtility.CreateMainForm(true);
-                    pdfViewer.PdfFileName = fileName;
-                    pdfViewer.HandleAvailable += PdfViewer_Load;
-                    Application.Run((Form) pdfViewer);
+                    using (var pdfViewer = PdfViewerUtility.CreateMainForm(true))
+                    {
+                        pdfViewer.PdfFileName = fileName;
+                        pdfViewer.HandleAvailable += PdfViewer_Load;
+                        Application.Run((Form)pdfViewer);
+                    }
                 });
             thread.Start();
             thread.Join();
