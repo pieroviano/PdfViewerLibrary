@@ -94,6 +94,16 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the status strip is visible.
+        /// </summary>
+        /// <value><c>true</c> if status strip is visible; otherwise, <c>false</c>.</value>
+        public bool StatusStripVisible
+        {
+            get { return Instance.StatusStripVisible; }
+            set { Instance.StatusStripVisible = value; }
+        }
+
+        /// <summary>
         ///     Updates the text.
         /// </summary>
         /// <param name="page"></param>

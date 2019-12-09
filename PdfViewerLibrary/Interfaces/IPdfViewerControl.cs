@@ -62,6 +62,12 @@ namespace PdfViewerLibrary.Interfaces
         string LoadPdf(ref bool result);
 
         /// <summary>
+        /// Gets or sets a value indicating whether the status strip is visible.
+        /// </summary>
+        /// <value><c>true</c> if status strip is visible; otherwise, <c>false</c>.</value>
+        bool StatusStripVisible { get; set; }
+
+        /// <summary>
         /// Updates the text.
         /// </summary>
         /// <param name="page"></param>

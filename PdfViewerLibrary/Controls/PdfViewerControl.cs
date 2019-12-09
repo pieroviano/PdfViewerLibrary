@@ -49,6 +49,19 @@ namespace PdfViewerLibrary.Controls
             set { HookManager.Hinstance = value; }
         }
 
+        public bool StatusStripVisible
+        {
+            get
+            {
+                return statusStrip.Visible;
+
+            }
+            set
+            {
+                statusStrip.Visible = value;
+            }
+        }
+
         private FileStream _fs;
 
         /// <summary>
@@ -790,7 +803,7 @@ namespace PdfViewerLibrary.Controls
             {
             }
 
-            
+
         }
 
         public string LoadPdf(ref bool result)
@@ -812,7 +825,7 @@ namespace PdfViewerLibrary.Controls
 
                     autoEvent.WaitOne(2000);
 
-                    if(tryLoadPdfOK)
+                    if (tryLoadPdfOK)
                     {
                         result = true;
                         LoadPdf(PdfFileName, true, ref result);
@@ -820,8 +833,8 @@ namespace PdfViewerLibrary.Controls
                     else
                     {
                         result = false;
-                        tryOpenPdfThread.Abort(); 
-                    }                   
+                        tryOpenPdfThread.Abort();
+                    }
                 }
             }
             catch (IOException ex)
