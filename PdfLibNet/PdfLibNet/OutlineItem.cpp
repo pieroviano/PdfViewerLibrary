@@ -17,9 +17,9 @@
 	}
 
 
-	LinkActionKind OutlineItem::GetKind(void){
+	PdfLibNetLibrary::LinkActionKind OutlineItem::GetKind(void){
 		long kind =_outline->GetKind();
-		return (LinkActionKind)Enum::ToObject(LinkActionKind::typeid,kind);
+		return (PdfLibNetLibrary::LinkActionKind)Enum::ToObject(PdfLibNetLibrary::LinkActionKind::typeid,kind);
 	}
 
 	  void* OutlineItem::GetKidPtr(long i){

@@ -9,11 +9,14 @@ using System.Runtime.InteropServices;
 using System.Security;
 using System.Threading;
 using System.Windows.Forms;
+using WindowsFormsLibrary.Utility;
+using ConfigurationLibrary.Arguments;
 using CoreLibrary.Logging;
 using CoreLibrary.StringManipulation;
 using Microsoft.Win32;
 using PdfViewerLibrary.Forms;
 using PdfViewerLibrary.Interfaces;
+using PdfViewerLibrary.Internals;
 using PdfViewerLibrary.Model;
 using PdfViewerLibrary.Model.Enums;
 using PdfViewerLibrary.Model.EventArgs;
@@ -30,13 +33,6 @@ namespace PdfViewerLibrary.Controls
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewer" />
     public partial class PdfViewerControl : UserControl, IPdfViewerControl
     {
-        private static AutoResetEvent autoEvent = new AutoResetEvent(false);
-        private static bool tryLoadPdfOK;
-
-        /// <summary>
-        ///     The instance
-        /// </summary>
-        public static PdfViewerControl Instance;
 
         /// <summary>
         /// Gets or sets the hinstance.
@@ -70,6 +66,11 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         public PdfViewerControl()
         {
+            if (LoggerFactory.Instance.MessageBox==null)
+            {
+                LoggerFactory.Instance.MessageBoxTimeout = 5000;
+                LoggerFactory.Instance.MessageBox = new MessageBoxUtility();
+            }
             InitializeComponent();
 
             //Update path to xpdfrc
@@ -88,7 +89,6 @@ namespace PdfViewerLibrary.Controls
 
             pageViewControl1.PageSize = new Size(pageViewControl1.Width, (int)(pageViewControl1.Width * 11 / 8.5));
             pageViewControl1.Visible = true;
-            Instance = this;
 
             StatusLabel.Text = UIStrings.StatusReady;
         }
@@ -166,6 +166,12 @@ namespace PdfViewerLibrary.Controls
                 //fs = new System.IO.FileStream(filename, System.IO.FileMode.Open);                
                 //return pdfDoc.LoadPDF(fs);                
                 var bRet = PdfDocument.LoadPdf(fileStream);
+                PdfDocument.RenderPage(Handle);
+                FillTree();
+                PdfDocument.PreviousPage();
+                UpdateText(PdfDocument.CurrentPage);
+                PdfDocument.RenderPage(pageViewControl1.Handle);
+                Render(null, null);
                 return bRet;
             }
             catch (SecurityException ex)
@@ -184,6 +190,7 @@ namespace PdfViewerLibrary.Controls
                     }
 
                     var bRet = PdfDocument.LoadPdf(fileStream);
+                    PdfDocument.RenderPage(Handle);
                     return bRet;
                 }
 
@@ -326,9 +333,9 @@ namespace PdfViewerLibrary.Controls
 
         private void doubleBufferControl1_NextPage(object sender, ReturnValueArgs<bool> e)
         {
-            //try
+            try
             {
-                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(this, UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument.CurrentPage < PdfDocument.PageCount)
                     {
@@ -340,10 +347,10 @@ namespace PdfViewerLibrary.Controls
                     }
                 }
             }
-            /*  catch (Exception ex)
-              {
-                  MessageBox.Show(ex.ToString());
-              }*/
+            catch (Exception ex)
+            {
+                LoggerFactory.Instance.GetLogger().Info(ex.Message);
+            }
             e.ReturnValue = false;
         }
 
@@ -395,9 +402,9 @@ namespace PdfViewerLibrary.Controls
 
         private void doubleBufferControl1_PreviousPage(object sender, PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool> e)
         {
-            // try
+            try
             {
-                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(this, UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument.CurrentPage > 1)
                     {
@@ -409,10 +416,10 @@ namespace PdfViewerLibrary.Controls
                     }
                 }
             }
-            /* catch (Exception ex)
-             {
-                 MessageBox.Show(ex.ToString());
-             }*/
+            catch (Exception ex)
+            {
+                LoggerFactory.Instance.GetLogger().Info(ex.Message);
+            }
             e.ReturnValue = false;
         }
 
@@ -478,7 +485,7 @@ namespace PdfViewerLibrary.Controls
         {
             if (PdfDocument != null)
             {
-                using (var sb = new StatusBusy(UIStrings.StatusResizing))
+                using (var sb = new StatusBusy(this, UIStrings.StatusResizing))
                 {
                     FitWidth();
                     Render(null, null);
@@ -664,7 +671,7 @@ namespace PdfViewerLibrary.Controls
 
                 if (printDialog.ShowDialog() == DialogResult.OK)
                 {
-                    using (var sb = new StatusBusy(UIStrings.StatusPrinting))
+                    using (var sb = new StatusBusy(this, UIStrings.StatusPrinting))
                     {
                         if (printDialog.PrinterSettings.PrintToFile)
                         {
@@ -686,13 +693,6 @@ namespace PdfViewerLibrary.Controls
             {
                 MessageBox.Show(ex.Message);
             }
-        }
-
-        private void toolStripButton3_Click(object sender, EventArgs e)
-        {
-            /*PDFPage pg = _pdfDoc.Pages[_pdfDoc.CurrentPage];
-            Bitmap bmp = pg.GetBitmap(96,false);
-            bmp.Save("C:\\bmp.png", System.Drawing.Imaging.ImageFormat.Png); */
         }
 
         private void toolStripButton3_Click_1(object sender, EventArgs e)
@@ -752,7 +752,7 @@ namespace PdfViewerLibrary.Controls
                 return;
             }
 
-            using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
+            using (var sb = new StatusBusy(this, UIStrings.StatusLoadingPage))
             {
                 if (PdfDocument != null)
                 {
@@ -770,7 +770,7 @@ namespace PdfViewerLibrary.Controls
                 return;
             }
 
-            using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
+            using (var sb = new StatusBusy(this, UIStrings.StatusLoadingPage))
             {
                 if (PdfDocument != null)
                 {
@@ -788,25 +788,6 @@ namespace PdfViewerLibrary.Controls
             LoadPdf(ref result);
         }
 
-        public static void TryLoadPdf(string pdfFileName, AutoResetEvent autoEvent)
-        {
-            try
-            {
-                Control control = new Control();
-
-                IPdfWrapper pdfDoc = new PdfWrapperCreator().GetPdfWrapper();
-                pdfDoc.LoadPdf(pdfFileName);
-                pdfDoc.RenderPage(control.Handle);
-                tryLoadPdfOK = true;
-                autoEvent.Set();
-            }
-            catch (Exception ex)
-            {
-            }
-
-
-        }
-
         public string LoadPdf(ref bool result)
         {
             try
@@ -818,15 +799,18 @@ namespace PdfViewerLibrary.Controls
                 };
                 if (_openFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    tryLoadPdfOK = false;
-                    autoEvent.Reset();
+                    var pdfTryLoader = new PdfTryLoader();
+                    pdfTryLoader.AutoEvent.Reset();
 
-                    Thread tryOpenPdfThread = new Thread(() => TryLoadPdf(PdfFileName, autoEvent));
+                    Thread tryOpenPdfThread = new Thread(() =>
+                    {
+                        pdfTryLoader.TryLoadPdf(PdfFileName);
+                    });
                     tryOpenPdfThread.Start();
 
-                    autoEvent.WaitOne(2000);
+                    pdfTryLoader.AutoEvent.WaitOne(2000);
 
-                    if (tryLoadPdfOK)
+                    if (pdfTryLoader.TryLoadPdfOk)
                     {
                         result = true;
                         LoadPdf(PdfFileName, true, ref result);
@@ -856,15 +840,18 @@ namespace PdfViewerLibrary.Controls
 
         public void LoadPdf(string pdfFileName, bool render, ref bool result)
         {
-            tryLoadPdfOK = false;
-            autoEvent.Reset();
+            var pdfTryLoader = new PdfTryLoader();
+            pdfTryLoader.AutoEvent.Reset();
 
-            Thread tryOpenPdfThread = new Thread(() => TryLoadPdf(pdfFileName, autoEvent));
+            Thread tryOpenPdfThread = new Thread(() =>
+            {
+                pdfTryLoader.TryLoadPdf(pdfFileName);
+            });
             tryOpenPdfThread.Start();
 
-            autoEvent.WaitOne(2000);
+            pdfTryLoader.AutoEvent.WaitOne(_millisecondsTimeout);
 
-            if (!tryLoadPdfOK)
+            if (!pdfTryLoader.TryLoadPdfOk)
             {
                 tryOpenPdfThread.Abort();
                 result = false;
@@ -888,7 +875,7 @@ namespace PdfViewerLibrary.Controls
             PdfDocument.PdfLoadBegin += _pdfDoc_PDFLoadBegin;
             PdfDocument.PdfLoadCompeted += PdfDocument_PdfLoadCompeted;
             var ts = Environment.TickCount;
-            using (var sb = new StatusBusy(UIStrings.StatusLoadingFile))
+            using (var sb = new StatusBusy(this, UIStrings.StatusLoadingFile))
             {
                 if (LoadFile(pdfFileName, PdfDocument) && render)
                 {
@@ -965,7 +952,7 @@ namespace PdfViewerLibrary.Controls
                 return;
             }
 
-            using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
+            using (var sb = new StatusBusy(this, UIStrings.StatusLoadingPage))
             {
                 if (PdfDocument != null && !IsDisposed)
                 {
@@ -990,7 +977,7 @@ namespace PdfViewerLibrary.Controls
                     "PostScript file (*.ps)|*.ps|Plain text (*.txt)|*.txt|HTML Markup(*.html)|*.html|Jpg Image (*.jpg)|*.jpg|SWF Movie Flash (*.swf)|*.swf";
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    using (var sb = new StatusBusy(UIStrings.StatusExporting))
+                    using (var sb = new StatusBusy(this, UIStrings.StatusExporting))
                     {
                         if (saveFileDialog.FileName.EndsWith(".ps"))
                         {
@@ -1039,7 +1026,7 @@ namespace PdfViewerLibrary.Controls
                 return;
             }
 
-            using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
+            using (var sb = new StatusBusy(this, UIStrings.StatusLoadingPage))
             {
                 if (PdfDocument != null)
                 {
@@ -1054,7 +1041,7 @@ namespace PdfViewerLibrary.Controls
         {
             try
             {
-                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(this, UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument != null)
                     {
@@ -1066,8 +1053,9 @@ namespace PdfViewerLibrary.Controls
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                LoggerFactory.Instance.GetLogger().Info(ex.Message);
             }
         }
 
@@ -1075,7 +1063,7 @@ namespace PdfViewerLibrary.Controls
         {
             try
             {
-                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(this, UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument != null)
                     {
@@ -1087,8 +1075,9 @@ namespace PdfViewerLibrary.Controls
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                LoggerFactory.Instance.GetLogger().Info(ex.Message);
             }
         }
 
@@ -1119,7 +1108,7 @@ namespace PdfViewerLibrary.Controls
         {
             try
             {
-                using (var sb = new StatusBusy(UIStrings.StatusLoadingPage))
+                using (var sb = new StatusBusy(this, UIStrings.StatusLoadingPage))
                 {
                     if (PdfDocument != null && e.KeyCode == Keys.Return)
                     {
@@ -1438,7 +1427,7 @@ namespace PdfViewerLibrary.Controls
 
         private void tvwOutline_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
         {
-            using (var sb = new StatusBusy(UIStrings.StatusSearchingBookmark))
+            using (var sb = new StatusBusy(this, UIStrings.StatusSearchingBookmark))
             {
                 var ol = OutlineItemHelper.GetInstance(e.Node.Tag);
                 if (ol != null)
@@ -1479,7 +1468,7 @@ namespace PdfViewerLibrary.Controls
 
         private void tvwOutline_BeforeExpand(object sender, TreeViewCancelEventArgs e)
         {
-            using (var sb = new StatusBusy(UIStrings.StatusSearchingBookmark))
+            using (var sb = new StatusBusy(this, UIStrings.StatusSearchingBookmark))
             {
                 var ol = OutlineItemHelper.GetInstance(e.Node.Tag);
                 if (ol != null)
@@ -1547,7 +1536,7 @@ namespace PdfViewerLibrary.Controls
 
                 if (lFound > 0)
                 {
-                    PdfDocument.CurrentPage = PdfDocument.SearchResults[0].Page;
+                    PdfDocument.CurrentPage = (int)PdfDocument.SearchResults[0].Page;
                     UpdateText(PdfDocument.CurrentPage);
                     PdfDocument.RenderPage(pageViewControl1.Handle);
                     FocusSearchResult(PdfDocument.SearchResults[0]);
@@ -1602,6 +1591,7 @@ namespace PdfViewerLibrary.Controls
         private string _text;
         private OpenFileDialog _openFileDialog;
         private string _pageSeparator = ((char)0x0b).ToString();
+        private int _millisecondsTimeout = ArgumentGetter.Instance.GetIntegerFromArguments("MillisecondsTimeout") ?? 10000;
 
         private void DrawRubberFrame()
         {
@@ -1732,7 +1722,7 @@ namespace PdfViewerLibrary.Controls
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         public new Point Location
         {
-            get => (DesignMode) ? default(Point):base.Location;
+            get => (DesignMode) ? default(Point) : base.Location;
             set
             {
                 if (!DesignMode)
@@ -1745,7 +1735,7 @@ namespace PdfViewerLibrary.Controls
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         public new string Name
         {
-            get => (DesignMode)?null:base.Name;
+            get => (DesignMode) ? null : base.Name;
             set
             {
                 if (!DesignMode)

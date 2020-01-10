@@ -9,16 +9,6 @@
 #endif
 	ref class PageLinkGoTo;
 	ref class PDFWrapper;
-	public enum class LinkActionKind {
-	  actionGoTo,			// go to destination
-	  actionGoToR,			// go to destination in new file
-	  actionLaunch,			// launch app (or open document)
-	  actionURI,			// URI
-	  actionNamed,			// named action
-	  actionMovie,			// movie action
-	  actionUnknown			// anything else
-	};
-
 
 	public ref class PageLinkAction
 	{
@@ -28,10 +18,10 @@
 	internal:
 		PageLinkAction(LinkInterop *linkInterop,PDFWrapper ^pdfDoc);
 	public:
-		property LinkActionKind Kind {
-			LinkActionKind get(){
+		property PdfLibNetLibrary::LinkActionKind Kind {
+			PdfLibNetLibrary::LinkActionKind get(){
 				long kind =_action->getKind();
-				return (LinkActionKind)System::Enum::ToObject(LinkActionKind::typeid,kind);
+				return (PdfLibNetLibrary::LinkActionKind)System::Enum::ToObject(PdfLibNetLibrary::LinkActionKind::typeid,kind);
 			}
 		}
 	};
@@ -81,9 +71,9 @@
 				if(_destination==nullptr){
 					char *destName =_action->getDestName();
 					LinkDestInterop *dest=this->_action->getDest();
-					if((int)dest!=0)
+					if(dest!=nullptr)
 						_destination = gcnew LinkDest(this->_action->getDest());
-					else if((int)destName!=0)
+					else if(destName!=nullptr)
 						_destination = this->FindDest(%System::String(destName));
 				}
 				return _destination;
@@ -124,11 +114,11 @@
 			PageLinkAction ^get(){
 				if(_action==nullptr){
 					switch(_ptr->getAction()->getKind()){
-						case LinkActionKind::actionGoTo:
-						case LinkActionKind::actionGoToR:
+						case PdfLibNetLibrary::LinkActionKind::actionGoTo:
+						case PdfLibNetLibrary::LinkActionKind::actionGoToR:
 							_action =gcnew PageLinkGoTo(_ptr,_pdfDoc);
 							break;
-						case LinkActionKind::actionURI:
+						case PdfLibNetLibrary::LinkActionKind::actionURI:
 							_action =gcnew PageLinkURI(_ptr,_pdfDoc);
 							break;
 						default:

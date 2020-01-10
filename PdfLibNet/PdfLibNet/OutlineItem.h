@@ -34,9 +34,9 @@ using namespace System::Collections::Generic;
 		OutlineItem(void* ptr, PDFWrapper ^pdfDoc);
 
 		long DoAction();
-		
 
-		LinkActionKind GetKind(void);
+
+		PdfLibNetLibrary::LinkActionKind GetKind(void);
 		//System::Int32  GetLinkAction(void);
 
 		property LinkDest ^Destination{

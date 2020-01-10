@@ -39,7 +39,7 @@
     <CharacterSet>Unicode</CharacterSet>
     <CLRSupport>true</CLRSupport>
     <WholeProgramOptimization>true</WholeProgramOptimization>
-    <PlatformToolset>v141</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
@@ -112,9 +112,7 @@
     <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" />
     <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
   </PropertyGroup>
-  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <PlatformToolset>v142</PlatformToolset>
-  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <AdditionalOptions>/LD %(AdditionalOptions)</AdditionalOptions>
@@ -314,7 +312,6 @@
     <ClCompile Include="PageLinkCollection.cpp" />
     <ClCompile Include="PDFAnnot.cpp" />
     <ClCompile Include="PDFPage.cpp" />
-    <ClCompile Include="PDFSearchResult.cpp" />
     <ClCompile Include="PDFTextWord.cpp" />
     <ClCompile Include="PDFTextWordList.cpp" />
     <ClCompile Include="PDFWrapper.cpp" />
@@ -322,7 +319,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AutoPtr.h" />
-    <ClInclude Include="ExportHtmlParams.h" />
     <ClInclude Include="LinkDest.h" />
     <ClInclude Include="OutlineItem.h" />
     <ClInclude Include="OutlineItemCollection.h" />
@@ -330,7 +326,6 @@
     <ClInclude Include="PageLinkCollection.h" />
     <ClInclude Include="PDFAnnot.h" />
     <ClInclude Include="PDFPage.h" />
-    <ClInclude Include="PDFSearchResult.h" />
     <ClInclude Include="PDFTextWord.h" />
     <ClInclude Include="PDFTextWordList.h" />
     <ClInclude Include="PDFWrapper.h" />
@@ -349,6 +344,9 @@
       <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
       <LinkLibraryDependencies>true</LinkLibraryDependencies>
       <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
+    </ProjectReference>
+    <ProjectReference Include="..\PdfLibNetLibrary\PdfLibNetLibrary.csproj">
+      <Project>{bfaf972e-1561-4437-869d-d71098f7d9a3}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

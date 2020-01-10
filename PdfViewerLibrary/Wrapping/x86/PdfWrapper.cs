@@ -6,6 +6,8 @@ using PdfViewerLibrary.Interfaces;
 using PdfViewerLibrary.Model.Enums;
 using PdfViewerLibrary.Model.EventArgs;
 using PDFLibNet32;
+using PdfLibNetLibrary;
+using PdfViewerLibrary.Internals;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
@@ -16,6 +18,7 @@ namespace PdfViewerLibrary.Wrapping.x86
     public class PdfWrapper : IPdfWrapper
     {
         private readonly PDFWrapper _item;
+        private string _path;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="PdfWrapper" /> class.
@@ -33,11 +36,33 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
+        /// Moves the file ex.
+        /// </summary>
+        /// <param name="lpExistingFileName">Name of the lp existing file.</param>
+        /// <param name="lpNewFileName">Name of the lp new file.</param>
+        /// <param name="dwFlags">The dw flags.</param>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
+        [System.Runtime.InteropServices.DllImportAttribute("kernel32.dll", EntryPoint = "MoveFileEx")]
+        internal static extern bool MoveFileEx(string lpExistingFileName, string lpNewFileName,
+            MoveFileFlags dwFlags);
+
+        /// <summary>
         ///     Releases unmanaged and - optionally - managed resources.
         /// </summary>
         public void Dispose()
         {
             _item.Dispose();
+            try
+            {
+                if (!string.IsNullOrEmpty(_path))
+                {
+                    File.Delete(_path);
+                }
+            }
+            catch (Exception e)
+            {
+                MoveFileEx(_path, null, MoveFileFlags.MOVEFILE_DELAY_UNTIL_REBOOT);
+            }
         }
 
         /// <summary>
@@ -427,7 +452,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <returns></returns>
         public int ExportHtml(string fileName, int firstPage, int lastPage, IExportHtmlParams @params)
         {
-            return _item.ExportHtml(fileName, firstPage, lastPage, ((ExportHtmlParams) @params).Item);
+            return _item.ExportHtml(fileName, firstPage, lastPage, ((PdfLibNetLibrary.ExportHtmlParams) @params));
         }
 
         /// <summary>
@@ -447,7 +472,13 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <returns></returns>
         public bool LoadPdf(Stream stream)
         {
-            return _item.LoadPDF(stream);
+            var streamLength = stream.Length;
+            var bytes = new byte[streamLength];
+            stream.Read(bytes, 0, (int)streamLength);
+            _path = Path.ChangeExtension(Path.GetTempFileName(), ".pdf");
+            File.WriteAllBytes(_path, bytes);
+            stream.Close();
+            return _item.LoadPDF(_path);
         }
 
         /// <summary>

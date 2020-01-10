@@ -14,7 +14,7 @@ namespace PdfViewerLibrary.Forms
         /// <summary>
         ///     The instance
         /// </summary>
-        public static PdfViewerControl Instance;
+        public PdfViewerControl Instance;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="PdfViewer" /> class.
@@ -29,6 +29,7 @@ namespace PdfViewerLibrary.Forms
         /// <param name="startHidden">if set to <c>true</c> [start hidden].</param>
         public PdfViewer(bool startHidden) : base(startHidden)
         {
+            Hidden = startHidden;
             InitializeComponent();
             Instance = new PdfViewerControl();
             Instance.Dock = DockStyle.Fill;

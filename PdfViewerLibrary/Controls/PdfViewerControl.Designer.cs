@@ -1,3 +1,7 @@
+using System;
+using System.IO;
+using PdfViewerLibrary.Internals;
+
 namespace PdfViewerLibrary.Controls
 {
     partial class PdfViewerControl

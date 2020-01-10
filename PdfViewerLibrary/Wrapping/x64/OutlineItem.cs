@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
+using System.Windows.Forms;
 using CoreLibrary.Logging;
 using PdfViewerLibrary.Interfaces;
 using PdfViewerLibrary.Model;
@@ -28,6 +30,7 @@ namespace PdfViewerLibrary.Wrapping.x64
         ///     Does the action.
         /// </summary>
         /// <returns></returns>
+        [HandleProcessCorruptedStateExceptions]
         public int DoAction()
         {
             try
@@ -36,7 +39,7 @@ namespace PdfViewerLibrary.Wrapping.x64
             }
             catch (Exception e)
             {
-                LoggerFactory.Instance.GetLogger().Fatal(e.ToString());
+                LoggerFactory.Instance.GetLogger().Fatal(e.ToString(), Application.ProductName);
                 return -1;
             }
         }

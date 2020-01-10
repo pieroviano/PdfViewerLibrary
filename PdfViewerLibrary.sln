@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio 15
-VisualStudioVersion = 15.0.28307.489
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.29613.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfViewerLibrary", "PdfViewerLibrary\PdfViewerLibrary.csproj", "{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}"
 EndProject
@@ -18,6 +18,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{BFB798FE-B
 	ProjectSection(SolutionItems) = preProject
 		Docs\PdfViewerLibrary\html\PdfViewerLibrary.chm = Docs\PdfViewerLibrary\html\PdfViewerLibrary.chm
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LoadStream", "LoadStream\LoadStream.csproj", "{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -68,12 +70,31 @@ Global
 		{B0961873-2047-49C0-A68E-1FF033BD519C}.ReleaseWithDocs|x64.Build.0 = Release|x64
 		{B0961873-2047-49C0-A68E-1FF033BD519C}.ReleaseWithDocs|x86.ActiveCfg = Release|x86
 		{B0961873-2047-49C0-A68E-1FF033BD519C}.ReleaseWithDocs|x86.Build.0 = Release|x86
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Debug|x64.Build.0 = Debug|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Debug|x86.Build.0 = Debug|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Release|x64.ActiveCfg = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Release|x64.Build.0 = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Release|x86.ActiveCfg = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.Release|x86.Build.0 = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.ReleaseWithDocs|x64.ActiveCfg = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.ReleaseWithDocs|x64.Build.0 = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.ReleaseWithDocs|x86.ActiveCfg = Release|Any CPU
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.ReleaseWithDocs|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{B0961873-2047-49C0-A68E-1FF033BD519C} = {37DFB730-CF45-4BA4-85A2-5403490CADD4}
+		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2} = {37DFB730-CF45-4BA4-85A2-5403490CADD4}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {83611D88-28D7-4D37-908D-61DA542E5A40}

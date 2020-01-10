@@ -1,14 +1,12 @@
 #pragma once
 #include <vcclr.h>
 #include "AFPDFDocInterop.h"
-#include "PDFSearchResult.h"
 #include "OutlineItem.h"
 #include "OutlineItemCollection.h"
 #include "PageLink.h"
 #include "PageLinkCollection.h"
 #include "LinkDest.h"
 #include "PDFPage.h"
-#include "ExportHtmlParams.h"
 
 using namespace System;
 using namespace System::Drawing;
@@ -19,22 +17,6 @@ using namespace System::Runtime::InteropServices;
 #else
   namespace PDFLibNet32 {
 #endif
-
-	public delegate void PDFLoadCompletedHandler();
-	public delegate void PDFLoadBeginHandler();
-	public delegate void PageChanged(int lastPage, int newPage);
-	public delegate void PageZoomChanged(System::Drawing::Size lastSize, System::Drawing::Size newSize);
-	public delegate bool ExportJpgProgressHandler(int pageCount, int currentPage);
-	public delegate void ExportJpgFinishedHandler();
-	public delegate	void RenderFinishedHandler();
-	
-
-	public enum class PDFSearchOrder
-	{
-		PDFSearchFromdBegin = 0,
-		PDFSearchFromCurrent = 1,
-	};
-
 
 	/// <summary>
 	///
@@ -54,7 +36,7 @@ using namespace System::Runtime::InteropServices;
 
 	private:
 		OutlineItemCollection<OutlineItem^> ^_childrens;
-		System::Collections::Generic::List<PDFSearchResult^> ^_searchResults;
+		System::Collections::Generic::List<PdfLibNetLibrary::PDFSearchResult^> ^_searchResults;
 		System::Collections::Generic::Dictionary<int,PDFPage ^> _pages;
 		System::Collections::Generic::Dictionary<int,PageLinkCollection<PageLink ^> ^> _linksCache;
 		String ^_title;
@@ -72,16 +54,16 @@ using namespace System::Runtime::InteropServices;
 		void _RenderFinished();
 		void _RenderNotifyFinished(int, bool);
 
-		ExportJpgProgressHandler ^_internalExportJpgProgress;
-		ExportJpgProgressHandler ^_evExportJpgProgress;
-		ExportJpgFinishedHandler ^_internalExportJpgFinished;
-		ExportJpgFinishedHandler ^_evExportJpgFinished;
+		PdfLibNetLibrary::ExportJpgProgressHandler ^_internalExportJpgProgress;
+		PdfLibNetLibrary::ExportJpgProgressHandler ^_evExportJpgProgress;
+		PdfLibNetLibrary::ExportJpgFinishedHandler ^_internalExportJpgFinished;
+		PdfLibNetLibrary::ExportJpgFinishedHandler ^_evExportJpgFinished;
 
-		RenderFinishedHandler ^_internalRenderFinished;
-		RenderFinishedHandler ^_evRenderFinished;
+		PdfLibNetLibrary::RenderFinishedHandler ^_internalRenderFinished;
+		PdfLibNetLibrary::RenderFinishedHandler ^_evRenderFinished;
 
-		RenderNotifyFinishedHandler ^_internalRenderNotifyFinished;
-		RenderNotifyFinishedHandler ^_evRenderNotifyFinished;
+		PdfLibNetLibrary::RenderNotifyFinishedHandler ^_internalRenderNotifyFinished;
+		PdfLibNetLibrary::RenderNotifyFinishedHandler ^_evRenderNotifyFinished;
 
 		GCHandle _gchProgress;
 		GCHandle _gchFinished;
@@ -177,7 +159,7 @@ using namespace System::Runtime::InteropServices;
 			}
 		}
 		long ExportText(System::String ^fileName, System::Int32 firstPage, System::Int32 lastPage,System::Boolean physLayout,System::Boolean rawOrder);
-		long ExportHtml(System::String ^fileName, System::Int32 firstPage, System::Int32 lastPage, ExportHtmlParams ^params);
+		long ExportHtml(System::String ^fileName, System::Int32 firstPage, System::Int32 lastPage, PdfLibNetLibrary::ExportHtmlParams ^params);
 		long PerfomLinkAction(IntPtr linkPtr);
 		bool LoadPDF(System::String ^fileName);
 		bool LoadPDF(System::IO::Stream ^stream);
@@ -204,10 +186,10 @@ using namespace System::Runtime::InteropServices;
 
 		LinkDest ^FindDestination(String ^destName);
 
-		long FindText(String ^sText, Int32 iPage, PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord, Boolean stopOnFirstPageResults);
-		long FindText(String ^sText, Int32 iPage, PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord);
-		long FindText(String ^sText, Int32 iPage, PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc);
-		long FindFirst(String ^sText,PDFSearchOrder SearchOrder, Boolean Backward, Boolean bWholeWord);
+		long FindText(String ^sText, Int32 iPage, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord, Boolean stopOnFirstPageResults);
+		long FindText(String ^sText, Int32 iPage, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord);
+		long FindText(String ^sText, Int32 iPage, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc);
+		long FindFirst(String ^sText, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean Backward, Boolean bWholeWord);
 		long FindNext(String ^sText);
 		long FindPrevious(String ^sText);
 		long PrintToFile(String ^fileName, Int32 fromPage, Int32 toPage);
@@ -428,17 +410,17 @@ using namespace System::Runtime::InteropServices;
 				return _childrens;
 			}
 		}
-		property System::Collections::Generic::List<PDFSearchResult ^> ^SearchResults
+		property System::Collections::Generic::List<PdfLibNetLibrary::PDFSearchResult ^> ^SearchResults
 		{
-			System::Collections::Generic::List<PDFSearchResult ^> ^get()
+			System::Collections::Generic::List<PdfLibNetLibrary::PDFSearchResult ^> ^get()
 			{
 				if(_searchResults==nullptr){
-					_searchResults=gcnew System::Collections::Generic::List<PDFSearchResult ^>();
+					_searchResults=gcnew System::Collections::Generic::List<PdfLibNetLibrary::PDFSearchResult ^>();
 					
 					SearchResultInterop *sr =_pdfDoc->GetSearchResults();
 					long count =_pdfDoc->GetSearchCount();
 					for(int i=0;i<count;i++)
-						_searchResults->Add(gcnew PDFSearchResult(sr[i].Page,sr[i].x0,sr[i].y0,sr[i].x1,sr[i].y1));
+						_searchResults->Add(gcnew PdfLibNetLibrary::PDFSearchResult(sr[i].Page,sr[i].x0,sr[i].y0,sr[i].x1,sr[i].y1));
 				}
 				return _searchResults;
 			}
@@ -472,19 +454,19 @@ using namespace System::Runtime::InteropServices;
 		}
 
 
-		event PDFLoadCompletedHandler ^PDFLoadCompeted;
-		event PDFLoadBeginHandler ^PDFLoadBegin;
+		event PdfLibNetLibrary::PDFLoadCompletedHandler ^PDFLoadCompeted;
+		event PdfLibNetLibrary::PDFLoadBeginHandler ^PDFLoadBegin;
 		
 		
-		event RenderFinishedHandler ^RenderFinished{
-			void add(RenderFinishedHandler ^ ev){
+		event PdfLibNetLibrary::RenderFinishedHandler ^RenderFinished{
+			void add(PdfLibNetLibrary::RenderFinishedHandler ^ ev){
 				this->_evRenderFinished += ev;
 			}
-			void remove(RenderFinishedHandler ^ev){
+			void remove(PdfLibNetLibrary::RenderFinishedHandler ^ev){
 				this->_evRenderFinished -= ev;
 			}
 			 void raise() {
-				 RenderFinishedHandler^ tmp = _evRenderFinished;
+				 PdfLibNetLibrary::RenderFinishedHandler^ tmp = _evRenderFinished;
 				 if (tmp) {
 					return tmp->Invoke();
 				 }
@@ -492,15 +474,15 @@ using namespace System::Runtime::InteropServices;
 
 		}
 
-		event RenderNotifyFinishedHandler ^RenderNotifyFinished{
-			void add(RenderNotifyFinishedHandler ^ ev){
+		event PdfLibNetLibrary::RenderNotifyFinishedHandler ^RenderNotifyFinished{
+			void add(PdfLibNetLibrary::RenderNotifyFinishedHandler ^ ev){
 				this->_evRenderNotifyFinished += ev;
 			}
-			void remove(RenderNotifyFinishedHandler ^ev){
+			void remove(PdfLibNetLibrary::RenderNotifyFinishedHandler ^ev){
 				this->_evRenderNotifyFinished -= ev;
 			}
 			 void raise(int p, bool b) {
-				 RenderNotifyFinishedHandler^ tmp = _evRenderNotifyFinished;
+				 PdfLibNetLibrary::RenderNotifyFinishedHandler^ tmp = _evRenderNotifyFinished;
 				 if (tmp) {
 					return tmp->Invoke(p,b);
 				 }
@@ -509,15 +491,15 @@ using namespace System::Runtime::InteropServices;
 		}
 
 
-		event ExportJpgProgressHandler ^ExportJpgProgress{
-			void add(ExportJpgProgressHandler ^ ev){
+		event PdfLibNetLibrary::ExportJpgProgressHandler ^ExportJpgProgress{
+			void add(PdfLibNetLibrary::ExportJpgProgressHandler ^ ev){
 				this->_evExportJpgProgress += ev;
 			}
-			void remove(ExportJpgProgressHandler ^ev){
+			void remove(PdfLibNetLibrary::ExportJpgProgressHandler ^ev){
 				this->_evExportJpgProgress -= ev;
 			}
 			 bool raise(int a,int b) {
-				 ExportJpgProgressHandler^ tmp = _evExportJpgProgress;
+				 PdfLibNetLibrary::ExportJpgProgressHandler^ tmp = _evExportJpgProgress;
 				 if (tmp) {
 					return tmp->Invoke(a,b);
 				 }
@@ -527,16 +509,16 @@ using namespace System::Runtime::InteropServices;
 		}
 
 
-		event ExportJpgFinishedHandler ^ExportJpgFinished{
-			void add(ExportJpgFinishedHandler ^ev){
+		event PdfLibNetLibrary::ExportJpgFinishedHandler ^ExportJpgFinished{
+			void add(PdfLibNetLibrary::ExportJpgFinishedHandler ^ev){
 				_evExportJpgFinished+=ev;
 			}
-			void remove(ExportJpgFinishedHandler ^ev){
+			void remove(PdfLibNetLibrary::ExportJpgFinishedHandler ^ev){
 				_evExportJpgFinished-=ev;
 			}
 			void raise()
 			{
-				ExportJpgFinishedHandler ^tmp =_evExportJpgFinished;
+				PdfLibNetLibrary::ExportJpgFinishedHandler ^tmp =_evExportJpgFinished;
 				if(tmp)
 					_evExportJpgFinished->Invoke();
 			}

@@ -25,7 +25,8 @@ namespace PdfViewer
             Application.SetCompatibleTextRenderingDefault(false);
             var pdfViewer = PdfViewerUtility.CreateMainForm();
             pdfViewer.Text = "Visualizzatore Pdf Cartabianca";
-            Application.Run((Form) pdfViewer);
+            var viewer = (Form) pdfViewer;
+            Application.Run(viewer);
         }
     }
 }

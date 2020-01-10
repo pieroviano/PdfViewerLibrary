@@ -22,7 +22,7 @@ long AFPDFDocInterop::LoadFromFile(char * sFileName){
 }
 
 long AFPDFDocInterop::LoadFromStream(void *callback,int lenght){
-	return ((AFPDFDoc *)_ptr)->LoadFromStream(callback,lenght,0,0);
+	return ((AFPDFDoc *)_ptr)->LoadFromStream(callback,lenght,nullptr,nullptr);
 }
 long AFPDFDocInterop::RenderPage(intptr_t lhWnd, bool bForce){
 	return ((AFPDFDoc *)_ptr)->RenderPage(lhWnd,bForce);

@@ -40,7 +40,7 @@ static void RaiseErrorCode(int errCode)
 	{
 		auto hwnd=(intptr_t)handler;
 		if(this->_internalRenderNotifyFinished==nullptr){		
-			_internalRenderNotifyFinished=gcnew RenderNotifyFinishedHandler(this,&PDFWrapper::_RenderNotifyFinished);
+			_internalRenderNotifyFinished=gcnew PdfLibNetLibrary::RenderNotifyFinishedHandler(this,&PDFWrapper::_RenderNotifyFinished);
 			_gchRenderNotifyFinished = GCHandle::Alloc(_internalRenderNotifyFinished);
 		}
 		_pdfDoc->SetRenderNotifyFinishedHandler(Marshal::GetFunctionPointerForDelegate(_internalRenderNotifyFinished).ToPointer());
@@ -185,13 +185,13 @@ static void RaiseErrorCode(int errCode)
 	} 
 
 
-	long PDFWrapper::FindText(String ^sText, Int32 iPage, PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc){
+	long PDFWrapper::FindText(String ^sText, Int32 iPage, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc){
 		return FindText(sText,iPage,SearchOrder,bCaseSensitive,bBackward,bMarkAll,bWholeDoc,true);
 	}
-	long PDFWrapper::FindText(String ^sText, Int32 iPage, PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord){
+	long PDFWrapper::FindText(String ^sText, Int32 iPage, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord){
 		return FindText(sText,iPage,SearchOrder,bCaseSensitive,bBackward,bMarkAll,bWholeDoc,true,false);
 	}
-	long PDFWrapper::FindText(String ^sText, Int32 iPage, PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord, Boolean stopOnFirstPageResults){
+	long PDFWrapper::FindText(String ^sText, Int32 iPage, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord, Boolean stopOnFirstPageResults){
 		IntPtr ptr = Marshal::StringToCoTaskMemUni(sText);
 		wchar_t *singleByte= (wchar_t*)ptr.ToPointer();
 
@@ -208,7 +208,7 @@ static void RaiseErrorCode(int errCode)
 		return 0;
 	}
 
-	long PDFWrapper::FindFirst(String ^sText,PDFSearchOrder SearchOrder, Boolean bBackward, Boolean bWholeWord)
+	long PDFWrapper::FindFirst(String ^sText, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean bBackward, Boolean bWholeWord)
 	{
 		IntPtr ptr = Marshal::StringToCoTaskMemUni(sText);
 		wchar_t *singleByte= (wchar_t*)ptr.ToPointer();
@@ -344,11 +344,11 @@ static void RaiseErrorCode(int errCode)
 		GCHandle gch;
 		try{
 			if(this->_internalExportJpgProgress==nullptr){		
-				_internalExportJpgProgress=gcnew ExportJpgProgressHandler(this,&PDFWrapper::_ExportJpgProgress);
+				_internalExportJpgProgress=gcnew PdfLibNetLibrary::ExportJpgProgressHandler(this,&PDFWrapper::_ExportJpgProgress);
 				_gchProgress = GCHandle::Alloc(_internalExportJpgProgress);
 			}
 			if(this->_internalExportJpgFinished==nullptr){
-				_internalExportJpgFinished=gcnew ExportJpgFinishedHandler(this,&PDFWrapper::_ExportJpgFinished);
+				_internalExportJpgFinished=gcnew PdfLibNetLibrary::ExportJpgFinishedHandler(this,&PDFWrapper::_ExportJpgFinished);
 				_gchFinished = GCHandle::Alloc(_internalExportJpgFinished);
 			}
 			
@@ -365,11 +365,11 @@ static void RaiseErrorCode(int errCode)
 	bool PDFWrapper::RenderPageThread(IntPtr hwndHandle, bool bForce)
 	{
 		if(this->_internalRenderFinished==nullptr){		
-				_internalRenderFinished=gcnew RenderFinishedHandler(this,&PDFWrapper::_RenderFinished);
+				_internalRenderFinished=gcnew PdfLibNetLibrary::RenderFinishedHandler(this,&PDFWrapper::_RenderFinished);
 				_gchRenderFinished = GCHandle::Alloc(_internalRenderFinished);
 			}
 		_pdfDoc->SetRenderFinishedHandler(Marshal::GetFunctionPointerForDelegate(_internalRenderFinished).ToPointer());
-		_pdfDoc->RenderPageThread((long)hwndHandle.ToInt32(),bForce);
+		_pdfDoc->RenderPageThread((intptr_t)hwndHandle,bForce);
 		return true;
 	}
 
@@ -385,7 +385,7 @@ static void RaiseErrorCode(int errCode)
 		}
 		return ret;		
 	}
-	long PDFWrapper::ExportHtml(System::String ^fileName, System::Int32 firstPage, System::Int32 lastPage, ExportHtmlParams ^params)
+	long PDFWrapper::ExportHtml(System::String ^fileName, System::Int32 firstPage, System::Int32 lastPage, PdfLibNetLibrary::ExportHtmlParams ^params)
 	{
 		IntPtr ptr = Marshal::StringToCoTaskMemAnsi(fileName);
 		IntPtr ptrEncName = Marshal::StringToCoTaskMemAnsi(params->EncodeName);
@@ -421,7 +421,7 @@ static void RaiseErrorCode(int errCode)
 	{
 		unsigned int i=0;
 		if(_evExportJpgProgress!=nullptr){
-			for each(ExportJpgProgressHandler^ dd in _evExportJpgProgress->GetInvocationList()){
+			for each(PdfLibNetLibrary::ExportJpgProgressHandler^ dd in _evExportJpgProgress->GetInvocationList()){
 				dd->Invoke(pageCount,currentPage);
 			}
 		}
@@ -431,7 +431,7 @@ static void RaiseErrorCode(int errCode)
 	{
 		unsigned int i=0;
 		if(_evExportJpgFinished!=nullptr){
-			for each(ExportJpgFinishedHandler^ dd in _evExportJpgFinished->GetInvocationList()){
+			for each(PdfLibNetLibrary::ExportJpgFinishedHandler^ dd in _evExportJpgFinished->GetInvocationList()){
 				dd->Invoke();
 			}
 		}
@@ -441,7 +441,7 @@ static void RaiseErrorCode(int errCode)
 	{
 		unsigned int i=0;
 		if(_evRenderFinished!=nullptr){
-			for each(RenderFinishedHandler^ dd in _evRenderFinished->GetInvocationList()){
+			for each(PdfLibNetLibrary::RenderFinishedHandler^ dd in _evRenderFinished->GetInvocationList()){
 				dd->Invoke();
 			}
 		}
@@ -451,7 +451,7 @@ static void RaiseErrorCode(int errCode)
 	{
 		unsigned int i=0;
 		if(_evRenderNotifyFinished!=nullptr){
-			for each(RenderNotifyFinishedHandler^ dd in _evRenderNotifyFinished->GetInvocationList()){
+			for each(PdfLibNetLibrary::RenderNotifyFinishedHandler^ dd in _evRenderNotifyFinished->GetInvocationList()){
 				dd->Invoke(p,b);
 			}
 		}

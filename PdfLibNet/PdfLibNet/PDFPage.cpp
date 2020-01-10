@@ -79,7 +79,7 @@ using namespace System::Threading;
 				_thumbNail=nullptr;
 			}
 			if(_evRenderNotifyFinished!=nullptr){
-				for each(RenderNotifyFinishedHandler^ dd in _evRenderNotifyFinished->GetInvocationList()){
+				for each(PdfLibNetLibrary::RenderNotifyFinishedHandler^ dd in _evRenderNotifyFinished->GetInvocationList()){
 					dd->Invoke(page,bSuccess);
 				}
 			}
@@ -106,7 +106,7 @@ using namespace System::Threading;
 				_thumbNail = gcnew System::Drawing::Bitmap(width,height);
 
 			if(_internalRenderNotifyFinished==nullptr){		
-				_internalRenderNotifyFinished=gcnew RenderNotifyFinishedHandler(this,&PDFPage::_RenderNotifyFinished);
+				_internalRenderNotifyFinished=gcnew PdfLibNetLibrary::RenderNotifyFinishedHandler(this,&PDFPage::_RenderNotifyFinished);
 				_gchRenderNotifyFinished = GCHandle::Alloc(_internalRenderNotifyFinished);
 			}
 			void *ptrCallBack = Marshal::GetFunctionPointerForDelegate(_internalRenderNotifyFinished).ToPointer();
@@ -115,7 +115,7 @@ using namespace System::Threading;
 			_thumbG = System::Drawing::Graphics::FromImage(_thumbNail);
 			_thumbG->Clear(System::Drawing::Color::White);
 			_thumbHdc = _thumbG->GetHdc();
-			if(_pdfDoc->DrawPage(_pageNumber,_thumbHdc.ToInt32(),width,height,0,true,ptrCallBack,false)!=0)
+			if(_pdfDoc->DrawPage(_pageNumber, (intptr_t)_thumbHdc,width,height,0,true,ptrCallBack,false)!=0)
 			{
 				_thumbHdc=IntPtr::Zero;
 				_thumbG=nullptr;
@@ -134,11 +134,11 @@ using namespace System::Threading;
 		g->Clear(System::Drawing::Color::White);
 		System::IntPtr hdc = g->GetHdc();
 		double dpi = 72*width/this->Width*72/254;
-		if(_pdfDoc->DrawPage(_pageNumber,hdc.ToInt32(),width,height,0,false,0,true)!=0)
+		if(_pdfDoc->DrawPage(_pageNumber, (intptr_t)hdc,width,height,0,false,0,true)!=0)
 		{
 			return nullptr;
 		}
-		this->_page->RenderSelection(dpi,hdc.ToInt32(),
+		this->_page->RenderSelection(dpi, (intptr_t)hdc,
 			MakeCOLORREF(System::Drawing::Color::Black.R,System::Drawing::Color::Black.G,System::Drawing::Color::Black.B),
 			MakeCOLORREF(System::Drawing::Color::Black.R,System::Drawing::Color::Black.G,System::Drawing::Color::Black.B),
 			1);
@@ -155,10 +155,10 @@ using namespace System::Threading;
 		g->Clear(System::Drawing::Color::White);
 		System::IntPtr hdc = g->GetHdc();
 		double dpi = 72*width/this->Width*72/254;
-		if(_pdfDoc->DrawPage(_pageNumber,hdc.ToInt32(),width,height,0,false,0,antialias)!=0)
+		if(_pdfDoc->DrawPage(_pageNumber, (intptr_t)hdc,width,height,0,false,0,antialias)!=0)
 			return nullptr;
 		
-		this->_page->RenderSelection(dpi,hdc.ToInt32(),
+		this->_page->RenderSelection(dpi, (intptr_t)hdc,
 			MakeCOLORREF(System::Drawing::Color::Black.R,System::Drawing::Color::Black.G,System::Drawing::Color::Black.B),
 			MakeCOLORREF(System::Drawing::Color::Black.R,System::Drawing::Color::Black.G,System::Drawing::Color::Black.B),
 			1);
@@ -175,10 +175,10 @@ using namespace System::Threading;
 		System::Drawing::Graphics ^g = System::Drawing::Graphics::FromImage(bmp);
 		g->Clear(System::Drawing::Color::White);
 		System::IntPtr hdc = g->GetHdc();
-		if(_pdfDoc->DrawPage(_pageNumber,hdc.ToInt32(),0,0,dpi,false,0,antialias)!=0)
+		if(_pdfDoc->DrawPage(_pageNumber,(intptr_t)hdc,0,0,dpi,false,0,antialias)!=0)
 			return nullptr;
 		
-		this->_page->RenderSelection(dpi,hdc.ToInt32(),
+		this->_page->RenderSelection(dpi, (intptr_t)hdc,
 			MakeCOLORREF(System::Drawing::Color::Black.R,System::Drawing::Color::Black.G,System::Drawing::Color::Black.B),
 			MakeCOLORREF(System::Drawing::Color::Black.R,System::Drawing::Color::Black.G,System::Drawing::Color::Black.B),
 			1);
@@ -195,10 +195,10 @@ using namespace System::Threading;
 		System::Drawing::Graphics ^g = System::Drawing::Graphics::FromImage(bmp);
 		g->Clear(System::Drawing::Color::White);
 		System::IntPtr hdc = g->GetHdc();
-		if(_pdfDoc->DrawPage(_pageNumber,hdc.ToInt32(),0,0,dpi,false,0,true)!=0)
+		if(_pdfDoc->DrawPage(_pageNumber, (intptr_t)hdc,0,0,dpi,false,0,true)!=0)
 			return nullptr;
 		
-		this->_page->RenderSelection(dpi,hdc.ToInt32(),
+		this->_page->RenderSelection(dpi, (intptr_t)hdc,
 			MakeCOLORREF(System::Drawing::Color::Black.R,System::Drawing::Color::Black.G,System::Drawing::Color::Black.B),
 			MakeCOLORREF(System::Drawing::Color::Black.R,System::Drawing::Color::Black.G,System::Drawing::Color::Black.B),
 			1);
@@ -288,7 +288,7 @@ using namespace System::Threading;
 	{
 		this->AutoFlush=true;
 		if(this->_writeToStream==nullptr){		
-			_writeToStream=gcnew  WriteToStreamHandler(this,&xPDFStream::_WriteToStreamFunc);
+			_writeToStream=gcnew PdfLibNetLibrary::WriteToStreamHandler(this,&xPDFStream::_WriteToStreamFunc);
 			_gchwriteToStream = GCHandle::Alloc(_writeToStream);
 		}
 	}
@@ -298,7 +298,7 @@ using namespace System::Threading;
 	{
 		this->AutoFlush=true;
 		if(this->_writeToStream==nullptr){		
-			_writeToStream=gcnew  WriteToStreamHandler(this,&xPDFStream::_WriteToStreamFunc);
+			_writeToStream=gcnew PdfLibNetLibrary::WriteToStreamHandler(this,&xPDFStream::_WriteToStreamFunc);
 			_gchwriteToStream = GCHandle::Alloc(_writeToStream);
 		}
 	}
@@ -307,7 +307,7 @@ using namespace System::Threading;
 	{
 		this->AutoFlush=true;
 		if(this->_writeToStream==nullptr){		
-			_writeToStream=gcnew  WriteToStreamHandler(this,&xPDFStream::_WriteToStreamFunc);
+			_writeToStream=gcnew PdfLibNetLibrary::WriteToStreamHandler(this,&xPDFStream::_WriteToStreamFunc);
 			_gchwriteToStream = GCHandle::Alloc(_writeToStream);
 		}
 	}
@@ -336,7 +336,7 @@ using namespace System::Threading;
 		, _readLock(gcnew System::Object())
 	{
 		if(this->_readFromStream==nullptr){		
-			_readFromStream=gcnew ReadFromStreamHandler(this,&xPDFBinaryReader::_ReadFromStreamFunc);
+			_readFromStream=gcnew PdfLibNetLibrary::ReadFromStreamHandler(this,&xPDFBinaryReader::_ReadFromStreamFunc);
 			_gchReadFromStream = GCHandle::Alloc(_readFromStream);
 			_ptrReadFromStream = Marshal::GetFunctionPointerForDelegate(this->_readFromStream).ToPointer();
 		}

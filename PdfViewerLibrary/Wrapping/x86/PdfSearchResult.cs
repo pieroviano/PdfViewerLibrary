@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using PdfViewerLibrary.Interfaces;
 using PDFLibNet32;
+using PdfLibNetLibrary;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
@@ -27,7 +28,7 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <value>
         ///     The page.
         /// </value>
-        public int Page => _item.Page;
+        public long Page => _item.Page;
 
         /// <summary>
         ///     Gets the position.

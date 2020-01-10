@@ -11,15 +11,17 @@ namespace PdfViewerLibrary.Model
         private readonly string _oldStatus;
 
         private bool _disposedValue;
+        private PdfViewerControl _pdfControl;
 
 
-        public StatusBusy(string statusText)
+        public StatusBusy(PdfViewerControl pdfControl, string statusText)
         {
-            _oldStatus = PdfViewerControl.Instance.StatusLabel.Text;
-            _oldCursor = PdfViewerControl.Instance.Cursor;
+            _pdfControl = pdfControl;
+            _oldStatus = _pdfControl.StatusLabel.Text;
+            _oldCursor = _pdfControl.Cursor;
 
-            PdfViewerControl.Instance.StatusLabel.Text = statusText;
-            PdfViewerControl.Instance.Cursor = Cursors.WaitCursor;
+            _pdfControl.StatusLabel.Text = statusText;
+            _pdfControl.Cursor = Cursors.WaitCursor;
             Application.DoEvents();
         }
 
@@ -35,8 +37,8 @@ namespace PdfViewerLibrary.Model
             {
                 if (disposing)
                 {
-                    PdfViewerControl.Instance.StatusLabel.Text = _oldStatus;
-                    PdfViewerControl.Instance.Cursor = _oldCursor;
+                    _pdfControl.StatusLabel.Text = _oldStatus;
+                    _pdfControl.Cursor = _oldCursor;
                 }
             }
 

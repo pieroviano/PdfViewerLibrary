@@ -13,7 +13,7 @@ namespace PdfViewerLibrary.Interfaces
         /// <value>
         ///     The page.
         /// </value>
-        int Page { get; }
+        long Page { get; }
 
         /// <summary>
         ///     Gets the position.

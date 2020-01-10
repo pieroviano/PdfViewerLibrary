@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
   <metadata>
     <id>PdfLibNet.PieroViano</id>
-    <version>1.0.0.6</version>
+    <version>1.0.0.7</version>
     <title>PDFLibNet</title>
     <authors>Piero Viano</authors>
     <owners>Piero Viano</owners>
@@ -12,5 +12,6 @@
   <files>
     <file src="..\bin\x64\PDFLibNet64.dll" target="lib\net40\PDFLibNet64.dll" />
     <file src="..\bin\x86\PDFLibNet32.dll" target="lib\net40\PDFLibNet32.dll" />
+    <file src="..\bin\PdfLibNetLibrary.dll" target="lib\net40\PdfLibNetLibrary.dll" />
   </files>
 </package>

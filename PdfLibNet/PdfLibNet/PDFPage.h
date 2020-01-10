@@ -14,15 +14,12 @@ using namespace System::Runtime::InteropServices;
 #else
   namespace PDFLibNet32 {
 #endif
-	public delegate void WriteToStreamHandler(wchar_t *text, int len);
-	public delegate void ReadFromStreamHandler(unsigned char *buffer,int dir,  int pos, int len);
-	public delegate	void RenderNotifyFinishedHandler(int page, bool bSuccesss);
 
 	public ref class xPDFStream
 		: public System::IO::StreamWriter {
 	private:
 		GCHandle _gchwriteToStream;
-		WriteToStreamHandler ^_writeToStream;
+		PdfLibNetLibrary::WriteToStreamHandler ^_writeToStream;
 		void _WriteToStreamFunc(wchar_t *str,int len);
 	internal:
 		void *GetWritePointer();
@@ -41,13 +38,13 @@ using namespace System::Runtime::InteropServices;
 		System::Object ^_readLock;
 		GCHandle _gchReadFromStream;
 		void *_ptrReadFromStream;
-		ReadFromStreamHandler ^_readFromStream;
+		PdfLibNetLibrary::ReadFromStreamHandler ^_readFromStream;
 		void _ReadFromStreamFunc(unsigned char *buffer,int dir,  int pos, int len);
 	internal:
 		void *GetReadPointer();
 	public:
 		xPDFBinaryReader(System::IO::Stream ^stream);
-		!xPDFBinaryReader();
+	    !xPDFBinaryReader();
 		~xPDFBinaryReader();
 	};
 	
@@ -55,8 +52,8 @@ using namespace System::Runtime::InteropServices;
 	{
 	private:
 		Object ^_errorRender;
-		RenderNotifyFinishedHandler ^_internalRenderNotifyFinished;
-		RenderNotifyFinishedHandler ^_evRenderNotifyFinished;
+		PdfLibNetLibrary::RenderNotifyFinishedHandler ^_internalRenderNotifyFinished;
+		PdfLibNetLibrary::RenderNotifyFinishedHandler ^_evRenderNotifyFinished;
 		GCHandle _gchRenderNotifyFinished;
 		bool _isSuccesed;
 		System::IntPtr _thumbHdc;
@@ -189,15 +186,15 @@ using namespace System::Runtime::InteropServices;
 		*/
 
 		
-		event RenderNotifyFinishedHandler ^RenderThumbnailFinished{
-			void add(RenderNotifyFinishedHandler ^ ev){
+		event PdfLibNetLibrary::RenderNotifyFinishedHandler ^RenderThumbnailFinished{
+			void add(PdfLibNetLibrary::RenderNotifyFinishedHandler ^ ev){
 				this->_evRenderNotifyFinished += ev;
 			}
-			void remove(RenderNotifyFinishedHandler ^ev){
+			void remove(PdfLibNetLibrary::RenderNotifyFinishedHandler ^ev){
 				this->_evRenderNotifyFinished -= ev;
 			}
 			 void raise(int p, bool b) {
-				 RenderNotifyFinishedHandler^ tmp = _evRenderNotifyFinished;
+				 PdfLibNetLibrary::RenderNotifyFinishedHandler^ tmp = _evRenderNotifyFinished;
 				 if (tmp) {
 					return tmp->Invoke(p,b);
 				 }
