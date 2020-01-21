@@ -43,7 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Class1.cs" />
+    <Compile Include="PdfSearchResult.cs" />
     <Compile Include="PDFSearchOrder.cs" />
     <Compile Include="ExportHtmlParams.cs" />
     <Compile Include="Delegates.cs" />

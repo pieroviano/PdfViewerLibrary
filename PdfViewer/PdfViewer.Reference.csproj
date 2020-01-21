@@ -26,7 +26,7 @@
     <Folder Include="Properties\" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.31" />
+    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.32" />
     <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.78" />
   </ItemGroup>
   <ItemGroup>
