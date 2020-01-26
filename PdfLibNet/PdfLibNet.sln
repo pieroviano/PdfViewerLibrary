@@ -7,7 +7,7 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XPdf", "XPdfWin\xpdfWin.vcx
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FreeType", "FreeType\builds\win32\visualc\freetype.vcxproj", "{78B079BD-9FC7-4B9E-B4A6-96DA0F00248B}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PDFLibNet", "PDFLibNet\PDFLibNet.vcxproj", "{4DB564DB-6FE1-4543-89BC-6EE87815C064}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PdfLibNet", "PDFLibNet\PDFLibNet.vcxproj", "{4DB564DB-6FE1-4543-89BC-6EE87815C064}"
 	ProjectSection(ProjectDependencies) = postProject
 		{05E39E0D-7FC0-4B90-A43B-355C6B8BF0E6} = {05E39E0D-7FC0-4B90-A43B-355C6B8BF0E6}
 		{0457835D-4C6E-4577-A33A-7184B9C99E84} = {0457835D-4C6E-4577-A33A-7184B9C99E84}
@@ -22,6 +22,11 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ZLib", "ZLib\zlib.vcxproj", "{0457835D-4C6E-4577-A33A-7184B9C99E84}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfLibNetLibrary", "PdfLibNetLibrary\PdfLibNetLibrary.csproj", "{BFAF972E-1561-4437-869D-D71098F7D9A3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{45432D25-223C-44F8-9846-792E94D2A8D0}"
+	ProjectSection(SolutionItems) = preProject
+		NuSpecs\PdfLibNet.PieroViano.nuspec = NuSpecs\PdfLibNet.PieroViano.nuspec
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

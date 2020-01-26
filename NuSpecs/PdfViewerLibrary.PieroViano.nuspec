@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+    <metadata>
+        <id>PdfViewerLibrary.PieroViano</id>
+        <version>1.0.16</version>
+        <title>PdfViewerLibrary</title>
+        <authors>Piero Viano</authors>
+        <owners>Piero Viano</owners>
+        <requireLicenseAcceptance>false</requireLicenseAcceptance>
+        <description>PdfViewer Library.</description>
+        <license type="file">LICENSE-2.0.txt</license>
+        <copyright>2019 - 2020 Piero Viano</copyright>
+        <dependencies>
+            <group targetFramework=".NETFramework4.0">
+                <dependency id="PdfLibNet.PieroViano" version="[1.0.0.8, 1.0.1)" />
+            </group>
+            <group targetFramework=".NETFramework4.0">
+                <dependency id="ConfigurationLibrary.PieroViano" version="[1.2.0.32, 1.2.1)" />
+            </group>
+            <group targetFramework=".NETFramework4.0">
+                <dependency id="CoreLibrary.PieroViano" version="[1.0.0.78, 1.0.1)" />
+            </group>
+            <group targetFramework=".NETFramework4.0">
+                <dependency id="WindowsFormsLibrary.PieroViano" version="[1.0.0.31, 1.0.1)" />
+            </group>
+        </dependencies>
+    </metadata>
+    <files>
+        <file src="..\PdfViewerLibrary\bin\release\en\PdfViewerLibrary.resources.dll" target="lib\net40\en\PdfViewerLibrary.resources.dll" />
+        <file src="..\PdfViewerLibrary\bin\release\es\PdfViewerLibrary.resources.dll" target="lib\net40\es\PdfViewerLibrary.resources.dll" />
+        <file src="..\PdfViewerLibrary\bin\release\it\PdfViewerLibrary.resources.dll" target="lib\net40\it\PdfViewerLibrary.resources.dll" />
+        <file src="..\PdfViewerLibrary\bin\release\PdfViewerLibrary.dll" target="lib\net40\PdfViewerLibrary.dll" />
+        <file src="LICENSE-2.0.txt" target="LICENSE-2.0.txt" />
+    </files>
+</package>

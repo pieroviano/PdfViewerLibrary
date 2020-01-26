@@ -11,13 +11,13 @@ namespace PdfViewerLibrary.Wrapping.x64
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfSearchResult" />
     public class PdfSearchResult : IPdfSearchResult
     {
-        private readonly PDFSearchResult _item;
+        private readonly PdfLibNetLibrary.PdfSearchResult _item;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="PdfSearchResult" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
-        public PdfSearchResult(PDFSearchResult item)
+        public PdfSearchResult(PdfLibNetLibrary.PdfSearchResult item)
         {
             _item = item;
         }

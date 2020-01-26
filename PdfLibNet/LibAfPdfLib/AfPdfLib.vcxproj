@@ -232,8 +232,8 @@
       <LinkLibraryDependencies>true</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin\xpdf_D.lib;..\bin\libjpeg_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin\$(ProjectName)_D.lib</OutputFile>
+      <AdditionalDependencies>..\bin_$(Platform)\xpdf_D.lib;..\bin_$(Platform)\libjpeg_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\bin_$(Platform)\$(ProjectName)_D.lib</OutputFile>
     </Lib>
     <PostBuildEvent>
       <Command>
@@ -279,8 +279,8 @@
       <LinkLibraryDependencies>true</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin\xpdf_D.lib;..\bin\libjpeg_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin\$(ProjectName)_D.lib</OutputFile>
+      <AdditionalDependencies>..\bin_$(Platform)\xpdf_D.lib;..\bin_$(Platform)\libjpeg_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\bin_$(Platform)\$(ProjectName)_D.lib</OutputFile>
     </Lib>
     <PostBuildEvent>
       <Command>
@@ -325,8 +325,8 @@
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin\xpdf.lib;..\bin\libjpeg.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin\$(ProjectName).lib</OutputFile>
+      <AdditionalDependencies>..\bin_$(Platform)\xpdf.lib;..\bin_$(Platform)\libjpeg.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\bin_$(Platform)\$(ProjectName).lib</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Lib>
     <PostBuildEvent>
@@ -372,8 +372,8 @@
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin\xpdf.lib;..\bin\libjpeg.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin\$(ProjectName).lib</OutputFile>
+      <AdditionalDependencies>..\bin_$(Platform)\xpdf.lib;..\bin_$(Platform)\libjpeg.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\bin_$(Platform)\$(ProjectName).lib</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Lib>
     <PostBuildEvent>
@@ -422,8 +422,8 @@
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin\xpdf_D.lib;..\bin\libjpeg_D.lib;..\bin\mupdf_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin\$(ProjectName)_D.lib</OutputFile>
+      <AdditionalDependencies>..\bin_$(Platform)\xpdf_D.lib;..\bin_$(Platform)\libjpeg_D.lib;..\bin_$(Platform)\mupdf_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\bin_$(Platform)\$(ProjectName)_D.lib</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Lib>
     <PostBuildEvent>
@@ -470,8 +470,8 @@
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin\xpdf_D.lib;..\bin\libjpeg_D.lib;..\bin\mupdf_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin\$(ProjectName)_D.lib</OutputFile>
+      <AdditionalDependencies>..\bin_$(Platform)\xpdf_D.lib;..\bin_$(Platform)\libjpeg_D.lib;..\bin_$(Platform)\mupdf_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\bin_$(Platform)\$(ProjectName)_D.lib</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Lib>
     <PostBuildEvent>
@@ -519,8 +519,8 @@
     </ProjectReference>
     <Lib>
       <AdditionalOptions>/IGNORE:4006 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>..\bin\xpdf.lib;..\bin\libjpeg.lib;..\bin\mupdf.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin\$(ProjectName).lib</OutputFile>
+      <AdditionalDependencies>..\bin_$(Platform)\xpdf.lib;..\bin_$(Platform)\libjpeg.lib;..\bin_$(Platform)\mupdf.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\bin_$(Platform)\$(ProjectName).lib</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Lib>
     <PostBuildEvent>
@@ -568,8 +568,8 @@
     </ProjectReference>
     <Lib>
       <AdditionalOptions>/IGNORE:4006 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>..\bin\xpdf.lib;..\bin\libjpeg.lib;..\bin\mupdf.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin\$(ProjectName).lib</OutputFile>
+      <AdditionalDependencies>..\bin_$(Platform)\xpdf.lib;..\bin_$(Platform)\libjpeg.lib;..\bin_$(Platform)\mupdf.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\bin_$(Platform)\$(ProjectName).lib</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Lib>
     <PostBuildEvent>

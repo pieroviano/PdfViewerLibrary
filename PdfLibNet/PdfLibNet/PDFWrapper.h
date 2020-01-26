@@ -36,7 +36,7 @@ using namespace System::Runtime::InteropServices;
 
 	private:
 		OutlineItemCollection<OutlineItem^> ^_childrens;
-		System::Collections::Generic::List<PdfLibNetLibrary::PDFSearchResult^> ^_searchResults;
+		System::Collections::Generic::List<PdfLibNetLibrary::PdfSearchResult^> ^_searchResults;
 		System::Collections::Generic::Dictionary<int,PDFPage ^> _pages;
 		System::Collections::Generic::Dictionary<int,PageLinkCollection<PageLink ^> ^> _linksCache;
 		String ^_title;
@@ -410,17 +410,17 @@ using namespace System::Runtime::InteropServices;
 				return _childrens;
 			}
 		}
-		property System::Collections::Generic::List<PdfLibNetLibrary::PDFSearchResult ^> ^SearchResults
+		property System::Collections::Generic::List<PdfLibNetLibrary::PdfSearchResult^> ^SearchResults
 		{
-			System::Collections::Generic::List<PdfLibNetLibrary::PDFSearchResult ^> ^get()
+			System::Collections::Generic::List<PdfLibNetLibrary::PdfSearchResult^> ^get()
 			{
 				if(_searchResults==nullptr){
-					_searchResults=gcnew System::Collections::Generic::List<PdfLibNetLibrary::PDFSearchResult ^>();
+					_searchResults=gcnew System::Collections::Generic::List<PdfLibNetLibrary::PdfSearchResult^>();
 					
 					SearchResultInterop *sr =_pdfDoc->GetSearchResults();
 					long count =_pdfDoc->GetSearchCount();
 					for(int i=0;i<count;i++)
-						_searchResults->Add(gcnew PdfLibNetLibrary::PDFSearchResult(sr[i].Page,sr[i].x0,sr[i].y0,sr[i].x1,sr[i].y1));
+						_searchResults->Add(gcnew PdfLibNetLibrary::PdfSearchResult(sr[i].Page,sr[i].x0,sr[i].y0,sr[i].x1,sr[i].y1));
 				}
 				return _searchResults;
 			}

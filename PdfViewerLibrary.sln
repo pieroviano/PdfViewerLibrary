@@ -23,7 +23,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LoadStream", "LoadStream\Lo
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{6026E728-50F2-4B5F-AAD2-4A1040201B7F}"
 	ProjectSection(SolutionItems) = preProject
-		NuGet\PdfViewerLibrary.PieroViano.nuspec = NuGet\PdfViewerLibrary.PieroViano.nuspec
+		NuSpecs\PdfViewerLibrary.PieroViano.nuspec = NuSpecs\PdfViewerLibrary.PieroViano.nuspec
 	EndProjectSection
 EndProject
 Global

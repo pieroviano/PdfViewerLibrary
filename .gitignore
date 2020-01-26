@@ -297,3 +297,5 @@ __pycache__/
 *.xsd.cs
 /Docs/PdfViewerLibrary/html
 /PdfLibNet/ZLib/Win32_LIB_Release/zlib.tlog
+/PdfLibNet/bin_x64
+/PdfLibNet/Bin_x86
