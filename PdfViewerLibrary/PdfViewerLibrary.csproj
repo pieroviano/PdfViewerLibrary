@@ -432,16 +432,16 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ConfigurationLibrary.PieroViano">
-      <Version>1.2.0.33</Version>
+      <Version>1.2.0.34</Version>
     </PackageReference>
     <PackageReference Include="CoreLibrary.PieroViano">
-      <Version>1.0.0.80</Version>
+      <Version>1.0.0.81</Version>
     </PackageReference>
     <PackageReference Include="PdfLibNet.PieroViano">
       <Version>1.0.0.8</Version>
     </PackageReference>
     <PackageReference Include="WindowsFormsLibrary.PieroViano">
-      <Version>1.0.0.33</Version>
+      <Version>1.0.0.34</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup />
