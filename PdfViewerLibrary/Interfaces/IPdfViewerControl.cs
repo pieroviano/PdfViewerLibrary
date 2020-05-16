@@ -11,6 +11,16 @@ namespace PdfViewerLibrary.Interfaces
     {
 
         /// <summary>
+        /// Gets or sets a value indicating whether open visible.
+        /// </summary>
+        /// <value><c>true</c> if open visible; otherwise, <c>false</c>.</value>
+        bool OpenVisible
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
         /// Occurs when PDF load is competed.
         /// </summary>
         event EventHandler PdfLoadCompeted;

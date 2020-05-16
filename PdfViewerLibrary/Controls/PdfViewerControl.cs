@@ -35,11 +35,22 @@ namespace PdfViewerLibrary.Controls
     {
 
         /// <summary>
+        /// Gets or sets a value indicating whether open visible.
+        /// </summary>
+        /// <value><c>true</c> if open visible; otherwise, <c>false</c>.</value>
+        public bool OpenVisible
+        {
+            get { return tsbOpen.Visible; }
+            set { tsbOpen.Visible = value; }
+        }
+
+        /// <summary>
         /// Gets or sets the hinstance.
         /// </summary>
         /// <value>
         /// The hinstance.
         /// </value>
+        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         public IntPtr Hinstance
         {
             get { return HookManager.Hinstance; }
@@ -66,7 +77,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         public PdfViewerControl()
         {
-            if (LoggerFactory.Instance.MessageBox==null)
+            if (LoggerFactory.Instance.MessageBox == null)
             {
                 LoggerFactory.Instance.MessageBoxTimeout = 5000;
                 LoggerFactory.Instance.MessageBox = new MessageBoxUtility();

@@ -910,4 +910,7 @@
   <data name="$this.Text" xml:space="preserve">
     <value>PDF Viewer</value>
   </data>
+  <data name="SaveToText.ToolTipText" xml:space="preserve">
+    <value>Salva come testo</value>
+  </data>
 </root>

@@ -24,7 +24,7 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PdfViewer"/> class.
+        ///     Initializes a new instance of the <see cref="PdfViewer" /> class.
         /// </summary>
         /// <param name="startHidden">if set to <c>true</c> [start hidden].</param>
         public PdfViewer(bool startHidden) : base(startHidden)
@@ -35,6 +35,16 @@ namespace PdfViewerLibrary.Forms
             Instance.Dock = DockStyle.Fill;
             Controls.Add(Instance);
             Instance.PdfLoadCompeted += Instance_PdfLoadCompeted;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether open visible.
+        /// </summary>
+        /// <value><c>true</c> if open visible; otherwise, <c>false</c>.</value>
+        public bool OpenVisible
+        {
+            get => Instance.OpenVisible;
+            set => Instance.OpenVisible = value;
         }
 
         /// <summary>
@@ -55,10 +65,10 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        /// Gets or sets the full path of the Pdf file.
+        ///     Gets or sets the full path of the Pdf file.
         /// </summary>
         /// <value>
-        /// The full path of the Pdf file.
+        ///     The full path of the Pdf file.
         /// </value>
         public string PdfFullPath
         {
@@ -96,13 +106,13 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the status strip is visible.
+        ///     Gets or sets a value indicating whether the status strip is visible.
         /// </summary>
         /// <value><c>true</c> if status strip is visible; otherwise, <c>false</c>.</value>
         public bool StatusStripVisible
         {
-            get { return Instance.StatusStripVisible; }
-            set { Instance.StatusStripVisible = value; }
+            get => Instance.StatusStripVisible;
+            set => Instance.StatusStripVisible = value;
         }
 
         /// <summary>
@@ -152,7 +162,8 @@ namespace PdfViewerLibrary.Forms
         /// <value>
         ///     The page separator.
         /// </value>
-        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
+        [Browsable(false)]
+        [EditorBrowsable(EditorBrowsableState.Never)]
         public string PageSeparator
         {
             get => Instance.PageSeparator;

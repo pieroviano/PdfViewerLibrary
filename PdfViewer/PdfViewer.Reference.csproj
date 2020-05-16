@@ -27,7 +27,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.36" />
-    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.100" />
+    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.102" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />

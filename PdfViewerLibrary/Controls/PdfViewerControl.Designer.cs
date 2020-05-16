@@ -35,6 +35,11 @@ namespace PdfViewerLibrary.Controls
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PdfViewerControl));
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
+            this.tabControl1 = new System.Windows.Forms.TabControl();
+            this.tabPage1 = new System.Windows.Forms.TabPage();
+            this.tvwOutline = new System.Windows.Forms.TreeView();
+            this.tabPage2 = new System.Windows.Forms.TabPage();
+            this.listView2 = new System.Windows.Forms.ListView();
             this.tabView = new System.Windows.Forms.TabControl();
             this.tpvPDF = new System.Windows.Forms.TabPage();
             this.pageViewControl1 = new PdfViewerLibrary.Controls.PageViewer();
@@ -77,15 +82,13 @@ namespace PdfViewerLibrary.Controls
             this.statusStrip = new System.Windows.Forms.StatusStrip();
             this.StatusLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.bgLoadPages = new System.ComponentModel.BackgroundWorker();
-            this.tabPage2 = new System.Windows.Forms.TabPage();
-            this.listView2 = new System.Windows.Forms.ListView();
-            this.tabPage1 = new System.Windows.Forms.TabPage();
-            this.tvwOutline = new System.Windows.Forms.TreeView();
-            this.tabControl1 = new System.Windows.Forms.TabControl();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.Panel2.SuspendLayout();
             this.splitContainer1.SuspendLayout();
+            this.tabControl1.SuspendLayout();
+            this.tabPage1.SuspendLayout();
+            this.tabPage2.SuspendLayout();
             this.tabView.SuspendLayout();
             this.tpvPDF.SuspendLayout();
             this.tpvText.SuspendLayout();
@@ -94,9 +97,6 @@ namespace PdfViewerLibrary.Controls
             this.tpWordList.SuspendLayout();
             this.toolStrip1.SuspendLayout();
             this.statusStrip.SuspendLayout();
-            this.tabPage2.SuspendLayout();
-            this.tabPage1.SuspendLayout();
-            this.tabControl1.SuspendLayout();
             this.SuspendLayout();
             // 
             // splitContainer1
@@ -116,6 +116,51 @@ namespace PdfViewerLibrary.Controls
             this.splitContainer1.Panel2.Controls.Add(this.tabView);
             this.ttpLink.SetToolTip(this.splitContainer1.Panel2, resources.GetString("splitContainer1.Panel2.ToolTip"));
             this.ttpLink.SetToolTip(this.splitContainer1, resources.GetString("splitContainer1.ToolTip"));
+            // 
+            // tabControl1
+            // 
+            resources.ApplyResources(this.tabControl1, "tabControl1");
+            this.tabControl1.Controls.Add(this.tabPage1);
+            this.tabControl1.Controls.Add(this.tabPage2);
+            this.tabControl1.Name = "tabControl1";
+            this.tabControl1.SelectedIndex = 0;
+            this.ttpLink.SetToolTip(this.tabControl1, resources.GetString("tabControl1.ToolTip"));
+            // 
+            // tabPage1
+            // 
+            resources.ApplyResources(this.tabPage1, "tabPage1");
+            this.tabPage1.Controls.Add(this.tvwOutline);
+            this.tabPage1.Name = "tabPage1";
+            this.ttpLink.SetToolTip(this.tabPage1, resources.GetString("tabPage1.ToolTip"));
+            this.tabPage1.UseVisualStyleBackColor = true;
+            // 
+            // tvwOutline
+            // 
+            resources.ApplyResources(this.tvwOutline, "tvwOutline");
+            this.tvwOutline.Name = "tvwOutline";
+            this.ttpLink.SetToolTip(this.tvwOutline, resources.GetString("tvwOutline.ToolTip"));
+            // 
+            // tabPage2
+            // 
+            resources.ApplyResources(this.tabPage2, "tabPage2");
+            this.tabPage2.Controls.Add(this.listView2);
+            this.tabPage2.Name = "tabPage2";
+            this.ttpLink.SetToolTip(this.tabPage2, resources.GetString("tabPage2.ToolTip"));
+            this.tabPage2.UseVisualStyleBackColor = true;
+            // 
+            // listView2
+            // 
+            resources.ApplyResources(this.listView2, "listView2");
+            this.listView2.FullRowSelect = true;
+            this.listView2.GridLines = true;
+            this.listView2.HideSelection = false;
+            this.listView2.MultiSelect = false;
+            this.listView2.Name = "listView2";
+            this.listView2.OwnerDraw = true;
+            this.ttpLink.SetToolTip(this.listView2, resources.GetString("listView2.ToolTip"));
+            this.listView2.UseCompatibleStateImageBehavior = false;
+            this.listView2.View = System.Windows.Forms.View.Tile;
+            this.listView2.DrawItem += new System.Windows.Forms.DrawListViewItemEventHandler(this.listView2_DrawItem);
             // 
             // tabView
             // 
@@ -204,6 +249,7 @@ namespace PdfViewerLibrary.Controls
             // pdfImagesThumbView1
             // 
             resources.ApplyResources(this.pdfImagesThumbView1, "pdfImagesThumbView1");
+            this.pdfImagesThumbView1.HideSelection = false;
             this.pdfImagesThumbView1.Name = "pdfImagesThumbView1";
             this.ttpLink.SetToolTip(this.pdfImagesThumbView1, resources.GetString("pdfImagesThumbView1.ToolTip"));
             this.pdfImagesThumbView1.UseCompatibleStateImageBehavior = false;
@@ -229,6 +275,7 @@ namespace PdfViewerLibrary.Controls
             this.listView1.FullRowSelect = true;
             this.listView1.GridLines = true;
             this.listView1.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
+            this.listView1.HideSelection = false;
             this.listView1.MultiSelect = false;
             this.listView1.Name = "listView1";
             this.ttpLink.SetToolTip(this.listView1, resources.GetString("listView1.ToolTip"));
@@ -432,50 +479,6 @@ namespace PdfViewerLibrary.Controls
             this.bgLoadPages.WorkerReportsProgress = true;
             this.bgLoadPages.WorkerSupportsCancellation = true;
             // 
-            // tabPage2
-            // 
-            resources.ApplyResources(this.tabPage2, "tabPage2");
-            this.tabPage2.Controls.Add(this.listView2);
-            this.tabPage2.Name = "tabPage2";
-            this.ttpLink.SetToolTip(this.tabPage2, resources.GetString("tabPage2.ToolTip"));
-            this.tabPage2.UseVisualStyleBackColor = true;
-            // 
-            // listView2
-            // 
-            resources.ApplyResources(this.listView2, "listView2");
-            this.listView2.FullRowSelect = true;
-            this.listView2.GridLines = true;
-            this.listView2.MultiSelect = false;
-            this.listView2.Name = "listView2";
-            this.listView2.OwnerDraw = true;
-            this.ttpLink.SetToolTip(this.listView2, resources.GetString("listView2.ToolTip"));
-            this.listView2.UseCompatibleStateImageBehavior = false;
-            this.listView2.View = System.Windows.Forms.View.Tile;
-            this.listView2.DrawItem += new System.Windows.Forms.DrawListViewItemEventHandler(this.listView2_DrawItem);
-            // 
-            // tabPage1
-            // 
-            resources.ApplyResources(this.tabPage1, "tabPage1");
-            this.tabPage1.Controls.Add(this.tvwOutline);
-            this.tabPage1.Name = "tabPage1";
-            this.ttpLink.SetToolTip(this.tabPage1, resources.GetString("tabPage1.ToolTip"));
-            this.tabPage1.UseVisualStyleBackColor = true;
-            // 
-            // tvwOutline
-            // 
-            resources.ApplyResources(this.tvwOutline, "tvwOutline");
-            this.tvwOutline.Name = "tvwOutline";
-            this.ttpLink.SetToolTip(this.tvwOutline, resources.GetString("tvwOutline.ToolTip"));
-            // 
-            // tabControl1
-            // 
-            resources.ApplyResources(this.tabControl1, "tabControl1");
-            this.tabControl1.Controls.Add(this.tabPage1);
-            this.tabControl1.Controls.Add(this.tabPage2);
-            this.tabControl1.Name = "tabControl1";
-            this.tabControl1.SelectedIndex = 0;
-            this.ttpLink.SetToolTip(this.tabControl1, resources.GetString("tabControl1.ToolTip"));
-            // 
             // PdfViewerControl
             // 
             resources.ApplyResources(this, "$this");
@@ -490,6 +493,9 @@ namespace PdfViewerLibrary.Controls
             this.splitContainer1.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).EndInit();
             this.splitContainer1.ResumeLayout(false);
+            this.tabControl1.ResumeLayout(false);
+            this.tabPage1.ResumeLayout(false);
+            this.tabPage2.ResumeLayout(false);
             this.tabView.ResumeLayout(false);
             this.tpvPDF.ResumeLayout(false);
             this.tpvText.ResumeLayout(false);
@@ -503,9 +509,6 @@ namespace PdfViewerLibrary.Controls
             this.toolStrip1.PerformLayout();
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
-            this.tabPage2.ResumeLayout(false);
-            this.tabPage1.ResumeLayout(false);
-            this.tabControl1.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
 
