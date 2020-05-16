@@ -45,6 +45,15 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
+        /// Gets the tool strip.
+        /// </summary>
+        /// <value>The tool strip.</value>
+        public ToolStrip ToolStrip
+        {
+            get { return toolStrip1; }
+        }
+
+        /// <summary>
         /// Gets or sets the hinstance.
         /// </summary>
         /// <value>
