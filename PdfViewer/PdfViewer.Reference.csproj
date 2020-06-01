@@ -13,21 +13,23 @@
     <OutputPath>bin\$(Configuration)\$(Platform)</OutputPath>
     <AssemblyName>PdfViewer</AssemblyName>
     <RootNamespace>PdfViewer</RootNamespace>
-    <AssemblyVersion>1.0.0.6</AssemblyVersion>
-    <Version>1.0.14.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <Version>1.0.22.0</Version>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
     <DocumentationFile>bin\Release\AnyCPU\PdfViewer.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="Properties\**" />
+    <EmbeddedResource Remove="Properties\**" />
+    <None Remove="Properties\**" />
+  </ItemGroup>
+  <ItemGroup>
     <None Remove="Program.vb" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Properties\" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.36" />
-    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.102" />
+    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.42" />
+    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.106" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />
