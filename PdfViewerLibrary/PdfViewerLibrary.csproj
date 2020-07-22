@@ -358,9 +358,6 @@
       <DependentUpon>UIStrings.resx</DependentUpon>
     </Compile>
     <Compile Include="Model\StatusBusy.cs" />
-    <Compile Include="UserActivityMonitor\GlobalEventProvider.cs">
-      <SubType>Component</SubType>
-    </Compile>
     <Compile Include="UserActivityMonitor\HookManager.Callbacks.cs" />
     <Compile Include="UserActivityMonitor\HookManager.cs" />
     <Compile Include="UserActivityMonitor\HookManager.Structures.cs" />
@@ -435,13 +432,13 @@
       <Version>1.2.0.43</Version>
     </PackageReference>
     <PackageReference Include="CoreLibrary.PieroViano">
-      <Version>1.0.0.109</Version>
+      <Version>1.0.0.110</Version>
     </PackageReference>
     <PackageReference Include="PdfLibNet.PieroViano">
       <Version>1.0.0.9</Version>
     </PackageReference>
     <PackageReference Include="WindowsFormsLibrary.PieroViano">
-      <Version>1.0.0.50</Version>
+      <Version>1.0.0.55</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup />

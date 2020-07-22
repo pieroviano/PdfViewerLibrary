@@ -310,9 +310,12 @@ namespace PdfViewerLibrary.Controls
             Resize -= frmPDFViewer_Resize;
             ParentForm.FormClosing -= frmPDFViewer_FormClosing;
 
-            HookManager.MouseDown -= HookManager_MouseDown;
-            HookManager.MouseUp -= HookManager_MouseUp;
-            HookManager.MouseMove -= HookManager_MouseMove;
+            if (OpenVisible)
+            {
+                HookManager.MouseDown -= HookManager_MouseDown;
+                HookManager.MouseUp -= HookManager_MouseUp;
+                HookManager.MouseMove -= HookManager_MouseMove;
+            }
         }
 
         public Assembly EntryAssembly
@@ -328,9 +331,12 @@ namespace PdfViewerLibrary.Controls
             Resize += frmPDFViewer_Resize;
             ParentForm.FormClosing += frmPDFViewer_FormClosing;
 
-            HookManager.MouseDown += HookManager_MouseDown;
-            HookManager.MouseUp += HookManager_MouseUp;
-            HookManager.MouseMove += HookManager_MouseMove;
+            if (OpenVisible)
+            {
+                HookManager.MouseDown += HookManager_MouseDown;
+                HookManager.MouseUp += HookManager_MouseUp;
+                HookManager.MouseMove += HookManager_MouseMove;
+            }
 
             UpdateParamsUI();
         }
@@ -491,9 +497,12 @@ namespace PdfViewerLibrary.Controls
         {
             try
             {
-                HookManager.MouseDown -= HookManager_MouseDown;
-                HookManager.MouseUp -= HookManager_MouseUp;
-                HookManager.MouseMove -= HookManager_MouseMove;
+                if (OpenVisible)
+                {
+                    HookManager.MouseDown -= HookManager_MouseDown;
+                    HookManager.MouseUp -= HookManager_MouseUp;
+                    HookManager.MouseMove -= HookManager_MouseMove;
+                }
             }
             catch (Exception exception)
             {

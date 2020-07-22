@@ -29,6 +29,7 @@ namespace PdfViewerLibrary.Internals
                 {
                     using (var pdfViewer = PdfViewerUtility.CreateMainForm(true))
                     {
+                        pdfViewer.OpenVisible = false;
                         pdfViewer.PdfFileName = fileName;
                         pdfViewer.HandleAvailable += PdfViewer_Load;
                         Application.Run((Form)pdfViewer);
