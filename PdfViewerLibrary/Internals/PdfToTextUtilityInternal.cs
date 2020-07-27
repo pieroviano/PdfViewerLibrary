@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using PdfViewerLibrary.Interfaces;
 using PdfViewerLibrary.Utility;
@@ -11,12 +11,12 @@ namespace PdfViewerLibrary.Internals
     {
         private string _output;
 
-        public string[] RecognizeFiles(string[] fileNames)
+        public string[] RecognizeFiles(string[] fileNames, int timeOut)
         {
             var texts = new List<string>();
             foreach (var fileName in fileNames)
             {
-                texts.Add(RecognizeFile(fileName));
+                texts.Add(RecognizeFile(fileName, timeOut));
             }
 
             return texts.ToArray();
@@ -24,8 +24,18 @@ namespace PdfViewerLibrary.Internals
 
         public string RecognizeFile(string fileName)
         {
+            return RecognizeFile(fileName, 0);
+        }
+
+        public string[] RecognizeFiles(string[] fileNames)
+        {
+            return RecognizeFiles(fileNames, 0);
+        }
+
+        public string RecognizeFile(string fileName, int timeOut)
+        {
             var thread =
-                new Thread(() =>
+                new Task(() =>
                 {
                     using (var pdfViewer = PdfViewerUtility.CreateMainForm(true))
                     {
@@ -36,7 +46,14 @@ namespace PdfViewerLibrary.Internals
                     }
                 });
             thread.Start();
-            thread.Join();
+            if (timeOut >= 0)
+            {
+                thread.Wait(timeOut);
+            }
+            else
+            {
+                thread.Wait();
+            }
             return _output;
         }
 
