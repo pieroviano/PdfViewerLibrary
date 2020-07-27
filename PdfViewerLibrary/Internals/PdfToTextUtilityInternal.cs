@@ -42,7 +42,7 @@ namespace PdfViewerLibrary.Internals
                         pdfViewer.OpenVisible = false;
                         pdfViewer.PdfFileName = fileName;
                         pdfViewer.HandleAvailable += PdfViewer_Load;
-                        Application.Run((Form)pdfViewer);
+                        Application.Run((Form) pdfViewer);
                     }
                 });
             thread.Start();
@@ -54,12 +54,13 @@ namespace PdfViewerLibrary.Internals
             {
                 thread.Wait();
             }
+
             return _output;
         }
 
         private void PdfViewer_Load(object sender, EventArgs e)
         {
-            var pdfViewer = (IPdfViewer)sender;
+            var pdfViewer = (IPdfViewer) sender;
             var pdf = false;
             pdfViewer.PdfLoadCompeted += PdfViewer_PdfLoadCompeted;
             pdfViewer.LoadPdf(pdfViewer.PdfFileName, false, ref pdf);
@@ -67,7 +68,7 @@ namespace PdfViewerLibrary.Internals
 
         private void PdfViewer_PdfLoadCompeted(object sender, EventArgs e)
         {
-            var pdfViewer = (IPdfViewer)sender;
+            var pdfViewer = (IPdfViewer) sender;
             _output = string.Join("\n", pdfViewer.PdfToText());
             pdfViewer.Close();
         }
