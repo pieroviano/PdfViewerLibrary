@@ -1,15 +1,31 @@
-﻿using System.Text;
+﻿// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 06-18-2019
+// ***********************************************************************
+// <copyright file="StringUtilityExtension.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
+using System.Text;
 using ConfigurationLibrary.Arguments;
 
 namespace PdfViewerLibrary.Utility
 {
+    /// <summary>
+    /// Class StringUtilityExtension.
+    /// </summary>
     public static class StringUtilityExtension
     {
         /// <summary>
         /// Replaces the tabs with spaces.
         /// </summary>
         /// <param name="text">The text.</param>
-        /// <returns></returns>
+        /// <returns>System.String.</returns>
         public static string ReplaceTabsWithSpaces(this string text)
         {
             var lines = text.Replace(Encoding.ASCII.GetString(new []{(byte)13, (byte)10 }), Encoding.ASCII.GetString(new []{(byte)10 })).Split(Encoding.ASCII.GetString(new []{(byte)10 })[0]);

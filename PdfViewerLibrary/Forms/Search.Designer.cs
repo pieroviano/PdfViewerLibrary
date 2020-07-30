@@ -1,5 +1,23 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="Search.Designer.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 namespace PdfViewerLibrary.Forms
 {
+    /// <summary>
+    /// Class Search.
+    /// Implements the <see cref="System.Windows.Forms.Form" />
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.Form" />
     partial class Search
     {
         /// <summary>
@@ -123,14 +141,41 @@ namespace PdfViewerLibrary.Forms
 
         #endregion
 
+        /// <summary>
+        /// The text search
+        /// </summary>
         private System.Windows.Forms.TextBox txtSearch;
+        /// <summary>
+        /// The label1
+        /// </summary>
         private System.Windows.Forms.Label label1;
+        /// <summary>
+        /// The BTN search
+        /// </summary>
         private System.Windows.Forms.Button btnSearch;
+        /// <summary>
+        /// The BTN search next
+        /// </summary>
         private System.Windows.Forms.Button btnSearchNext;
+        /// <summary>
+        /// The BTN cancel search
+        /// </summary>
         private System.Windows.Forms.Button btnCancelSearch;
+        /// <summary>
+        /// The CHK whole word
+        /// </summary>
         private System.Windows.Forms.CheckBox chkWholeWord;
+        /// <summary>
+        /// The CHK search up
+        /// </summary>
         private System.Windows.Forms.CheckBox chkSearchUp;
+        /// <summary>
+        /// The CHK full search
+        /// </summary>
         private System.Windows.Forms.CheckBox chkFullSearch;
+        /// <summary>
+        /// The CHK match case
+        /// </summary>
         private System.Windows.Forms.CheckBox chkMatchCase;
     }
 }

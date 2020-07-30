@@ -1,27 +1,16 @@
-// ColourPanelForm.cs : implementation file
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Philip Lee (pl@pjl.nildram.co.uk)
+// Created          : 07-27-2019
 //
-// Part of ColorPicker controls.
-//
-// Author      : Philip Lee (pl@pjl.nildram.co.uk)
-// Date        : 14 October 2001
-//
-// Copyright © PJL Consultants Ltd. 2001, All Rights Reserved                      
-//
-// This code may be used in compiled form in any way you desire. This
-// file may be redistributed unmodified by any means PROVIDING it is 
-// not sold for profit without the authors written consent, and 
-// providing that this notice and the authors name is included. If 
-// the source code in this file is used in any commercial application 
-// then a simple email would be nice.
-//
-// This file is provided "as is" with no expressed or implied warranty.
-// The author accepts no liability for any damage, in any form, caused
-// by this code. Use it at your own risk and as with all code expect bugs!
-// It's been tested but I'm not perfect.
-// 
-// Please use and enjoy. Please let me know of any bugs/mods/improvements 
-// that you have found/implemented and I will fix/incorporate them into this
-// file.
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="ColorPanelForm.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 
 using System;
 using System.ComponentModel;
@@ -32,21 +21,29 @@ using PdfViewerLibrary.ColorControls.Model;
 namespace PdfViewerLibrary.ColorControls
 {
     /// <summary>
-    ///     ColorPanelForm is used to host an instance of ColorPanel.
-    ///     <br></br>
-    ///     This enable the ColorPanel control to be dropped down by the
-    ///     ColorPicker.
-    ///     <br></br><br></br>
+    /// ColorPanelForm is used to host an instance of ColorPanel.
+    /// <br></br>
+    /// This enable the ColorPanel control to be dropped down by the
+    /// ColorPicker.
+    /// <br></br><br></br>
+    /// Implements the <see cref="System.Windows.Forms.Form" />
     /// </summary>
+    /// <seealso cref="System.Windows.Forms.Form" />
     internal class ColorPanelForm : Form
     {
         /// <summary>
-        ///     Required designer variable.
+        /// Required designer variable.
         /// </summary>
         private readonly Container components = null;
 
+        /// <summary>
+        /// The color panel
+        /// </summary>
         private ColorPanelWithCapture _colorPanel;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ColorPanelForm"/> class.
+        /// </summary>
         public ColorPanelForm()
         {
             //
@@ -56,42 +53,70 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         // Forward properties to contained panel
+        /// <summary>
+        /// Gets or sets the panel border style.
+        /// </summary>
+        /// <value>The panel border style.</value>
         public BorderStyle PanelBorderStyle
         {
             get => _colorPanel.BorderStyle;
             set => _colorPanel.BorderStyle = value;
         }
 
+        /// <summary>
+        /// Gets or sets the color.
+        /// </summary>
+        /// <value>The color.</value>
         public Color Color
         {
             get => _colorPanel.Color;
             set => _colorPanel.Color = value;
         }
 
+        /// <summary>
+        /// Gets or sets the color set.
+        /// </summary>
+        /// <value>The color set.</value>
         public ColorSet ColorSet
         {
             get => _colorPanel.ColorSet;
             set => _colorPanel.ColorSet = value;
         }
 
+        /// <summary>
+        /// Gets or sets the size of the color well.
+        /// </summary>
+        /// <value>The size of the color well.</value>
         public Size ColorWellSize
         {
             get => _colorPanel.ColorWellSize;
             set => _colorPanel.ColorWellSize = value;
         }
 
+        /// <summary>
+        /// Gets or sets the color sort order.
+        /// </summary>
+        /// <value>The color sort order.</value>
         public ColorSortOrder ColorSortOrder
         {
             get => _colorPanel.ColorSortOrder;
             set => _colorPanel.ColorSortOrder = value;
         }
 
+        /// <summary>
+        /// Gets or sets the columns.
+        /// </summary>
+        /// <value>The columns.</value>
         public int Columns
         {
             get => _colorPanel.Columns;
             set => _colorPanel.Columns = value;
         }
 
+        /// <summary>
+        /// Gets or sets the custom colors.
+        /// </summary>
+        /// <value>The custom colors.</value>
         public Color[] CustomColors
         {
             get => _colorPanel.CustomColors;
@@ -99,17 +124,19 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     This is so ColorPicker can inform the ColorPanelForm/ColorPanel of the desired
-        ///     width of the control.
+        /// This is so ColorPicker can inform the ColorPanelForm/ColorPanel of the desired
+        /// width of the control.
         /// </summary>
+        /// <value>The width of the parent.</value>
         internal int ParentWidth
         {
             set => _colorPanel.ParentWidth = value;
         }
 
         /// <summary>
-        ///     Clean up any resources being used.
+        /// Clean up any resources being used.
         /// </summary>
+        /// <param name="disposing"><see langword="true" /> to release both managed and unmanaged resources; <see langword="false" /> to release only unmanaged resources.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -123,6 +150,10 @@ namespace PdfViewerLibrary.ColorControls
             base.Dispose(disposing);
         }
 
+        /// <summary>
+        /// Raises the <see cref="E:System.Windows.Forms.Form.Deactivate" /> event.
+        /// </summary>
+        /// <param name="e">The <see cref="T:System.EventArgs" /> that contains the event data.</param>
         protected override void OnDeactivate(EventArgs e)
         {
             base.OnDeactivate(e);
@@ -133,11 +164,21 @@ namespace PdfViewerLibrary.ColorControls
             }
         }
 
+        /// <summary>
+        /// Handles the ColorChanged event of the colorPanel control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="ColorChangedEventArgs"/> instance containing the event data.</param>
         private void colorPanel_ColorChanged(object sender, ColorChangedEventArgs e)
         {
             DialogResult = DialogResult.OK;
         }
 
+        /// <summary>
+        /// Handles the PanelClosing event of the colorPanel control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void colorPanel_PanelClosing(object sender, EventArgs e)
         {
             if (DialogResult != DialogResult.OK)
@@ -146,6 +187,11 @@ namespace PdfViewerLibrary.ColorControls
             }
         }
 
+        /// <summary>
+        /// Handles the Resize event of the colorPanel control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void colorPanel_Resize(object sender, EventArgs e)
         {
             // make the form the same size as the panel
@@ -159,8 +205,8 @@ namespace PdfViewerLibrary.ColorControls
         #region Windows Form Designer generated code
 
         /// <summary>
-        ///     Required method for Designer support - do not modify
-        ///     the contents of this method with the code editor.
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent()
         {

@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="CurrentViewForm.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -5,18 +18,30 @@ using System.Windows.Forms;
 namespace PdfViewerLibrary.Forms
 {
     /// <summary>
-    ///     CurrentViewForm class
+    /// CurrentViewForm class
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Form" />
     public partial class CurrentViewForm : Form
     {
+        /// <summary>
+        /// The bitmap
+        /// </summary>
         private Bitmap _bitmap;
+        /// <summary>
+        /// The current view
+        /// </summary>
         private Rectangle _currentView;
+        /// <summary>
+        /// The scale
+        /// </summary>
         private float _scale;
+        /// <summary>
+        /// The yes no
+        /// </summary>
         private bool _yesNo;
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="CurrentViewForm" /> class.
+        /// Initializes a new instance of the <see cref="CurrentViewForm" /> class.
         /// </summary>
         public CurrentViewForm()
         {
@@ -26,11 +51,9 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Gets or sets the form scale.
+        /// Gets or sets the form scale.
         /// </summary>
-        /// <value>
-        ///     The form scale.
-        /// </value>
+        /// <value>The form scale.</value>
         public float FormScale
         {
             get => _scale;
@@ -46,11 +69,9 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Sets the size of the form.
+        /// Sets the size of the form.
         /// </summary>
-        /// <value>
-        ///     The size of the form.
-        /// </value>
+        /// <value>The size of the form.</value>
         public Size FormSize
         {
             set
@@ -72,19 +93,15 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Gets or sets the factor.
+        /// Gets or sets the factor.
         /// </summary>
-        /// <value>
-        ///     The factor.
-        /// </value>
+        /// <value>The factor.</value>
         public float Factor { get; set; }
 
         /// <summary>
-        ///     Gets or sets the current view.
+        /// Gets or sets the current view.
         /// </summary>
-        /// <value>
-        ///     The current view.
-        /// </value>
+        /// <value>The current view.</value>
         public Rectangle CurrentView
         {
             get => _currentView;
@@ -105,10 +122,20 @@ namespace PdfViewerLibrary.Forms
             }
         }
 
+        /// <summary>
+        /// Handles the Load event of the frmCurrentView control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void frmCurrentView_Load(object sender, EventArgs e)
         {
         }
 
+        /// <summary>
+        /// Handles the Resize event of the frmCurrentView control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void frmCurrentView_Resize(object sender, EventArgs e)
         {
             if (!_yesNo)

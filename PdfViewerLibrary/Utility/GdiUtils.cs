@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="GdiUtils.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -6,18 +19,18 @@ using PdfViewerLibrary.Model.Enums;
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    ///     GdiUtils class
+    /// GdiUtils class
     /// </summary>
     public class GdiUtils
     {
         /// <summary>
-        ///     Crops the specified img photo.
+        /// Crops the specified img photo.
         /// </summary>
         /// <param name="imgPhoto">The img photo.</param>
         /// <param name="width">The width.</param>
         /// <param name="height">The height.</param>
         /// <param name="anchor">The anchor.</param>
-        /// <returns></returns>
+        /// <returns>Image.</returns>
         public static Image Crop(Image imgPhoto, int width, int height, AnchorPosition anchor)
         {
             var sourceWidth = imgPhoto.Width;

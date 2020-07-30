@@ -1,21 +1,32 @@
-﻿using PdfViewerLibrary.Interfaces;
+﻿// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-12-2019
+// ***********************************************************************
+// <copyright file="PdfParam.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
+using PdfViewerLibrary.Interfaces;
 using PDFLibNet32;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
-    ///     PdfParam class
+    /// PdfParam class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfParam" />
     public class PdfParam
         : IPdfParam
     {
         /// <summary>
-        ///     Gets or sets the error file.
+        /// Gets or sets the error file.
         /// </summary>
-        /// <value>
-        ///     The error file.
-        /// </value>
+        /// <value>The error file.</value>
         public virtual string ErrorFile
         {
             get =>
@@ -25,11 +36,9 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [error quiet].
+        /// Gets or sets a value indicating whether [error quiet].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [error quiet]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [error quiet]; otherwise, <c>false</c>.</value>
         public virtual bool ErrorQuiet
         {
             get =>
@@ -39,11 +48,9 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [vector anti alias].
+        /// Gets or sets a value indicating whether [vector anti alias].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [vector anti alias]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [vector anti alias]; otherwise, <c>false</c>.</value>
         public virtual bool VectorAntiAlias
         {
             get =>
@@ -53,11 +60,9 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [anti alias].
+        /// Gets or sets a value indicating whether [anti alias].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [anti alias]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [anti alias]; otherwise, <c>false</c>.</value>
         public virtual bool AntiAlias
         {
             get =>
@@ -67,11 +72,9 @@ namespace PdfViewerLibrary.Wrapping.x86
         }
 
         /// <summary>
-        ///     Gets or sets the name of the file.
+        /// Gets or sets the name of the file.
         /// </summary>
-        /// <value>
-        ///     The name of the file.
-        /// </value>
+        /// <value>The name of the file.</value>
         public virtual string FileName
         {
             get =>

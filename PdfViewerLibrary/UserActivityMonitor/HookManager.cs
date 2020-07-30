@@ -1,11 +1,24 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-16-2019
+// ***********************************************************************
+// <copyright file="HookManager.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.Windows.Forms;
 
 namespace PdfViewerLibrary.UserActivityMonitor
 {
     /// <summary>
-    ///     This class monitors all mouse activities globally (also outside of the application)
-    ///     and provides appropriate events.
+    /// This class monitors all mouse activities globally (also outside of the application)
+    /// and provides appropriate events.
     /// </summary>
     public static partial class HookManager
     {
@@ -13,10 +26,13 @@ namespace PdfViewerLibrary.UserActivityMonitor
 
         #region Mouse events
 
+        /// <summary>
+        /// Occurs when [s mouse move].
+        /// </summary>
         private static event MouseEventHandler s_MouseMove;
 
         /// <summary>
-        ///     Occurs when the mouse pointer is moved.
+        /// Occurs when the mouse pointer is moved.
         /// </summary>
         public static event MouseEventHandler MouseMove
         {
@@ -33,15 +49,16 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Occurs when [s mouse move ext].
+        /// </summary>
         private static event EventHandler<MouseEventExtArgs> s_MouseMoveExt;
 
         /// <summary>
-        ///     Occurs when the mouse pointer is moved.
+        /// Occurs when the mouse pointer is moved.
         /// </summary>
-        /// <remarks>
-        ///     This event provides extended arguments of type <see cref="MouseEventArgs" /> enabling you to
-        ///     supress further processing of mouse movement in other applications.
-        /// </remarks>
+        /// <remarks>This event provides extended arguments of type <see cref="MouseEventArgs" /> enabling you to
+        /// supress further processing of mouse movement in other applications.</remarks>
         public static event EventHandler<MouseEventExtArgs> MouseMoveExt
         {
             add
@@ -57,10 +74,13 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Occurs when [s mouse click].
+        /// </summary>
         private static event MouseEventHandler s_MouseClick;
 
         /// <summary>
-        ///     Occurs when a click was performed by the mouse.
+        /// Occurs when a click was performed by the mouse.
         /// </summary>
         public static event MouseEventHandler MouseClick
         {
@@ -76,15 +96,16 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Occurs when [s mouse click ext].
+        /// </summary>
         private static event EventHandler<MouseEventExtArgs> s_MouseClickExt;
 
         /// <summary>
-        ///     Occurs when a click was performed by the mouse.
+        /// Occurs when a click was performed by the mouse.
         /// </summary>
-        /// <remarks>
-        ///     This event provides extended arguments of type <see cref="MouseEventArgs" /> enabling you to
-        ///     supress further processing of mouse click in other applications.
-        /// </remarks>
+        /// <remarks>This event provides extended arguments of type <see cref="MouseEventArgs" /> enabling you to
+        /// supress further processing of mouse click in other applications.</remarks>
         public static event EventHandler<MouseEventExtArgs> MouseClickExt
         {
             add
@@ -99,10 +120,13 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Occurs when [s mouse down].
+        /// </summary>
         private static event MouseEventHandler s_MouseDown;
 
         /// <summary>
-        ///     Occurs when the mouse a mouse button is pressed.
+        /// Occurs when the mouse a mouse button is pressed.
         /// </summary>
         public static event MouseEventHandler MouseDown
         {
@@ -118,10 +142,13 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Occurs when [s mouse up].
+        /// </summary>
         private static event MouseEventHandler s_MouseUp;
 
         /// <summary>
-        ///     Occurs when a mouse button is released.
+        /// Occurs when a mouse button is released.
         /// </summary>
         public static event MouseEventHandler MouseUp
         {
@@ -137,10 +164,13 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Occurs when [s mouse wheel].
+        /// </summary>
         private static event MouseEventHandler s_MouseWheel;
 
         /// <summary>
-        ///     Occurs when the mouse wheel moves.
+        /// Occurs when the mouse wheel moves.
         /// </summary>
         public static event MouseEventHandler MouseWheel
         {
@@ -157,6 +187,9 @@ namespace PdfViewerLibrary.UserActivityMonitor
         }
 
 
+        /// <summary>
+        /// Occurs when [s mouse double click].
+        /// </summary>
         private static event MouseEventHandler s_MouseDoubleClick;
 
         //The double click event will not be provided directly from hook.
@@ -165,7 +198,7 @@ namespace PdfViewerLibrary.UserActivityMonitor
         //we fire this event.
 
         /// <summary>
-        ///     Occurs when a double clicked was performed by the mouse.
+        /// Occurs when a double clicked was performed by the mouse.
         /// </summary>
         public static event MouseEventHandler MouseDoubleClick
         {
@@ -209,11 +242,22 @@ namespace PdfViewerLibrary.UserActivityMonitor
         }
 
         //This field remembers mouse button pressed because in addition to the short interval it must be also the same button.
+        /// <summary>
+        /// The s previous clicked button
+        /// </summary>
         private static MouseButtons s_PrevClickedButton;
 
         //The timer to monitor time interval between two clicks.
+        /// <summary>
+        /// The s double click timer
+        /// </summary>
         private static Timer s_DoubleClickTimer;
 
+        /// <summary>
+        /// Doubles the click time elapsed.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private static void DoubleClickTimeElapsed(object sender, EventArgs e)
         {
             //Timer is alapsed and no second click ocuured
@@ -222,8 +266,8 @@ namespace PdfViewerLibrary.UserActivityMonitor
         }
 
         /// <summary>
-        ///     This method is designed to monitor mouse clicks in order to fire a double click event if interval between
-        ///     clicks was short enaugh.
+        /// This method is designed to monitor mouse clicks in order to fire a double click event if interval between
+        /// clicks was short enaugh.
         /// </summary>
         /// <param name="sender">Is always null</param>
         /// <param name="e">Some information about click heppened.</param>
@@ -261,24 +305,21 @@ namespace PdfViewerLibrary.UserActivityMonitor
 
         #region Keyboard events
 
+        /// <summary>
+        /// Occurs when [s key press].
+        /// </summary>
         private static event KeyPressEventHandler s_KeyPress;
 
         /// <summary>
-        ///     Occurs when a key is pressed.
+        /// Occurs when a key is pressed.
         /// </summary>
-        /// <remarks>
-        ///     Key events occur in the following order:
-        ///     <list type="number">
-        ///         <item>KeyDown</item>
-        ///         <item>KeyPress</item>
-        ///         <item>KeyUp</item>
-        ///     </list>
-        ///     The KeyPress event is not raised by noncharacter keys; however, the noncharacter keys do raise the KeyDown and
-        ///     KeyUp events.
-        ///     Use the KeyChar property to sample keystrokes at run time and to consume or modify a subset of common keystrokes.
-        ///     To handle keyboard events only in your application and not enable other applications to receive keyboard events,
-        ///     set the KeyPressEventArgs.Handled property in your form's KeyPress event-handling method to <b>true</b>.
-        /// </remarks>
+        /// <remarks>Key events occur in the following order:
+        /// <list type="number"><item>KeyDown</item><item>KeyPress</item><item>KeyUp</item></list>
+        /// The KeyPress event is not raised by noncharacter keys; however, the noncharacter keys do raise the KeyDown and
+        /// KeyUp events.
+        /// Use the KeyChar property to sample keystrokes at run time and to consume or modify a subset of common keystrokes.
+        /// To handle keyboard events only in your application and not enable other applications to receive keyboard events,
+        /// set the KeyPressEventArgs.Handled property in your form's KeyPress event-handling method to <b>true</b>.</remarks>
         public static event KeyPressEventHandler KeyPress
         {
             add
@@ -293,10 +334,13 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Occurs when [s key up].
+        /// </summary>
         private static event KeyEventHandler s_KeyUp;
 
         /// <summary>
-        ///     Occurs when a key is released.
+        /// Occurs when a key is released.
         /// </summary>
         public static event KeyEventHandler KeyUp
         {
@@ -312,10 +356,13 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Occurs when [s key down].
+        /// </summary>
         private static event KeyEventHandler s_KeyDown;
 
         /// <summary>
-        ///     Occurs when a key is preseed.
+        /// Occurs when a key is preseed.
         /// </summary>
         public static event KeyEventHandler KeyDown
         {

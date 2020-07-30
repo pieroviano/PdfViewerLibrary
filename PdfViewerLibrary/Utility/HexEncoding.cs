@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-12-2019
+// ***********************************************************************
+// <copyright file="HexEncoding.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,18 +18,27 @@ using System.Text;
 
 namespace PdfViewerLibrary.Utility
 {
+    /// <summary>
+    /// Class HexEncoding.
+    /// </summary>
     internal class HexEncoding
     {
+        /// <summary>
+        /// The encode
+        /// </summary>
         private static readonly string[] Encode =
             {"G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y"};
 
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private static readonly Dictionary<int, string> Dictionary = new Dictionary<int, string>();
 
         /// <summary>
-        ///     Comprime la cadena hexadecimal usando el formato de zebra
+        /// Comprime la cadena hexadecimal usando el formato de zebra
         /// </summary>
-        /// <param name="hexData"></param>
-        /// <returns></returns>
+        /// <param name="hexData">The hexadecimal data.</param>
+        /// <returns>System.String.</returns>
         public static string CompressHex(string hexData)
         {
             if (Dictionary.Count == 0)
@@ -99,6 +121,11 @@ namespace PdfViewerLibrary.Utility
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Gets the byte count.
+        /// </summary>
+        /// <param name="hexString">The hexadecimal string.</param>
+        /// <returns>System.Int32.</returns>
         public static int GetByteCount(string hexString)
         {
             var numHexChars = 0;
@@ -123,9 +150,9 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Creates a byte array from the hexadecimal string. Each two characters are combined
-        ///     to create one byte. First two hexadecimal characters become first byte in returned array.
-        ///     Non-hexadecimal characters are ignored.
+        /// Creates a byte array from the hexadecimal string. Each two characters are combined
+        /// to create one byte. First two hexadecimal characters become first byte in returned array.
+        /// Non-hexadecimal characters are ignored.
         /// </summary>
         /// <param name="hexString">string to convert to byte array</param>
         /// <param name="discarded">number of characters in string ignored</param>
@@ -171,10 +198,10 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Determines if given string is in proper hexadecimal string format
+        /// Determines if given string is in proper hexadecimal string format
         /// </summary>
-        /// <param name="hexString"></param>
-        /// <returns></returns>
+        /// <param name="hexString">The hexadecimal string.</param>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public static bool InHexFormat(string hexString)
         {
             var hexFormat = true;
@@ -192,7 +219,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Returns true is c is a hexadecimal digit (A-F, a-f, 0-9)
+        /// Returns true is c is a hexadecimal digit (A-F, a-f, 0-9)
         /// </summary>
         /// <param name="c">Character to test</param>
         /// <returns>true if hex digit, false if not</returns>
@@ -216,6 +243,11 @@ namespace PdfViewerLibrary.Utility
             return false;
         }
 
+        /// <summary>
+        /// Returns a <see cref="System.String" /> that represents this instance.
+        /// </summary>
+        /// <param name="bytes">The bytes.</param>
+        /// <returns>A <see cref="System.String" /> that represents this instance.</returns>
         public static string ToString(byte[] bytes)
         {
             var sb = new StringBuilder();
@@ -227,6 +259,12 @@ namespace PdfViewerLibrary.Utility
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Gets the encoded string.
+        /// </summary>
+        /// <param name="countChar">The count character.</param>
+        /// <param name="lastChar">The last character.</param>
+        /// <returns>System.String.</returns>
         private static string GetEncodedString(int countChar, string lastChar)
         {
             var compressed = "";
@@ -246,10 +284,11 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Converts 1 or 2 character string into equivalant byte value
+        /// Converts 1 or 2 character string into equivalant byte value
         /// </summary>
         /// <param name="hex">1 or 2 character string</param>
         /// <returns>byte</returns>
+        /// <exception cref="System.ArgumentException">hex must be 1 or 2 characters in length</exception>
         private static byte HexToByte(string hex)
         {
             if (hex.Length > 2 || hex.Length <= 0)

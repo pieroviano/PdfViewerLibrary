@@ -1,14 +1,27 @@
-﻿using System.Reflection;
+﻿// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-12-2019
+// ***********************************************************************
+// <copyright file="AssemblyLoader.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
+using System.Reflection;
 
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    ///     AssemblyLoader class
+    /// AssemblyLoader class
     /// </summary>
     public static class AssemblyLoader
     {
         /// <summary>
-        ///     Initializes the <see cref="AssemblyLoader" /> class.
+        /// Initializes the <see cref="AssemblyLoader" /> class.
         /// </summary>
         static AssemblyLoader()
         {
@@ -23,11 +36,9 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Gets the assembly.
+        /// Gets the assembly.
         /// </summary>
-        /// <value>
-        ///     The assembly.
-        /// </value>
+        /// <value>The assembly.</value>
         public static Assembly Assembly { get; }
     }
 }

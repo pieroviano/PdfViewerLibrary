@@ -1,5 +1,23 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 12-07-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 12-07-2019
+// ***********************************************************************
+// <copyright file="PDFViewerCtrl.Designer.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 namespace PdfViewerLibrary.Controls
 {
+    /// <summary>
+    /// Class PdfViewerCtrl.
+    /// Implements the <see cref="PdfViewerLibrary.Controls.PageViewer" />
+    /// </summary>
+    /// <seealso cref="PdfViewerLibrary.Controls.PageViewer" />
     partial class PdfViewerCtrl
     {
         /// <summary>

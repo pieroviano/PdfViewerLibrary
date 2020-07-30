@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-12-2019
+// ***********************************************************************
+// <copyright file="PrintingUtils.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -6,15 +19,15 @@ using System.Runtime.InteropServices;
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    ///     PrintingUtils class
+    /// PrintingUtils class
     /// </summary>
     public class PrintingUtils
     {
         /// <summary>
-        ///     Colors to grey.
+        /// Colors to grey.
         /// </summary>
         /// <param name="c">The c.</param>
-        /// <returns></returns>
+        /// <returns>Color.</returns>
         public static Color ColorToGrey(Color c)
         {
             var lum = (int) (c.R * 0.3 + c.G * 0.59 + c.B * 0.11);
@@ -22,9 +35,10 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
+        /// Grays the scale.
         /// </summary>
-        /// <param name="Bitmap"></param>
-        /// <returns></returns>
+        /// <param name="Bitmap">The bitmap.</param>
+        /// <returns>Bitmap.</returns>
         public static Bitmap GrayScale(Bitmap Bitmap)
         {
             var
@@ -44,10 +58,10 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Images to raw.
+        /// Images to raw.
         /// </summary>
         /// <param name="bmBitmap">The bm bitmap.</param>
-        /// <returns></returns>
+        /// <returns>System.String.</returns>
         public static string ImageToRaw(Bitmap bmBitmap)
         {
             BitmapData raw = null; //used to get  attributes of the image
@@ -81,11 +95,11 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Mono chrome.
+        /// Mono chrome.
         /// </summary>
         /// <param name="imgSource">The img source.</param>
         /// <param name="inverted">if set to <c>true</c> [inverted].</param>
-        /// <returns></returns>
+        /// <returns>Bitmap.</returns>
         public static Bitmap MonoChrome(Bitmap imgSource, bool inverted)
         {
             var rect = new Rectangle(0, 0, imgSource.Width, imgSource.Height);
@@ -112,7 +126,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Obtener una imagen desde la informacion RAW en formato hexadecimal
+        /// Obtener una imagen desde la informacion RAW en formato hexadecimal
         /// </summary>
         /// <param name="hexRaw">RAW en hexadecimal</param>
         /// <param name="pixelFormat">Profundidad en bits</param>
@@ -141,11 +155,11 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Cambiar tamaño de imagen, utiliza metodos nativos de GDI+
+        /// Cambiar tamaño de imagen, utiliza metodos nativos de GDI+
         /// </summary>
-        /// <param name="bitmap"></param>
-        /// <param name="newSize"></param>
-        /// <returns></returns>
+        /// <param name="bitmap">The bitmap.</param>
+        /// <param name="newSize">The new size.</param>
+        /// <returns>Bitmap.</returns>
         public static Bitmap ResizeBitmap(Bitmap bitmap, SizeF newSize)
         {
             var result = new Bitmap((int) newSize.Width, (int) newSize.Height);
@@ -158,10 +172,11 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Bitses the per pixel.
+        /// Bitses the per pixel.
         /// </summary>
         /// <param name="img">The img.</param>
-        /// <returns></returns>
+        /// <returns>System.Int32.</returns>
+        /// <exception cref="System.Exception">Resources.UIStrings.ErrorUnsoportedPixelFormat</exception>
         /// <exception cref="Exception">Resources.UIStrings.ErrorUnsoportedPixelFormat</exception>
         private static int BitsPerPixel(Bitmap img)
         {
@@ -191,7 +206,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Sets the indexed pixel.
+        /// Sets the indexed pixel.
         /// </summary>
         /// <param name="x">The x.</param>
         /// <param name="y">The y.</param>

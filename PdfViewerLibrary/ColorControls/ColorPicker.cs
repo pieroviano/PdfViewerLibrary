@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="ColorPicker.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -8,56 +21,114 @@ using PdfViewerLibrary.ColorControls.Model;
 namespace PdfViewerLibrary.ColorControls
 {
     /// <summary>
-    ///     A control with a combo-box like UI that allows the user to select a color
-    ///     from a fixed color palette.
+    /// A control with a combo-box like UI that allows the user to select a color
+    /// from a fixed color palette.
+    /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
-    /// <remarks>
-    ///     This control simulates a combo-box style UI but drops down a <see cref="ColorPanel">ColorPanel</see>
-    ///     to allow the user to select a color.
-    /// </remarks>
+    /// <seealso cref="System.Windows.Forms.UserControl" />
+    /// <remarks>This control simulates a combo-box style UI but drops down a <see cref="ColorPanel">ColorPanel</see>
+    /// to allow the user to select a color.</remarks>
     public class ColorPicker : UserControl
     {
+        /// <summary>
+        /// The default automatic size
+        /// </summary>
         private const bool DefaultAutoSize = true;
+        /// <summary>
+        /// The default display color
+        /// </summary>
         private const bool DefaultDisplayColor = true;
+        /// <summary>
+        /// The default display color name
+        /// </summary>
         private const bool DefaultDisplayColorName = false;
+        /// <summary>
+        /// The default border style
+        /// </summary>
         private const BorderStyle DefaultBorderStyle = BorderStyle.FixedSingle;
+        /// <summary>
+        /// The default border size
+        /// </summary>
         private static readonly Size DefaultBorderSize = SystemInformation.BorderSize;
 
+        /// <summary>
+        /// The padding
+        /// </summary>
         private readonly Size _padding = new Size(1, 2);
 
         /// <summary>
-        ///     Required designer variable.
+        /// Required designer variable.
         /// </summary>
         // ReSharper disable once InconsistentNaming
         private readonly Container components = null;
 
+        /// <summary>
+        /// The b display color
+        /// </summary>
         private bool _bDisplayColor = DefaultDisplayColor;
+        /// <summary>
+        /// The b display color name
+        /// </summary>
         private bool _bDisplayColorName = DefaultDisplayColorName;
+        /// <summary>
+        /// The border size
+        /// </summary>
         private Size _borderSize = DefaultBorderSize;
 
+        /// <summary>
+        /// The border style
+        /// </summary>
         private BorderStyle _borderStyle = DefaultBorderStyle;
+        /// <summary>
+        /// The button state
+        /// </summary>
         private ButtonState _buttonState = ButtonState.Normal;
+        /// <summary>
+        /// The combo button rectangle
+        /// </summary>
         private Rectangle _comboButtonRectangle;
+        /// <summary>
+        /// The panel color
+        /// </summary>
         private Color _panelColor = ColorPanel.DefaultColor;
+        /// <summary>
+        /// The panel color set
+        /// </summary>
         private ColorSet _panelColorSet = ColorPanel.DefaultColorSet;
 
         // The creation of the drop down panel is deferred until the user
         // click the button.  So we store properties locally and then apply them
         // to the panel after it's created.
+        /// <summary>
+        /// The panel color sort order
+        /// </summary>
         private ColorSortOrder _panelColorSortOrder = ColorPanel.DefaultColorSortOrder;
+        /// <summary>
+        /// The panel color well size
+        /// </summary>
         private Size _panelColorWellSize = ColorPanel.DefaultColorWellSize;
+        /// <summary>
+        /// The panel columns
+        /// </summary>
         private int _panelColumns = ColorPanel.DefaultPreferredColumns;
+        /// <summary>
+        /// The panel custom colors
+        /// </summary>
         private Color[] _panelCustomColors = ColorPanel.DefaultCustomColors();
+        /// <summary>
+        /// The panel panel border style
+        /// </summary>
         private BorderStyle _panelPanelBorderStyle = ColorPanel.DefaultBorderStyle;
+        /// <summary>
+        /// The popup
+        /// </summary>
         private ColorPanelForm _popup;
 
 
         /// <summary>
-        ///     Initializes a new instance of the ColorPicker class.
+        /// Initializes a new instance of the ColorPicker class.
         /// </summary>
-        /// <remarks>
-        ///     The default constructor initializes all fields to their default values.
-        /// </remarks>
+        /// <remarks>The default constructor initializes all fields to their default values.</remarks>
         public ColorPicker()
         {
             // This call is required by the Windows.Forms Form Designer.
@@ -76,8 +147,10 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Sets/gets the control's BorderStyle.
+        /// Sets/gets the control's BorderStyle.
         /// </summary>
+        /// <value>The border style.</value>
+        /// <exception cref="InvalidEnumArgumentException">BorderStyle</exception>
         [Browsable(true)]
         [Category("Appearance")]
         [Description("Indicates the border style of the picker control.")]
@@ -113,8 +186,9 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Set/get the drop down panel's border style.
+        /// Set/get the drop down panel's border style.
         /// </summary>
+        /// <value>The panel border style.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [DefaultValue(ColorPanel.DefaultBorderStyle)]
@@ -133,8 +207,9 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Set/get the pick color.
+        /// Set/get the pick color.
         /// </summary>
+        /// <value>The color.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [Description("Get/set the pick color.")]
@@ -154,10 +229,11 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Set/get the set of colors displayed by the contained
-        ///     <see cref="ColorPanel">ColorPanel</see> control.<br></br><br></br>
-        ///     See <see cref="Model.ColorSet">ColorSet</see>.
+        /// Set/get the set of colors displayed by the contained
+        /// <see cref="ColorPanel">ColorPanel</see> control.<br></br><br></br>
+        /// See <see cref="Model.ColorSet">ColorSet</see>.
         /// </summary>
+        /// <value>The color set.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [DefaultValue(ColorPanel.DefaultColorSet)]
@@ -176,8 +252,9 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Set/get the size of the color wells in the drop down palette.
+        /// Set/get the size of the color wells in the drop down palette.
         /// </summary>
+        /// <value>The size of the color well.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [Description("Set/get the size of the color wells displayed in the drop-down color panel.")]
@@ -195,10 +272,11 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Set/get the order in which colors in the palette or the contained
-        ///     <see cref="ColorPanel">ColorPanel</see> should be sorted.<br></br><br></br>
-        ///     See <see cref="Model.ColorSortOrder">ColorSortOrder</see>.
+        /// Set/get the order in which colors in the palette or the contained
+        /// <see cref="ColorPanel">ColorPanel</see> should be sorted.<br></br><br></br>
+        /// See <see cref="Model.ColorSortOrder">ColorSortOrder</see>.
         /// </summary>
+        /// <value>The color sort order.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [DefaultValue(ColorPanel.DefaultColorSortOrder)]
@@ -217,8 +295,9 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Show/hide the selected color in the combo-box part of the control.
+        /// Show/hide the selected color in the combo-box part of the control.
         /// </summary>
+        /// <value><c>true</c> if [display color]; otherwise, <c>false</c>.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [DefaultValue(DefaultDisplayColor)]
@@ -237,9 +316,10 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Show/hide the name of the selected color in the text part of the combo-box.<br></br>
-        ///     Otherwise show the value of the Text property.
+        /// Show/hide the name of the selected color in the text part of the combo-box.<br></br>
+        /// Otherwise show the value of the Text property.
         /// </summary>
+        /// <value><c>true</c> if [display color name]; otherwise, <c>false</c>.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [DefaultValue(DefaultDisplayColorName)]
@@ -258,12 +338,11 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Set/get the autosize property.
+        /// Set/get the autosize property.
         /// </summary>
-        /// <remarks>
-        ///     Setting AutoSize to <B>true</B>, fixes the controls height to
-        ///     Font.Height + Border.Height + 4.
-        /// </remarks>
+        /// <value><c>true</c> if [automatic size]; otherwise, <c>false</c>.</value>
+        /// <remarks>Setting AutoSize to <B>true</B>, fixes the controls height to
+        /// Font.Height + Border.Height + 4.</remarks>
         [Browsable(true)]
         [Category("ColorPicker")]
         [DefaultValue(DefaultAutoSize)]
@@ -271,11 +350,12 @@ namespace PdfViewerLibrary.ColorControls
         public new bool AutoSize { get; set; } = DefaultAutoSize;
 
         /// <summary>
-        ///     The TextRefresh property is the same as the Text property.<br></br><br></br>
-        ///     This property has been provided because there seems to be a
-        ///     problem with UserControl.Text in Visual Studio beta 2,
-        ///     whereby values set in the property tab are lost.
+        /// The TextRefresh property is the same as the Text property.<br></br><br></br>
+        /// This property has been provided because there seems to be a
+        /// problem with UserControl.Text in Visual Studio beta 2,
+        /// whereby values set in the property tab are lost.
         /// </summary>
+        /// <value>The text refresh.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [Description("Set/get the text to be displayed.")]
@@ -290,9 +370,10 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Set/get the number of preferred columns in the drop-down color panel.<br></br><br></br>
-        ///     If you set this value less than or equal to 0 the panel is set to the same width as the combo-box.<br></br>
+        /// Set/get the number of preferred columns in the drop-down color panel.<br></br><br></br>
+        /// If you set this value less than or equal to 0 the panel is set to the same width as the combo-box.<br></br>
         /// </summary>
+        /// <value>The columns.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [DefaultValue(ColorPanel.DefaultPreferredColumns)]
@@ -330,8 +411,9 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Set/get the custom color palette to be displayed.
+        /// Set/get the custom color palette to be displayed.
         /// </summary>
+        /// <value>The custom colors.</value>
         [Browsable(true)]
         [Category("ColorPicker")]
         [Description("Set/get the custom color palette.")]
@@ -360,14 +442,14 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     The ColorChangedEvent event handler.
+        /// The ColorChangedEvent event handler.
         /// </summary>
         [Browsable(true)]
         [Category("ColorPicker")]
         public event EventHandler<ColorChangedEventArgs> ColorChanged;
 
         /// <summary>
-        ///     Design time support to reset the TextRefresh property to it's default value.
+        /// Design time support to reset the TextRefresh property to it's default value.
         /// </summary>
         public void Reset_Text()
         {
@@ -375,7 +457,7 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Design time support to reset the Color property to it's default value.
+        /// Design time support to reset the Color property to it's default value.
         /// </summary>
         public void ResetColor()
         {
@@ -383,7 +465,7 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Design time support to reset the ColorWellSize property to it's default value.
+        /// Design time support to reset the ColorWellSize property to it's default value.
         /// </summary>
         public void ResetColorWellSize()
         {
@@ -391,7 +473,7 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Design time support to reset the CustomColors property to it's default value.
+        /// Design time support to reset the CustomColors property to it's default value.
         /// </summary>
         public void ResetCustomColors()
         {
@@ -399,43 +481,43 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Design time support to indicate whether the TextRefresh property should be serialized?
+        /// Design time support to indicate whether the TextRefresh property should be serialized?
         /// </summary>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool ShouldSerialize_Text()
         {
             return Text != "";
         }
 
         /// <summary>
-        ///     Design time support to indicate whether the Color property should be serialized.
+        /// Design time support to indicate whether the Color property should be serialized.
         /// </summary>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool ShouldSerializeColor()
         {
             return Color != ColorPanel.DefaultColor;
         }
 
         /// <summary>
-        ///     Design time support to indicate whether the ColorWellSize property should be serialized.
+        /// Design time support to indicate whether the ColorWellSize property should be serialized.
         /// </summary>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool ShouldSerializeColorWellSize()
         {
             return ColorWellSize != ColorPanel.DefaultColorWellSize;
         }
 
         /// <summary>
-        ///     Design time support to indicate whether the CustomColors property should be serialized.
+        /// Design time support to indicate whether the CustomColors property should be serialized.
         /// </summary>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool ShouldSerializeCustomColors()
         {
             return ColorPanel.ShouldSerializeCustomColors(CustomColors);
         }
 
         /// <summary>
-        ///     Display the ColorPicker's drop down palette.
+        /// Display the ColorPicker's drop down palette.
         /// </summary>
         public void ShowDropdown()
         {
@@ -478,8 +560,9 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Overloaded. Releases the resources used by the Component.
+        /// Overloaded. Releases the resources used by the Component.
         /// </summary>
+        /// <param name="disposing"><see langword="true" /> to release both managed and unmanaged resources; <see langword="false" /> to release only unmanaged resources.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -500,15 +583,13 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Overrides IsInputKey.<br></br><br></br>
-        ///     This allows the control to tell the base class that the keys
-        ///     Keys.Down or Keys.Down + Keys.Alt should cause the OnKeyDown event.
+        /// Overrides IsInputKey.<br></br><br></br>
+        /// This allows the control to tell the base class that the keys
+        /// Keys.Down or Keys.Down + Keys.Alt should cause the OnKeyDown event.
         /// </summary>
         /// <param name="keyData">One of the <c>System.Windows.Forms.Keys</c> values</param>
-        /// <returns>
-        ///     <B>true</B> if keyData is one of
-        ///     Keys.Down or Keys.Down+Keys.Alt.  Otherwise <B>false</B>.
-        /// </returns>
+        /// <returns><B>true</B> if keyData is one of
+        /// Keys.Down or Keys.Down+Keys.Alt.  Otherwise <B>false</B>.</returns>
         protected override bool IsInputKey(Keys keyData)
         {
             var bIsInputKey = true;
@@ -526,9 +607,9 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Raises the ColorChanged event.
+        /// Raises the ColorChanged event.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">The <see cref="ColorChangedEventArgs"/> instance containing the event data.</param>
         protected virtual void OnColorChanged(ColorChangedEventArgs e)
         {
             if (null != ColorChanged)
@@ -540,10 +621,10 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Overrides OnEnabledChanged so the control can redraw itself
-        ///     enabled/disabled.
+        /// Overrides OnEnabledChanged so the control can redraw itself
+        /// enabled/disabled.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
         protected override void OnEnabledChanged(EventArgs e)
         {
             base.OnEnabledChanged(e);
@@ -554,9 +635,9 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Overrides OnFontChanged so the control can resize/redraw itself appropriately.
+        /// Overrides OnFontChanged so the control can resize/redraw itself appropriately.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
         protected override void OnFontChanged(EventArgs e)
         {
             SetControlSize();
@@ -565,9 +646,9 @@ namespace PdfViewerLibrary.ColorControls
 
 
         /// <summary>
-        ///     Overrides OnGotFocus so the control can be redrawn with the focus.
+        /// Overrides OnGotFocus so the control can be redrawn with the focus.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
         protected override void OnGotFocus(EventArgs e)
         {
             base.OnGotFocus(e);
@@ -577,9 +658,9 @@ namespace PdfViewerLibrary.ColorControls
 
 
         /// <summary>
-        ///     Overrides OnLostFocus so the control can be redrawn without the focus.
+        /// Overrides OnLostFocus so the control can be redrawn without the focus.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
         protected override void OnLostFocus(EventArgs e)
         {
             base.OnLostFocus(e);
@@ -588,13 +669,11 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Overrides OnMouseDown.
+        /// Overrides OnMouseDown.
         /// </summary>
-        /// <remarks>
-        ///     Checks if the MouseDown event occured on the combo button.  If
-        ///     so the control is redrawn in the pushed state.
-        /// </remarks>
-        /// <param name="e"></param>
+        /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
+        /// <remarks>Checks if the MouseDown event occured on the combo button.  If
+        /// so the control is redrawn in the pushed state.</remarks>
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
@@ -609,13 +688,11 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Overrides OnMouseUp.
+        /// Overrides OnMouseUp.
         /// </summary>
-        /// <remarks>
-        ///     When the user releases the mouse over the combo button after having pressed it, the
-        ///     contained <see cref="ColorPanel">ColorPanel</see> is displayed.
-        /// </remarks>
-        /// <param name="e"></param>
+        /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
+        /// <remarks>When the user releases the mouse over the combo button after having pressed it, the
+        /// contained <see cref="ColorPanel">ColorPanel</see> is displayed.</remarks>
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
@@ -636,9 +713,9 @@ namespace PdfViewerLibrary.ColorControls
 
 
         /// <summary>
-        ///     Overrides OnPaint so the control can be drawn.
+        /// Overrides OnPaint so the control can be drawn.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">A <see cref="T:System.Windows.Forms.PaintEventArgs" /> that contains the event data.</param>
         protected override void OnPaint(PaintEventArgs e)
         {
             switch (_borderStyle)
@@ -710,24 +787,22 @@ namespace PdfViewerLibrary.ColorControls
         }
 
         /// <summary>
-        ///     Overrides OnPaintBackground.  Since the whole of the control is drawn
-        ///     in OnPaint, OnPaintBackground is overridden to do nothing.
+        /// Overrides OnPaintBackground.  Since the whole of the control is drawn
+        /// in OnPaint, OnPaintBackground is overridden to do nothing.
         /// </summary>
-        /// <param name="e"></param>
+        /// <param name="e">A <see cref="T:System.Windows.Forms.PaintEventArgs" /> that contains the event data.</param>
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             // no need to paint background
         }
 
         /// <summary>
-        ///     Override OnResize.
+        /// Override OnResize.
         /// </summary>
-        /// <remarks>
-        ///     OnResize is overridden in order to autosize the control.<br></br><br></br>
-        ///     The control's width may be set freely but if the AutoSize property is set to <b>true</b>
-        ///     the control's height is fixed to Font.Height + Border.Height + 4.
-        /// </remarks>
-        /// <param name="e"></param>
+        /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
+        /// <remarks>OnResize is overridden in order to autosize the control.<br></br><br></br>
+        /// The control's width may be set freely but if the AutoSize property is set to <b>true</b>
+        /// the control's height is fixed to Font.Height + Border.Height + 4.</remarks>
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
@@ -735,6 +810,10 @@ namespace PdfViewerLibrary.ColorControls
             SetControlSize();
         }
 
+        /// <summary>
+        /// Gets the combo button rectangle.
+        /// </summary>
+        /// <returns>Rectangle.</returns>
         private Rectangle GetComboButtonRectangle()
         {
             if (_comboButtonRectangle.IsEmpty)
@@ -755,8 +834,8 @@ namespace PdfViewerLibrary.ColorControls
         #region Component Designer generated code
 
         /// <summary>
-        ///     Required method for Designer support - do not modify
-        ///     the contents of this method with the code editor.
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent()
         {
@@ -769,6 +848,11 @@ namespace PdfViewerLibrary.ColorControls
 
         #endregion
 
+        /// <summary>
+        /// Mouses the on combo button.
+        /// </summary>
+        /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         private bool MouseOnComboButton(MouseEventArgs e)
         {
             if (MouseButtons.Left == e.Button)
@@ -779,6 +863,9 @@ namespace PdfViewerLibrary.ColorControls
             return false;
         }
 
+        /// <summary>
+        /// Sets the size of the control.
+        /// </summary>
         private void SetControlSize()
         {
             if (AutoSize)

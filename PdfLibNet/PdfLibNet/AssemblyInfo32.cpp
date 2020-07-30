@@ -16,7 +16,7 @@ using namespace System::Reflection;
 [assembly: AssemblyCopyright("Copyright (c) Piero Viano 2019")];
 [assembly: AssemblyTrademark("xPDF")];
 [assembly: AssemblyCulture("")];
-[assembly: AssemblyVersion("1.0.6.9")];
+[assembly: AssemblyVersion("1.0.7.0")];
 
 //[assembly: AssemblyKeyFileAttribute("PDFLibNet.snk")];
 [assembly: AssemblyDelaySignAttribute(true)];

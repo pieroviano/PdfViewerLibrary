@@ -1,25 +1,59 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-12-2019
+// ***********************************************************************
+// <copyright file="ShadowDrawing.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    ///     ShadowDrawing class
+    /// ShadowDrawing class
     /// </summary>
     public class ShadowDrawing
     {
+        /// <summary>
+        /// The shadow size
+        /// </summary>
         private static readonly int shadowSize = 5;
+        /// <summary>
+        /// The shadow margin
+        /// </summary>
         private static readonly int shadowMargin = 2;
 
         // static for good performance 
+        /// <summary>
+        /// The shadow down right
+        /// </summary>
         private static readonly Image ShadowDownRight = new Bitmap(Properties.Resources.tshadowdownright);
+        /// <summary>
+        /// The shadow down left
+        /// </summary>
         private static readonly Image ShadowDownLeft = new Bitmap(Properties.Resources.tshadowdownleft);
+        /// <summary>
+        /// The shadow down
+        /// </summary>
         private static readonly Image ShadowDown = new Bitmap(Properties.Resources.tshadowdown);
+        /// <summary>
+        /// The shadow right
+        /// </summary>
         private static readonly Image ShadowRight = new Bitmap(Properties.Resources.tshadowright);
+        /// <summary>
+        /// The shadow top right
+        /// </summary>
         private static readonly Image ShadowTopRight = new Bitmap(Properties.Resources.tshadowtopright);
 
         /// <summary>
-        ///     Draws the border bottom.
+        /// Draws the border bottom.
         /// </summary>
         /// <param name="g">The g.</param>
         /// <param name="p">The p.</param>
@@ -28,7 +62,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Draws the border down right.
+        /// Draws the border down right.
         /// </summary>
         /// <param name="g">The g.</param>
         /// <param name="p">The p.</param>
@@ -37,7 +71,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Draws the border left.
+        /// Draws the border left.
         /// </summary>
         /// <param name="g">The g.</param>
         /// <param name="p">The p.</param>
@@ -46,7 +80,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Draws the border right.
+        /// Draws the border right.
         /// </summary>
         /// <param name="g">The g.</param>
         /// <param name="p">The p.</param>
@@ -55,7 +89,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Draws the border top right.
+        /// Draws the border top right.
         /// </summary>
         /// <param name="g">The g.</param>
         /// <param name="p">The p.</param>
@@ -64,7 +98,7 @@ namespace PdfViewerLibrary.Utility
         }
 
         /// <summary>
-        ///     Draws the shadow.
+        /// Draws the shadow.
         /// </summary>
         /// <param name="g">The g.</param>
         /// <param name="r">The r.</param>

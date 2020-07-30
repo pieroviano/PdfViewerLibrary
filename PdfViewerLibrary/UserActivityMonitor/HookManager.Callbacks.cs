@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 12-09-2019
+// ***********************************************************************
+// <copyright file="HookManager.Callbacks.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.ComponentModel;
 using System.Reflection;
@@ -6,38 +19,31 @@ using System.Windows.Forms;
 
 namespace PdfViewerLibrary.UserActivityMonitor
 {
+    /// <summary>
+    /// Class HookManager.
+    /// </summary>
     public static partial class HookManager
     {
         /// <summary>
-        ///     The CallWndProc hook procedure is an application-defined or library-defined callback
-        ///     function used with the SetWindowsHookEx function. The HOOKPROC type defines a pointer
-        ///     to this callback function. CallWndProc is a placeholder for the application-defined
-        ///     or library-defined function name.
+        /// The CallWndProc hook procedure is an application-defined or library-defined callback
+        /// function used with the SetWindowsHookEx function. The HOOKPROC type defines a pointer
+        /// to this callback function. CallWndProc is a placeholder for the application-defined
+        /// or library-defined function name.
         /// </summary>
-        /// <param name="nCode">
-        ///     [in] Specifies whether the hook procedure must process the message.
-        ///     If nCode is HC_ACTION, the hook procedure must process the message.
-        ///     If nCode is less than zero, the hook procedure must pass the message to the
-        ///     CallNextHookEx function without further processing and must return the
-        ///     value returned by CallNextHookEx.
-        /// </param>
-        /// <param name="wParam">
-        ///     [in] Specifies whether the message was sent by the current thread.
-        ///     If the message was sent by the current thread, it is nonzero; otherwise, it is zero.
-        /// </param>
-        /// <param name="lParam">
-        ///     [in] Pointer to a CWPSTRUCT structure that contains details about the message.
-        /// </param>
-        /// <returns>
-        ///     If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx.
-        ///     If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx
-        ///     and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC
-        ///     hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
-        ///     procedure does not call CallNextHookEx, the return value should be zero.
-        /// </returns>
-        /// <remarks>
-        ///     http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/windowing/hooks/hookreference/hookfunctions/callwndproc.asp
-        /// </remarks>
+        /// <param name="nCode">[in] Specifies whether the hook procedure must process the message.
+        /// If nCode is HC_ACTION, the hook procedure must process the message.
+        /// If nCode is less than zero, the hook procedure must pass the message to the
+        /// CallNextHookEx function without further processing and must return the
+        /// value returned by CallNextHookEx.</param>
+        /// <param name="wParam">[in] Specifies whether the message was sent by the current thread.
+        /// If the message was sent by the current thread, it is nonzero; otherwise, it is zero.</param>
+        /// <param name="lParam">[in] Pointer to a CWPSTRUCT structure that contains details about the message.</param>
+        /// <returns>If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx.
+        /// If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx
+        /// and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC
+        /// hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
+        /// procedure does not call CallNextHookEx, the return value should be zero.</returns>
+        /// <remarks>http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/winui/windowsuserinterface/windowing/hooks/hookreference/hookfunctions/callwndproc.asp</remarks>
         private delegate int HookProc(int nCode, int wParam, IntPtr lParam);
 
         //##############################################################################
@@ -45,45 +51,43 @@ namespace PdfViewerLibrary.UserActivityMonitor
         #region Mouse hook processing
 
         /// <summary>
-        ///     This field is not objectively needed but we need to keep a reference on a delegate which will be
-        ///     passed to unmanaged code. To avoid GC to clean it up.
-        ///     When passing delegates to unmanaged code, they must be kept alive by the managed application
-        ///     until it is guaranteed that they will never be called.
+        /// This field is not objectively needed but we need to keep a reference on a delegate which will be
+        /// passed to unmanaged code. To avoid GC to clean it up.
+        /// When passing delegates to unmanaged code, they must be kept alive by the managed application
+        /// until it is guaranteed that they will never be called.
         /// </summary>
         private static HookProc s_MouseDelegate;
 
         /// <summary>
-        ///     Stores the handle to the mouse hook procedure.
+        /// Stores the handle to the mouse hook procedure.
         /// </summary>
         private static int s_MouseHookHandle;
 
+        /// <summary>
+        /// The m old x
+        /// </summary>
         private static int m_OldX;
+        /// <summary>
+        /// The m old y
+        /// </summary>
         private static int m_OldY;
 
         /// <summary>
-        ///     A callback function which will be called every Time a mouse activity detected.
+        /// A callback function which will be called every Time a mouse activity detected.
         /// </summary>
-        /// <param name="nCode">
-        ///     [in] Specifies whether the hook procedure must process the message.
-        ///     If nCode is HC_ACTION, the hook procedure must process the message.
-        ///     If nCode is less than zero, the hook procedure must pass the message to the
-        ///     CallNextHookEx function without further processing and must return the
-        ///     value returned by CallNextHookEx.
-        /// </param>
-        /// <param name="wParam">
-        ///     [in] Specifies whether the message was sent by the current thread.
-        ///     If the message was sent by the current thread, it is nonzero; otherwise, it is zero.
-        /// </param>
-        /// <param name="lParam">
-        ///     [in] Pointer to a CWPSTRUCT structure that contains details about the message.
-        /// </param>
-        /// <returns>
-        ///     If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx.
-        ///     If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx
-        ///     and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC
-        ///     hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
-        ///     procedure does not call CallNextHookEx, the return value should be zero.
-        /// </returns>
+        /// <param name="nCode">[in] Specifies whether the hook procedure must process the message.
+        /// If nCode is HC_ACTION, the hook procedure must process the message.
+        /// If nCode is less than zero, the hook procedure must pass the message to the
+        /// CallNextHookEx function without further processing and must return the
+        /// value returned by CallNextHookEx.</param>
+        /// <param name="wParam">[in] Specifies whether the message was sent by the current thread.
+        /// If the message was sent by the current thread, it is nonzero; otherwise, it is zero.</param>
+        /// <param name="lParam">[in] Pointer to a CWPSTRUCT structure that contains details about the message.</param>
+        /// <returns>If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx.
+        /// If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx
+        /// and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC
+        /// hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
+        /// procedure does not call CallNextHookEx, the return value should be zero.</returns>
         private static int MouseHookProc(int nCode, int wParam, IntPtr lParam)
         {
             if (nCode >= 0)
@@ -220,6 +224,10 @@ namespace PdfViewerLibrary.UserActivityMonitor
             return CallNextHookEx(s_MouseHookHandle, nCode, wParam, lParam);
         }
 
+        /// <summary>
+        /// Ensures the subscribed to global mouse events.
+        /// </summary>
+        /// <exception cref="Win32Exception"></exception>
         private static void EnsureSubscribedToGlobalMouseEvents()
         {
             // install Mouse hook only if it is not installed and must be installed
@@ -249,11 +257,12 @@ namespace PdfViewerLibrary.UserActivityMonitor
         /// <summary>
         /// Gets or sets the hinstance.
         /// </summary>
-        /// <value>
-        /// The hinstance.
-        /// </value>
+        /// <value>The hinstance.</value>
         public static IntPtr Hinstance { get; set; }
 
+        /// <summary>
+        /// Tries the unsubscribe from global mouse events.
+        /// </summary>
         private static void TryUnsubscribeFromGlobalMouseEvents()
         {
             //if no subsribers are registered unsubsribe from hook
@@ -269,6 +278,10 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Forces the unsunscribe from global mouse events.
+        /// </summary>
+        /// <exception cref="Win32Exception"></exception>
         private static void ForceUnsunscribeFromGlobalMouseEvents()
         {
             if (s_MouseHookHandle != 0)
@@ -297,20 +310,20 @@ namespace PdfViewerLibrary.UserActivityMonitor
         #region Keyboard hook processing
 
         /// <summary>
-        ///     This field is not objectively needed but we need to keep a reference on a delegate which will be
-        ///     passed to unmanaged code. To avoid GC to clean it up.
-        ///     When passing delegates to unmanaged code, they must be kept alive by the managed application
-        ///     until it is guaranteed that they will never be called.
+        /// This field is not objectively needed but we need to keep a reference on a delegate which will be
+        /// passed to unmanaged code. To avoid GC to clean it up.
+        /// When passing delegates to unmanaged code, they must be kept alive by the managed application
+        /// until it is guaranteed that they will never be called.
         /// </summary>
         private static HookProc s_KeyboardDelegate;
 
         /// <summary>
-        ///     Stores the handle to the Keyboard hook procedure.
+        /// Stores the handle to the Keyboard hook procedure.
         /// </summary>
         private static int s_KeyboardHookHandle;
 
         /// <summary>
-        /// Initializes the <see cref="HookManager"/> class.
+        /// Initializes the <see cref="HookManager" /> class.
         /// </summary>
         static HookManager()
         {
@@ -321,29 +334,21 @@ namespace PdfViewerLibrary.UserActivityMonitor
         }
 
         /// <summary>
-        ///     A callback function which will be called every Time a keyboard activity detected.
+        /// A callback function which will be called every Time a keyboard activity detected.
         /// </summary>
-        /// <param name="nCode">
-        ///     [in] Specifies whether the hook procedure must process the message.
-        ///     If nCode is HC_ACTION, the hook procedure must process the message.
-        ///     If nCode is less than zero, the hook procedure must pass the message to the
-        ///     CallNextHookEx function without further processing and must return the
-        ///     value returned by CallNextHookEx.
-        /// </param>
-        /// <param name="wParam">
-        ///     [in] Specifies whether the message was sent by the current thread.
-        ///     If the message was sent by the current thread, it is nonzero; otherwise, it is zero.
-        /// </param>
-        /// <param name="lParam">
-        ///     [in] Pointer to a CWPSTRUCT structure that contains details about the message.
-        /// </param>
-        /// <returns>
-        ///     If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx.
-        ///     If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx
-        ///     and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC
-        ///     hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
-        ///     procedure does not call CallNextHookEx, the return value should be zero.
-        /// </returns>
+        /// <param name="nCode">[in] Specifies whether the hook procedure must process the message.
+        /// If nCode is HC_ACTION, the hook procedure must process the message.
+        /// If nCode is less than zero, the hook procedure must pass the message to the
+        /// CallNextHookEx function without further processing and must return the
+        /// value returned by CallNextHookEx.</param>
+        /// <param name="wParam">[in] Specifies whether the message was sent by the current thread.
+        /// If the message was sent by the current thread, it is nonzero; otherwise, it is zero.</param>
+        /// <param name="lParam">[in] Pointer to a CWPSTRUCT structure that contains details about the message.</param>
+        /// <returns>If nCode is less than zero, the hook procedure must return the value returned by CallNextHookEx.
+        /// If nCode is greater than or equal to zero, it is highly recommended that you call CallNextHookEx
+        /// and return the value it returns; otherwise, other applications that have installed WH_CALLWNDPROC
+        /// hooks will not receive hook notifications and may behave incorrectly as a result. If the hook
+        /// procedure does not call CallNextHookEx, the return value should be zero.</returns>
         private static int KeyboardHookProc(int nCode, int wParam, IntPtr lParam)
         {
             //indicates if any of underlaing events set e.Handled flag
@@ -410,6 +415,10 @@ namespace PdfViewerLibrary.UserActivityMonitor
             return CallNextHookEx(s_KeyboardHookHandle, nCode, wParam, lParam);
         }
 
+        /// <summary>
+        /// Ensures the subscribed to global keyboard events.
+        /// </summary>
+        /// <exception cref="Win32Exception"></exception>
         private static void EnsureSubscribedToGlobalKeyboardEvents()
         {
             // install Keyboard hook only if it is not installed and must be installed
@@ -439,11 +448,12 @@ namespace PdfViewerLibrary.UserActivityMonitor
         /// <summary>
         /// Gets or sets the entry assembly.
         /// </summary>
-        /// <value>
-        /// The entry assembly.
-        /// </value>
+        /// <value>The entry assembly.</value>
         public static Assembly EntryAssembly { get; set; } = Assembly.GetEntryAssembly();
 
+        /// <summary>
+        /// Tries the unsubscribe from global keyboard events.
+        /// </summary>
         private static void TryUnsubscribeFromGlobalKeyboardEvents()
         {
             //if no subsribers are registered unsubsribe from hook
@@ -455,6 +465,10 @@ namespace PdfViewerLibrary.UserActivityMonitor
             }
         }
 
+        /// <summary>
+        /// Forces the unsunscribe from global keyboard events.
+        /// </summary>
+        /// <exception cref="Win32Exception"></exception>
         private static void ForceUnsunscribeFromGlobalKeyboardEvents()
         {
             if (s_KeyboardHookHandle != 0)

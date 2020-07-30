@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="PageViewer.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -8,23 +21,44 @@ using PdfViewerLibrary.Utility;
 namespace PdfViewerLibrary.Controls
 {
     /// <summary>
-    ///     PageViewer class
+    /// PageViewer class
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     public class PageViewer : UserControl
     {
+        /// <summary>
+        /// The bg color
+        /// </summary>
         private Color _bgColor;
+        /// <summary>
+        /// The b has more pages d
+        /// </summary>
         private bool _bHasMorePagesD = true;
+        /// <summary>
+        /// The b has more pages t
+        /// </summary>
         private bool _bHasMorePagesT = true;
 
+        /// <summary>
+        /// The deltas count
+        /// </summary>
         private int _deltasCount;
+        /// <summary>
+        /// The draw rect
+        /// </summary>
         private bool _drawRect;
 
+        /// <summary>
+        /// The draw shadow
+        /// </summary>
         private bool _drawShadow;
+        /// <summary>
+        /// The rect color
+        /// </summary>
         private Color _rectColor;
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="PageViewer" /> class.
+        /// Initializes a new instance of the <see cref="PageViewer" /> class.
         /// </summary>
         public PageViewer()
         {
@@ -40,11 +74,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [draw shadow].
+        /// Gets or sets a value indicating whether [draw shadow].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [draw shadow]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [draw shadow]; otherwise, <c>false</c>.</value>
         public bool DrawShadow
         {
             get => _drawShadow;
@@ -56,11 +88,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [draw border].
+        /// Gets or sets a value indicating whether [draw border].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [draw border]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [draw border]; otherwise, <c>false</c>.</value>
         public bool DrawBorder
         {
             get => _drawRect;
@@ -72,11 +102,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Gets or sets the color of the page.
+        /// Gets or sets the color of the page.
         /// </summary>
-        /// <value>
-        ///     The color of the page.
-        /// </value>
+        /// <value>The color of the page.</value>
         public Color PageColor
         {
             get => _bgColor;
@@ -89,11 +117,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Gets or sets the color of the border.
+        /// Gets or sets the color of the border.
         /// </summary>
-        /// <value>
-        ///     The color of the border.
-        /// </value>
+        /// <value>The color of the border.</value>
         public Color BorderColor
         {
             get => _rectColor;
@@ -104,13 +130,17 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Gets a value indicating whether this instance is active.
+        /// </summary>
+        /// <value><c>true</c> if this instance is active; otherwise, <c>false</c>.</value>
         private bool IsActive => true;
 
         /// <summary>
-        ///     Clients to page.
+        /// Clients to page.
         /// </summary>
         /// <param name="p">The p.</param>
-        /// <returns></returns>
+        /// <returns>Point.</returns>
         public Point ClientToPage(Point p)
         {
             var pp = new Point(p.X + Margin.Left + ScrollPosition.X, p.Y + Margin.Top + ScrollPosition.Y);
@@ -118,10 +148,10 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Mouses the in page.
+        /// Mouses the in page.
         /// </summary>
         /// <param name="p">The p.</param>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool MouseInPage(Point p)
         {
             if (IsActive)
@@ -134,15 +164,15 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Occurs when [next page].
+        /// Occurs when [next page].
         /// </summary>
         public event EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>> NextPage;
 
         /// <summary>
-        ///     Points the user to page.
+        /// Points the user to page.
         /// </summary>
         /// <param name="p">The p.</param>
-        /// <returns></returns>
+        /// <returns>Point.</returns>
         public Point PointUserToPage(Point p)
         {
             /*
@@ -175,12 +205,12 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Occurs when [previous page].
+        /// Occurs when [previous page].
         /// </summary>
         public event EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>> PreviousPage;
 
         /// <summary>
-        ///     Raises the <see cref="E:System.Windows.Forms.Control.MouseDown" /> event.
+        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseDown" /> event.
         /// </summary>
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseDown(MouseEventArgs e)
@@ -198,7 +228,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Raises the <see cref="E:System.Windows.Forms.Control.MouseMove" /> event.
+        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseMove" /> event.
         /// </summary>
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseMove(MouseEventArgs e)
@@ -249,7 +279,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Raises the <see cref="E:System.Windows.Forms.Control.MouseUp" /> event.
+        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseUp" /> event.
         /// </summary>
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseUp(MouseEventArgs e)
@@ -273,7 +303,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Raises the <see cref="E:System.Windows.Forms.Control.MouseWheel" /> event.
+        /// Raises the <see cref="E:System.Windows.Forms.Control.MouseWheel" /> event.
         /// </summary>
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseWheel(MouseEventArgs e)
@@ -361,6 +391,11 @@ namespace PdfViewerLibrary.Controls
             base.OnMouseWheel(e);
         }
 
+        /// <summary>
+        /// Handles the MarginChanged event of the DoubleBufferControl control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void DoubleBufferControl_MarginChanged(object sender, EventArgs e)
         {
             _clientLocation = new Point(Margin.Left, Margin.Top);
@@ -368,6 +403,9 @@ namespace PdfViewerLibrary.Controls
             Invalidate();
         }
 
+        /// <summary>
+        /// Draws the rubber frame.
+        /// </summary>
         private void DrawRubberFrame()
         {
             using (var g = Graphics.FromHwndInternal(Handle))
@@ -378,10 +416,10 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Gets the cursor status.
+        /// Gets the cursor status.
         /// </summary>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        /// <returns></returns>
+        /// <returns>PageViewerCursorStatus.</returns>
         private PageViewerCursorStatus GetCursorStatus(MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Middle)
@@ -392,6 +430,9 @@ namespace PdfViewerLibrary.Controls
             return _pageViewerCursorStatus;
         }
 
+        /// <summary>
+        /// Recalcs the page location.
+        /// </summary>
         private void RecalcPageLocation()
         {
             if (PageSize.Width < ClientBounds.Width && PageSize.Height > ClientBounds.Height)
@@ -420,6 +461,10 @@ namespace PdfViewerLibrary.Controls
             _pageBounds = new Rectangle(_pageLocation, PageSize);
         }
 
+        /// <summary>
+        /// Renders the specified temporary graphics.
+        /// </summary>
+        /// <param name="TempGraphics">The temporary graphics.</param>
         private void Render(Graphics TempGraphics)
         {
             var page = PageBounds;
@@ -467,6 +512,9 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Resizeds this instance.
+        /// </summary>
         private void Resized()
         {
             //----Window resized----
@@ -537,6 +585,9 @@ namespace PdfViewerLibrary.Controls
             RecalcPageLocation();
         }
 
+        /// <summary>
+        /// Zooms the changed.
+        /// </summary>
         private void ZoomChanged()
         {
             //Resize Page
@@ -547,57 +598,147 @@ namespace PdfViewerLibrary.Controls
 
         #region Mouse Scrolling/Navigation Private Fields
 
+        /// <summary>
+        /// The empty rectangle
+        /// </summary>
         private Rectangle EmptyRectangle = new Rectangle(-1, -1, 0, 0);
+        /// <summary>
+        /// The page viewer cursor status
+        /// </summary>
         private readonly PageViewerCursorStatus _pageViewerCursorStatus = PageViewerCursorStatus.Move;
+        /// <summary>
+        /// The point start
+        /// </summary>
         private Point _pointStart = Point.Empty;
+        /// <summary>
+        /// The point current
+        /// </summary>
         private Point _pointCurrent = Point.Empty;
 
+        /// <summary>
+        /// The b mouse captured start
+        /// </summary>
         private Point _bMouseCapturedStart = Point.Empty;
+        /// <summary>
+        /// The b mouse captured
+        /// </summary>
         private bool _bMouseCaptured;
+        /// <summary>
+        /// The point x
+        /// </summary>
         private int _pointX;
+        /// <summary>
+        /// The point y
+        /// </summary>
         private int _pointY;
 
         #endregion
 
         #region Bounds
 
+        /// <summary>
+        /// The invalidate scroll bar changed
+        /// </summary>
         private bool InvalidateScrollBarChanged = true;
+        /// <summary>
+        /// The view size
+        /// </summary>
         private Size _viewSize;
+        /// <summary>
+        /// The view bounds
+        /// </summary>
         private Rectangle _viewBounds;
 
+        /// <summary>
+        /// The client size
+        /// </summary>
         private Size _clientSize;
+        /// <summary>
+        /// The client bounds
+        /// </summary>
         private Rectangle _clientBounds;
+        /// <summary>
+        /// The client location
+        /// </summary>
         private Point _clientLocation;
 
+        /// <summary>
+        /// The page size
+        /// </summary>
         private Size _pageSize;
+        /// <summary>
+        /// The page bounds
+        /// </summary>
         private Rectangle _pageBounds;
+        /// <summary>
+        /// The page location
+        /// </summary>
         private Point _pageLocation;
 
+        /// <summary>
+        /// The current view
+        /// </summary>
         private Rectangle _currentView;
+        /// <summary>
+        /// The scrollbar size
+        /// </summary>
         private Size _scrollbarSize;
 
         #endregion
 
         #region DoubleBuffer providers
 
+        /// <summary>
+        /// The no buffer graphics
+        /// </summary>
         private const Graphics NO_BUFFER_GRAPHICS = null;
+        /// <summary>
+        /// The no back buffer
+        /// </summary>
         private const Bitmap NO_BACK_BUFFER = null;
+        /// <summary>
+        /// The no managed back buffer
+        /// </summary>
         private const BufferedGraphics NO_MANAGED_BACK_BUFFER = null;
 
+        /// <summary>
+        /// The back buffer
+        /// </summary>
         private Bitmap BackBuffer;
+        /// <summary>
+        /// The buffer graphics
+        /// </summary>
         private Graphics BufferGraphics;
+        /// <summary>
+        /// The graphic manager
+        /// </summary>
         private BufferedGraphicsContext GraphicManager;
+        /// <summary>
+        /// The managed back buffer
+        /// </summary>
         private BufferedGraphics ManagedBackBuffer;
 
+        /// <summary>
+        /// The paint method
+        /// </summary>
         private DoubleBufferMethod _PaintMethod = DoubleBufferMethod.BuiltInOptimizedDoubleBuffer;
+        /// <summary>
+        /// The HSB
+        /// </summary>
         private HScrollBar hsb;
+        /// <summary>
+        /// The VSB
+        /// </summary>
         private VScrollBar vsb;
 
         /// <summary>
-        ///     Occurs when [paint control].
+        /// Occurs when [paint control].
         /// </summary>
         public event EventHandler<PaintArgs> PaintControl;
 
+        /// <summary>
+        /// Initializes the component.
+        /// </summary>
         private void InitializeComponent()
         {
             hsb = new HScrollBar();
@@ -638,11 +779,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Gets or sets the paint method.
+        /// Gets or sets the paint method.
         /// </summary>
-        /// <value>
-        ///     The paint method.
-        /// </value>
+        /// <value>The paint method.</value>
         public DoubleBufferMethod PaintMethod
         {
             get => _PaintMethod;
@@ -678,6 +817,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Memories the cleanup.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void MemoryCleanup(object sender, EventArgs e)
         {
             if (BufferGraphics != NO_BUFFER_GRAPHICS)
@@ -697,7 +841,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Raises the <see cref="E:System.Windows.Forms.Control.Paint" /> event.
+        /// Raises the <see cref="E:System.Windows.Forms.Control.Paint" /> event.
         /// </summary>
         /// <param name="e">A <see cref="T:System.Windows.Forms.PaintEventArgs" /> that contains the event data.</param>
         protected override void OnPaint(PaintEventArgs e)
@@ -729,6 +873,9 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Removes the paint methods.
+        /// </summary>
         private void RemovePaintMethods()
         {
             DoubleBuffered = false;
@@ -753,6 +900,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Resize event of the DoubleBufferControl control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void DoubleBufferControl_Resize(object sender, EventArgs e)
         {
             Resized();
@@ -778,6 +930,10 @@ namespace PdfViewerLibrary.Controls
             Refresh();
         }
 
+        /// <summary>
+        /// Paints the double buffer20.
+        /// </summary>
+        /// <param name="ControlGraphics">The control graphics.</param>
         private void PaintDoubleBuffer20(Graphics ControlGraphics)
         {
             try
@@ -798,8 +954,9 @@ namespace PdfViewerLibrary.Controls
         #region Bounds
 
         /// <summary>
-        ///     Returns the bounds of the current view
+        /// Returns the bounds of the current view
         /// </summary>
+        /// <value>The current view.</value>
         public virtual Rectangle CurrentView
         {
             get
@@ -838,25 +995,22 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Bounds of the page
+        /// Bounds of the page
         /// </summary>
+        /// <value>The page bounds.</value>
         public virtual Rectangle PageBounds => _pageBounds;
 
         /// <summary>
-        ///     Gets the page location.
+        /// Gets the page location.
         /// </summary>
-        /// <value>
-        ///     The page location.
-        /// </value>
+        /// <value>The page location.</value>
         public virtual Point PageLocation => _pageLocation;
 
 
         /// <summary>
-        ///     Gets or sets the size of the page.
+        /// Gets or sets the size of the page.
         /// </summary>
-        /// <value>
-        ///     The size of the page.
-        /// </value>
+        /// <value>The size of the page.</value>
         public virtual Size PageSize
         {
             get => _pageSize;
@@ -870,10 +1024,13 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// The zoom
+        /// </summary>
         private float _zoom = 1;
 
         /// <summary>
-        ///     Zooms the in.
+        /// Zooms the in.
         /// </summary>
         public virtual void ZoomIn()
         {
@@ -881,7 +1038,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Zooms the in.
+        /// Zooms the in.
         /// </summary>
         /// <param name="factor">The factor.</param>
         public virtual void ZoomIn(float factor)
@@ -894,7 +1051,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Zooms the out.
+        /// Zooms the out.
         /// </summary>
         public virtual void ZoomOut()
         {
@@ -902,7 +1059,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Zooms the out.
+        /// Zooms the out.
         /// </summary>
         /// <param name="factor">The factor.</param>
         public virtual void ZoomOut(float factor)
@@ -915,58 +1072,51 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Bounds of the client view, takes care of margins and scroll bars
+        /// Bounds of the client view, takes care of margins and scroll bars
         /// </summary>
+        /// <value>The client bounds.</value>
         public virtual Rectangle ClientBounds => _clientBounds;
 
         /// <summary>
-        ///     Gets the client location.
+        /// Gets the client location.
         /// </summary>
-        /// <value>
-        ///     The client location.
-        /// </value>
+        /// <value>The client location.</value>
         public virtual Point ClientLocation => _clientLocation;
 
         /// <summary>
-        ///     Gets or sets the height and width of the client area of the control.
+        /// Gets or sets the height and width of the client area of the control.
         /// </summary>
+        /// <value>The size of the client.</value>
         public new virtual Size ClientSize => _clientSize;
 
         /// <summary>
-        ///     Bounds of the view, takes care of the scrollbars
+        /// Bounds of the view, takes care of the scrollbars
         /// </summary>
+        /// <value>The view bounds.</value>
         public virtual Rectangle ViewBounds => _viewBounds;
 
         /// <summary>
-        ///     Gets the view location.
+        /// Gets the view location.
         /// </summary>
-        /// <value>
-        ///     The view location.
-        /// </value>
+        /// <value>The view location.</value>
         public virtual Point ViewLocation => Point.Empty;
 
         /// <summary>
-        ///     Gets the size of the view.
+        /// Gets the size of the view.
         /// </summary>
-        /// <value>
-        ///     The size of the view.
-        /// </value>
+        /// <value>The size of the view.</value>
         public virtual Size ViewSize => _viewSize;
 
         /// <summary>
-        ///     Gets the size of the scroll bar.
+        /// Gets the size of the scroll bar.
         /// </summary>
-        /// <value>
-        ///     The size of the scroll bar.
-        /// </value>
+        /// <value>The size of the scroll bar.</value>
         public virtual Size ScrollBarSize => _scrollbarSize;
 
         /// <summary>
-        ///     Gets or sets the scroll position.
+        /// Gets or sets the scroll position.
         /// </summary>
-        /// <value>
-        ///     The scroll position.
-        /// </value>
+        /// <value>The scroll position.</value>
         public virtual Point ScrollPosition
         {
             get
@@ -997,6 +1147,11 @@ namespace PdfViewerLibrary.Controls
 
         #region ScrollBar
 
+        /// <summary>
+        /// Handles the Scroll event of the hsb control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="ScrollEventArgs"/> instance containing the event data.</param>
         private void hsb_Scroll(object sender, ScrollEventArgs e)
         {
             if (InvalidateScrollBarChanged)
@@ -1006,6 +1161,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Resize event of the vsb control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void vsb_Resize(object sender, EventArgs e)
         {
             _scrollbarSize = new Size(vsb.Width, hsb.Height);
@@ -1013,6 +1173,11 @@ namespace PdfViewerLibrary.Controls
             Invalidate();
         }
 
+        /// <summary>
+        /// Handles the Scroll event of the vScrollBar1 control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="ScrollEventArgs"/> instance containing the event data.</param>
         private void vScrollBar1_Scroll(object sender, ScrollEventArgs e)
         {
             if (InvalidateScrollBarChanged)

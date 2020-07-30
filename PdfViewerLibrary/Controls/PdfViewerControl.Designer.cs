@@ -1,9 +1,29 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 12-09-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 05-16-2020
+// ***********************************************************************
+// <copyright file="PdfViewerControl.Designer.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.IO;
 using PdfViewerLibrary.Internals;
 
 namespace PdfViewerLibrary.Controls
 {
+    /// <summary>
+    /// Class PdfViewerControl.
+    /// Implements the <see cref="System.Windows.Forms.UserControl" />
+    /// Implements the <see cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.UserControl" />
+    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
     partial class PdfViewerControl
     {
         /// <summary>
@@ -515,56 +535,197 @@ namespace PdfViewerLibrary.Controls
         }
 
         #endregion
+        /// <summary>
+        /// The tool strip1
+        /// </summary>
         private System.Windows.Forms.ToolStrip toolStrip1;
+        /// <summary>
+        /// The TSB open
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsbOpen;
+        /// <summary>
+        /// The TSB previous
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsbPrev;
+        /// <summary>
+        /// The text page
+        /// </summary>
         private System.Windows.Forms.ToolStripTextBox txtPage;
+        /// <summary>
+        /// The TSB next
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsbNext;
+        /// <summary>
+        /// The TSB search
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsbSearch;
+        /// <summary>
+        /// The TSB about
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsbAbout;
+        /// <summary>
+        /// The TSB print
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsbPrint;
+        /// <summary>
+        /// The print dialog
+        /// </summary>
         private System.Windows.Forms.PrintDialog printDialog;
+        /// <summary>
+        /// The print document
+        /// </summary>
         private System.Drawing.Printing.PrintDocument printDocument;
+        /// <summary>
+        /// The save file dialog
+        /// </summary>
         private System.Windows.Forms.SaveFileDialog saveFileDialog;
+        /// <summary>
+        /// The tool strip button1
+        /// </summary>
         private System.Windows.Forms.ToolStripButton toolStripButton1;
+        /// <summary>
+        /// The tool strip button2
+        /// </summary>
         private System.Windows.Forms.ToolStripButton toolStripButton2;
+        /// <summary>
+        /// The TTP link
+        /// </summary>
         private System.Windows.Forms.ToolTip ttpLink;
+        /// <summary>
+        /// The TSB print as
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsbPrintAs;
+        /// <summary>
+        /// The split container1
+        /// </summary>
         private System.Windows.Forms.SplitContainer splitContainer1;
+        /// <summary>
+        /// The TSB antialias
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsbAntialias;
+        /// <summary>
+        /// The TSB vector antialias
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsbVectorAntialias;
+        /// <summary>
+        /// The status strip
+        /// </summary>
         private System.Windows.Forms.StatusStrip statusStrip;
         /// <summary>
         /// The status label
         /// </summary>
         public System.Windows.Forms.ToolStripStatusLabel StatusLabel;
+        /// <summary>
+        /// The tab view
+        /// </summary>
         private System.Windows.Forms.TabControl tabView;
+        /// <summary>
+        /// The TPV PDF
+        /// </summary>
         private System.Windows.Forms.TabPage tpvPDF;
+        /// <summary>
+        /// The page view control1
+        /// </summary>
         private PageViewer pageViewControl1;
+        /// <summary>
+        /// The TPV text
+        /// </summary>
         private System.Windows.Forms.TabPage tpvText;
+        /// <summary>
+        /// The text text view
+        /// </summary>
         private System.Windows.Forms.TextBox txtTextView;
+        /// <summary>
+        /// The TPV images
+        /// </summary>
         private System.Windows.Forms.TabPage tpvImages;
+        /// <summary>
+        /// The ts images
+        /// </summary>
         private System.Windows.Forms.ToolStrip tsImages;
+        /// <summary>
+        /// The ts images update
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsImagesUpdate;
+        /// <summary>
+        /// The ts images save
+        /// </summary>
         private System.Windows.Forms.ToolStripButton tsImagesSave;
+        /// <summary>
+        /// The PDF images thumb view1
+        /// </summary>
         private PdfImagesThumbView pdfImagesThumbView1;
+        /// <summary>
+        /// The bg load pages
+        /// </summary>
         private System.ComponentModel.BackgroundWorker bgLoadPages;
+        /// <summary>
+        /// The tool strip button4
+        /// </summary>
         private System.Windows.Forms.ToolStripButton toolStripButton4;
+        /// <summary>
+        /// The tool strip button5
+        /// </summary>
         private System.Windows.Forms.ToolStripButton toolStripButton5;
+        /// <summary>
+        /// The tp word list
+        /// </summary>
         private System.Windows.Forms.TabPage tpWordList;
+        /// <summary>
+        /// The list view1
+        /// </summary>
         private System.Windows.Forms.ListView listView1;
+        /// <summary>
+        /// The column header1
+        /// </summary>
         private System.Windows.Forms.ColumnHeader columnHeader1;
+        /// <summary>
+        /// The column header2
+        /// </summary>
         private System.Windows.Forms.ColumnHeader columnHeader2;
+        /// <summary>
+        /// The column header3
+        /// </summary>
         private System.Windows.Forms.ColumnHeader columnHeader3;
+        /// <summary>
+        /// The column header4
+        /// </summary>
         private System.Windows.Forms.ColumnHeader columnHeader4;
+        /// <summary>
+        /// The column header5
+        /// </summary>
         private System.Windows.Forms.ColumnHeader columnHeader5;
+        /// <summary>
+        /// The column header6
+        /// </summary>
         private System.Windows.Forms.ColumnHeader columnHeader6;
+        /// <summary>
+        /// The tool strip button3
+        /// </summary>
         private System.Windows.Forms.ToolStripButton toolStripButton3;
+        /// <summary>
+        /// The save to text
+        /// </summary>
         private System.Windows.Forms.ToolStripButton SaveToText;
+        /// <summary>
+        /// The tab control1
+        /// </summary>
         private System.Windows.Forms.TabControl tabControl1;
+        /// <summary>
+        /// The tab page1
+        /// </summary>
         private System.Windows.Forms.TabPage tabPage1;
+        /// <summary>
+        /// The TVW outline
+        /// </summary>
         private System.Windows.Forms.TreeView tvwOutline;
+        /// <summary>
+        /// The tab page2
+        /// </summary>
         private System.Windows.Forms.TabPage tabPage2;
+        /// <summary>
+        /// The list view2
+        /// </summary>
         private System.Windows.Forms.ListView listView2;
     }
 }

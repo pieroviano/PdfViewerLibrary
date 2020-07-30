@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 12-09-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 05-16-2020
+// ***********************************************************************
+// <copyright file="IPdfViewerControl.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.IO;
 using System.Reflection;
@@ -5,8 +18,10 @@ using System.Reflection;
 namespace PdfViewerLibrary.Interfaces
 {
     /// <summary>
-    ///     IPdfViewerControl interface
+    /// IPdfViewerControl interface
+    /// Implements the <see cref="System.IDisposable" />
     /// </summary>
+    /// <seealso cref="System.IDisposable" />
     public interface IPdfViewerControl : IDisposable
     {
 
@@ -28,9 +43,7 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         /// Gets or sets the entry assembly.
         /// </summary>
-        /// <value>
-        /// The entry assembly.
-        /// </value>
+        /// <value>The entry assembly.</value>
         Assembly EntryAssembly
         {
             get;
@@ -40,25 +53,19 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         /// Gets or sets the full name of the Pdf file.
         /// </summary>
-        /// <value>
-        /// The full name of the Pdf file.
-        /// </value>
+        /// <value>The full name of the Pdf file.</value>
         string PdfFullPath { get; set; }
 
         /// <summary>
         /// Gets or sets the hinstance.
         /// </summary>
-        /// <value>
-        /// The hinstance.
-        /// </value>
+        /// <value>The hinstance.</value>
         IntPtr Hinstance { get; set; }
 
         /// <summary>
         /// Gets the page text.
         /// </summary>
-        /// <value>
-        /// The page text.
-        /// </value>
+        /// <value>The page text.</value>
         string PageText { get; }
 
         /// <summary>
@@ -69,6 +76,8 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         /// Loads the PDF.
         /// </summary>
+        /// <param name="result">if set to <c>true</c> [result].</param>
+        /// <returns>System.String.</returns>
         string LoadPdf(ref bool result);
 
         /// <summary>
@@ -80,28 +89,27 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         /// Updates the text.
         /// </summary>
-        /// <param name="page"></param>
-        /// <returns></returns>
+        /// <param name="page">The page.</param>
+        /// <returns>System.String.</returns>
         string UpdateText(int page);
 
         /// <summary>
         /// Loads the PDF.
         /// </summary>
         /// <param name="pdfFileName">Name of the PDF file.</param>
-        /// <param name="render"></param>
+        /// <param name="render">if set to <c>true</c> [render].</param>
+        /// <param name="result">if set to <c>true</c> [result].</param>
         void LoadPdf(string pdfFileName, bool render, ref bool result);
 
         /// <summary>
         /// Convert a PDF document to text for each page.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>System.String[].</returns>
         string[] PdfToText();
         /// <summary>
         /// Gets or sets the name of the PDF file.
         /// </summary>
-        /// <value>
-        /// The name of the PDF file.
-        /// </value>
+        /// <value>The name of the PDF file.</value>
         string PdfFileName
         {
             get;
@@ -111,9 +119,7 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         /// Gets or sets the page separator.
         /// </summary>
-        /// <value>
-        /// The page separator.
-        /// </value>
+        /// <value>The page separator.</value>
         string PageSeparator
         {
             get;
@@ -123,81 +129,75 @@ namespace PdfViewerLibrary.Interfaces
         /// <summary>
         /// Saves the PDF as text.
         /// </summary>
+        /// <returns>System.String.</returns>
         string SavePdfAsText();
 
         /// <summary>
         /// Saves the PDF as text.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
+        /// <returns>System.String.</returns>
         string SavePdfAsText(ref string fileName);
 
         /// <summary>
-        ///     Gets the PDF document.
+        /// Gets the PDF document.
         /// </summary>
-        /// <value>
-        ///     The PDF document.
-        /// </value>
+        /// <value>The PDF document.</value>
         IPdfWrapper PdfDocument { get; }
 
         /// <summary>
         /// Gets or sets the PDF initial directory.
         /// </summary>
-        /// <value>
-        /// The PDF initial directory.
-        /// </value>
+        /// <value>The PDF initial directory.</value>
         string PdfInitialDirectory { get; set; }
 
         /// <summary>
-        ///     Gets or sets the current tab.
+        /// Gets or sets the current tab.
         /// </summary>
-        /// <value>
-        ///     The current tab.
-        /// </value>
+        /// <value>The current tab.</value>
         int CurrentTab { get; set; }
 
         /// <summary>
-        ///     Gets or sets the height.
+        /// Gets or sets the height.
         /// </summary>
-        /// <value>
-        ///     The height.
-        /// </value>
+        /// <value>The height.</value>
         int Height { get; set; }
 
         /// <summary>
-        ///     Gets or sets the width.
+        /// Gets or sets the width.
         /// </summary>
-        /// <value>
-        ///     The width.
-        /// </value>
+        /// <value>The width.</value>
         int Width { get; set; }
 
         /// <summary>
-        ///     Gets or sets the text.
+        /// Gets or sets the text.
         /// </summary>
-        /// <value>
-        ///     The text.
-        /// </value>
+        /// <value>The text.</value>
         string Text { get; set; }
 
+        /// <summary>
+        /// Gets or sets the save text initial directory.
+        /// </summary>
+        /// <value>The save text initial directory.</value>
         string SaveTextInitialDirectory { get; set; }
 
         /// <summary>
-        ///     Closes this instance.
+        /// Closes this instance.
         /// </summary>
         void Close();
 
         /// <summary>
-        ///     Loads the stream.
+        /// Loads the stream.
         /// </summary>
         /// <param name="fileStream">The file stream.</param>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         bool LoadStream(Stream fileStream);
 
         /// <summary>
-        ///     Shows the stream.
+        /// Shows the stream.
         /// </summary>
         /// <param name="fileStream">The file stream.</param>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         bool ShowStream(Stream fileStream);
     }
 }

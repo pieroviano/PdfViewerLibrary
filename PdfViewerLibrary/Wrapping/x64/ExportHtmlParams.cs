@@ -1,15 +1,28 @@
-﻿using PdfViewerLibrary.Interfaces;
+﻿// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 01-02-2020
+// ***********************************************************************
+// <copyright file="ExportHtmlParams.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
+using PdfViewerLibrary.Interfaces;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
-    ///     ExportHtmlParams class
+    /// ExportHtmlParams class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IExportHtmlParams" />
     public class ExportHtmlParams : IExportHtmlParams
     {
         /// <summary>
-        ///     Initializes a new instance of the <see cref="ExportHtmlParams" /> class.
+        /// Initializes a new instance of the <see cref="ExportHtmlParams" /> class.
         /// </summary>
         public ExportHtmlParams()
         {
@@ -17,7 +30,7 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="ExportHtmlParams" /> class.
+        /// Initializes a new instance of the <see cref="ExportHtmlParams" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
         public ExportHtmlParams(ExportHtmlParams item)
@@ -27,19 +40,15 @@ namespace PdfViewerLibrary.Wrapping.x64
 
 
         /// <summary>
-        ///     Gets the item.
+        /// Gets the item.
         /// </summary>
-        /// <value>
-        ///     The item.
-        /// </value>
+        /// <value>The item.</value>
         public ExportHtmlParams Item { get; }
 
         /// <summary>
-        ///     Gets or sets the image extension.
+        /// Gets or sets the image extension.
         /// </summary>
-        /// <value>
-        ///     The image extension.
-        /// </value>
+        /// <value>The image extension.</value>
         public string ImageExtension
         {
             get => Item.ImageExtension;
@@ -47,11 +56,9 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        ///     Gets or sets the name of the encode.
+        /// Gets or sets the name of the encode.
         /// </summary>
-        /// <value>
-        ///     The name of the encode.
-        /// </value>
+        /// <value>The name of the encode.</value>
         public string EncodeName
         {
             get => Item.EncodeName;
@@ -59,11 +66,9 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [output hidden text].
+        /// Gets or sets a value indicating whether [output hidden text].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [output hidden text]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [output hidden text]; otherwise, <c>false</c>.</value>
         public bool OutputHiddenText
         {
             get => Item.OutputHiddenText;
@@ -72,11 +77,9 @@ namespace PdfViewerLibrary.Wrapping.x64
 
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [ignore images].
+        /// Gets or sets a value indicating whether [ignore images].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [ignore images]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [ignore images]; otherwise, <c>false</c>.</value>
         public bool IgnoreImages
         {
             get => Item.IgnoreImages;
@@ -84,11 +87,9 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [HTML links].
+        /// Gets or sets a value indicating whether [HTML links].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [HTML links]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [HTML links]; otherwise, <c>false</c>.</value>
         public bool HtmlLinks
         {
             get => Item.HtmlLinks;
@@ -96,11 +97,9 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [complex mode].
+        /// Gets or sets a value indicating whether [complex mode].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [complex mode]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [complex mode]; otherwise, <c>false</c>.</value>
         public bool ComplexMode
         {
             get => Item.ComplexMode;
@@ -108,11 +107,9 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether [no frames].
+        /// Gets or sets a value indicating whether [no frames].
         /// </summary>
-        /// <value>
-        ///     <c>true</c> if [no frames]; otherwise, <c>false</c>.
-        /// </value>
+        /// <value><c>true</c> if [no frames]; otherwise, <c>false</c>.</value>
         public bool NoFrames
         {
             get => Item.NoFrames;
@@ -120,11 +117,9 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        ///     Gets or sets the zoom.
+        /// Gets or sets the zoom.
         /// </summary>
-        /// <value>
-        ///     The zoom.
-        /// </value>
+        /// <value>The zoom.</value>
         public double Zoom
         {
             get => Item.Zoom;
@@ -132,11 +127,9 @@ namespace PdfViewerLibrary.Wrapping.x64
         }
 
         /// <summary>
-        ///     Gets or sets the JPEG quality.
+        /// Gets or sets the JPEG quality.
         /// </summary>
-        /// <value>
-        ///     The JPEG quality.
-        /// </value>
+        /// <value>The JPEG quality.</value>
         public int JpegQuality
         {
             get => Item.JpegQuality;

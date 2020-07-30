@@ -1,5 +1,23 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="ExportJpg.Designer.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 namespace PdfViewerLibrary.Forms
 {
+    /// <summary>
+    /// Class ExportJpg.
+    /// Implements the <see cref="System.Windows.Forms.Form" />
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.Form" />
     partial class ExportJpg
     {
         /// <summary>
@@ -325,25 +343,85 @@ namespace PdfViewerLibrary.Forms
 
         #endregion
 
+        /// <summary>
+        /// The label1
+        /// </summary>
         private System.Windows.Forms.Label label1;
+        /// <summary>
+        /// The text file name
+        /// </summary>
         private System.Windows.Forms.TextBox txtFileName;
+        /// <summary>
+        /// The command chose file
+        /// </summary>
         private System.Windows.Forms.Button cmdChoseFile;
+        /// <summary>
+        /// The group box1
+        /// </summary>
         private System.Windows.Forms.GroupBox groupBox1;
+        /// <summary>
+        /// The ud topage
+        /// </summary>
         private System.Windows.Forms.NumericUpDown udTopage;
+        /// <summary>
+        /// The ud from page
+        /// </summary>
         private System.Windows.Forms.NumericUpDown udFromPage;
+        /// <summary>
+        /// The opt from page
+        /// </summary>
         private System.Windows.Forms.RadioButton optFromPage;
+        /// <summary>
+        /// The opt print all
+        /// </summary>
         private System.Windows.Forms.RadioButton optPrintAll;
+        /// <summary>
+        /// The label7
+        /// </summary>
         private System.Windows.Forms.Label label7;
+        /// <summary>
+        /// The label5
+        /// </summary>
         private System.Windows.Forms.Label label5;
+        /// <summary>
+        /// The ud quality
+        /// </summary>
         private System.Windows.Forms.NumericUpDown udQuality;
+        /// <summary>
+        /// The label4
+        /// </summary>
         private System.Windows.Forms.Label label4;
+        /// <summary>
+        /// The label3
+        /// </summary>
         private System.Windows.Forms.Label label3;
+        /// <summary>
+        /// The ud resolution
+        /// </summary>
         private System.Windows.Forms.NumericUpDown udResolution;
+        /// <summary>
+        /// The label2
+        /// </summary>
         private System.Windows.Forms.Label label2;
+        /// <summary>
+        /// The pg bar
+        /// </summary>
         private System.Windows.Forms.ProgressBar pgBar;
+        /// <summary>
+        /// The BTN export
+        /// </summary>
         private System.Windows.Forms.Button btnExport;
+        /// <summary>
+        /// The BTN cancel
+        /// </summary>
         private System.Windows.Forms.Button btnCancel;
+        /// <summary>
+        /// The dialog save
+        /// </summary>
         private System.Windows.Forms.SaveFileDialog dlgSave;
+        /// <summary>
+        /// The opt print current
+        /// </summary>
         private System.Windows.Forms.RadioButton optPrintCurrent;
     }
 }

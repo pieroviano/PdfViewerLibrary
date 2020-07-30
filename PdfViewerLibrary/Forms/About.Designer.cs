@@ -1,5 +1,23 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="About.Designer.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 namespace PdfViewerLibrary.Forms
 {
+    /// <summary>
+    /// Class About.
+    /// Implements the <see cref="System.Windows.Forms.Form" />
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.Form" />
     partial class About
     {
         /// <summary>
@@ -10,6 +28,7 @@ namespace PdfViewerLibrary.Forms
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>
+        /// <param name="disposing"><see langword="true" /> to release both managed and unmanaged resources; <see langword="false" /> to release only unmanaged resources.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -114,13 +133,37 @@ namespace PdfViewerLibrary.Forms
 
         #endregion
 
+        /// <summary>
+        /// The table layout panel
+        /// </summary>
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel;
+        /// <summary>
+        /// The logo PictureBox
+        /// </summary>
         private System.Windows.Forms.PictureBox logoPictureBox;
+        /// <summary>
+        /// The label product name
+        /// </summary>
         private System.Windows.Forms.Label labelProductName;
+        /// <summary>
+        /// The label version
+        /// </summary>
         private System.Windows.Forms.Label labelVersion;
+        /// <summary>
+        /// The label copyright
+        /// </summary>
         private System.Windows.Forms.Label labelCopyright;
+        /// <summary>
+        /// The label company name
+        /// </summary>
         private System.Windows.Forms.Label labelCompanyName;
+        /// <summary>
+        /// The text box description
+        /// </summary>
         private System.Windows.Forms.TextBox textBoxDescription;
+        /// <summary>
+        /// The ok button
+        /// </summary>
         private System.Windows.Forms.Button okButton;
     }
 }

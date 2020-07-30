@@ -1,5 +1,23 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="CurrentViewForm.Designer.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 namespace PdfViewerLibrary.Forms
 {
+    /// <summary>
+    /// Class CurrentViewForm.
+    /// Implements the <see cref="System.Windows.Forms.Form" />
+    /// </summary>
+    /// <seealso cref="System.Windows.Forms.Form" />
     partial class CurrentViewForm
     {
         /// <summary>
@@ -59,6 +77,9 @@ namespace PdfViewerLibrary.Forms
 
         #endregion
 
+        /// <summary>
+        /// The picture box
+        /// </summary>
         private System.Windows.Forms.PictureBox pictureBox;
     }
 }

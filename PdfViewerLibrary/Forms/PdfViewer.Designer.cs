@@ -1,5 +1,25 @@
-﻿namespace PdfViewerLibrary.Forms
+﻿// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 12-07-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 12-07-2019
+// ***********************************************************************
+// <copyright file="PdfViewer.Designer.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
+namespace PdfViewerLibrary.Forms
 {
+    /// <summary>
+    /// Class PdfViewer.
+    /// Implements the <see cref="WindowsFormsLibrary.Forms.HiddenForm" />
+    /// Implements the <see cref="PdfViewerLibrary.Interfaces.IPdfViewer" />
+    /// </summary>
+    /// <seealso cref="WindowsFormsLibrary.Forms.HiddenForm" />
+    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewer" />
     partial class PdfViewer
     {
         /// <summary>

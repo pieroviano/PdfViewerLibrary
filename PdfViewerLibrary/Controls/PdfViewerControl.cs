@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 12-09-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 07-30-2020
+// ***********************************************************************
+// <copyright file="PdfViewerControl.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.ComponentModel;
 using System.Configuration;
@@ -27,8 +40,12 @@ using PdfViewerLibrary.Utility;
 namespace PdfViewerLibrary.Controls
 {
     /// <summary>
-    ///     PdfViewer class
+    /// PdfViewer class
+    /// Implements the <see cref="System.Windows.Forms.UserControl" />
+    /// Implements the <see cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
     /// </summary>
+    /// <seealso cref="System.Windows.Forms.UserControl" />
+    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
     /// <seealso cref="System.Windows.Forms.Form" />
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewer" />
     public partial class PdfViewerControl : UserControl, IPdfViewerControl
@@ -56,9 +73,7 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// Gets or sets the hinstance.
         /// </summary>
-        /// <value>
-        /// The hinstance.
-        /// </value>
+        /// <value>The hinstance.</value>
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         public IntPtr Hinstance
         {
@@ -66,6 +81,10 @@ namespace PdfViewerLibrary.Controls
             set { HookManager.Hinstance = value; }
         }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the status strip is visible.
+        /// </summary>
+        /// <value><c>true</c> if status strip is visible; otherwise, <c>false</c>.</value>
         public bool StatusStripVisible
         {
             get
@@ -79,10 +98,13 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// The fs
+        /// </summary>
         private FileStream _fs;
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="PdfViewer" /> class.
+        /// Initializes a new instance of the <see cref="PdfViewer" /> class.
         /// </summary>
         public PdfViewerControl()
         {
@@ -130,25 +152,24 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Gets the PDF document.
+        /// Gets the PDF document.
         /// </summary>
-        /// <value>
-        ///     The PDF document.
-        /// </value>
+        /// <value>The PDF document.</value>
         public IPdfWrapper PdfDocument { get; private set; }
 
         /// <summary>
-        ///     Gets or sets the current tab.
+        /// Gets or sets the current tab.
         /// </summary>
-        /// <value>
-        ///     The current tab.
-        /// </value>
+        /// <value>The current tab.</value>
         public int CurrentTab
         {
             get => tabView.SelectedIndex;
             set => tabView.SelectedIndex = value;
         }
 
+        /// <summary>
+        /// Closes this instance.
+        /// </summary>
         public void Close()
         {
             ParentForm.Close();
@@ -156,10 +177,10 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Loads the stream.
+        /// Loads the stream.
         /// </summary>
         /// <param name="fileStream">The file stream.</param>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool LoadStream(Stream fileStream)
         {
             if (PdfDocument != null)
@@ -219,10 +240,10 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Shows the stream.
+        /// Shows the stream.
         /// </summary>
         /// <param name="fileStream">The file stream.</param>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool ShowStream(Stream fileStream)
         {
             if (LoadStream(fileStream))
@@ -254,8 +275,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Gets or sets the text associated with this control.
+        /// Gets or sets the text associated with this control.
         /// </summary>
+        /// <value>The text.</value>
         public override string Text
         {
             get => base.Text;
@@ -271,7 +293,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Saves as text.
+        /// Saves as text.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         public void SaveAsText(string fileName)
@@ -288,6 +310,11 @@ namespace PdfViewerLibrary.Controls
             PdfDocument?.ExportText(fileName, 1, PdfDocument.PageCount, true, true);
         }
 
+        /// <summary>
+        /// Handles the ExportJpgFinished event of the _pdfDoc control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void _pdfDoc_ExportJpgFinished(object sender, EventArgs e)
         {
             PdfDocument.ExportJpgProgress -= _pdfDoc_ExportJpgProgress;
@@ -295,12 +322,22 @@ namespace PdfViewerLibrary.Controls
             StatusLabel.Text = UIStrings.StatusReady;
         }
 
+        /// <summary>
+        /// PDFs the document export JPG progress.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void _pdfDoc_ExportJpgProgress(object sender, ExportJpgProgressArgs e)
         {
             StatusLabel.Text = string.Format(UIStrings.StatusExportingPage, e.CurrentPage, e.PageCount);
             e.ReturnValue = true;
         }
 
+        /// <summary>
+        /// Handles the PDFLoadBegin event of the _pdfDoc control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void _pdfDoc_PDFLoadBegin(object sender, EventArgs e)
         {
             UpdateParamsUI(false);
@@ -318,12 +355,21 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Gets or sets the entry assembly.
+        /// </summary>
+        /// <value>The entry assembly.</value>
         public Assembly EntryAssembly
         {
             get { return HookManager.EntryAssembly; }
             set { HookManager.EntryAssembly = value; }
         }
 
+        /// <summary>
+        /// Handles the PDFLoadCompeted event of the _pdfDoc control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void _pdfDoc_PDFLoadCompeted(object sender, EventArgs e)
         {
             tvwOutline.BeforeExpand += tvwOutline_BeforeExpand;
@@ -341,6 +387,11 @@ namespace PdfViewerLibrary.Controls
             UpdateParamsUI();
         }
 
+        /// <summary>
+        /// Handles the RenderFinished event of the _pdfDoc control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void _pdfDoc_RenderFinished(object sender, EventArgs e)
         {
             try
@@ -352,11 +403,21 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// PDFs the document render notify finished.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void _pdfDoc_RenderNotifyFinished(object sender, RenderNotifyFinishedArgs e)
         {
             Invoke(new EventHandler<RenderNotifyFinishedArgs>(RenderNotifyFinished), this, e);
         }
 
+        /// <summary>
+        /// Doubles the buffer control1 next page.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void doubleBufferControl1_NextPage(object sender, ReturnValueArgs<bool> e)
         {
             try
@@ -380,6 +441,11 @@ namespace PdfViewerLibrary.Controls
             e.ReturnValue = false;
         }
 
+        /// <summary>
+        /// Doubles the buffer control1 paint control.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void doubleBufferControl1_PaintControl(object sender, PaintArgs e)
         {
             if (PdfDocument != null)
@@ -426,6 +492,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Doubles the buffer control1 previous page.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void doubleBufferControl1_PreviousPage(object sender, PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool> e)
         {
             try
@@ -449,6 +520,9 @@ namespace PdfViewerLibrary.Controls
             e.ReturnValue = false;
         }
 
+        /// <summary>
+        /// Fits the height.
+        /// </summary>
         private void FitHeight()
         {
             if (PdfDocument != null && PdfDocument.CurrentPage > 0)
@@ -465,6 +539,9 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Fits the width.
+        /// </summary>
         private void FitWidth()
         {
             if (PdfDocument != null && PdfDocument.CurrentPage > 0)
@@ -482,6 +559,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the FormClosed event of the frmPDFViewer control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="FormClosedEventArgs"/> instance containing the event data.</param>
         private void frmPDFViewer_FormClosed(object sender, FormClosedEventArgs e)
         {
             if (PdfDocument != null)
@@ -493,6 +575,11 @@ namespace PdfViewerLibrary.Controls
             GC.Collect();
         }
 
+        /// <summary>
+        /// Handles the FormClosing event of the frmPDFViewer control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="FormClosingEventArgs"/> instance containing the event data.</param>
         private void frmPDFViewer_FormClosing(object sender, FormClosingEventArgs e)
         {
             try
@@ -510,6 +597,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Resize event of the frmPDFViewer control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void frmPDFViewer_Resize(object sender, EventArgs e)
         {
             if (PdfDocument != null)
@@ -522,6 +614,10 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Gets the default browser path.
+        /// </summary>
+        /// <returns>System.String.</returns>
         private static string GetDefaultBrowserPath()
         {
             var key = @"htmlfile\shell\open\command";
@@ -532,17 +628,27 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Gets the foreground window.
+        /// Gets the foreground window.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>System.Int32.</returns>
         [DllImport("user32.dll")]
         private static extern int GetForegroundWindow();
 
+        /// <summary>
+        /// Handles the SelectedIndexChanged event of the listView1 control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void listView1_SelectedIndexChanged(object sender, EventArgs e)
         {
         }
 
 
+        /// <summary>
+        /// Handles the DrawItem event of the listView2 control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="DrawListViewItemEventArgs"/> instance containing the event data.</param>
         private void listView2_DrawItem(object sender, DrawListViewItemEventArgs e)
         {
             if (PdfDocument != null)
@@ -588,6 +694,12 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Loads the file.
+        /// </summary>
+        /// <param name="filename">The filename.</param>
+        /// <param name="pdfDoc">The PDF document.</param>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         private bool LoadFile(string filename, IPdfWrapper pdfDoc)
         {
             try
@@ -626,6 +738,10 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// PDFs the ok.
+        /// </summary>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         private bool PdfOK()
         {
             if (PdfDocument != null && PdfDocument.PageCount > 0)
@@ -636,11 +752,21 @@ namespace PdfViewerLibrary.Controls
             return false;
         }
 
+        /// <summary>
+        /// Pgs the render thumbnail finished.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void pg_RenderThumbnailFinished(object sender, RenderNotifyFinishedArgs e)
         {
             Invoke(new EventHandler<RenderNotifyFinishedArgs>(pg_RenderThumbnailFinishedInvoke), this, e);
         }
 
+        /// <summary>
+        /// Pgs the render thumbnail finished invoke.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void pg_RenderThumbnailFinishedInvoke(object sender, RenderNotifyFinishedArgs e)
         {
             if (!e.Success)
@@ -653,6 +779,11 @@ namespace PdfViewerLibrary.Controls
             //Bitmap bmp = pg.LoadThumbnail(imageList1.ImageSize.Width, (int)(imageList1.ImageSize.Width * pg.Height / pg.Width));
         }
 
+        /// <summary>
+        /// Renders the specified sender.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void Render(object sender, EventArgs e)
         {
             pageViewControl1.PageSize = new Size(PdfDocument.PageWidth, PdfDocument.PageHeight);
@@ -660,6 +791,11 @@ namespace PdfViewerLibrary.Controls
             pageViewControl1.Refresh();
         }
 
+        /// <summary>
+        /// Renders the notify finished.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void RenderNotifyFinished(object sender, RenderNotifyFinishedArgs e)
         {
             if (tabView.SelectedTab.Equals(tpvText) && !PdfDocument.IsBusy)
@@ -668,6 +804,10 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Scrolltoes the top.
+        /// </summary>
+        /// <param name="y">The y.</param>
         private void ScrolltoTop(int y)
         {
             var dr = pageViewControl1.ScrollPosition;
@@ -679,6 +819,11 @@ namespace PdfViewerLibrary.Controls
             pageViewControl1.ScrollPosition = dr;
         }
 
+        /// <summary>
+        /// Handles the Selected event of the tabView control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="TabControlEventArgs"/> instance containing the event data.</param>
         private void tabView_Selected(object sender, TabControlEventArgs e)
         {
             if (PdfOK())
@@ -687,6 +832,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the toolStripButton1 control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void toolStripButton1_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
@@ -724,11 +874,21 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the 1 event of the toolStripButton3_Click control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void toolStripButton3_Click_1(object sender, EventArgs e)
         {
             FitWidth();
         }
 
+        /// <summary>
+        /// Handles the Click event of the toolStripButton4 control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void toolStripButton4_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
@@ -754,6 +914,11 @@ namespace PdfViewerLibrary.Controls
             listView1.ResumeLayout();
         }
 
+        /// <summary>
+        /// Handles the Click event of the toolStripButton5 control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void toolStripButton5_Click(object sender, EventArgs e)
         {
             listView2.Items.Clear();
@@ -766,12 +931,22 @@ namespace PdfViewerLibrary.Controls
             Close();
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsbAbout control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbAbout_Click(object sender, EventArgs e)
         {
             var frm = new About();
             frm.ShowDialog();
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsbAntialias control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbAntialias_Click(object sender, EventArgs e)
         {
             PdfParamHelper.GetInstance().AntiAlias = !PdfParamHelper.GetInstance().AntiAlias;
@@ -792,6 +967,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsbNext control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbNext_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
@@ -811,12 +991,22 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsbOpen control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbOpen_Click(object sender, EventArgs e)
         {
             bool result = false;
             LoadPdf(ref result);
         }
 
+        /// <summary>
+        /// Loads the PDF.
+        /// </summary>
+        /// <param name="result">if set to <c>true</c> [result].</param>
+        /// <returns>System.String.</returns>
         public string LoadPdf(ref bool result)
         {
             try
@@ -867,6 +1057,12 @@ namespace PdfViewerLibrary.Controls
             return PdfFileName;
         }
 
+        /// <summary>
+        /// Loads the PDF.
+        /// </summary>
+        /// <param name="pdfFileName">Name of the PDF file.</param>
+        /// <param name="render">if set to <c>true</c> [render].</param>
+        /// <param name="result">if set to <c>true</c> [result].</param>
         public void LoadPdf(string pdfFileName, bool render, ref bool result)
         {
             var pdfTryLoader = new PdfTryLoader();
@@ -937,15 +1133,31 @@ namespace PdfViewerLibrary.Controls
             SaveToText.Enabled = true;
         }
 
+        /// <summary>
+        /// Gets or sets the full name of the Pdf file.
+        /// </summary>
+        /// <value>The full name of the Pdf file.</value>
         public string PdfFullPath { get; set; }
 
+        /// <summary>
+        /// Occurs when PDF load is competed.
+        /// </summary>
         public event EventHandler PdfLoadCompeted;
 
+        /// <summary>
+        /// Handles the PdfLoadCompeted event of the PdfDocument control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void PdfDocument_PdfLoadCompeted(object sender, EventArgs e)
         {
             PdfLoadCompeted?.Invoke(this, EventArgs.Empty);
         }
 
+        /// <summary>
+        /// Gets or sets the name of the PDF file.
+        /// </summary>
+        /// <value>The name of the PDF file.</value>
         public string PdfFileName
         {
             get
@@ -969,11 +1181,14 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// Gets or sets the PDF initial directory.
         /// </summary>
-        /// <value>
-        /// The PDF initial directory.
-        /// </value>
+        /// <value>The PDF initial directory.</value>
         public string PdfInitialDirectory { get; set; }
 
+        /// <summary>
+        /// Handles the Click event of the tsbPrev control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbPrev_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
@@ -993,6 +1208,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsbPrintAs control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbPrintAs_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
@@ -1046,6 +1266,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsbVectorAntialias control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbVectorAntialias_Click(object sender, EventArgs e)
         {
             PdfParamHelper.GetInstance().VectorAntiAlias = !PdfParamHelper.GetInstance().VectorAntiAlias;
@@ -1066,6 +1291,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsbZoomIn control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbZoomIn_Click(object sender, EventArgs e)
         {
             try
@@ -1088,6 +1318,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsbZoomOut control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbZoomOut_Click(object sender, EventArgs e)
         {
             try
@@ -1110,10 +1345,20 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsImagesSave control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsImagesSave_Click(object sender, EventArgs e)
         {
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsImagesUpdate control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsImagesUpdate_Click(object sender, EventArgs e)
         {
             if (!PdfOK())
@@ -1133,6 +1378,11 @@ namespace PdfViewerLibrary.Controls
             }*/
         }
 
+        /// <summary>
+        /// Handles the KeyDown event of the txtPage control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="KeyEventArgs"/> instance containing the event data.</param>
         private void txtPage_KeyDown(object sender, KeyEventArgs e)
         {
             try
@@ -1165,11 +1415,18 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Updates the parameters UI.
+        /// </summary>
         private void UpdateParamsUI()
         {
             UpdateParamsUI(true);
         }
 
+        /// <summary>
+        /// Updates the parameters UI.
+        /// </summary>
+        /// <param name="enabled">if set to <c>true</c> [enabled].</param>
         private void UpdateParamsUI(bool enabled)
         {
             tsbAntialias.Enabled = PdfDocument != null && enabled;
@@ -1182,8 +1439,8 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// Updates the text.
         /// </summary>
-        /// <param name="page"></param>
-        /// <returns></returns>
+        /// <param name="page">The page.</param>
+        /// <returns>System.String.</returns>
         public string UpdateText(int page)
         {
             //Extract Text from Current Page
@@ -1197,6 +1454,10 @@ namespace PdfViewerLibrary.Controls
             return PageText;
         }
 
+        /// <summary>
+        /// Convert a PDF document to text for each page.
+        /// </summary>
+        /// <returns>System.String[].</returns>
         public string[] PdfToText()
         {
             if (PdfDocument.Pages.Count > 0)
@@ -1215,20 +1476,32 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// Gets the page text.
         /// </summary>
-        /// <value>
-        /// The page text.
-        /// </value>
+        /// <value>The page text.</value>
         public string PageText
         {
             get => txtTextView.Text;
             private set => txtTextView.Text = value;
         }
 
+        /// <summary>
+        /// Class loadPagesParam.
+        /// </summary>
         private class loadPagesParam
         {
+            /// <summary>
+            /// The list view
+            /// </summary>
             public ListView listView;
+            /// <summary>
+            /// The PDF document
+            /// </summary>
             public IPdfWrapper pdfDoc;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="loadPagesParam"/> class.
+            /// </summary>
+            /// <param name="pdf">The PDF.</param>
+            /// <param name="lv">The lv.</param>
             public loadPagesParam(IPdfWrapper pdf, ListView lv)
             {
                 pdfDoc = pdf;
@@ -1238,18 +1511,41 @@ namespace PdfViewerLibrary.Controls
 
         #region Mouse Scrolling/Navigation Private Fields
 
+        /// <summary>
+        /// The empty rectangle
+        /// </summary>
         private Rectangle _emptyRectangle = new Rectangle(-1, -1, 0, 0);
+        /// <summary>
+        /// The cursor status
+        /// </summary>
         private readonly CursorStatus _cursorStatus = CursorStatus.Move;
+        /// <summary>
+        /// The point start
+        /// </summary>
         private Point _pointStart = Point.Empty;
+        /// <summary>
+        /// The point current
+        /// </summary>
         private Point _pointCurrent = Point.Empty;
 
+        /// <summary>
+        /// The b mouse captured start
+        /// </summary>
         private Point _bMouseCapturedStart = Point.Empty;
+        /// <summary>
+        /// The b mouse captured
+        /// </summary>
         private bool _bMouseCaptured;
 
         #endregion
 
         #region Mouse Scrolling
 
+        /// <summary>
+        /// Gets the cursor status.
+        /// </summary>
+        /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
+        /// <returns>CursorStatus.</returns>
         private CursorStatus GetCursorStatus(MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Middle)
@@ -1260,8 +1556,17 @@ namespace PdfViewerLibrary.Controls
             return _cursorStatus;
         }
 
+        /// <summary>
+        /// Gets a value indicating whether this instance is active.
+        /// </summary>
+        /// <value><c>true</c> if this instance is active; otherwise, <c>false</c>.</value>
         private bool IsActive => GetForegroundWindow() == Handle.ToInt32();
 
+        /// <summary>
+        /// Mouses the in page.
+        /// </summary>
+        /// <param name="p">The p.</param>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         private bool MouseInPage(Point p)
         {
             if (IsActive)
@@ -1272,6 +1577,11 @@ namespace PdfViewerLibrary.Controls
             return false;
         }
 
+        /// <summary>
+        /// Handles the MouseMove event of the HookManager control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
         private void HookManager_MouseMove(object sender, MouseEventArgs e)
         {
             var pos = pageViewControl1.PointToClient(e.Location);
@@ -1311,6 +1621,11 @@ namespace PdfViewerLibrary.Controls
             _pointCurrent = e.Location; //Update current Point
         }
 
+        /// <summary>
+        /// Searches the link.
+        /// </summary>
+        /// <param name="location">The location.</param>
+        /// <returns>IPageLink.</returns>
         private IPageLink SearchLink(Point location)
         {
             if (PdfDocument != null)
@@ -1342,6 +1657,11 @@ namespace PdfViewerLibrary.Controls
             return null;
         }
 
+        /// <summary>
+        /// Handles the MouseUp event of the HookManager control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
         private void HookManager_MouseUp(object sender, MouseEventArgs e)
         {
             var pos = pageViewControl1.PointToClient(e.Location);
@@ -1375,6 +1695,11 @@ namespace PdfViewerLibrary.Controls
             _bMouseCaptured = false;
         }
 
+        /// <summary>
+        /// Handles the MouseDown event of the HookManager control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
         private void HookManager_MouseDown(object sender, MouseEventArgs e)
         {
             var pos = pageViewControl1.PointToClient(e.Location);
@@ -1437,6 +1762,9 @@ namespace PdfViewerLibrary.Controls
 
         #region Outline
 
+        /// <summary>
+        /// Fills the tree.
+        /// </summary>
         private void FillTree()
         {
             tvwOutline.Nodes.Clear();
@@ -1454,6 +1782,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the NodeMouseClick event of the tvwOutline control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="TreeNodeMouseClickEventArgs"/> instance containing the event data.</param>
         private void tvwOutline_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
         {
             using (var sb = new StatusBusy(this, UIStrings.StatusSearchingBookmark))
@@ -1495,6 +1828,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Handles the BeforeExpand event of the tvwOutline control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="TreeViewCancelEventArgs"/> instance containing the event data.</param>
         private void tvwOutline_BeforeExpand(object sender, TreeViewCancelEventArgs e)
         {
             using (var sb = new StatusBusy(this, UIStrings.StatusSearchingBookmark))
@@ -1525,6 +1863,11 @@ namespace PdfViewerLibrary.Controls
 
         #region Searching
 
+        /// <summary>
+        /// Searches the call back.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void SearchCallBack(object sender, SearchArgs e)
         {
             var lFound = 0;
@@ -1576,6 +1919,10 @@ namespace PdfViewerLibrary.Controls
             e.ReturnValue = lFound;
         }
 
+        /// <summary>
+        /// Focuses the search result.
+        /// </summary>
+        /// <param name="res">The resource.</param>
         private void FocusSearchResult(IPdfSearchResult res)
         {
             var loc = res.Position.Location;
@@ -1593,6 +1940,11 @@ namespace PdfViewerLibrary.Controls
             pageViewControl1.ScrollPosition = dr;
         }
 
+        /// <summary>
+        /// Handles the Click event of the tsbSearch control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tsbSearch_Click(object sender, EventArgs e)
         {
             try
@@ -1615,13 +1967,34 @@ namespace PdfViewerLibrary.Controls
 
         #region Rubber Frame
 
+        /// <summary>
+        /// The empty point
+        /// </summary>
         private readonly Point EmptyPoint = new Point(-1, -1);
+        /// <summary>
+        /// The last point
+        /// </summary>
         private Point _lastPoint = new Point(-1, -1);
+        /// <summary>
+        /// The text
+        /// </summary>
         private string _text;
+        /// <summary>
+        /// The open file dialog
+        /// </summary>
         private OpenFileDialog _openFileDialog;
+        /// <summary>
+        /// The page separator
+        /// </summary>
         private string _pageSeparator = ((char)0x0b).ToString();
+        /// <summary>
+        /// The milliseconds timeout
+        /// </summary>
         private int _millisecondsTimeout = ArgumentGetter.Instance.GetIntegerFromArguments("MillisecondsTimeout") ?? 10000;
 
+        /// <summary>
+        /// Draws the rubber frame.
+        /// </summary>
         private void DrawRubberFrame()
         {
             if (!_lastPoint.Equals(EmptyPoint) ||
@@ -1639,6 +2012,9 @@ namespace PdfViewerLibrary.Controls
             DrawRubberFrame(_pointStart, _pointCurrent);
         }
 
+        /// <summary>
+        /// Releases the rubber frame.
+        /// </summary>
         private void ReleaseRubberFrame()
         {
             if (!_lastPoint.Equals(EmptyPoint))
@@ -1649,6 +2025,11 @@ namespace PdfViewerLibrary.Controls
             _lastPoint = EmptyPoint;
         }
 
+        /// <summary>
+        /// Draws the rubber frame.
+        /// </summary>
+        /// <param name="p1">The p1.</param>
+        /// <param name="p2">The p2.</param>
         private void DrawRubberFrame(Point p1, Point p2)
         {
             var rc = new Rectangle();
@@ -1686,6 +2067,11 @@ namespace PdfViewerLibrary.Controls
 
         #endregion
 
+        /// <summary>
+        /// Saves to text click.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void SaveToTextClick(object sender, EventArgs e)
         {
             SavePdfAsTextGraphically();
@@ -1710,6 +2096,7 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// Saves the PDF as text.
         /// </summary>
+        /// <returns>System.String.</returns>
         public string SavePdfAsText()
         {
             string fileName = null;
@@ -1720,6 +2107,7 @@ namespace PdfViewerLibrary.Controls
         /// Saves the PDF as text.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
+        /// <returns>System.String.</returns>
         public string SavePdfAsText(ref string fileName)
         {
             if (fileName == null)
@@ -1748,6 +2136,10 @@ namespace PdfViewerLibrary.Controls
             return format;
         }
 
+        /// <summary>
+        /// Gets or sets the coordinates of the upper-left corner of the control relative to the upper-left corner of its container.
+        /// </summary>
+        /// <value>The location.</value>
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         public new Point Location
         {
@@ -1761,6 +2153,10 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Gets or sets the name of the control.
+        /// </summary>
+        /// <value>The name.</value>
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         public new string Name
         {
@@ -1777,9 +2173,7 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// Gets or sets the page separator.
         /// </summary>
-        /// <value>
-        /// The page separator.
-        /// </value>
+        /// <value>The page separator.</value>
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         public string PageSeparator
         {
@@ -1793,6 +2187,11 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Initializes the save file.
+        /// </summary>
+        /// <param name="initialDirectory">The initial directory.</param>
+        /// <param name="name">The name.</param>
         private void InitializeSaveFile(out string initialDirectory, out string name)
         {
             var formattableString = string.IsNullOrEmpty(PdfFileName)
@@ -1802,6 +2201,10 @@ namespace PdfViewerLibrary.Controls
             name = Path.GetFileName(formattableString);
         }
 
+        /// <summary>
+        /// Gets or sets the save text initial directory.
+        /// </summary>
+        /// <value>The save text initial directory.</value>
         public string SaveTextInitialDirectory { get; set; }
 
     }

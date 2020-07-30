@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 12-08-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 12-08-2019
+// ***********************************************************************
+// <copyright file="PdfViewerUtility.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System.Windows.Forms;
 using PdfViewerLibrary.Forms;
 using PdfViewerLibrary.Interfaces;
@@ -5,14 +18,14 @@ using PdfViewerLibrary.Interfaces;
 namespace PdfViewerLibrary.Utility
 {
     /// <summary>
-    ///     PdfViewerUtility class
+    /// PdfViewerUtility class
     /// </summary>
     public static class PdfViewerUtility
     {
         /// <summary>
-        ///     Creates the main form.
+        /// Creates the main form.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>IPdfViewer.</returns>
         public static IPdfViewer CreateMainForm()
         {
             return CreateMainForm(false);
@@ -22,7 +35,7 @@ namespace PdfViewerLibrary.Utility
         /// Creates the main form.
         /// </summary>
         /// <param name="showHidden">if set to <c>true</c> [show hidden].</param>
-        /// <returns></returns>
+        /// <returns>IPdfViewer.</returns>
         public static IPdfViewer CreateMainForm(bool showHidden)
         {
             var pdfViewer = new PdfViewer(showHidden);

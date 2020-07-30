@@ -1,3 +1,16 @@
+// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 07-27-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 04-14-2019
+// ***********************************************************************
+// <copyright file="PDFViewerCtrl.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
 using System;
 using System.Drawing;
 using System.IO;
@@ -9,18 +22,32 @@ using PdfViewerLibrary.Utility;
 namespace PdfViewerLibrary.Controls
 {
     /// <summary>
-    ///     PdfViewerCtrl class
+    /// PdfViewerCtrl class
+    /// Implements the <see cref="PdfViewerLibrary.Controls.PageViewer" />
     /// </summary>
+    /// <seealso cref="PdfViewerLibrary.Controls.PageViewer" />
     /// <seealso cref="PageViewer" />
     public partial class PdfViewerCtrl : PageViewer
     {
+        /// <summary>
+        /// The fs
+        /// </summary>
         private FileStream _fs;
+        /// <summary>
+        /// The owner password
+        /// </summary>
         private string _ownerPassword = string.Empty;
+        /// <summary>
+        /// The PDF document
+        /// </summary>
         private IPdfWrapper _pdfDoc;
+        /// <summary>
+        /// The user password
+        /// </summary>
         private string _userPassword = string.Empty;
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="PdfViewerCtrl" /> class.
+        /// Initializes a new instance of the <see cref="PdfViewerCtrl" /> class.
         /// </summary>
         public PdfViewerCtrl()
         {
@@ -28,13 +55,15 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Path to to the xpdfrc file
+        /// Path to to the xpdfrc file
         /// </summary>
+        /// <value>The configuration file.</value>
         public string ConfigFile { get; set; } = "xpdfrc";
 
         /// <summary>
-        ///     Enable/disable Antialias
+        /// Enable/disable Antialias
         /// </summary>
+        /// <value><c>true</c> if antialias; otherwise, <c>false</c>.</value>
         public bool Antialias
         {
             get => PdfParamHelper.GetInstance().AntiAlias;
@@ -47,8 +76,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Enable/Disable vect orantialias
+        /// Enable/Disable vect orantialias
         /// </summary>
+        /// <value><c>true</c> if [vector antialias]; otherwise, <c>false</c>.</value>
         public bool VectorAntialias
         {
             get => PdfParamHelper.GetInstance().VectorAntiAlias;
@@ -61,8 +91,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Page count
+        /// Page count
         /// </summary>
+        /// <value>The page count.</value>
         public int PageCount
         {
             get
@@ -73,8 +104,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Owner password
+        /// Owner password
         /// </summary>
+        /// <value>The owner password.</value>
         public string OwnerPassword
         {
             set
@@ -85,8 +117,9 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     User password
+        /// User password
         /// </summary>
+        /// <value>The user password.</value>
         public string UserPassword
         {
             set
@@ -97,17 +130,17 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Occurs when [file loaded].
+        /// Occurs when [file loaded].
         /// </summary>
         public event EventHandler FileLoaded;
 
         /// <summary>
-        ///     Occurs when [file rendered].
+        /// Occurs when [file rendered].
         /// </summary>
         public event EventHandler FileRendered;
 
         /// <summary>
-        ///     Go to page number
+        /// Go to page number
         /// </summary>
         /// <param name="page">Absolute page number</param>
         public void GotoPage(int page)
@@ -119,7 +152,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Load PDF from stream
+        /// Load PDF from stream
         /// </summary>
         /// <param name="stream">System Stream</param>
         public void LoadPdf(Stream stream)
@@ -127,7 +160,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Load PDF from file
+        /// Load PDF from file
         /// </summary>
         /// <param name="sFile">File path</param>
         public void LoadPdf(string sFile)
@@ -158,7 +191,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Go to next page
+        /// Go to next page
         /// </summary>
         public new void NextPage()
         {
@@ -169,7 +202,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Go to previous page
+        /// Go to previous page
         /// </summary>
         public new void PreviousPage()
         {
@@ -180,7 +213,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Scroll page to position y
+        /// Scroll page to position y
         /// </summary>
         /// <param name="y">Y position</param>
         public void ScrolltoTop(int y)
@@ -195,7 +228,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Auto ZoomIN
+        /// Auto ZoomIN
         /// </summary>
         public override void ZoomIn()
         {
@@ -206,7 +239,7 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        ///     Auto ZoomOut
+        /// Auto ZoomOut
         /// </summary>
         public override void ZoomOut()
         {
@@ -216,18 +249,37 @@ namespace PdfViewerLibrary.Controls
             Invalidate();
         }
 
+        /// <summary>
+        /// Handles the PDFLoadBegin event of the _pdfDoc control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void _pdfDoc_PDFLoadBegin(object sender, EventArgs e)
         {
         }
 
+        /// <summary>
+        /// Handles the PDFLoadCompeted event of the _pdfDoc control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void _pdfDoc_PDFLoadCompeted(object sender, EventArgs e)
         {
         }
 
+        /// <summary>
+        /// PDFs the document render notify finished.
+        /// </summary>
+        /// <param name="sender">The sender.</param>
+        /// <param name="e">The e.</param>
         private void _pdfDoc_RenderNotifyFinished(object sender, RenderNotifyFinishedArgs e)
         {
         }
 
+        /// <summary>
+        /// Checks the status.
+        /// </summary>
+        /// <exception cref="System.NullReferenceException">No file open</exception>
         private void CheckStatus()
         {
             if (_pdfDoc == null)
@@ -236,6 +288,12 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>
+        /// Loads the file.
+        /// </summary>
+        /// <param name="filename">The filename.</param>
+        /// <param name="pdfDoc">The PDF document.</param>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         private bool LoadFile(string filename, IPdfWrapper pdfDoc)
         {
             try

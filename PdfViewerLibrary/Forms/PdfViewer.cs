@@ -1,4 +1,17 @@
-﻿using System;
+﻿// ***********************************************************************
+// Assembly         : PdfViewerLibrary
+// Author           : Piero Viano
+// Created          : 12-09-2019
+//
+// Last Modified By : Piero Viano
+// Last Modified On : 05-16-2020
+// ***********************************************************************
+// <copyright file="PdfViewer.cs" company="AutoInform">
+//     Copyright © AutoInform 2019-2020
+// </copyright>
+// <summary></summary>
+// ***********************************************************************
+using System;
 using System.ComponentModel;
 using System.IO;
 using System.Reflection;
@@ -9,22 +22,29 @@ using PdfViewerLibrary.Interfaces;
 
 namespace PdfViewerLibrary.Forms
 {
+    /// <summary>
+    /// Class PdfViewer.
+    /// Implements the <see cref="WindowsFormsLibrary.Forms.HiddenForm" />
+    /// Implements the <see cref="PdfViewerLibrary.Interfaces.IPdfViewer" />
+    /// </summary>
+    /// <seealso cref="WindowsFormsLibrary.Forms.HiddenForm" />
+    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewer" />
     public partial class PdfViewer : HiddenForm, IPdfViewer
     {
         /// <summary>
-        ///     The instance
+        /// The instance
         /// </summary>
         public PdfViewerControl Instance;
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="PdfViewer" /> class.
+        /// Initializes a new instance of the <see cref="PdfViewer" /> class.
         /// </summary>
         public PdfViewer() : this(false)
         {
         }
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="PdfViewer" /> class.
+        /// Initializes a new instance of the <see cref="PdfViewer" /> class.
         /// </summary>
         /// <param name="startHidden">if set to <c>true</c> [start hidden].</param>
         public PdfViewer(bool startHidden) : base(startHidden)
@@ -48,16 +68,14 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Occurs when PDF load is competed.
+        /// Occurs when PDF load is competed.
         /// </summary>
         public event EventHandler PdfLoadCompeted;
 
         /// <summary>
-        ///     Gets or sets the entry assembly.
+        /// Gets or sets the entry assembly.
         /// </summary>
-        /// <value>
-        ///     The entry assembly.
-        /// </value>
+        /// <value>The entry assembly.</value>
         public Assembly EntryAssembly
         {
             get => Instance.EntryAssembly;
@@ -65,11 +83,9 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Gets or sets the full path of the Pdf file.
+        /// Gets or sets the full path of the Pdf file.
         /// </summary>
-        /// <value>
-        ///     The full path of the Pdf file.
-        /// </value>
+        /// <value>The full path of the Pdf file.</value>
         public string PdfFullPath
         {
             get => Instance.PdfFullPath;
@@ -77,11 +93,9 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Gets or sets the hinstance.
+        /// Gets or sets the hinstance.
         /// </summary>
-        /// <value>
-        ///     The hinstance.
-        /// </value>
+        /// <value>The hinstance.</value>
         public IntPtr Hinstance
         {
             get => Instance.Hinstance;
@@ -89,24 +103,23 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Gets the page text.
+        /// Gets the page text.
         /// </summary>
-        /// <value>
-        ///     The page text.
-        /// </value>
+        /// <value>The page text.</value>
         public string PageText => Instance.PageText;
 
         /// <summary>
-        ///     Loads the PDF.
+        /// Loads the PDF.
         /// </summary>
-        /// <returns></returns>
+        /// <param name="result">if set to <c>true</c> [result].</param>
+        /// <returns>System.String.</returns>
         public string LoadPdf(ref bool result)
         {
             return Instance.LoadPdf(ref result);
         }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether the status strip is visible.
+        /// Gets or sets a value indicating whether the status strip is visible.
         /// </summary>
         /// <value><c>true</c> if status strip is visible; otherwise, <c>false</c>.</value>
         public bool StatusStripVisible
@@ -116,40 +129,39 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Updates the text.
+        /// Updates the text.
         /// </summary>
-        /// <param name="page"></param>
-        /// <returns></returns>
+        /// <param name="page">The page.</param>
+        /// <returns>System.String.</returns>
         public string UpdateText(int page)
         {
             return Instance.UpdateText(page);
         }
 
         /// <summary>
-        ///     Loads the PDF.
+        /// Loads the PDF.
         /// </summary>
         /// <param name="pdfFileName">Name of the PDF file.</param>
-        /// <param name="render"></param>
+        /// <param name="render">if set to <c>true</c> [render].</param>
+        /// <param name="result">if set to <c>true</c> [result].</param>
         public void LoadPdf(string pdfFileName, bool render, ref bool result)
         {
             Instance.LoadPdf(pdfFileName, render, ref result);
         }
 
         /// <summary>
-        ///     Convert a PDF document to text for each page.
+        /// Convert a PDF document to text for each page.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>System.String[].</returns>
         public string[] PdfToText()
         {
             return Instance.PdfToText();
         }
 
         /// <summary>
-        ///     Gets or sets the name of the PDF file.
+        /// Gets or sets the name of the PDF file.
         /// </summary>
-        /// <value>
-        ///     The name of the PDF file.
-        /// </value>
+        /// <value>The name of the PDF file.</value>
         public string PdfFileName
         {
             get => Instance.PdfFileName;
@@ -157,11 +169,9 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Gets or sets the page separator.
+        /// Gets or sets the page separator.
         /// </summary>
-        /// <value>
-        ///     The page separator.
-        /// </value>
+        /// <value>The page separator.</value>
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
         public string PageSeparator
@@ -171,19 +181,19 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Saves the PDF as text.
+        /// Saves the PDF as text.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>System.String.</returns>
         public string SavePdfAsText()
         {
             return Instance.SavePdfAsText();
         }
 
         /// <summary>
-        ///     Saves the PDF as text.
+        /// Saves the PDF as text.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
-        /// <returns></returns>
+        /// <returns>System.String.</returns>
         /// <exception cref="NotImplementedException"></exception>
         public string SavePdfAsText(ref string fileName)
         {
@@ -191,19 +201,15 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Gets the PDF document.
+        /// Gets the PDF document.
         /// </summary>
-        /// <value>
-        ///     The PDF document.
-        /// </value>
+        /// <value>The PDF document.</value>
         public IPdfWrapper PdfDocument => Instance.PdfDocument;
 
         /// <summary>
-        ///     Gets or sets the PDF initial directory.
+        /// Gets or sets the PDF initial directory.
         /// </summary>
-        /// <value>
-        ///     The PDF initial directory.
-        /// </value>
+        /// <value>The PDF initial directory.</value>
         public string PdfInitialDirectory
         {
             get => Instance.PdfInitialDirectory;
@@ -211,11 +217,9 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Gets or sets the current tab.
+        /// Gets or sets the current tab.
         /// </summary>
-        /// <value>
-        ///     The current tab.
-        /// </value>
+        /// <value>The current tab.</value>
         public int CurrentTab
         {
             get => Instance.CurrentTab;
@@ -223,11 +227,9 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Gets or sets the save text initial directory.
+        /// Gets or sets the save text initial directory.
         /// </summary>
-        /// <value>
-        ///     The save text initial directory.
-        /// </value>
+        /// <value>The save text initial directory.</value>
         public string SaveTextInitialDirectory
         {
             get => Instance.SaveTextInitialDirectory;
@@ -235,27 +237,27 @@ namespace PdfViewerLibrary.Forms
         }
 
         /// <summary>
-        ///     Loads the stream.
+        /// Loads the stream.
         /// </summary>
         /// <param name="fileStream">The file stream.</param>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool LoadStream(Stream fileStream)
         {
             return Instance.LoadStream(fileStream);
         }
 
         /// <summary>
-        ///     Shows the stream.
+        /// Shows the stream.
         /// </summary>
         /// <param name="fileStream">The file stream.</param>
-        /// <returns></returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool ShowStream(Stream fileStream)
         {
             return Instance.ShowStream(fileStream);
         }
 
         /// <summary>
-        ///     Handles the PdfLoadCompeted event of the Instance control.
+        /// Handles the PdfLoadCompeted event of the Instance control.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
