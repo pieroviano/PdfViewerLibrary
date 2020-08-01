@@ -304,3 +304,4 @@ __pycache__/
 *.lastbuildstate
 /PdfLibNet/ZLib/Win32_LIB_Debug
 /PdfLibNet/bin_Win32
+/PdfViewerLibrary/obj40

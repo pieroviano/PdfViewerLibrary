@@ -1,14 +1,15 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net46</TargetFramework>
+    <TargetFramework>net45</TargetFramework>
     <ApplicationIcon />
     <StartupObject />
-    <Platforms>AnyCPU;x86;x64</Platforms>
+    <Platforms>AnyCPU</Platforms>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <Configurations>Debug;Release</Configurations>
     <AutoUniyAssemblyReferences>false</AutoUniyAssemblyReferences>
+    <AppConfig Condition="'$(TargetFramework)' == 'net45'">App.config</AppConfig>
   </PropertyGroup>
   <PropertyGroup>
     <OutputPath>bin\$(Configuration)\$(Platform)</OutputPath>
@@ -30,7 +31,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.45" />
-    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.112" />
+    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.113" />
     <PackageReference Include="Microsoft.Bcl.Async" Version="1.0.168" />
   </ItemGroup>
   <ItemGroup>

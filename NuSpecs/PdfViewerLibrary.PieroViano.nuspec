@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
     <metadata>
         <id>PdfViewerLibrary.PieroViano</id>
-        <version>1.0.26.0</version>
+        <version>1.0.26.2</version>
         <title>PdfViewerLibrary</title>
         <authors>Piero Viano</authors>
         <owners>Piero Viano</owners>
@@ -14,16 +14,22 @@
             <group targetFramework=".NETFramework4.0">
                 <dependency id="PdfLibNet.PieroViano" version="[1.0.0.10, 1.0.1)" />
                 <dependency id="ConfigurationLibrary.PieroViano" version="[1.2.0.45, 1.2.1)" />
-                <dependency id="CoreLibrary.PieroViano" version="[1.0.0.112, 1.0.1)" />
+                <dependency id="CoreLibrary.PieroViano" version="[1.0.0.113, 1.0.1)" />
                 <dependency id="WindowsFormsLibrary.PieroViano" version="[1.0.0.57, 1.0.1)" />
             </group>
         </dependencies>
     </metadata>
     <files>
-        <file src="..\PdfViewerLibrary\bin\release\en\PdfViewerLibrary.resources.dll" target="lib\net40\en\PdfViewerLibrary.resources.dll" />
-        <file src="..\PdfViewerLibrary\bin\release\es\PdfViewerLibrary.resources.dll" target="lib\net40\es\PdfViewerLibrary.resources.dll" />
-        <file src="..\PdfViewerLibrary\bin\release\it\PdfViewerLibrary.resources.dll" target="lib\net40\it\PdfViewerLibrary.resources.dll" />
-        <file src="..\PdfViewerLibrary\bin\release\PdfViewerLibrary.dll" target="lib\net40\PdfViewerLibrary.dll" />
+        <file src="..\PdfViewerLibrary\bin\net40\release\en\PdfViewerLibrary.resources.dll" target="lib\net40\en\PdfViewerLibrary.resources.dll" />
+        <file src="..\PdfViewerLibrary\bin\net40\release\es\PdfViewerLibrary.resources.dll" target="lib\net40\es\PdfViewerLibrary.resources.dll" />
+        <file src="..\PdfViewerLibrary\bin\net40\release\it\PdfViewerLibrary.resources.dll" target="lib\net40\it\PdfViewerLibrary.resources.dll" />
+        <file src="..\PdfViewerLibrary\bin\net40\release\PdfViewerLibrary.dll" target="lib\net40\PdfViewerLibrary.dll" />
+        <file src="..\PdfViewerLibrary\bin\net40\release\PdfViewerLibrary.pdb" target="lib\net40\PdfViewerLibrary.pdb" />
+        <file src="..\PdfViewerLibrary\bin\net45\release\en\PdfViewerLibrary.resources.dll" target="lib\net45\en\PdfViewerLibrary.resources.dll" />
+        <file src="..\PdfViewerLibrary\bin\net45\release\es\PdfViewerLibrary.resources.dll" target="lib\net45\es\PdfViewerLibrary.resources.dll" />
+        <file src="..\PdfViewerLibrary\bin\net45\release\it\PdfViewerLibrary.resources.dll" target="lib\net45\it\PdfViewerLibrary.resources.dll" />
+        <file src="..\PdfViewerLibrary\bin\net45\release\PdfViewerLibrary.dll" target="lib\net45\PdfViewerLibrary.dll" />
+        <file src="..\PdfViewerLibrary\bin\net45\release\PdfViewerLibrary.pdb" target="lib\net45\PdfViewerLibrary.pdb" />
         <file src="LICENSE-2.0.txt" target="LICENSE-2.0.txt" />
     </files>
 </package>
