@@ -42,7 +42,7 @@
     <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.45" />
     <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.114" />
     <PackageReference Include="PdfLibNet.PieroViano" Version="1.0.0.10" />
-    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.58" />
+    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.59" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net40'">
     <PackageReference Include="Microsoft.Bcl.Async" Version="1.0.168" />
@@ -57,9 +57,7 @@
     <Compile Update="Controls\PDFImagesThumbView.Designer.cs">
       <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
     </Compile>
-    <Compile Update="Forms\PdfViewer.cs">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Update="Forms\PdfViewer.cs" />
     <Compile Update="Forms\PdfViewer.Designer.cs">
       <DependentUpon>PdfViewer.cs</DependentUpon>
     </Compile>

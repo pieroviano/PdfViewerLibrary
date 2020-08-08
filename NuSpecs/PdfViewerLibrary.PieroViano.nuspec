@@ -15,7 +15,7 @@
                 <dependency id="PdfLibNet.PieroViano" version="[1.0.0.10, 1.0.1)" />
                 <dependency id="ConfigurationLibrary.PieroViano" version="[1.2.0.45, 1.2.1)" />
                 <dependency id="CoreLibrary.PieroViano" version="[1.0.0.114, 1.0.1)" />
-                <dependency id="WindowsFormsLibrary.PieroViano" version="[1.0.0.57, 1.0.1)" />
+                <dependency id="WindowsFormsLibrary.PieroViano" version="[1.0.0.59, 1.0.1)" />
             </group>
         </dependencies>
     </metadata>

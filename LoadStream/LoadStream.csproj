@@ -23,9 +23,7 @@
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Update="MainForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Update="MainForm.cs" />
     <Compile Update="MainForm.Designer.cs">
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
@@ -52,7 +50,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.58" />
+    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.59" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />
