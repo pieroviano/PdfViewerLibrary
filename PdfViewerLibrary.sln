@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.29613.14
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfViewerLibrary", "PdfViewerLibrary\PdfViewerLibrary.csproj", "{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary", "PdfViewerLibrary\PdfViewerLibrary.csproj", "{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewer.Reference", "PdfViewer\PdfViewer.Reference.csproj", "{B0961873-2047-49C0-A68E-1FF033BD519C}"
 EndProject
@@ -19,12 +19,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{BFB798FE-B
 		Docs\PdfViewerLibrary\html\PdfViewerLibrary.chm = Docs\PdfViewerLibrary\html\PdfViewerLibrary.chm
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LoadStream", "LoadStream\LoadStream.csproj", "{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LoadStream", "LoadStream\LoadStream.csproj", "{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{6026E728-50F2-4B5F-AAD2-4A1040201B7F}"
 	ProjectSection(SolutionItems) = preProject
 		NuSpecs\PdfViewerLibrary.PieroViano.nuspec = NuSpecs\PdfViewerLibrary.PieroViano.nuspec
 	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{16528914-E696-40F1-B06A-BF64B94E891B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfViewerLibrary.Test", "PdfViewerLibrary.Test\PdfViewerLibrary.Test.csproj", "{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -51,12 +55,12 @@ Global
 		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.Release|x64.Build.0 = Release|Any CPU
 		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.Release|x86.ActiveCfg = Release|Any CPU
 		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.Release|x86.Build.0 = Release|Any CPU
-		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|Any CPU.ActiveCfg = ReleaseWithDocs|Any CPU
-		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|Any CPU.Build.0 = ReleaseWithDocs|Any CPU
-		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|x64.ActiveCfg = ReleaseWithDocs|Any CPU
-		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|x64.Build.0 = ReleaseWithDocs|Any CPU
-		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|x86.ActiveCfg = ReleaseWithDocs|Any CPU
-		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|x86.Build.0 = ReleaseWithDocs|Any CPU
+		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
+		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
+		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|x64.ActiveCfg = Release|Any CPU
+		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|x64.Build.0 = Release|Any CPU
+		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|x86.ActiveCfg = Release|Any CPU
+		{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}.ReleaseWithDocs|x86.Build.0 = Release|Any CPU
 		{B0961873-2047-49C0-A68E-1FF033BD519C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{B0961873-2047-49C0-A68E-1FF033BD519C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B0961873-2047-49C0-A68E-1FF033BD519C}.Debug|x64.ActiveCfg = Debug|Any CPU
@@ -93,6 +97,24 @@ Global
 		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.ReleaseWithDocs|x64.Build.0 = Release|Any CPU
 		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.ReleaseWithDocs|x86.ActiveCfg = Release|Any CPU
 		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}.ReleaseWithDocs|x86.Build.0 = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Debug|x64.Build.0 = Debug|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Debug|x86.Build.0 = Debug|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Release|x64.ActiveCfg = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Release|x64.Build.0 = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Release|x86.ActiveCfg = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Release|x86.Build.0 = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.ReleaseWithDocs|x64.ActiveCfg = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.ReleaseWithDocs|x64.Build.0 = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.ReleaseWithDocs|x86.ActiveCfg = Release|Any CPU
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.ReleaseWithDocs|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -100,6 +122,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{B0961873-2047-49C0-A68E-1FF033BD519C} = {37DFB730-CF45-4BA4-85A2-5403490CADD4}
 		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2} = {37DFB730-CF45-4BA4-85A2-5403490CADD4}
+		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC} = {16528914-E696-40F1-B06A-BF64B94E891B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {83611D88-28D7-4D37-908D-61DA542E5A40}

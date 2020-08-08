@@ -140,20 +140,23 @@ namespace PdfViewerLibrary.Internals
                 {
                     using (var pdfViewer = PdfViewerUtility.CreateMainForm(true))
                     {
-                        _thread=Thread.CurrentThread;
-                        _timer = new Timer(p =>
+                        _thread = Thread.CurrentThread;
+                        if (timeOut > 0)
                         {
-                            _timer.Dispose();
-                            tokenSource.Cancel();
-                            _thread = null;
-                        }, null, TimeSpan.FromMilliseconds(timeOut), TimeSpan.FromMilliseconds(timeOut));
+                            _timer = new Timer(p =>
+                            {
+                                _timer.Dispose();
+                                tokenSource.Cancel();
+                                _thread = null;
+                            }, null, TimeSpan.FromMilliseconds(timeOut), TimeSpan.FromMilliseconds(timeOut));
+                        }
                         pdfViewer.OpenVisible = false;
                         pdfViewer.PdfFileName = fileName;
                         pdfViewer.HandleAvailable += PdfViewer_Load;
                         Application.Run((Form)pdfViewer);
                     }
                 }, token);
-            if (timeOut >= 0)
+            if (timeOut > 0)
             {
                 await task;
                 if (_thread == null)

@@ -4,22 +4,17 @@
     <TargetFramework>net45</TargetFramework>
     <ApplicationIcon />
     <StartupObject />
-    <Platforms>AnyCPU</Platforms>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-    <Configurations>Debug;Release</Configurations>
     <AutoUniyAssemblyReferences>false</AutoUniyAssemblyReferences>
     <AppConfig Condition="'$(TargetFramework)' == 'net45'">App.config</AppConfig>
+    <DocumentationFile>bin\$(Configuration)\$(Platform)\PdfViewer.xml</DocumentationFile>
   </PropertyGroup>
   <PropertyGroup>
     <OutputPath>bin\$(Configuration)\$(Platform)</OutputPath>
     <AssemblyName>PdfViewer</AssemblyName>
     <RootNamespace>PdfViewer</RootNamespace>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <Version>1.0.22.0</Version>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DocumentationFile>bin\Release\AnyCPU\PdfViewer.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Properties\**" />
@@ -31,8 +26,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.45" />
-    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.113" />
-    <PackageReference Include="Microsoft.Bcl.Async" Version="1.0.168" />
+    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.114" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />

@@ -172,8 +172,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         public void Close()
         {
-            ParentForm.Close();
-
+            ParentForm?.Close();
         }
 
         /// <summary>
