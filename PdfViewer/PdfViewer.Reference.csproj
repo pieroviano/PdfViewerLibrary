@@ -9,6 +9,7 @@
     <AutoUniyAssemblyReferences>false</AutoUniyAssemblyReferences>
     <AppConfig Condition="'$(TargetFramework)' == 'net45'">App.config</AppConfig>
     <DocumentationFile>bin\$(Configuration)\$(Platform)\PdfViewer.xml</DocumentationFile>
+    <NoWarn>MSB3270</NoWarn>
   </PropertyGroup>
   <PropertyGroup>
     <OutputPath>bin\$(Configuration)\$(Platform)</OutputPath>
@@ -25,8 +26,8 @@
     <None Remove="Program.vb" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.45" />
-    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.114" />
+    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.47" />
+    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.115" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />

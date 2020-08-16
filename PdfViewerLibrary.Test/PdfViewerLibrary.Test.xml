@@ -4,5 +4,15 @@
         <name>PdfViewerLibrary.Test</name>
     </assembly>
     <members>
+        <member name="T:PdfViewerLibrary.Test.TestRecognizePdf">
+            <summary>
+            Defines test class TestRecognizePdf.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.TestRecognizePdf.TestRecognize">
+            <summary>
+            Defines the test method TestRecognize.
+            </summary>
+        </member>
     </members>
 </doc>

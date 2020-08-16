@@ -15,9 +15,9 @@ namespace PdfViewerLibrary.Model.EventArgs
 {
     /// <summary>
     /// Class SearchArgs.
-    /// Implements the <see cref="PdfViewerLibrary.Model.EventArgs.ReturnValueArgs{System.Int32}" />
+    /// Implements the <see cref="int" />
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Model.EventArgs.ReturnValueArgs{System.Int32}" />
+    /// <seealso cref="int" />
     /// <seealso cref="System.EventArgs" />
     public class SearchArgs : ReturnValueArgs<int>
     {

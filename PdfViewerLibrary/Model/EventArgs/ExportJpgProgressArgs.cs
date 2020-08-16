@@ -15,9 +15,9 @@ namespace PdfViewerLibrary.Model.EventArgs
 {
     /// <summary>
     /// ExportJpgProgressArgs class
-    /// Implements the <see cref="PdfViewerLibrary.Model.EventArgs.ReturnValueArgs{System.Boolean}" />
+    /// Implements the <see cref="bool" />
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Model.EventArgs.ReturnValueArgs{System.Boolean}" />
+    /// <seealso cref="bool" />
     /// <seealso cref="System.EventArgs" />
     public class ExportJpgProgressArgs: ReturnValueArgs<bool>{
         /// <summary>
