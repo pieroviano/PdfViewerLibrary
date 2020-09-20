@@ -39,10 +39,10 @@
     <Reference Include="System.XML" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.47" />
-    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.115" />
+    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.50" />
+    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.118" />
     <PackageReference Include="PdfLibNet.PieroViano" Version="1.0.0.10" />
-    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.60" />
+    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.61" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net40'">
     <PackageReference Include="Microsoft.Bcl.Async" Version="1.0.168" />
