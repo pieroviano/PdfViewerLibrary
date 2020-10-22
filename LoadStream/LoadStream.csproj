@@ -50,7 +50,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.61" />
+    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.63" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />
