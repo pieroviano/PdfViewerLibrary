@@ -11,7 +11,7 @@
     <Product>PdfViewerLibrary</Product>
     <Description>Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL</Description>
     <Copyright>Copyright © AutoInform 2019 - 2020</Copyright>
-    <FileVersion>1.0.26.3</FileVersion>
+    <FileVersion>1.0.26.8</FileVersion>
     <PostBuildEvent>"$(SolutionDir)PostBuild.Bat" "$(SolutionDir)" $(ProjectName) "$(ProjectDir)"</PostBuildEvent>
     <DebugSymbols>true</DebugSymbols>
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -39,10 +39,10 @@
     <Reference Include="System.XML" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.54" />
-    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.133" />
+    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.57" />
+    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.136" />
     <PackageReference Include="PdfLibNet.PieroViano" Version="1.0.0.10" />
-    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.66" />
+    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.75" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net40'">
     <PackageReference Include="Microsoft.Bcl.Async" Version="1.0.168" />
