@@ -103,8 +103,8 @@
       <LinkLibraryDependencies>true</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin_$(Platform)\freetype231_D.lib;..\bin_$(Platform)\zlib_D.lib;..\bin_$(Platform)\libjpeg_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin_$(Platform)\$(ProjectName)_D.lib</OutputFile>
+      <AdditionalDependencies>..\Bin_$(Platform)\freetype231_D.lib;..\Bin_$(Platform)\zlib_D.lib;..\Bin_$(Platform)\libjpeg_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\Bin_$(Platform)\$(ProjectName)_D.lib</OutputFile>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
   </ItemDefinitionGroup>
@@ -123,8 +123,8 @@
       <LinkLibraryDependencies>true</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin_$(Platform)\freetype231_D.lib;..\bin_$(Platform)\zlib_D.lib;..\bin_$(Platform)\libjpeg_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin_$(Platform)\$(ProjectName)_D.lib</OutputFile>
+      <AdditionalDependencies>..\Bin_$(Platform)\freetype231_D.lib;..\Bin_$(Platform)\zlib_D.lib;..\Bin_$(Platform)\libjpeg_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\Bin_$(Platform)\$(ProjectName)_D.lib</OutputFile>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
   </ItemDefinitionGroup>
@@ -145,8 +145,8 @@
       <LinkLibraryDependencies>true</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin_$(Platform)\freetype231.lib;..\bin_$(Platform)\zlib.lib;..\bin_$(Platform)\libjpeg.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin_$(Platform)\$(ProjectName).lib</OutputFile>
+      <AdditionalDependencies>..\Bin_$(Platform)\freetype231.lib;..\Bin_$(Platform)\zlib.lib;..\Bin_$(Platform)\libjpeg.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\Bin_$(Platform)\$(ProjectName).lib</OutputFile>
     </Lib>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -167,8 +167,8 @@
       <LinkLibraryDependencies>true</LinkLibraryDependencies>
     </ProjectReference>
     <Lib>
-      <AdditionalDependencies>..\bin_$(Platform)\freetype231.lib;..\bin_$(Platform)\zlib.lib;..\bin_$(Platform)\libjpeg.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin_$(Platform)\$(ProjectName).lib</OutputFile>
+      <AdditionalDependencies>..\Bin_$(Platform)\freetype231.lib;..\Bin_$(Platform)\zlib.lib;..\Bin_$(Platform)\libjpeg.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\Bin_$(Platform)\$(ProjectName).lib</OutputFile>
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>

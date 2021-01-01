@@ -30,6 +30,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{16528914
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfViewerLibrary.Test", "PdfViewerLibrary.Test\PdfViewerLibrary.Test.csproj", "{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs.Debug", "NuSpecs.Debug", "{EBC75F3A-4589-4112-B569-A40C488008EA}"
+	ProjectSection(SolutionItems) = preProject
+		NuSpecs.Debug\PdfViewerLibrary.PieroViano.nuspec = NuSpecs.Debug\PdfViewerLibrary.PieroViano.nuspec
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

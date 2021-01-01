@@ -18,7 +18,7 @@ namespace PdfViewer
         [STAThread]
         private static void Main()
         {
-            var valueFromArguments = ArgumentGetter.Instance.GetValueFromArguments("Culture");
+            var valueFromArguments = ArgumentGetter.Instance["Culture"];
             Thread.CurrentThread.CurrentUICulture = new CultureInfo(valueFromArguments);
             Thread.CurrentThread.CurrentCulture = new CultureInfo(valueFromArguments);
             Application.EnableVisualStyles();

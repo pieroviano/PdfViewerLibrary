@@ -1,294 +1,290 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <ProjectGuid>{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}</ProjectGuid>
-    <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile />
-    <TargetFrameworks>net40;net45</TargetFrameworks>
-    <AppConfig Condition="'$(TargetFramework)' == 'net40'">App.net40.config</AppConfig>
-    <AutoUnifyAssemblyReferences Condition="'$(TargetFrameworkVersion)' == 'v4.0'">false</AutoUnifyAssemblyReferences>
-    <AssemblyTitle>PdfViewerLibrary</AssemblyTitle>
-    <Company>AutoInform</Company>
-    <Product>PdfViewerLibrary</Product>
-    <Description>Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL</Description>
-    <Copyright>Copyright © AutoInform 2019 - 2020</Copyright>
-    <FileVersion>1.0.26.8</FileVersion>
-    <PostBuildEvent>"$(SolutionDir)PostBuild.Bat" "$(SolutionDir)" $(ProjectName) "$(ProjectDir)"</PostBuildEvent>
-    <DebugSymbols>true</DebugSymbols>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <OutputPath>bin\$(Configuration)\</OutputPath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
-    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
-    <FileAlignment>8192</FileAlignment>
-    <DebugType>full</DebugType>
-    <UseVSHostingProcess>false</UseVSHostingProcess>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
-    <DebugType>pdbonly</DebugType>
-    <DocumentationFile>bin\$(Configuration)\PdfViewerLibrary.xml</DocumentationFile>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ReleaseWithDocs|AnyCPU'">
-    <DocumentationFile>bin\Release\PdfViewerLibrary.xml</DocumentationFile>
-    <DebugType>pdbonly</DebugType>
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.configuration" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.XML" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.2.0.57" />
-    <PackageReference Include="CoreLibrary.PieroViano" Version="1.0.0.136" />
-    <PackageReference Include="PdfLibNet.PieroViano" Version="1.0.0.10" />
-    <PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.75" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net40'">
-    <PackageReference Include="Microsoft.Bcl.Async" Version="1.0.168" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Update="Controls\PageViewer.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Update="Controls\PDFImagesThumbView.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Update="Controls\PDFImagesThumbView.Designer.cs">
-      <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Forms\PdfViewer.cs" />
-    <Compile Update="Forms\PdfViewer.Designer.cs">
-      <DependentUpon>PdfViewer.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Controls\PdfViewerControl.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Update="Controls\PdfViewerControl.Designer.cs">
-      <DependentUpon>PdfViewerControl.cs</DependentUpon>
-    </Compile>
-    <Compile Update="ColorControls\ColorPanel.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Update="ColorControls\ColorPanelForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="ColorControls\ColorPanelWithCapture.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Update="ColorControls\ColorPicker.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Update="Forms\ExportJpg.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="Forms\ExportJpg.Designer.cs">
-      <DependentUpon>ExportJpg.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Forms\About.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="Forms\About.Designer.cs">
-      <DependentUpon>About.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Forms\CurrentViewForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="Forms\CurrentViewForm.Designer.cs">
-      <DependentUpon>CurrentViewForm.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Forms\Password.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="Forms\Password.Designer.cs">
-      <DependentUpon>Password.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Forms\Search.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="Forms\Search.Designer.cs">
-      <DependentUpon>Search.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Controls\PDFViewerCtrl.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Update="Controls\PDFViewerCtrl.Designer.cs">
-      <DependentUpon>PDFViewerCtrl.cs</DependentUpon>
-    </Compile>
-    <EmbeddedResource Update="Controls\PageViewer.resx">
-      <DependentUpon>PageViewer.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Controls\PDFImagesThumbView.resx">
-      <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\About.it.resx">
-      <DependentUpon>About.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\ExportJpg.it.resx">
-      <DependentUpon>ExportJpg.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\PdfViewer.resx">
-      <DependentUpon>PdfViewer.cs</DependentUpon>
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>PdfViewer1.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Controls\PdfViewerControl.en.resx">
-      <DependentUpon>PdfViewerControl.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Controls\PdfViewerControl.es.resx">
-      <DependentUpon>PdfViewerControl.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Controls\PdfViewerControl.it.resx">
-      <DependentUpon>PdfViewerControl.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Controls\PdfViewerControl.resx">
-      <DependentUpon>PdfViewerControl.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\Password.es.resx">
-      <DependentUpon>Password.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\Password.it.resx">
-      <DependentUpon>Password.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\Search.es.resx">
-      <DependentUpon>Search.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\Search.it.resx">
-      <DependentUpon>Search.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="ColorControls\ColorPanel.resx">
-      <DependentUpon>ColorPanel.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Update="ColorControls\ColorPanelForm.resx">
-      <DependentUpon>ColorPanelForm.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Update="ColorControls\ColorPanelWithCapture.resx">
-      <DependentUpon>ColorPanelWithCapture.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Update="ColorControls\ColorPicker.resx">
-      <DependentUpon>ColorPicker.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\ExportJpg.es.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>ExportJpg.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\ExportJpg.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>ExportJpg.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\About.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>About.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\CurrentViewForm.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>CurrentViewForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\Password.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>Password.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Forms\Search.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>Search.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Controls\PDFViewerCtrl.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>PDFViewerCtrl.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Resources\UIStrings.resx">
-      <SubType>Designer</SubType>
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>UIStrings.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <Compile Update="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-    <Compile Update="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
-    <Compile Update="Resources\UIStrings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>UIStrings.resx</DependentUpon>
-    </Compile>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\dmdskres_373_9_16x16x32.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\netshell_1607_9_16x16x32.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\netshell_1611_1_16x16x32.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\netshell_21611_1_16x16x32.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\SearchFolder_323_3_16x16x32.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\psr_206_4_16x16x32.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\FeedbackTool_109_12_16x16x32.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\ZoomIn.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\ZoomOut.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\PrintBrmUi_102_6_16x16x32.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\tshadowdown.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\tshadowdownleft.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\tshadowdownright.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\tshadowright.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\tshadowtopright.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Save.bmp" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\RefreshDocView.bmp" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="Resources\button_ok.png" />
-    <Content Include="Resources\cancel_16.png" />
-    <Content Include="Resources\files_export.png" />
-    <Content Include="Resources\match_width_16_hot.png" />
-    <None Include="Resources\PdfIcon.ico" />
-    <None Include="Resources\tsbVectorAntialias.png" />
-    <None Include="Resources\tsbUseMuPDF.png" />
-    <None Include="Resources\tsbAntialias.png" />
-  </ItemGroup>
+	<PropertyGroup>
+		<ProjectGuid>{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}</ProjectGuid>
+		<SignAssembly>true</SignAssembly>
+		<AssemblyOriginatorKeyFile />
+		<TargetFrameworks>net40;net45</TargetFrameworks>
+		<AppConfig Condition="'$(TargetFramework)' == 'net40'">App.net40.config</AppConfig>
+		<AutoUnifyAssemblyReferences Condition="'$(TargetFrameworkVersion)' == 'v4.0'">false</AutoUnifyAssemblyReferences>
+		<AssemblyTitle>PdfViewerLibrary</AssemblyTitle>
+		<Company>AutoInform</Company>
+		<Product>PdfViewerLibrary</Product>
+		<Description>Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL</Description>
+		<Copyright>Copyright © AutoInform 2019 - 2020</Copyright>
+		<FileVersion>1.0.26.10</FileVersion>
+		<PostBuildEvent>"$(SolutionDir)PostBuild.Bat" "$(SolutionDir)" $(ProjectName) "$(ProjectDir)"</PostBuildEvent>
+		<DebugSymbols>true</DebugSymbols>
+		<PlatformTarget>AnyCPU</PlatformTarget>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<OutputPath>bin\$(Configuration)\</OutputPath>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
+		<CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+		<FileAlignment>8192</FileAlignment>
+		<DebugType>full</DebugType>
+		<UseVSHostingProcess>false</UseVSHostingProcess>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+		<DebugType>pdbonly</DebugType>
+		<DocumentationFile>bin\$(Configuration)\PdfViewerLibrary.xml</DocumentationFile>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ReleaseWithDocs|AnyCPU'">
+		<DocumentationFile>bin\Release\PdfViewerLibrary.xml</DocumentationFile>
+		<DebugType>pdbonly</DebugType>
+	</PropertyGroup>
+	<ItemGroup>
+		<Reference Include="Microsoft.CSharp" />
+		<Reference Include="System.configuration" />
+		<Reference Include="System.Windows.Forms" />
+		<Reference Include="System.XML" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.3.0.0" />
+		<PackageReference Include="CoreLibrary.Logging.PieroViano" Version="2.0.0.0" />
+		<PackageReference Include="PdfLibNet.PieroViano" Version="1.0.0.11" />
+		<PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.76" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net40'">
+		<PackageReference Include="Microsoft.Bcl.Async" Version="1.0.168" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Update="Controls\PageViewer.cs" />
+		<Compile Update="Controls\PDFImagesThumbView.cs" />
+		<Compile Update="Controls\PDFImagesThumbView.Designer.cs">
+			<DependentUpon>PDFImagesThumbView.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Forms\PdfViewer.cs" />
+		<Compile Update="Forms\PdfViewer.Designer.cs">
+			<DependentUpon>PdfViewer.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Controls\PdfViewerControl.cs" />
+		<Compile Update="Controls\PdfViewerControl.Designer.cs">
+			<DependentUpon>PdfViewerControl.cs</DependentUpon>
+		</Compile>
+		<Compile Update="ColorControls\ColorPanel.cs" />
+		<Compile Update="ColorControls\ColorPanelForm.cs" />
+		<Compile Update="ColorControls\ColorPanelWithCapture.cs" />
+		<Compile Update="ColorControls\ColorPicker.cs" />
+		<Compile Update="Forms\ExportJpg.cs" />
+		<Compile Update="Forms\ExportJpg.Designer.cs">
+			<DependentUpon>ExportJpg.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Forms\About.cs" />
+		<Compile Update="Forms\About.Designer.cs">
+			<DependentUpon>About.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Forms\CurrentViewForm.cs" />
+		<Compile Update="Forms\CurrentViewForm.Designer.cs">
+			<DependentUpon>CurrentViewForm.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Forms\Password.cs" />
+		<Compile Update="Forms\Password.Designer.cs">
+			<DependentUpon>Password.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Forms\Search.cs" />
+		<Compile Update="Forms\Search.Designer.cs">
+			<DependentUpon>Search.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Controls\PDFViewerCtrl.cs" />
+		<Compile Update="Controls\PDFViewerCtrl.Designer.cs">
+			<DependentUpon>PDFViewerCtrl.cs</DependentUpon>
+		</Compile>
+		<EmbeddedResource Update="Controls\PageViewer.resx">
+			<DependentUpon>PageViewer.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Controls\PDFImagesThumbView.resx">
+			<DependentUpon>PDFImagesThumbView.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\About.it.resx">
+			<DependentUpon>About.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\ExportJpg.it.resx">
+			<DependentUpon>ExportJpg.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\PdfViewer.resx">
+			<DependentUpon>PdfViewer.cs</DependentUpon>
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>PdfViewer1.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Controls\PdfViewerControl.en.resx">
+			<DependentUpon>PdfViewerControl.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Controls\PdfViewerControl.es.resx">
+			<DependentUpon>PdfViewerControl.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Controls\PdfViewerControl.it.resx">
+			<DependentUpon>PdfViewerControl.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Controls\PdfViewerControl.resx">
+			<DependentUpon>PdfViewerControl.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\Password.es.resx">
+			<DependentUpon>Password.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\Password.it.resx">
+			<DependentUpon>Password.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\Search.es.resx">
+			<DependentUpon>Search.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\Search.it.resx">
+			<DependentUpon>Search.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="ColorControls\ColorPanel.resx">
+			<DependentUpon>ColorPanel.cs</DependentUpon>
+			<SubType>Designer</SubType>
+		</EmbeddedResource>
+		<EmbeddedResource Update="ColorControls\ColorPanelForm.resx">
+			<DependentUpon>ColorPanelForm.cs</DependentUpon>
+			<SubType>Designer</SubType>
+		</EmbeddedResource>
+		<EmbeddedResource Update="ColorControls\ColorPanelWithCapture.resx">
+			<DependentUpon>ColorPanelWithCapture.cs</DependentUpon>
+			<SubType>Designer</SubType>
+		</EmbeddedResource>
+		<EmbeddedResource Update="ColorControls\ColorPicker.resx">
+			<DependentUpon>ColorPicker.cs</DependentUpon>
+			<SubType>Designer</SubType>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\ExportJpg.es.resx">
+			<SubType>Designer</SubType>
+			<DependentUpon>ExportJpg.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\ExportJpg.resx">
+			<SubType>Designer</SubType>
+			<DependentUpon>ExportJpg.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\About.resx">
+			<SubType>Designer</SubType>
+			<DependentUpon>About.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\CurrentViewForm.resx">
+			<SubType>Designer</SubType>
+			<DependentUpon>CurrentViewForm.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\Password.resx">
+			<SubType>Designer</SubType>
+			<DependentUpon>Password.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Forms\Search.resx">
+			<SubType>Designer</SubType>
+			<DependentUpon>Search.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Controls\PDFViewerCtrl.resx">
+			<SubType>Designer</SubType>
+			<DependentUpon>PDFViewerCtrl.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Properties\Resources.resx">
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>Resources.Designer.cs</LastGenOutput>
+			<SubType>Designer</SubType>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Resources\UIStrings.resx">
+			<SubType>Designer</SubType>
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>UIStrings.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+		<Compile Update="Properties\Resources.Designer.cs">
+			<AutoGen>True</AutoGen>
+			<DependentUpon>Resources.resx</DependentUpon>
+			<DesignTime>True</DesignTime>
+		</Compile>
+		<EmbeddedResource Include="$(UserProfile)\.nuget\packages\pdflibnet.pieroviano\1.0.0.11\lib\net40\PDFLibNet32.dll" Link="PDFLibNet32.dll" />
+		<EmbeddedResource Include="$(UserProfile)\.nuget\packages\pdflibnet.pieroviano\1.0.0.11\lib\net40\PDFLibNet64.dll" Link="PDFLibNet64.dll" />
+		<EmbeddedResource Include="$(UserProfile)\.nuget\packages\pdflibnet.pieroviano\1.0.0.11\lib\net40\PdfLibNetLibrary.dll" Link="PdfLibNetLibrary.dll" />
+		<None Include="Properties\Settings.settings">
+			<Generator>SettingsSingleFileGenerator</Generator>
+			<LastGenOutput>Settings.Designer.cs</LastGenOutput>
+		</None>
+		<Compile Update="Properties\Settings.Designer.cs">
+			<AutoGen>True</AutoGen>
+			<DependentUpon>Settings.settings</DependentUpon>
+			<DesignTimeSharedInput>True</DesignTimeSharedInput>
+		</Compile>
+		<Compile Update="Resources\UIStrings.Designer.cs">
+			<AutoGen>True</AutoGen>
+			<DesignTime>True</DesignTime>
+			<DependentUpon>UIStrings.resx</DependentUpon>
+		</Compile>
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\dmdskres_373_9_16x16x32.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\netshell_1607_9_16x16x32.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\netshell_1611_1_16x16x32.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\netshell_21611_1_16x16x32.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\SearchFolder_323_3_16x16x32.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\psr_206_4_16x16x32.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\FeedbackTool_109_12_16x16x32.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\ZoomIn.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\ZoomOut.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\PrintBrmUi_102_6_16x16x32.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\tshadowdown.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\tshadowdownleft.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\tshadowdownright.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\tshadowright.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\tshadowtopright.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\Save.bmp" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Resources\RefreshDocView.bmp" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Include="Resources\button_ok.png" />
+		<Content Include="Resources\cancel_16.png" />
+		<Content Include="Resources\files_export.png" />
+		<Content Include="Resources\match_width_16_hot.png" />
+		<None Include="Resources\PdfIcon.ico" />
+		<None Include="Resources\tsbVectorAntialias.png" />
+		<None Include="Resources\tsbUseMuPDF.png" />
+		<None Include="Resources\tsbAntialias.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Obfuscar" Version="2.2.29">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="..\Obfuscate.bat" Link="Obfuscate.bat">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="obfuscar.xml">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+		<Exec
+			Command="$(TargetDir)obfuscate.bat &quot;$(Obfuscar)&quot; &quot;$(TargetDir)&quot; &quot;$(TargetFileName)&quot; &quot;$(ProjectDir)&quot; &quot;$(ConfigurationName)&quot;&#xD;&#xA;" />
+	</Target>
 </Project>

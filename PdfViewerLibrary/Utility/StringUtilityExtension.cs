@@ -29,7 +29,7 @@ namespace PdfViewerLibrary.Utility
         public static string ReplaceTabsWithSpaces(this string text)
         {
             var lines = text.Replace(Encoding.ASCII.GetString(new []{(byte)13, (byte)10 }), Encoding.ASCII.GetString(new []{(byte)10 })).Split(Encoding.ASCII.GetString(new []{(byte)10 })[0]);
-            var tabSize = ArgumentGetter.Instance.GetIntegerFromArguments("TabSize") ?? 8;
+            var tabSize = ArgumentGetter.Instance.IntegerFromArguments["TabSize", 8];
             for (var index = 0; index < lines.Length; index++)
             {
                 var line = lines[index];

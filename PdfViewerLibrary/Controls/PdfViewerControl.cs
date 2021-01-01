@@ -1989,7 +1989,7 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// The milliseconds timeout
         /// </summary>
-        private int _millisecondsTimeout = ArgumentGetter.Instance.GetIntegerFromArguments("MillisecondsTimeout") ?? 10000;
+        private int _millisecondsTimeout = ArgumentGetter.Instance.IntegerFromArguments["MillisecondsTimeout", 10000];
 
         /// <summary>
         /// Draws the rubber frame.

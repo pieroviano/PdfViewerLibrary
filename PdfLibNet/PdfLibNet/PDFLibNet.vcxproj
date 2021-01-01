@@ -83,15 +83,15 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
     <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\bin_$(Platform)\</OutDir>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">..\bin_$(Platform)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\Bin_$(Platform)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">..\Bin_$(Platform)\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(Configuration)\</IntDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(Configuration)\</IntDir>
     <IgnoreImportLibrary Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</IgnoreImportLibrary>
     <IgnoreImportLibrary Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</IgnoreImportLibrary>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</LinkIncremental>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</LinkIncremental>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\bin_$(Platform)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\Bin_$(Platform)\</OutDir>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(SolutionDir)$(Configuration)\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(Configuration)\</IntDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(Configuration)\</IntDir>
@@ -132,8 +132,8 @@
       <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
     </ProjectReference>
     <Link>
-      <AdditionalDependencies>..\bin_$(Platform)\AFPDFLib_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin_$(Platform)\$(PlatformTarget)\$(ProjectName)32.dll</OutputFile>
+      <AdditionalDependencies>..\Bin_$(Platform)\AFPDFLib_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\Bin_$(Platform)\$(PlatformTarget)\$(ProjectName)32.dll</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcwd.lib;nafxcw.lib;libcmtd.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AssemblyDebug>true</AssemblyDebug>
@@ -176,8 +176,8 @@
       <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
     </ProjectReference>
     <Link>
-      <AdditionalDependencies>..\bin_$(Platform)\AFPDFLib_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin_$(Platform)\$(PlatformTarget)\$(ProjectName)64.dll</OutputFile>
+      <AdditionalDependencies>..\Bin_$(Platform)\AFPDFLib_D.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\Bin_$(Platform)\$(PlatformTarget)\$(ProjectName)64.dll</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcwd.lib;nafxcw.lib;libcmtd.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AssemblyDebug>true</AssemblyDebug>
@@ -219,8 +219,8 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/STACK:8000000 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>..\bin_$(Platform)\AFPDFLib.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin_$(Platform)\$(PlatformTarget)\$(ProjectName)32.dll</OutputFile>
+      <AdditionalDependencies>..\Bin_$(Platform)\AFPDFLib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\Bin_$(Platform)\$(PlatformTarget)\$(ProjectName)32.dll</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <AddModuleNamesToAssembly>%(AddModuleNamesToAssembly)</AddModuleNamesToAssembly>
       <GenerateDebugInformation>false</GenerateDebugInformation>
@@ -261,8 +261,8 @@ echo Y | rmdir /s "$(SolutionDir)Bin_Win32"</Command>
     </ClCompile>
     <Link>
       <AdditionalOptions>/STACK:8000000 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>..\bin_$(Platform)\AFPDFLib.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>..\bin_$(Platform)\$(PlatformTarget)\$(ProjectName)64.dll</OutputFile>
+      <AdditionalDependencies>..\Bin_$(Platform)\AFPDFLib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>..\Bin_$(Platform)\$(PlatformTarget)\$(ProjectName)64.dll</OutputFile>
       <IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <AddModuleNamesToAssembly>%(AddModuleNamesToAssembly)</AddModuleNamesToAssembly>
       <GenerateDebugInformation>false</GenerateDebugInformation>
