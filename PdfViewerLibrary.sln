@@ -23,12 +23,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LoadStream", "LoadStream\Lo
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{6026E728-50F2-4B5F-AAD2-4A1040201B7F}"
 	ProjectSection(SolutionItems) = preProject
+		PdfLibNet\NuSpecs\PdfLibNet.PieroViano.nuspec = PdfLibNet\NuSpecs\PdfLibNet.PieroViano.nuspec
 		NuSpecs\PdfViewerLibrary.PieroViano.nuspec = NuSpecs\PdfViewerLibrary.PieroViano.nuspec
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{16528914-E696-40F1-B06A-BF64B94E891B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfViewerLibrary.Test", "PdfViewerLibrary.Test\PdfViewerLibrary.Test.csproj", "{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Test", "PdfViewerLibrary.Test\PdfViewerLibrary.Test.csproj", "{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs.Debug", "NuSpecs.Debug", "{EBC75F3A-4589-4112-B569-A40C488008EA}"
 	ProjectSection(SolutionItems) = preProject

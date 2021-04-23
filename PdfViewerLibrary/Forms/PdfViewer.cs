@@ -55,6 +55,20 @@ namespace PdfViewerLibrary.Forms
             Instance.Dock = DockStyle.Fill;
             Controls.Add(Instance);
             Instance.PdfLoadCompeted += Instance_PdfLoadCompeted;
+            if (IsHidden)
+            {
+                HandleAvailable+=OnHandleAvailable;
+            }
+        }
+
+        private void OnHandleAvailable(object sender, EventArgs e)
+        {
+            HandleAvailable -= OnHandleAvailable;
+            if (!string.IsNullOrEmpty(PdfFileName))
+            {
+                bool result = false;
+                LoadPdf(ref result, PdfFileName);
+            }
         }
 
         /// <summary>
@@ -112,10 +126,11 @@ namespace PdfViewerLibrary.Forms
         /// Loads the PDF.
         /// </summary>
         /// <param name="result">if set to <c>true</c> [result].</param>
+        /// <param name="fileName"></param>
         /// <returns>System.String.</returns>
-        public string LoadPdf(ref bool result)
+        public string LoadPdf(ref bool result, string fileName)
         {
-            return Instance.LoadPdf(ref result);
+            return Instance.LoadPdf(ref result, fileName);
         }
 
         /// <summary>

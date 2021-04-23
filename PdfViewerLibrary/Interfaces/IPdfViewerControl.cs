@@ -77,8 +77,9 @@ namespace PdfViewerLibrary.Interfaces
         /// Loads the PDF.
         /// </summary>
         /// <param name="result">if set to <c>true</c> [result].</param>
+        /// <param name="fileName"></param>
         /// <returns>System.String.</returns>
-        string LoadPdf(ref bool result);
+        string LoadPdf(ref bool result, string fileName);
 
         /// <summary>
         /// Gets or sets a value indicating whether the status strip is visible.

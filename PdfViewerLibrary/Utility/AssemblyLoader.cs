@@ -54,7 +54,6 @@ namespace PdfViewerLibrary.Utility
         /// </summary>
         static AssemblyLoader()
         {
-
             PdfLibNetLibraryAssembly = LoadFrom(ExtractResource("PdfViewerLibrary.PdfLibNetLibrary.dll"));
             if (X64Detector.Is64BitProcess)
             {
@@ -64,6 +63,19 @@ namespace PdfViewerLibrary.Utility
             {
                 Assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet32.dll"));
             }
+            AppDomain.CurrentDomain.AssemblyResolve +=
+                new ResolveEventHandler(CurrentDomain_AssemblyResolve);
+        }
+
+        static Assembly CurrentDomain_AssemblyResolve(object sender,
+            ResolveEventArgs args)
+        {
+            var assemblyname = new AssemblyName(args.Name).Name;
+            if ("PDFLibNet64" == assemblyname || "PDFLibNet32" == assemblyname)
+                return Assembly;
+            if ("PdfLibNetLibrary" == assemblyname)
+                return PdfLibNetLibraryAssembly;
+            return null;
         }
 
         private static Assembly LoadFrom(string assemblyFile)

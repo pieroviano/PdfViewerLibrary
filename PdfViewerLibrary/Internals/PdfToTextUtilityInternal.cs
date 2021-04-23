@@ -15,7 +15,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using PdfViewerLibrary.Interfaces;
 using PdfViewerLibrary.Utility;
@@ -44,12 +43,12 @@ namespace PdfViewerLibrary.Internals
         /// <param name="fileNames">The file names.</param>
         /// <param name="timeOut">The time out.</param>
         /// <returns>Task&lt;System.String[]&gt;.</returns>
-        public async Task<string[]> RecognizeFilesAsync(string[] fileNames, int timeOut)
+        public string[] RecognizeFiles(string[] fileNames, int timeOut)
         {
             var texts = new List<string>();
             foreach (var fileName in fileNames)
             {
-                texts.Add(await RecognizeFileAsync(fileName, timeOut));
+                texts.Add(DoRecognizeFile(fileName, timeOut));
             }
 
             return texts.ToArray();
@@ -62,9 +61,7 @@ namespace PdfViewerLibrary.Internals
         /// <returns>System.String.</returns>
         public string RecognizeFile(string fileName)
         {
-            var recognizeFileAsync = RecognizeFileAsync(fileName);
-            var recognizeFile = recognizeFileAsync.Result;
-            return recognizeFile;
+            return RecognizeFile(fileName, 0);
         }
 
         /// <summary>
@@ -74,9 +71,7 @@ namespace PdfViewerLibrary.Internals
         /// <returns>System.String[].</returns>
         public string[] RecognizeFiles(string[] fileNames)
         {
-            var recognizeFilesAsync = RecognizeFilesAsync(fileNames);
-            var recognizeFiles = recognizeFilesAsync.Result;
-            return recognizeFiles;
+            return RecognizeFiles(fileNames, 0);
         }
 
         /// <summary>
@@ -87,78 +82,50 @@ namespace PdfViewerLibrary.Internals
         /// <returns>System.String.</returns>
         public string RecognizeFile(string fileName, int timeOut)
         {
-            var recognizeFileAsync = RecognizeFileAsync(fileName, timeOut);
-            var recognizeFile = recognizeFileAsync.Result;
+            var recognizeFile = DoRecognizeFile(fileName, timeOut);
             return recognizeFile;
         }
 
         /// <summary>
-        ///     Recognizes the files.
-        /// </summary>
-        /// <param name="fileNames">The file names.</param>
-        /// <param name="timeOut">The time out.</param>
-        /// <returns>System.String[].</returns>
-        public string[] RecognizeFiles(string[] fileNames, int timeOut)
-        {
-            var recognizeFilesAsync = RecognizeFilesAsync(fileNames, timeOut);
-            var recognizeFiles = recognizeFilesAsync.Result;
-            return recognizeFiles;
-        }
-
-        /// <summary>
-        ///     recognize file as an asynchronous operation.
-        /// </summary>
-        /// <param name="fileName">Name of the file.</param>
-        /// <returns>Task&lt;System.String&gt;.</returns>
-        public async Task<string> RecognizeFileAsync(string fileName)
-        {
-            return await RecognizeFileAsync(fileName, 0);
-        }
-
-        /// <summary>
-        ///     recognize files as an asynchronous operation.
-        /// </summary>
-        /// <param name="fileNames">The file names.</param>
-        /// <returns>Task&lt;System.String[]&gt;.</returns>
-        public async Task<string[]> RecognizeFilesAsync(string[] fileNames)
-        {
-            return await RecognizeFilesAsync(fileNames, 0);
-        }
-
-        /// <summary>
         ///     recognize file as an asynchronous operation.
         /// </summary>
         /// <param name="fileName">Name of the file.</param>
         /// <param name="timeOut">The time out.</param>
         /// <returns>Task&lt;System.String&gt;.</returns>
-        public async Task<string> RecognizeFileAsync(string fileName, int timeOut)
+        private string DoRecognizeFile(string fileName, int timeOut)
         {
-            CancellationTokenSource tokenSource = new CancellationTokenSource();
-            CancellationToken token = tokenSource.Token;
             var task =
-                Task.Factory.StartNew(() =>
+                new Thread(() =>
                 {
-                    using (var pdfViewer = PdfViewerUtility.CreateMainForm(true))
+                    var thread = new Thread(() =>
                     {
-                        _thread = Thread.CurrentThread;
-                        if (timeOut > 0)
+                        using (var pdfViewer = PdfViewerUtility.CreateMainForm(true))
                         {
-                            _timer = new Timer(p =>
+                            _thread = Thread.CurrentThread;
+                            if (timeOut > 0)
                             {
-                                _timer.Dispose();
-                                tokenSource.Cancel();
-                                _thread = null;
-                            }, null, TimeSpan.FromMilliseconds(timeOut), TimeSpan.FromMilliseconds(timeOut));
+                                _timer = new Timer(p =>
+                                {
+                                    _timer.Dispose();
+                                    var worker = _thread;
+                                    _thread = null;
+                                    worker.Abort();
+                                }, null, TimeSpan.FromMilliseconds(timeOut), TimeSpan.FromMilliseconds(timeOut));
+                            }
+                            pdfViewer.OpenVisible = false;
+                            pdfViewer.PdfFileName = fileName;
+                            pdfViewer.HandleAvailable += PdfViewer_Load;
+                            ((Form)pdfViewer).ShowDialog();
                         }
-                        pdfViewer.OpenVisible = false;
-                        pdfViewer.PdfFileName = fileName;
-                        pdfViewer.HandleAvailable += PdfViewer_Load;
-                        Application.Run((Form)pdfViewer);
-                    }
-                }, token);
+                    });
+                    thread.SetApartmentState(ApartmentState.STA);
+                    thread.Start();
+                    thread.Join();
+                });
+            task.Start();
             if (timeOut > 0)
             {
-                await task;
+                task.Join();
                 if (_thread == null)
                 {
                     throw new TimeoutException("Timeout recognizing file");
@@ -166,7 +133,7 @@ namespace PdfViewerLibrary.Internals
             }
             else
             {
-                await task;
+                task.Join();
             }
 
             return _output;

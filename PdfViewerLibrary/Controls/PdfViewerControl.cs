@@ -998,45 +998,33 @@ namespace PdfViewerLibrary.Controls
         private void tsbOpen_Click(object sender, EventArgs e)
         {
             bool result = false;
-            LoadPdf(ref result);
+            LoadPdf(ref result, null);
         }
 
         /// <summary>
         /// Loads the PDF.
         /// </summary>
         /// <param name="result">if set to <c>true</c> [result].</param>
+        /// <param name="fileName"></param>
         /// <returns>System.String.</returns>
-        public string LoadPdf(ref bool result)
+        public string LoadPdf(ref bool result, string fileName)
         {
             try
             {
-                _openFileDialog = new OpenFileDialog
+                if (!string.IsNullOrEmpty(fileName))
                 {
-                    InitialDirectory = PdfInitialDirectory,
-                    Filter = Properties.Resources.PdfFilter
-                };
-                if (_openFileDialog.ShowDialog() == DialogResult.OK)
+                    TryLoad(out result);
+                }
+                else
                 {
-                    var pdfTryLoader = new PdfTryLoader();
-                    pdfTryLoader.AutoEvent.Reset();
-
-                    Thread tryOpenPdfThread = new Thread(() =>
+                    _openFileDialog = new OpenFileDialog
                     {
-                        pdfTryLoader.TryLoadPdf(PdfFileName);
-                    });
-                    tryOpenPdfThread.Start();
-
-                    pdfTryLoader.AutoEvent.WaitOne(2000);
-
-                    if (pdfTryLoader.TryLoadPdfOk)
+                        InitialDirectory = PdfInitialDirectory,
+                        Filter = Properties.Resources.PdfFilter
+                    };
+                    if (_openFileDialog.ShowDialog() == DialogResult.OK)
                     {
-                        result = true;
-                        LoadPdf(PdfFileName, true, ref result);
-                    }
-                    else
-                    {
-                        result = false;
-                        tryOpenPdfThread.Abort();
+                        TryLoad(out result);
                     }
                 }
             }
@@ -1056,6 +1044,28 @@ namespace PdfViewerLibrary.Controls
             return PdfFileName;
         }
 
+        private void TryLoad(out bool result)
+        {
+            var pdfTryLoader = new PdfTryLoader();
+            pdfTryLoader.AutoEvent.Reset();
+
+            Thread tryOpenPdfThread = new Thread(() => { pdfTryLoader.TryLoadPdf(PdfFileName); });
+            tryOpenPdfThread.Start();
+
+            pdfTryLoader.AutoEvent.WaitOne(5000);
+
+            if (pdfTryLoader.TryLoadPdfOk)
+            {
+                result = true;
+                LoadPdf(PdfFileName, true, ref result);
+            }
+            else
+            {
+                result = false;
+                tryOpenPdfThread.Abort();
+            }
+        }
+
         /// <summary>
         /// Loads the PDF.
         /// </summary>
@@ -1071,6 +1081,7 @@ namespace PdfViewerLibrary.Controls
             {
                 pdfTryLoader.TryLoadPdf(pdfFileName);
             });
+            tryOpenPdfThread.SetApartmentState(ApartmentState.STA);
             tryOpenPdfThread.Start();
 
             pdfTryLoader.AutoEvent.WaitOne(_millisecondsTimeout);
