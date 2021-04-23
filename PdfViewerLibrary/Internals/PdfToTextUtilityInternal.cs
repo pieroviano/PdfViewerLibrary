@@ -28,7 +28,7 @@ namespace PdfViewerLibrary.Internals
     ///     Implements the <see cref="PdfViewerLibrary.Interfaces.IPdfToTextUtility" />
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfToTextUtility" />
-    public class PdfToTextUtilityInternal : IPdfToTextUtility
+    internal class PdfToTextUtilityInternal : IPdfToTextUtility
     {
         /// <summary>
         ///     The output
