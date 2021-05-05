@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
 	<metadata>
 		<id>PdfLibNet.PieroViano</id>
-		<version>1.0.0.11</version>
+		<version>1.0.0.12</version>
 		<title>PDFLibNet</title>
 		<authors>Piero Viano</authors>
 		<owners>Piero Viano</owners>
@@ -12,9 +12,9 @@
 		<copyright>Copyright © Piero Viano 2019 - 2020</copyright>
 	</metadata>
 	<files>
-		<file src="..\Bin_x64\x64\PDFLibNet64.dll" target="lib\net40\PDFLibNet64.dll" />
-		<file src="..\Bin_x86\x86\PDFLibNet32.dll" target="lib\net40\PDFLibNet32.dll" />
-		<file src="..\Bin_x86\PdfLibNetLibrary.dll" target="lib\net40\PdfLibNetLibrary.dll" />
+		<file src="..\Bin_x64\PDFLibNet64.dll" target="lib\net40\PDFLibNet64.dll" />
+		<file src="..\Bin_Win32\PDFLibNet32.dll" target="lib\net40\PDFLibNet32.dll" />
+		<file src="..\Bin_Win32\PdfLibNetLibrary.dll" target="lib\net40\PdfLibNetLibrary.dll" />
 		<file src="LICENSE-2.0.txt" target="LICENSE-2.0.txt" />
 	</files>
 </package>

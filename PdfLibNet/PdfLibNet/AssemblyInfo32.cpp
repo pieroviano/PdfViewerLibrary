@@ -17,6 +17,3 @@ using namespace System::Reflection;
 [assembly: AssemblyTrademark("xPDF")];
 [assembly: AssemblyCulture("")];
 [assembly: AssemblyVersion("1.0.7.0")];
-
-//[assembly: AssemblyKeyFileAttribute("PDFLibNet.snk")];
-[assembly: AssemblyDelaySignAttribute(true)];
