@@ -41,7 +41,7 @@
 	<ItemGroup>
 		<PackageReference Include="ConfigurationLibrary.PieroViano" Version="1.3.0.0" />
 		<PackageReference Include="CoreLibrary.Logging.PieroViano" Version="2.0.0.0" />
-		<PackageReference Include="PdfLibNet.PieroViano" Version="1.0.0.11" />
+		<PackageReference Include="PdfLibNet.PieroViano" Version="1.0.0.12" />
 		<PackageReference Include="WindowsFormsLibrary.PieroViano" Version="1.0.0.76" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(TargetFramework)' == 'net40'">
@@ -189,9 +189,9 @@
 			<DependentUpon>Resources.resx</DependentUpon>
 			<DesignTime>True</DesignTime>
 		</Compile>
-		<EmbeddedResource Include="$(UserProfile)\.nuget\packages\pdflibnet.pieroviano\1.0.0.11\lib\net40\PDFLibNet32.dll" Link="PDFLibNet32.dll" />
-		<EmbeddedResource Include="$(UserProfile)\.nuget\packages\pdflibnet.pieroviano\1.0.0.11\lib\net40\PDFLibNet64.dll" Link="PDFLibNet64.dll" />
-		<EmbeddedResource Include="$(UserProfile)\.nuget\packages\pdflibnet.pieroviano\1.0.0.11\lib\net40\PdfLibNetLibrary.dll" Link="PdfLibNetLibrary.dll" />
+		<EmbeddedResource Include="$(UserProfile)\.nuget\packages\pdflibnet.pieroviano\1.0.0.12\lib\net40\PDFLibNet32.dll" Link="PDFLibNet32.dll" />
+		<EmbeddedResource Include="$(UserProfile)\.nuget\packages\pdflibnet.pieroviano\1.0.0.12\lib\net40\PDFLibNet64.dll" Link="PDFLibNet64.dll" />
+		<EmbeddedResource Include="$(UserProfile)\.nuget\packages\pdflibnet.pieroviano\1.0.0.12\lib\net40\PdfLibNetLibrary.dll" Link="PdfLibNetLibrary.dll" />
 		<None Include="Properties\Settings.settings">
 			<Generator>SettingsSingleFileGenerator</Generator>
 			<LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -284,7 +284,6 @@
 		</None>
 	</ItemGroup>
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
-		<Exec
-			Command="$(TargetDir)obfuscate.bat &quot;$(Obfuscar)&quot; &quot;$(TargetDir)&quot; &quot;$(TargetFileName)&quot; &quot;$(ProjectDir)&quot; &quot;$(ConfigurationName)&quot;&#xD;&#xA;" />
+		<Exec Command="$(TargetDir)obfuscate.bat &quot;$(Obfuscar)&quot; &quot;$(TargetDir)&quot; &quot;$(TargetFileName)&quot; &quot;$(ProjectDir)&quot; &quot;$(ConfigurationName)&quot;&#xD;&#xA;" />
 	</Target>
 </Project>

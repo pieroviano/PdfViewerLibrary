@@ -1052,7 +1052,7 @@ namespace PdfViewerLibrary.Controls
             Thread tryOpenPdfThread = new Thread(() => { pdfTryLoader.TryLoadPdf(PdfFileName); });
             tryOpenPdfThread.Start();
 
-            pdfTryLoader.AutoEvent.WaitOne(5000);
+            pdfTryLoader.AutoEvent.WaitOne(ArgumentGetter.Instance.IntegerFromArguments["PdfLoadTimeout",5000]);
 
             if (pdfTryLoader.TryLoadPdfOk)
             {
@@ -1096,7 +1096,10 @@ namespace PdfViewerLibrary.Controls
             result = true;
 
             PdfFullPath = pdfFileName;
-            PdfFileName = Path.GetFileName(pdfFileName);
+            if (PdfFileName != pdfFileName)
+            {
+                PdfFileName = Path.GetFileName(pdfFileName);
+            }
             PdfInitialDirectory = Path.GetDirectoryName(pdfFileName);
             if (PdfDocument != null)
             {

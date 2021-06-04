@@ -71,7 +71,7 @@ namespace PdfViewerLibrary.Utility
             ResolveEventArgs args)
         {
             var assemblyname = new AssemblyName(args.Name).Name;
-            if ("PDFLibNet64" == assemblyname || "PDFLibNet32" == assemblyname)
+            if ("PdfLibNet64" == assemblyname || "PdfLibNet32" == assemblyname)
                 return Assembly;
             if ("PdfLibNetLibrary" == assemblyname)
                 return PdfLibNetLibraryAssembly;

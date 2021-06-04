@@ -33,6 +33,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Test", "Pd
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs.Debug", "NuSpecs.Debug", "{EBC75F3A-4589-4112-B569-A40C488008EA}"
 	ProjectSection(SolutionItems) = preProject
+		PdfLibNet\NuSpecs.Debug\PdfLibNet.PieroViano.nuspec = PdfLibNet\NuSpecs.Debug\PdfLibNet.PieroViano.nuspec
 		NuSpecs.Debug\PdfViewerLibrary.PieroViano.nuspec = NuSpecs.Debug\PdfViewerLibrary.PieroViano.nuspec
 	EndProjectSection
 EndProject

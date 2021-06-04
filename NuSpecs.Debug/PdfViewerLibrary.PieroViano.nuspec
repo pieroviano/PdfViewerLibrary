@@ -29,6 +29,20 @@
 		<file src="..\PdfViewerLibrary\bin\Debug\net45\PdfViewerLibrary.pdb" target="lib\net45\PdfViewerLibrary.pdb" />
 		<file src="..\PdfViewerLibrary\bin\Debug\net40\PdfViewerLibrary.dll" target="lib\net40\PdfViewerLibrary.dll" />
 		<file src="..\PdfViewerLibrary\bin\Debug\net40\PdfViewerLibrary.pdb" target="lib\net40\PdfViewerLibrary.pdb" />
+
+		<file src="..\PdfLibNet\Bin_x64\PDFLibNet64.pdb" target="lib\net40\PDFLibNet64.pdb" />
+		<file src="..\PdfLibNet\Bin_Win32\PDFLibNet32.pdb" target="lib\net40\PDFLibNet32.pdb" />
+		<file src="..\PdfLibNet\Bin_Win32\PdfLibNetLibrary.pdb" target="lib\net40\PdfLibNetLibrary.pdb" />
+		<file src="..\PdfLibNet\Bin_x64\AfPdfLib.x64.pdb" target="lib\net40\AfPdfLib.x64.pdb" />
+		<file src="..\PdfLibNet\Bin_x64\FreeType.x64.pdb" target="lib\net40\FreeType.x64.pdb" />
+		<file src="..\PdfLibNet\Bin_x64\LibJpeg.x64.pdb" target="lib\net40\LibJpeg.x64.pdb" />
+		<file src="..\PdfLibNet\Bin_x64\XPdf.x64.pdb" target="lib\net40\XPdf.x64.pdb" />
+		<file src="..\PdfLibNet\Bin_x64\ZLib.x64.pdb" target="lib\net40\ZLib.x64.pdb" />
+		<file src="..\PdfLibNet\Bin_Win32\AfPdfLib.Win32.pdb" target="lib\net40\AfPdfLib.Win32.pdb" />
+		<file src="..\PdfLibNet\Bin_Win32\FreeType.Win32.pdb" target="lib\net40\FreeType.Win32.pdb" />
+		<file src="..\PdfLibNet\Bin_Win32\LibJpeg.Win32.pdb" target="lib\net40\LibJpeg.Win32.pdb" />
+		<file src="..\PdfLibNet\Bin_Win32\XPdf.Win32.pdb" target="lib\net40\XPdf.Win32.pdb" />
+		<file src="..\PdfLibNet\Bin_Win32\ZLib.Win32.pdb" target="lib\net40\ZLib.Win32.pdb" />
 		<file src="..\nuspecs\LICENSE-2.0.txt" target="LICENSE-2.0.txt" />
 	</files>
 </package>
