@@ -37,6 +37,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs.Debug", "NuSpecs.De
 		NuSpecs.Debug\PdfViewerLibrary.PieroViano.nuspec = NuSpecs.Debug\PdfViewerLibrary.PieroViano.nuspec
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{00EE9B18-3EC0-4E3F-ACB6-872C4D1E5220}"
+	ProjectSection(SolutionItems) = preProject
+		Build.bat = Build.bat
+		Build.Debug.bat = Build.Debug.bat
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

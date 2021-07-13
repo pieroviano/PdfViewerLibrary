@@ -12,7 +12,6 @@
 		<Description>Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL</Description>
 		<Copyright>Copyright © AutoInform 2019 - 2020</Copyright>
 		<FileVersion>1.0.26.10</FileVersion>
-		<PostBuildEvent>"$(SolutionDir)PostBuild.Bat" "$(SolutionDir)" $(ProjectName) "$(ProjectDir)"</PostBuildEvent>
 		<DebugSymbols>true</DebugSymbols>
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -25,6 +24,7 @@
 		<UseVSHostingProcess>false</UseVSHostingProcess>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+		<PostBuildEvent>"$(SolutionDir)PostBuild.Bat" "$(SolutionDir)" $(ProjectName) "$(ProjectDir)"</PostBuildEvent>
 		<DebugType>pdbonly</DebugType>
 		<DocumentationFile>bin\$(Configuration)\PdfViewerLibrary.xml</DocumentationFile>
 	</PropertyGroup>

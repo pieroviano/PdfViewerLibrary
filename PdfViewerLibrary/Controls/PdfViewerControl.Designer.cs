@@ -14,6 +14,7 @@
 using System;
 using System.IO;
 using PdfViewerLibrary.Internals;
+using PdfViewerLibrary.Resources;
 
 namespace PdfViewerLibrary.Controls
 {
@@ -62,14 +63,12 @@ namespace PdfViewerLibrary.Controls
             this.listView2 = new System.Windows.Forms.ListView();
             this.tabView = new System.Windows.Forms.TabControl();
             this.tpvPDF = new System.Windows.Forms.TabPage();
-            this.pageViewControl1 = new PdfViewerLibrary.Controls.PageViewer();
             this.tpvText = new System.Windows.Forms.TabPage();
             this.txtTextView = new System.Windows.Forms.TextBox();
             this.tpvImages = new System.Windows.Forms.TabPage();
             this.tsImages = new System.Windows.Forms.ToolStrip();
             this.tsImagesUpdate = new System.Windows.Forms.ToolStripButton();
             this.tsImagesSave = new System.Windows.Forms.ToolStripButton();
-            this.pdfImagesThumbView1 = new PdfViewerLibrary.Controls.PdfImagesThumbView();
             this.tpWordList = new System.Windows.Forms.TabPage();
             this.listView1 = new System.Windows.Forms.ListView();
             this.columnHeader1 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -80,6 +79,7 @@ namespace PdfViewerLibrary.Controls
             this.columnHeader6 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.toolStrip1 = new System.Windows.Forms.ToolStrip();
             this.tsbOpen = new System.Windows.Forms.ToolStripButton();
+            this.toolStripButtonSaveImages = new System.Windows.Forms.ToolStripButton();
             this.SaveToText = new System.Windows.Forms.ToolStripButton();
             this.tsbPrintAs = new System.Windows.Forms.ToolStripButton();
             this.tsbPrev = new System.Windows.Forms.ToolStripButton();
@@ -102,6 +102,9 @@ namespace PdfViewerLibrary.Controls
             this.statusStrip = new System.Windows.Forms.StatusStrip();
             this.StatusLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.bgLoadPages = new System.ComponentModel.BackgroundWorker();
+            this.folderBrowserDialog = new System.Windows.Forms.FolderBrowserDialog();
+            this.pageViewControl1 = new PdfViewerLibrary.Controls.PageViewer();
+            this.pdfImagesThumbView1 = new PdfViewerLibrary.Controls.PdfImagesThumbView();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.Panel2.SuspendLayout();
@@ -202,23 +205,6 @@ namespace PdfViewerLibrary.Controls
             this.ttpLink.SetToolTip(this.tpvPDF, resources.GetString("tpvPDF.ToolTip"));
             this.tpvPDF.UseVisualStyleBackColor = true;
             // 
-            // pageViewControl1
-            // 
-            resources.ApplyResources(this.pageViewControl1, "pageViewControl1");
-            this.pageViewControl1.BackColor = System.Drawing.SystemColors.AppWorkspace;
-            this.pageViewControl1.BorderColor = System.Drawing.Color.Black;
-            this.pageViewControl1.DrawBorder = false;
-            this.pageViewControl1.DrawShadow = true;
-            this.pageViewControl1.Name = "pageViewControl1";
-            this.pageViewControl1.PageColor = System.Drawing.Color.White;
-            this.pageViewControl1.PageSize = new System.Drawing.Size(0, 0);
-            this.pageViewControl1.PaintMethod = PdfViewerLibrary.Model.Enums.DoubleBufferMethod.BuiltInOptimizedDoubleBuffer;
-            this.pageViewControl1.ScrollPosition = new System.Drawing.Point(-10, -10);
-            this.ttpLink.SetToolTip(this.pageViewControl1, resources.GetString("pageViewControl1.ToolTip"));
-            this.pageViewControl1.NextPage += new System.EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>>(this.doubleBufferControl1_NextPage);
-            this.pageViewControl1.PreviousPage += new System.EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>>(this.doubleBufferControl1_PreviousPage);
-            this.pageViewControl1.PaintControl += new System.EventHandler<PdfViewerLibrary.Model.EventArgs.PaintArgs>(this.doubleBufferControl1_PaintControl);
-            // 
             // tpvText
             // 
             resources.ApplyResources(this.tpvText, "tpvText");
@@ -265,14 +251,6 @@ namespace PdfViewerLibrary.Controls
             this.tsImagesSave.Image = global::PdfViewerLibrary.Properties.Resources.Save;
             this.tsImagesSave.Name = "tsImagesSave";
             this.tsImagesSave.Click += new System.EventHandler(this.tsImagesSave_Click);
-            // 
-            // pdfImagesThumbView1
-            // 
-            resources.ApplyResources(this.pdfImagesThumbView1, "pdfImagesThumbView1");
-            this.pdfImagesThumbView1.HideSelection = false;
-            this.pdfImagesThumbView1.Name = "pdfImagesThumbView1";
-            this.ttpLink.SetToolTip(this.pdfImagesThumbView1, resources.GetString("pdfImagesThumbView1.ToolTip"));
-            this.pdfImagesThumbView1.UseCompatibleStateImageBehavior = false;
             // 
             // tpWordList
             // 
@@ -332,6 +310,7 @@ namespace PdfViewerLibrary.Controls
             resources.ApplyResources(this.toolStrip1, "toolStrip1");
             this.toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.tsbOpen,
+            this.toolStripButtonSaveImages,
             this.SaveToText,
             this.tsbPrintAs,
             this.tsbPrev,
@@ -357,6 +336,16 @@ namespace PdfViewerLibrary.Controls
             this.tsbOpen.Image = global::PdfViewerLibrary.Properties.Resources.dmdskres_373_9_16x16x32;
             this.tsbOpen.Name = "tsbOpen";
             this.tsbOpen.Click += new System.EventHandler(this.tsbOpen_Click);
+            // 
+            // toolStripButtonSaveImages
+            // 
+            resources.ApplyResources(this.toolStripButtonSaveImages, "toolStripButtonSaveImages");
+            this.toolStripButtonSaveImages.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.toolStripButtonSaveImages.Image = global::PdfViewerLibrary.Properties.Resources.Save;
+            this.toolStripButtonSaveImages.Enabled = false;
+            this.toolStripButtonSaveImages.Name = "toolStripButtonSaveImages";
+            this.toolStripButtonSaveImages.ToolTipText = UIStrings.PdfViewerControl_InitializeComponent_Save_pdf_as_images;
+            this.toolStripButtonSaveImages.Click += new System.EventHandler(this.toolStripButtonSaveImages_Click);
             // 
             // SaveToText
             // 
@@ -498,6 +487,35 @@ namespace PdfViewerLibrary.Controls
             // 
             this.bgLoadPages.WorkerReportsProgress = true;
             this.bgLoadPages.WorkerSupportsCancellation = true;
+            // 
+            // folderBrowserDialog
+            // 
+            resources.ApplyResources(this.folderBrowserDialog, "folderBrowserDialog");
+            // 
+            // pageViewControl1
+            // 
+            resources.ApplyResources(this.pageViewControl1, "pageViewControl1");
+            this.pageViewControl1.BackColor = System.Drawing.SystemColors.AppWorkspace;
+            this.pageViewControl1.BorderColor = System.Drawing.Color.Black;
+            this.pageViewControl1.DrawBorder = false;
+            this.pageViewControl1.DrawShadow = true;
+            this.pageViewControl1.Name = "pageViewControl1";
+            this.pageViewControl1.PageColor = System.Drawing.Color.White;
+            this.pageViewControl1.PageSize = new System.Drawing.Size(0, 0);
+            this.pageViewControl1.PaintMethod = PdfViewerLibrary.Model.Enums.DoubleBufferMethod.BuiltInOptimizedDoubleBuffer;
+            this.pageViewControl1.ScrollPosition = new System.Drawing.Point(-10, -10);
+            this.ttpLink.SetToolTip(this.pageViewControl1, resources.GetString("pageViewControl1.ToolTip"));
+            this.pageViewControl1.NextPage += new System.EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>>(this.doubleBufferControl1_NextPage);
+            this.pageViewControl1.PreviousPage += new System.EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>>(this.doubleBufferControl1_PreviousPage);
+            this.pageViewControl1.PaintControl += new System.EventHandler<PdfViewerLibrary.Model.EventArgs.PaintArgs>(this.doubleBufferControl1_PaintControl);
+            // 
+            // pdfImagesThumbView1
+            // 
+            resources.ApplyResources(this.pdfImagesThumbView1, "pdfImagesThumbView1");
+            this.pdfImagesThumbView1.HideSelection = false;
+            this.pdfImagesThumbView1.Name = "pdfImagesThumbView1";
+            this.ttpLink.SetToolTip(this.pdfImagesThumbView1, resources.GetString("pdfImagesThumbView1.ToolTip"));
+            this.pdfImagesThumbView1.UseCompatibleStateImageBehavior = false;
             // 
             // PdfViewerControl
             // 
@@ -727,6 +745,8 @@ namespace PdfViewerLibrary.Controls
         /// The list view2
         /// </summary>
         private System.Windows.Forms.ListView listView2;
+        private System.Windows.Forms.ToolStripButton toolStripButtonSaveImages;
+        private System.Windows.Forms.FolderBrowserDialog folderBrowserDialog;
     }
 }
 

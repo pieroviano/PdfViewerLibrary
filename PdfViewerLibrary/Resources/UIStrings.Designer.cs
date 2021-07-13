@@ -88,6 +88,15 @@ namespace PdfViewerLibrary.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Save pdf as images.
+        /// </summary>
+        internal static string PdfViewerControl_InitializeComponent_Save_pdf_as_images {
+            get {
+                return ResourceManager.GetString("PdfViewerControl_InitializeComponent_Save_pdf_as_images", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Exporting....
         /// </summary>
         internal static string StatusExporting {

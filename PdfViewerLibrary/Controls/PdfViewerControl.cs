@@ -1150,7 +1150,15 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the full name of the Pdf file.
         /// </summary>
         /// <value>The full name of the Pdf file.</value>
-        public string PdfFullPath { get; set; }
+        public string PdfFullPath
+        {
+            get => _pdfFullPath;
+            set
+            {
+                _pdfFullPath = value;
+                toolStripButtonSaveImages.Enabled = !string.IsNullOrEmpty(value);
+            }
+        }
 
         /// <summary>
         /// Occurs when PDF load is competed.
@@ -2005,6 +2013,8 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         private int _millisecondsTimeout = ArgumentGetter.Instance.IntegerFromArguments["MillisecondsTimeout", 10000];
 
+        private string _pdfFullPath;
+
         /// <summary>
         /// Draws the rubber frame.
         /// </summary>
@@ -2219,6 +2229,15 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         /// <value>The save text initial directory.</value>
         public string SaveTextInitialDirectory { get; set; }
+
+        private void toolStripButtonSaveImages_Click(object sender, EventArgs e)
+        {
+            folderBrowserDialog.SelectedPath = Path.GetDirectoryName(PdfFullPath);
+            if (folderBrowserDialog.ShowDialog() == DialogResult.OK)
+            {
+                Clipboard.SetText(string.Join("\n",PdfToImageHelper.Instance.ConvertPdfToFiles(PdfFullPath, folderBrowserDialog.SelectedPath)));
+            }
+        }
 
     }
 }

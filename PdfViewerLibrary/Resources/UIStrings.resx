@@ -156,4 +156,7 @@
   <data name="TitleSelectSWFSDirs" xml:space="preserve">
     <value>Select SWFS directory</value>
   </data>
+  <data name="PdfViewerControl_InitializeComponent_Save_pdf_as_images" xml:space="preserve">
+	  <value>Save pdf as images</value>
+  </data>
 </root>
