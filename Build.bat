@@ -1,11 +1,10 @@
 cd PdfLibNet
 call Build.bat
 cd ..
-nuget.exe restore PdfViewerLibrary.sln
-MSBuild.exe PdfViewerLibrary.sln /property:Configuration=Release
-cd NuSpecs
-nuget pack -OutputDirectory ..\Packages PdfViewerLibrary.PieroViano.nuspec
+IF NOT DEFINED Configuration SET Configuration=Release
+MSBuild.exe PdfViewerLibrary.sln -t:clean
+MSBuild.exe PdfViewerLibrary.sln -t:restore -p:RestorePackagesConfig=true
+MSBuild.exe PdfViewerLibrary.sln -m /property:Configuration=%Configuration%
 git add -A
 git commit -a --allow-empty-message -m ''
 git push
-cd ..

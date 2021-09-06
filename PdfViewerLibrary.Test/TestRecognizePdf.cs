@@ -1,4 +1,4 @@
-﻿// ***********************************************************************
+// ***********************************************************************
 // Assembly         : PdfViewerLibrary.Test
 // Author           : Piero
 // Created          : 08-02-2020
@@ -13,25 +13,26 @@
 // ***********************************************************************
 using System.IO;
 using System.Linq;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PdfViewerLibrary.Utility;
+using NUnit.Framework;
 
 namespace PdfViewerLibrary.Test
 {
     /// <summary>
     /// Defines test class TestRecognizePdf.
     /// </summary>
-    [TestClass()]
+    [TestFixture]
     public class TestRecognizePdf
     {
         /// <summary>
         /// Defines the test method TestRecognize.
         /// </summary>
-        [TestMethod()]
+        [Test]
         public void TestRecognize()
         {
-            var recognizeFiles = PdfToTextUtility.CreateInstance().RecognizeFiles(Directory.GetFiles("FilesToRecognize", "*.pdf"));
-            Assert.IsTrue(recognizeFiles.All(i=> !string.IsNullOrEmpty(i)));
+            var recognizeFiles = PdfToTextUtility
+                .CreateInstance()
+                .RecognizeFiles(Directory.GetFiles("FilesToRecognize", "*.pdf"));
+            Assert.IsTrue(recognizeFiles.All(i => !string.IsNullOrEmpty(i)));
         }
     }
 }

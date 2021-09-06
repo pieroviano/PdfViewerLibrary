@@ -11,9 +11,8 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using System.Threading.Tasks;
 
-namespace PdfViewerLibrary.Interfaces
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// Interface IPdfToTextUtility

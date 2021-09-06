@@ -11,14 +11,13 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using PdfViewerLibrary.Interfaces;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
     /// LinkDest class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.ILinkDest" />
+    /// <seealso cref="ILinkDest" />
     public class LinkDest : ILinkDest
     {
         /// <summary>

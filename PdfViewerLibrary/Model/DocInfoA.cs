@@ -11,9 +11,10 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System.Runtime.InteropServices;
 
-namespace PdfViewerLibrary.Model
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// Structure and API declaration

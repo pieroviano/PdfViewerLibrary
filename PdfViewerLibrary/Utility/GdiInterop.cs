@@ -11,10 +11,11 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
-using PdfViewerLibrary.Model.Enums;
+using PdfViewerLibrary.Enums;
 
 /* to be example to the xoring problem 
  * i ve written a simple namespace to referance to standat GDI.
@@ -22,7 +23,7 @@ using PdfViewerLibrary.Model.Enums;
  * doesnt referance to whole methots such as drawing 
  * rectangles or other shapes
  * but can easily be enhanged if necessary */
-namespace PdfViewerLibrary.Utility
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// GdiInterop class

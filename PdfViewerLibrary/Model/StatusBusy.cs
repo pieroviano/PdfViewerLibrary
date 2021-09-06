@@ -11,12 +11,12 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System;
 using System.Windows.Forms;
 using PdfViewerLibrary.Controls;
-using PdfViewerLibrary.Forms;
 
-namespace PdfViewerLibrary.Model
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// Class StatusBusy.

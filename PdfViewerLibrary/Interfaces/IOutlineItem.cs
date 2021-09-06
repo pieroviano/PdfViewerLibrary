@@ -11,11 +11,11 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using System.Collections.Generic;
-using PdfViewerLibrary.Model;
-using PdfViewerLibrary.Model.Enums;
 
-namespace PdfViewerLibrary.Interfaces
+using System.Collections.Generic;
+using PdfViewerLibrary.Enums;
+
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// IOutlineItem interface

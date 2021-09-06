@@ -11,10 +11,10 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using PdfViewerLibrary.Model;
-using PdfViewerLibrary.Model.Enums;
 
-namespace PdfViewerLibrary.Interfaces
+using PdfViewerLibrary.Enums;
+
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// IPageLinkAction interface

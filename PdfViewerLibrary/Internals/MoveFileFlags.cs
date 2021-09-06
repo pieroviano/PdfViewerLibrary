@@ -12,7 +12,7 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-namespace PdfViewerLibrary.Internals
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// Enum MoveFileFlags

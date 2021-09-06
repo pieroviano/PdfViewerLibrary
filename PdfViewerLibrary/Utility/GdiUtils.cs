@@ -11,12 +11,13 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using PdfViewerLibrary.Model.Enums;
+using PdfViewerLibrary.Enums;
 
-namespace PdfViewerLibrary.Utility
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// GdiUtils class

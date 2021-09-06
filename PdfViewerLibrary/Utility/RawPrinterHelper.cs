@@ -11,13 +11,13 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System;
 using System.Drawing.Printing;
 using System.IO;
 using System.Runtime.InteropServices;
-using PdfViewerLibrary.Model;
 
-namespace PdfViewerLibrary.Utility
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// RawPrinterHelper class

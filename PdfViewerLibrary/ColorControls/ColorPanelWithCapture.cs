@@ -14,7 +14,6 @@
 using System;
 using System.ComponentModel;
 using System.Windows.Forms;
-using PdfViewerLibrary.ColorControls.Model;
 
 namespace PdfViewerLibrary.ColorControls
 {
@@ -95,7 +94,7 @@ namespace PdfViewerLibrary.ColorControls
         {
             if (null != PanelClosing)
             {
-                PanelClosing(this, new EventArgs());
+                PanelClosing(this, new System.EventArgs());
             }
         }
 
@@ -103,7 +102,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Overrides OnGotFocus in order to grab Mouse Capture.
         /// </summary>
         /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
-        protected override void OnGotFocus(EventArgs e)
+        protected override void OnGotFocus(System.EventArgs e)
         {
             base.OnGotFocus(e);
 

@@ -1,3 +1,5 @@
+Lock.txt
+Version.txt
 /_ReSharper.*
 /bin
 *.user
@@ -176,7 +178,6 @@ PublishScripts/
 # Uncomment if necessary however generally it will be regenerated when needed
 #!**/packages/repositories.config
 # NuGet v3's project.json files produces more ignorable files
-*.nuget.props
 *.nuget.targets
 
 # Microsoft Azure Build Output
@@ -303,3 +304,7 @@ obj_x64
 obj_Win32
 Bin_Win32
 Bin_x64
+NetCoreBin_Win32
+NetCoreBin_x64
+NetCoreObj_Win32
+NetCoreObj_x64

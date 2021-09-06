@@ -11,9 +11,10 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System.Drawing;
 
-namespace PdfViewerLibrary.Model.EventArgs
+namespace PdfViewerLibrary.Args
 {
     /// <summary>
     /// Class PaintArgs.

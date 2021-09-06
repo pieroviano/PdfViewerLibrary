@@ -11,14 +11,15 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using PdfViewerLibrary.Model.Enums;
-using PdfViewerLibrary.Model.EventArgs;
+using PdfViewerLibrary.Args;
+using PdfViewerLibrary.Enums;
 
-namespace PdfViewerLibrary.Interfaces
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// IPdfWrapper interface

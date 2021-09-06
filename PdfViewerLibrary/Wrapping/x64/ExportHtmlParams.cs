@@ -11,14 +11,13 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using PdfViewerLibrary.Interfaces;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
     /// ExportHtmlParams class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IExportHtmlParams" />
+    /// <seealso cref="IExportHtmlParams" />
     public class ExportHtmlParams : IExportHtmlParams
     {
         /// <summary>

@@ -11,10 +11,10 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using PdfViewerLibrary.Interfaces;
+
 using PdfViewerLibrary.Wrapping.x64;
 
-namespace PdfViewerLibrary.Utility
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// Class OutlineItemHelper.

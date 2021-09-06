@@ -12,7 +12,6 @@
 // <summary></summary>
 // ***********************************************************************
 using System.Drawing;
-using PdfViewerLibrary.Interfaces;
 using PDFLibNet32;
 
 namespace PdfViewerLibrary.Wrapping.x86
@@ -20,7 +19,7 @@ namespace PdfViewerLibrary.Wrapping.x86
     /// <summary>
     /// PdfTextWord class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfTextWord" />
+    /// <seealso cref="IPdfTextWord" />
     public class PdfTextWord : IPdfTextWord
     {
         /// <summary>

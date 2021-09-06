@@ -17,10 +17,8 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using ConfigurationLibrary.Arguments;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Utility;
 
-namespace PdfViewerLibrary.Internals
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// Class PdfToImageHelperInternal.

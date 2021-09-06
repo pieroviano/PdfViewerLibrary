@@ -13,8 +13,7 @@
 // ***********************************************************************
 using System;
 using System.Windows.Forms;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Model.EventArgs;
+using PdfViewerLibrary.Args;
 using PdfViewerLibrary.Resources;
 
 namespace PdfViewerLibrary.Forms

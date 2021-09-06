@@ -11,13 +11,13 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System;
 using System.Reflection;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Wrapping.x86;
 using PDFLibNet64;
+using PdfViewerLibrary.Wrapping.x86;
 
-namespace PdfViewerLibrary.Utility
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// PdfWrapperCreator class

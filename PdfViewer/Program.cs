@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading;
 using System.Windows.Forms;
 using ConfigurationLibrary.Arguments;
-using PdfViewerLibrary.Utility;
+using PdfViewerLibrary;
 
 namespace PdfViewer
 {

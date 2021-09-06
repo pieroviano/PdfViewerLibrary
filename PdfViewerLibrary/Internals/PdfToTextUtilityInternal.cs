@@ -16,17 +16,15 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Windows.Forms;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Utility;
 using Timer = System.Threading.Timer;
 
-namespace PdfViewerLibrary.Internals
+namespace PdfViewerLibrary
 {
     /// <summary>
     ///     Class PdfToTextUtilityInternal.
-    ///     Implements the <see cref="PdfViewerLibrary.Interfaces.IPdfToTextUtility" />
+    ///     Implements the <see cref="IPdfToTextUtility" />
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfToTextUtility" />
+    /// <seealso cref="IPdfToTextUtility" />
     internal class PdfToTextUtilityInternal : IPdfToTextUtility
     {
         /// <summary>
@@ -144,7 +142,7 @@ namespace PdfViewerLibrary.Internals
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void PdfViewer_Load(object sender, EventArgs e)
+        private void PdfViewer_Load(object sender, System.EventArgs e)
         {
             var pdfViewer = (IPdfViewer)sender;
             var pdf = false;
@@ -157,7 +155,7 @@ namespace PdfViewerLibrary.Internals
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void PdfViewer_PdfLoadCompeted(object sender, EventArgs e)
+        private void PdfViewer_PdfLoadCompeted(object sender, System.EventArgs e)
         {
             var pdfViewer = (IPdfViewer)sender;
             _output = string.Join("\n", pdfViewer.PdfToText());

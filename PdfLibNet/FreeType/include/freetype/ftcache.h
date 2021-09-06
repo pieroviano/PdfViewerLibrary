@@ -214,7 +214,7 @@ FT_BEGIN_HEADER
 
  /* */
 
-#define FT_POINTER_TO_ULONG( p )  ( (FT_ULong)(FT_Pointer)(p) )
+#define FT_POINTER_TO_ULONG( p )  ( (size_t)(FT_Pointer)(p) )
 
 #define FTC_FACE_ID_HASH( i )                                \
           ((FT_UInt32)(( FT_POINTER_TO_ULONG( i ) >> 3 ) ^   \

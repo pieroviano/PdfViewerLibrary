@@ -12,16 +12,13 @@
 // <summary></summary>
 // ***********************************************************************
 using System.Drawing;
-using PdfViewerLibrary.Interfaces;
-using PDFLibNet64;
-using PdfLibNetLibrary;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
     /// PdfSearchResult class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfSearchResult" />
+    /// <seealso cref="IPdfSearchResult" />
     public class PdfSearchResult : IPdfSearchResult
     {
         /// <summary>

@@ -1,49 +1,33 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <ProjectGuid>{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}</ProjectGuid>
-    <MyType>Windows</MyType>
-    <TargetFramework>net45</TargetFramework>
-    <ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
-    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
-    <TestProjectType>UnitTest</TestProjectType>
-    <DefaultItemExcludes>$(DefaultItemExcludes);$(ProjectDir)**\*.vb</DefaultItemExcludes>
-    <LangVersion>latest</LangVersion>
-    <DocumentationFile>PdfViewerLibrary.Test.xml</DocumentationFile>
-    <OutputPath>bin\$(Configuration)\</OutputPath>
-    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
-    <DefineTrace>true</DefineTrace>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.0.1" />
-    <PackageReference Include="MSTest.TestAdapter" Version="1.4.0" />
-    <PackageReference Include="MSTest.TestFramework" Version="1.4.0" />
-  </ItemGroup>
-  <ItemGroup>
-    <Reference Include="Microsoft.VisualBasic" />
-    <Reference Include="System.Data.DataSetExtensions" />
-  </ItemGroup>
-  <ItemGroup>
-    <Import Include="Microsoft.VisualBasic" />
-    <Import Include="System" />
-    <Import Include="System.Collections" />
-    <Import Include="System.Collections.Generic" />
-    <Import Include="System.Data" />
-    <Import Include="System.Diagnostics" />
-    <Import Include="System.Linq" />
-    <Import Include="System.Xml.Linq" />
-    <Import Include="System.Threading.Tasks" />
-    <Import Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="MSTest.TestAdapter" Version="2.1.2" />
-    <PackageReference Include="MSTest.TestFramework" Version="2.1.2" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="FilesToRecognize\stampeFineGiornata.pdf">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
+	<PropertyGroup>
+		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
+		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
+		<MyType>Windows</MyType>
+		<TargetFramework>net6.0</TargetFramework>
+		<ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+		<VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+		<TestProjectType>UnitTest</TestProjectType>
+		<DefaultItemExcludes>$(DefaultItemExcludes);$(ProjectDir)**\*.vb</DefaultItemExcludes>
+		<LangVersion>latest</LangVersion>
+		<DocumentationFile>PdfViewerLibrary.Test.xml</DocumentationFile>
+		<OutputPath>bin\$(Configuration)\</OutputPath>
+		<NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
+		<DefineTrace>true</DefineTrace>
+		<IncludeSymbols>true</IncludeSymbols>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Net4x.NunitTests" Version="1.1.0" />
+		<PackageReference Include="Net4x.PdfLibNetLibrary" Version="$(PdfLibNetVersion).$(VersionBuildSuffix)" PrivateAssets="All" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="FilesToRecognize\stampeFineGiornata.pdf">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
 </Project>

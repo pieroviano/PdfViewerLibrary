@@ -2,8 +2,8 @@
 
 <package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
 	<metadata>
-		<id>PdfLibNet.PieroViano</id>
-		<version>1.0.0.12</version>
+		<id>Net4x.PdfLibNet</id>
+		<version>1.0.0.13</version>
 		<title>PDFLibNet</title>
 		<authors>Piero Viano</authors>
 		<owners>Piero Viano</owners>
@@ -16,6 +16,9 @@
 		<file src="..\Bin_x64\PDFLibNet64.dll" target="lib\net40\PDFLibNet64.dll" />
 		<file src="..\Bin_Win32\PDFLibNet32.dll" target="lib\net40\PDFLibNet32.dll" />
 		<file src="..\Bin_Win32\PdfLibNetLibrary.dll" target="lib\net40\PdfLibNetLibrary.dll" />
+		<file src="..\Bin_x64\PDFLibNet64.NetCore.dll" target="lib\netcoreapp3.1\PDFLibNet64.dll" />
+		<file src="..\Bin_Win32\PDFLibNet32.NetCore.dll" target="lib\netcoreapp3.1\PDFLibNet32.dll" />
+		<file src="..\Bin_Win32\PdfLibNetLibrary.dll" target="lib\netcoreapp3.1\PdfLibNetLibrary.dll" />
 		<file src="..\Bin_x64\PDFLibNet64.pdb" target="lib\net40\PDFLibNet64.pdb" />
 		<file src="..\Bin_Win32\PDFLibNet32.pdb" target="lib\net40\PDFLibNet32.pdb" />
 		<file src="..\Bin_Win32\PdfLibNetLibrary.pdb" target="lib\net40\PdfLibNetLibrary.pdb" />

@@ -11,7 +11,7 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-namespace PdfViewerLibrary.Model.Enums
+namespace PdfViewerLibrary.Enums
 {
     /// <summary>
     /// LinkActionKind enum

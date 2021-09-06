@@ -179,7 +179,7 @@ namespace PdfViewerLibrary.ColorControls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        private void colorPanel_PanelClosing(object sender, EventArgs e)
+        private void colorPanel_PanelClosing(object sender, System.EventArgs e)
         {
             if (DialogResult != DialogResult.OK)
             {
@@ -192,7 +192,7 @@ namespace PdfViewerLibrary.ColorControls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        private void colorPanel_Resize(object sender, EventArgs e)
+        private void colorPanel_Resize(object sender, System.EventArgs e)
         {
             // make the form the same size as the panel
             _colorPanel.Top = 0;

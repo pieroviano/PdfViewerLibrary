@@ -625,7 +625,7 @@ namespace PdfViewerLibrary.ColorControls
         /// enabled/disabled.
         /// </summary>
         /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
-        protected override void OnEnabledChanged(EventArgs e)
+        protected override void OnEnabledChanged(System.EventArgs e)
         {
             base.OnEnabledChanged(e);
 
@@ -638,7 +638,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Overrides OnFontChanged so the control can resize/redraw itself appropriately.
         /// </summary>
         /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
-        protected override void OnFontChanged(EventArgs e)
+        protected override void OnFontChanged(System.EventArgs e)
         {
             SetControlSize();
             Refresh();
@@ -649,7 +649,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Overrides OnGotFocus so the control can be redrawn with the focus.
         /// </summary>
         /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
-        protected override void OnGotFocus(EventArgs e)
+        protected override void OnGotFocus(System.EventArgs e)
         {
             base.OnGotFocus(e);
 
@@ -661,7 +661,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Overrides OnLostFocus so the control can be redrawn without the focus.
         /// </summary>
         /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
-        protected override void OnLostFocus(EventArgs e)
+        protected override void OnLostFocus(System.EventArgs e)
         {
             base.OnLostFocus(e);
 

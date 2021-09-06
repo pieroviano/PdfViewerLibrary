@@ -6,41 +6,44 @@
 // Last Modified By : Piero Viano
 // Last Modified On : 04-14-2019
 // ***********************************************************************
-// <copyright file="PageChangedArgs.cs" company="AutoInform">
+// <copyright file="PageZoomArgs.cs" company="AutoInform">
 //     Copyright © AutoInform 2019-2020
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-namespace PdfViewerLibrary.Model.EventArgs
+
+using System.Drawing;
+
+namespace PdfViewerLibrary.Args
 {
     /// <summary>
-    /// PageChangedArgs class
+    /// PageZoomArgs class
     /// Implements the <see cref="System.EventArgs" />
     /// </summary>
     /// <seealso cref="System.EventArgs" />
-    public class PageChangedArgs: System.EventArgs
+    public class PageZoomArgs: System.EventArgs
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="PageChangedArgs" /> class.
+        /// Initializes a new instance of the <see cref="PageZoomArgs" /> class.
         /// </summary>
-        /// <param name="lastPage">The last page.</param>
-        /// <param name="newPage">The new page.</param>
-        PageChangedArgs(int lastPage, int newPage)
+        /// <param name="lastSize">The last size.</param>
+        /// <param name="newSize">The new size.</param>
+        PageZoomArgs(Size lastSize, Size newSize)
         {
-            LastPage =lastPage;
-            NewPage = newPage;
+            LastSize= lastSize;
+            NewSize = newSize;
         }
 
         /// <summary>
-        /// Creates new page.
+        /// Gets or sets the new size.
         /// </summary>
-        /// <value>The new page.</value>
-        public int NewPage { get; }
+        /// <value>The new size.</value>
+        public Size NewSize { get; set; }
 
         /// <summary>
-        /// Gets the last page.
+        /// Gets or sets the last size.
         /// </summary>
-        /// <value>The last page.</value>
-        public int LastPage { get; }
+        /// <value>The last size.</value>
+        public Size LastSize { get; set; }
     } 
 }

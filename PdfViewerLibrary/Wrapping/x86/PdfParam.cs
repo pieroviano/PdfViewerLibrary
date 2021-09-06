@@ -11,7 +11,7 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using PdfViewerLibrary.Interfaces;
+
 using PDFLibNet32;
 
 namespace PdfViewerLibrary.Wrapping.x86
@@ -19,7 +19,7 @@ namespace PdfViewerLibrary.Wrapping.x86
     /// <summary>
     /// PdfParam class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfParam" />
+    /// <seealso cref="IPdfParam" />
     public class PdfParam
         : IPdfParam
     {

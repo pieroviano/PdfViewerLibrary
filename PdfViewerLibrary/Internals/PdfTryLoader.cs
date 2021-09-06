@@ -11,14 +11,13 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System;
 using System.Threading;
 using System.Windows.Forms;
 using CoreLibrary.Logging;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Utility;
 
-namespace PdfViewerLibrary.Internals
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// Class PdfTryLoader.

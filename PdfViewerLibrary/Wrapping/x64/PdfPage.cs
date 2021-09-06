@@ -15,16 +15,15 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Model.EventArgs;
 using PDFLibNet64;
+using PdfViewerLibrary.Args;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
     /// PdfPage class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfPage" />
+    /// <seealso cref="IPdfPage" />
     public class PdfPage : IPdfPage
     {
         /// <summary>

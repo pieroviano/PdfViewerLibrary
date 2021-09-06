@@ -11,9 +11,10 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System.Drawing;
 
-namespace PdfViewerLibrary.Interfaces
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// IPageLink interface

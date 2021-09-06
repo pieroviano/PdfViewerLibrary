@@ -167,7 +167,7 @@ BOOL DibToSamps(HANDLE                      hDib,
    }
 
    //Point to the color table and pixels
-   DWORD     dwCTab = (DWORD)pbBmHdr + pbBmHdr->biSize;
+   auto     dwCTab = (size_t)(pbBmHdr + pbBmHdr->biSize);
    LPRGBQUAD pCTab  = (LPRGBQUAD)(dwCTab);
 /*   LPSTR     lpBits = (LPSTR)pbBmHdr +
                       (WORD)pbBmHdr->biSize +

@@ -1,7 +1,9 @@
 // Compile with: cl/clr cplusplus.cpp
 #using <mscorlib.dll>
 #using <System.dll>
+#ifndef NETCORE
 #using <System.Windows.Forms.dll>
+#endif
 
 using namespace System;
 using namespace System::Windows::Forms;

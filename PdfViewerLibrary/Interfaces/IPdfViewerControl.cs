@@ -11,11 +11,12 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System;
 using System.IO;
 using System.Reflection;
 
-namespace PdfViewerLibrary.Interfaces
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// IPdfViewerControl interface

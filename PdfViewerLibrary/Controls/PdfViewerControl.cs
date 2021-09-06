@@ -22,32 +22,28 @@ using System.Runtime.InteropServices;
 using System.Security;
 using System.Threading;
 using System.Windows.Forms;
-using WindowsFormsLibrary.Utility;
+using WindowsFormsLibrary;
 using ConfigurationLibrary.Arguments;
-using CoreLibrary.Extenders.StringManipulation;
 using CoreLibrary.Logging;
+using CoreLibrary.StringManipulation;
 using Microsoft.Win32;
+using PdfViewerLibrary.Args;
+using PdfViewerLibrary.Enums;
 using PdfViewerLibrary.Forms;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Internals;
-using PdfViewerLibrary.Model;
-using PdfViewerLibrary.Model.Enums;
-using PdfViewerLibrary.Model.EventArgs;
 using PdfViewerLibrary.Resources;
 using PdfViewerLibrary.UserActivityMonitor;
-using PdfViewerLibrary.Utility;
 
 namespace PdfViewerLibrary.Controls
 {
     /// <summary>
     /// PdfViewer class
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
-    /// Implements the <see cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
+    /// Implements the <see cref="IPdfViewerControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
+    /// <seealso cref="IPdfViewerControl" />
     /// <seealso cref="System.Windows.Forms.Form" />
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewer" />
+    /// <seealso cref="IPdfViewer" />
     public partial class PdfViewerControl : UserControl, IPdfViewerControl
     {
 
@@ -496,7 +492,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The e.</param>
-        private void doubleBufferControl1_PreviousPage(object sender, PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool> e)
+        private void doubleBufferControl1_PreviousPage(object sender, ReturnValueArgs<bool> e)
         {
             try
             {
@@ -1017,7 +1013,7 @@ namespace PdfViewerLibrary.Controls
                 }
                 else
                 {
-                    _openFileDialog = new OpenFileDialog
+                    _openFileDialog = new System.Windows.Forms.OpenFileDialog
                     {
                         InitialDirectory = PdfInitialDirectory,
                         Filter = Properties.Resources.PdfFilter
@@ -1062,7 +1058,12 @@ namespace PdfViewerLibrary.Controls
             else
             {
                 result = false;
+#if NET5_0_OR_GREATER
+                tryOpenPdfThread.Interrupt();
+                tryOpenPdfThread.Join();
+#else
                 tryOpenPdfThread.Abort();
+#endif
             }
         }
 
@@ -1088,7 +1089,12 @@ namespace PdfViewerLibrary.Controls
 
             if (!pdfTryLoader.TryLoadPdfOk)
             {
+#if NET5_0_OR_GREATER
+                tryOpenPdfThread.Interrupt();
+                tryOpenPdfThread.Join();
+#else
                 tryOpenPdfThread.Abort();
+#endif
                 result = false;
                 return;
             }
@@ -1185,7 +1191,7 @@ namespace PdfViewerLibrary.Controls
             {
                 if (_openFileDialog == null)
                 {
-                    _openFileDialog = new OpenFileDialog();
+                    _openFileDialog = new System.Windows.Forms.OpenFileDialog();
                 }
                 return _openFileDialog.FileName;
             }
@@ -1193,7 +1199,7 @@ namespace PdfViewerLibrary.Controls
             {
                 if (_openFileDialog == null)
                 {
-                    _openFileDialog = new OpenFileDialog();
+                    _openFileDialog = new System.Windows.Forms.OpenFileDialog();
                 }
                 _openFileDialog.FileName = value;
             }
@@ -2003,7 +2009,7 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// The open file dialog
         /// </summary>
-        private OpenFileDialog _openFileDialog;
+        private System.Windows.Forms.OpenFileDialog _openFileDialog;
         /// <summary>
         /// The page separator
         /// </summary>
@@ -2105,7 +2111,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         public void SavePdfAsTextGraphically()
         {
-            var saveFileDialog = new SaveFileDialog();
+            var saveFileDialog = new System.Windows.Forms.SaveFileDialog();
             InitializeSaveFile(out var initialDirectory, out var name);
             saveFileDialog.InitialDirectory = initialDirectory;
             saveFileDialog.FileName = name;

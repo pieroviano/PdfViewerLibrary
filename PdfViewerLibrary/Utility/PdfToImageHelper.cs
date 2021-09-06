@@ -12,10 +12,7 @@
 // <summary></summary>
 // ***********************************************************************
 
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Internals;
-
-namespace PdfViewerLibrary.Utility
+namespace PdfViewerLibrary
 {
     /// <summary>
     ///     Class PdfToImageHelper.

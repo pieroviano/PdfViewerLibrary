@@ -13,7 +13,8 @@
 // ***********************************************************************
 using System;
 using System.IO;
-using PdfViewerLibrary.Internals;
+using PdfViewerLibrary.Args;
+using PdfViewerLibrary.Enums;
 using PdfViewerLibrary.Resources;
 
 namespace PdfViewerLibrary.Controls
@@ -21,10 +22,10 @@ namespace PdfViewerLibrary.Controls
     /// <summary>
     /// Class PdfViewerControl.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
-    /// Implements the <see cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
+    /// Implements the <see cref="IPdfViewerControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
+    /// <seealso cref="IPdfViewerControl" />
     partial class PdfViewerControl
     {
         /// <summary>
@@ -502,12 +503,12 @@ namespace PdfViewerLibrary.Controls
             this.pageViewControl1.Name = "pageViewControl1";
             this.pageViewControl1.PageColor = System.Drawing.Color.White;
             this.pageViewControl1.PageSize = new System.Drawing.Size(0, 0);
-            this.pageViewControl1.PaintMethod = PdfViewerLibrary.Model.Enums.DoubleBufferMethod.BuiltInOptimizedDoubleBuffer;
+            this.pageViewControl1.PaintMethod = DoubleBufferMethod.BuiltInOptimizedDoubleBuffer;
             this.pageViewControl1.ScrollPosition = new System.Drawing.Point(-10, -10);
             this.ttpLink.SetToolTip(this.pageViewControl1, resources.GetString("pageViewControl1.ToolTip"));
-            this.pageViewControl1.NextPage += new System.EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>>(this.doubleBufferControl1_NextPage);
-            this.pageViewControl1.PreviousPage += new System.EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>>(this.doubleBufferControl1_PreviousPage);
-            this.pageViewControl1.PaintControl += new System.EventHandler<PdfViewerLibrary.Model.EventArgs.PaintArgs>(this.doubleBufferControl1_PaintControl);
+            this.pageViewControl1.NextPage += new System.EventHandler<ReturnValueArgs<bool>>(this.doubleBufferControl1_NextPage);
+            this.pageViewControl1.PreviousPage += new System.EventHandler<ReturnValueArgs<bool>>(this.doubleBufferControl1_PreviousPage);
+            this.pageViewControl1.PaintControl += new System.EventHandler<PaintArgs>(this.doubleBufferControl1_PaintControl);
             // 
             // pdfImagesThumbView1
             // 

@@ -11,11 +11,11 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
 using System.Windows.Forms;
 using PdfViewerLibrary.Forms;
-using PdfViewerLibrary.Interfaces;
 
-namespace PdfViewerLibrary.Utility
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// PdfViewerUtility class

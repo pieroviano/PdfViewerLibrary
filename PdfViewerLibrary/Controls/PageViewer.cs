@@ -14,9 +14,8 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using PdfViewerLibrary.Model.Enums;
-using PdfViewerLibrary.Model.EventArgs;
-using PdfViewerLibrary.Utility;
+using PdfViewerLibrary.Args;
+using PdfViewerLibrary.Enums;
 
 namespace PdfViewerLibrary.Controls
 {
@@ -166,7 +165,7 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// Occurs when [next page].
         /// </summary>
-        public event EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>> NextPage;
+        public event EventHandler<ReturnValueArgs<bool>> NextPage;
 
         /// <summary>
         /// Points the user to page.
@@ -207,7 +206,7 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// Occurs when [previous page].
         /// </summary>
-        public event EventHandler<PdfViewerLibrary.Model.EventArgs.ReturnValueArgs<bool>> PreviousPage;
+        public event EventHandler<ReturnValueArgs<bool>> PreviousPage;
 
         /// <summary>
         /// Raises the <see cref="E:System.Windows.Forms.Control.MouseDown" /> event.

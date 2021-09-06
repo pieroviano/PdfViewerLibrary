@@ -11,12 +11,12 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-namespace PdfViewerLibrary.Interfaces
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// IPageLinkUri interface
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPageLinkAction" />
+    /// <seealso cref="IPageLinkAction" />
     public interface IPageLinkUri : IPageLinkAction
     {
         /// <summary>

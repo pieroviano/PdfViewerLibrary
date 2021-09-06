@@ -16,19 +16,17 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using CoreLibrary.Logging;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Model.Enums;
-using PdfViewerLibrary.Model.EventArgs;
 using PDFLibNet64;
 using PdfLibNetLibrary;
-using PdfViewerLibrary.Internals;
+using PdfViewerLibrary.Args;
+using PdfViewerLibrary.Enums;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
     /// PdfWrapper class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfWrapper" />
+    /// <seealso cref="IPdfWrapper" />
     public class PdfWrapper : IPdfWrapper
     {
         /// <summary>

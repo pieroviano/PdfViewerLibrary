@@ -23,7 +23,7 @@ namespace PdfViewerLibrary.ColorControls.Model
     /// <seealso cref="System.EventArgs" />
     /// <remarks>The ColorChanged event occurs when a user selects a new color in the
     /// ColorPicker, ColorPanel or CustomColorPicker controls.</remarks>
-    public class ColorChangedEventArgs : EventArgs
+    public class ColorChangedEventArgs : System.EventArgs
     {
         /// <summary>
         /// Initializes a new instance of the <c>ColorChangedEventArgs</c> class.

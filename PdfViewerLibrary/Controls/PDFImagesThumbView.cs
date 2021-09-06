@@ -14,10 +14,7 @@
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Model;
-using PdfViewerLibrary.Model.Enums;
-using PdfViewerLibrary.Utility;
+using PdfViewerLibrary.Enums;
 
 namespace PdfViewerLibrary.Controls
 {

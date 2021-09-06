@@ -15,8 +15,10 @@
 using System;
 using System.IO;
 using System.Reflection;
+using CoreLibrary.Logging;
+using Win32Library.Win32;
 
-namespace PdfViewerLibrary.Utility
+namespace PdfViewerLibrary
 {
     /// <summary>
     ///     AssemblyLoader class
@@ -57,11 +59,21 @@ namespace PdfViewerLibrary.Utility
             PdfLibNetLibraryAssembly = LoadFrom(ExtractResource("PdfViewerLibrary.PdfLibNetLibrary.dll"));
             if (X64Detector.Is64BitProcess)
             {
+#if NET5_0 || NET6_0
+                ExtractResource("PdfViewerLibrary.ijwhost64.dll", "64");
+                Assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet64.NetCore.dll"));
+#else
                 Assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet64.dll"));
+#endif
             }
             else
             {
+#if NET5_0 || NET6_0
+                ExtractResource("PdfViewerLibrary.ijwhost32.dll", "32");
+                Assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet32.NetCore.dll"));
+#else
                 Assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet32.dll"));
+#endif
             }
             AppDomain.CurrentDomain.AssemblyResolve +=
                 new ResolveEventHandler(CurrentDomain_AssemblyResolve);
@@ -71,7 +83,7 @@ namespace PdfViewerLibrary.Utility
             ResolveEventArgs args)
         {
             var assemblyname = new AssemblyName(args.Name).Name;
-            if ("PdfLibNet64" == assemblyname || "PdfLibNet32" == assemblyname)
+            if ("PdfLibNet64" == assemblyname || "PdfLibNet32" == assemblyname || "PdfLibNet64.NetCore" == assemblyname || "PdfLibNet32.NetCore" == assemblyname)
                 return Assembly;
             if ("PdfLibNetLibrary" == assemblyname)
                 return PdfLibNetLibraryAssembly;
@@ -91,7 +103,7 @@ namespace PdfViewerLibrary.Utility
 
         public static Assembly PdfLibNetLibraryAssembly { get; set; }
 
-        private static string ExtractResource(string resourceName)
+        private static string ExtractResource(string resourceName, string replaceWithEmpty = null)
         {
             var assembly = typeof(AssemblyLoader).Assembly;
 
@@ -104,10 +116,34 @@ namespace PdfViewerLibrary.Utility
 
                 var bytes = new byte[resourceStream.Length];
                 resourceStream.Read(bytes, 0, bytes.Length);
-                var environmentVariable = Environment.GetEnvironmentVariable("Temp");
+                var environmentVariable = Environment.GetEnvironmentVariable("UserProfile");
                 if (environmentVariable != null)
                 {
+                    environmentVariable = Path.Combine(environmentVariable, "PdfViewerLibrary");
+                    if (!Directory.Exists(environmentVariable))
+                    {
+                        Directory.CreateDirectory(environmentVariable);
+                    }
                     var changeExtension = Path.Combine(environmentVariable, resourceName.Substring(resourceName.IndexOf('.') + 1));
+                    if (!string.IsNullOrEmpty(replaceWithEmpty))
+                    {
+                        changeExtension = changeExtension.Replace(replaceWithEmpty, string.Empty);
+                    }
+
+                    if (File.Exists(changeExtension))
+                    {
+                        try
+                        {
+                            if ((FileUtil.WhoIsLocking(changeExtension)?.Count ?? 0) == 0)
+                            {
+                                File.Delete(changeExtension);
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            LoggerFactory.Instance.GetLogger().Error(e);
+                        }
+                    }
                     if (!File.Exists(changeExtension))
                     {
                         File.WriteAllBytes(changeExtension, bytes);

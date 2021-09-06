@@ -11,7 +11,6 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using PdfViewerLibrary.Interfaces;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
@@ -19,7 +18,7 @@ namespace PdfViewerLibrary.Wrapping.x86
     /// PageLinkGoTo class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Wrapping.x86.PageLinkAction" />
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPageLinkGoTo" />
+    /// <seealso cref="IPageLinkGoTo" />
     public class PageLinkGoTo : PageLinkAction, IPageLinkGoTo
     {
         /// <summary>

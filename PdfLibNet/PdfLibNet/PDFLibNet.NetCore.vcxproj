@@ -1,0 +1,194 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<ItemGroup Label="ProjectConfigurations">
+		<ProjectConfiguration Include="Debug|Win32">
+			<Configuration>Debug</Configuration>
+			<Platform>Win32</Platform>
+		</ProjectConfiguration>
+		<ProjectConfiguration Include="Debug|x64">
+			<Configuration>Debug</Configuration>
+			<Platform>x64</Platform>
+		</ProjectConfiguration>
+		<ProjectConfiguration Include="Release|Win32">
+			<Configuration>Release</Configuration>
+			<Platform>Win32</Platform>
+		</ProjectConfiguration>
+		<ProjectConfiguration Include="Release|x64">
+			<Configuration>Release</Configuration>
+			<Platform>x64</Platform>
+		</ProjectConfiguration>
+	</ItemGroup>
+	<PropertyGroup Condition="'$(Platform)'=='Win32'" Label="Globals">
+		<ProjectName>PdfLibNet.NetCore</ProjectName>
+		<RootNamespace>PDFLibNet32</RootNamespace>
+		<TargetName>PdfLibNet32.NetCore</TargetName>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Platform)'=='x64'" Label="Globals">
+		<ProjectName>PdfLibNet.NetCore</ProjectName>
+		<RootNamespace>PDFLibNet32</RootNamespace>
+		<TargetName>PdfLibNet64.NetCore</TargetName>
+	</PropertyGroup>
+	<PropertyGroup Label="Globals">
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+		<ProjectGuid>{4DB564DB-6FE1-4543-89BC-6EE87815C064}</ProjectGuid>
+		<Keyword>ManagedCProj</Keyword>
+		<WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+	</PropertyGroup>
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.WindowsDesktop.App" />
+	</ItemGroup>
+	<Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+	<PropertyGroup Label="Configuration">
+		<ConfigurationType>DynamicLibrary</ConfigurationType>
+		<UseOfMfc>false</UseOfMfc>
+		<CharacterSet>Unicode</CharacterSet>
+		<CLRSupport>NetCore</CLRSupport>
+		<WholeProgramOptimization>true</WholeProgramOptimization>
+		<PlatformToolset>v143</PlatformToolset>
+	</PropertyGroup>
+	<Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+	<ImportGroup Label="ExtensionSettings">
+	</ImportGroup>
+	<ImportGroup Label="PropertySheets">
+		<Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+	</ImportGroup>
+	<PropertyGroup Label="UserMacros" />
+	<PropertyGroup>
+		<OutDir>$(SolutionDir)\NetCoreBin_$(Platform)\</OutDir>
+		<IntDir>NetCoreObj_$(Platform)\</IntDir>
+		<CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+		<CodeAnalysisRules />
+		<CodeAnalysisRuleAssemblies />
+	</PropertyGroup>
+	<PropertyGroup>
+		<LinkKeyFile>$(SolutionDir)..\PdfViewerLibrary.snk</LinkKeyFile>
+		<LinkDelaySign>false</LinkDelaySign>
+	</PropertyGroup>
+	<ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+		<ClCompile>
+			<InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+			<IntrinsicFunctions>true</IntrinsicFunctions>
+			<FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+			<WholeProgramOptimization>true</WholeProgramOptimization>
+			<AdditionalIncludeDirectories>..\libAFPDFLib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+			<PreprocessorDefinitions>NETCORE;WIN32;_CRT_SECURE_NO_DEPRECATE;_SCL_SECURE_NO_DEPRECATE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+			<RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+			<RuntimeTypeInfo>true</RuntimeTypeInfo>
+			<WarningLevel>Level3</WarningLevel>
+			<DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+			<MultiProcessorCompilation>true</MultiProcessorCompilation>
+		</ClCompile>
+		<Link>
+			<AdditionalOptions>/STACK:8000000 %(AdditionalOptions)</AdditionalOptions>
+			<OutputFile>$(SolutionDir)Bin_$(Platform)\$(TargetName).dll</OutputFile>
+			<IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+			<GenerateDebugInformation>false</GenerateDebugInformation>
+			<AssemblyDebug>false</AssemblyDebug>
+			<SubSystem>Windows</SubSystem>
+			<HeapReserveSize>0</HeapReserveSize>
+			<StackReserveSize>64097152</StackReserveSize>
+			<StackCommitSize>8000000</StackCommitSize>
+			<LargeAddressAware>true</LargeAddressAware>
+			<RandomizedBaseAddress>false</RandomizedBaseAddress>
+			<DataExecutionPrevention>
+			</DataExecutionPrevention>
+			<SupportUnloadOfDelayLoadedDLL>false</SupportUnloadOfDelayLoadedDLL>
+			<CLRThreadAttribute>DefaultThreadingAttribute</CLRThreadAttribute>
+			<CLRUnmanagedCodeCheck>true</CLRUnmanagedCodeCheck>
+		</Link>
+	</ItemDefinitionGroup>
+	<ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+		<ClCompile>
+			<InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+			<IntrinsicFunctions>true</IntrinsicFunctions>
+			<FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+			<WholeProgramOptimization>true</WholeProgramOptimization>
+			<AdditionalIncludeDirectories>..\libAFPDFLib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+			<PreprocessorDefinitions>NETCORE;WIN32;_CRT_SECURE_NO_DEPRECATE;_SCL_SECURE_NO_DEPRECATE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+			<RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+			<RuntimeTypeInfo>true</RuntimeTypeInfo>
+			<WarningLevel>Level3</WarningLevel>
+			<DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+			<MultiProcessorCompilation>true</MultiProcessorCompilation>
+			<Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Disabled</Optimization>
+			<ProgramDataBaseFileName>$(SolutionDir)\NetCoreBin_$(Platform)\$(TargetName).pdb</ProgramDataBaseFileName>
+		</ClCompile>
+		<Link>
+			<AdditionalOptions>/STACK:8000000 %(AdditionalOptions)</AdditionalOptions>
+			<OutputFile>$(SolutionDir)NetCoreBin_$(Platform)\$(TargetName).dll</OutputFile>
+			<IgnoreSpecificDefaultLibraries>libc.lib;libcmt.lib;nafxcw.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+			<GenerateDebugInformation>false</GenerateDebugInformation>
+			<AssemblyDebug>false</AssemblyDebug>
+			<SubSystem>Windows</SubSystem>
+			<HeapReserveSize>0</HeapReserveSize>
+			<StackReserveSize>64097152</StackReserveSize>
+			<StackCommitSize>8000000</StackCommitSize>
+			<LargeAddressAware>true</LargeAddressAware>
+			<RandomizedBaseAddress>false</RandomizedBaseAddress>
+			<DataExecutionPrevention>
+			</DataExecutionPrevention>
+			<SupportUnloadOfDelayLoadedDLL>false</SupportUnloadOfDelayLoadedDLL>
+			<CLRThreadAttribute>DefaultThreadingAttribute</CLRThreadAttribute>
+			<CLRUnmanagedCodeCheck>true</CLRUnmanagedCodeCheck>
+		</Link>
+	</ItemDefinitionGroup>
+	<ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+		<ClCompile>
+			<Optimization>Disabled</Optimization>
+		</ClCompile>
+	</ItemDefinitionGroup>
+	<ItemGroup Condition="'$(Platform)'=='Win32'">
+		<ClCompile Include="AssemblyInfo32.cpp" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(Platform)'=='x64'">
+		<ClCompile Include="AssemblyInfo32.cpp" />
+	</ItemGroup>
+	<ItemGroup>
+		<ClCompile Include="LinkDest.cpp" />
+		<ClCompile Include="OutlineItem.cpp" />
+		<ClCompile Include="OutlineItemCollection.cpp" />
+		<ClCompile Include="PageLink.cpp" />
+		<ClCompile Include="PageLinkCollection.cpp" />
+		<ClCompile Include="PDFAnnot.cpp" />
+		<ClCompile Include="PDFPage.cpp" />
+		<ClCompile Include="PDFTextWord.cpp" />
+		<ClCompile Include="PDFTextWordList.cpp" />
+		<ClCompile Include="PDFWrapper.cpp" />
+		<ClCompile Include="xPDFParams.cpp" />
+	</ItemGroup>
+	<ItemGroup>
+		<ClInclude Include="AutoPtr.h" />
+		<ClInclude Include="LinkDest.h" />
+		<ClInclude Include="OutlineItem.h" />
+		<ClInclude Include="OutlineItemCollection.h" />
+		<ClInclude Include="PageLink.h" />
+		<ClInclude Include="PageLinkCollection.h" />
+		<ClInclude Include="PDFAnnot.h" />
+		<ClInclude Include="PDFPage.h" />
+		<ClInclude Include="PDFTextWord.h" />
+		<ClInclude Include="PDFTextWordList.h" />
+		<ClInclude Include="PDFWrapper.h" />
+		<ClInclude Include="xPDFParams.h" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="app.config">
+			<SubType>Designer</SubType>
+		</None>
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\libAFPDFLib\AFPDFLib.vcxproj">
+			<Project>{8bde8e0a-4f7c-4671-af23-2b077a385afd}</Project>
+		</ProjectReference>
+		<ProjectReference Include="..\PdfLibNetLibrary\PdfLibNetLibrary.csproj">
+			<Project>{bfaf972e-1561-4437-869d-d71098f7d9a3}</Project>
+		</ProjectReference>
+	</ItemGroup>
+	<Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+	<ImportGroup Label="ExtensionTargets">
+	</ImportGroup>
+	<ItemGroup>
+		<Content Include="$(NetCoreTargetingPackRoot)\Microsoft.NETCore.App.Host.$(NETCoreSdkRuntimeIdentifier)\$(BundledNETCoreAppPackageVersion)\runtimes\$(NETCoreSdkRuntimeIdentifier)\native\ijwhost.dll" Link="ijwhost.dll">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+</Project>

@@ -11,7 +11,7 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using PdfViewerLibrary.Interfaces;
+
 using PDFLibNet32;
 
 namespace PdfViewerLibrary.Wrapping.x86
@@ -20,7 +20,7 @@ namespace PdfViewerLibrary.Wrapping.x86
     /// PageLinkUri class
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Wrapping.x86.PageLinkAction" />
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPageLinkUri" />
+    /// <seealso cref="IPageLinkUri" />
     public class PageLinkUri : PageLinkAction, IPageLinkUri
     {
         /// <summary>

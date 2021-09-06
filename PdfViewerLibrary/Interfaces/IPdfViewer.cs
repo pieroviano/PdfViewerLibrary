@@ -11,16 +11,16 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using System.Windows.Forms;
-using PdfViewerLibrary.UserActivityMonitor;
 
-namespace PdfViewerLibrary.Interfaces
+using System.Windows.Forms;
+
+namespace PdfViewerLibrary
 {
     /// <summary>
     /// IPdfViewer interface
-    /// Implements the <see cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
+    /// Implements the <see cref="IPdfViewerControl" />
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPdfViewerControl" />
+    /// <seealso cref="IPdfViewerControl" />
     public interface IPdfViewer : IPdfViewerControl
     {
         /// <summary>

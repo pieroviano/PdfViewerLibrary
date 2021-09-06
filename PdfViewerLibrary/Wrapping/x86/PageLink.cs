@@ -12,14 +12,13 @@
 // <summary></summary>
 // ***********************************************************************
 using System.Drawing;
-using PdfViewerLibrary.Interfaces;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
     /// PageLink class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPageLink" />
+    /// <seealso cref="IPageLink" />
     public class PageLink : IPageLink
     {
         /// <summary>

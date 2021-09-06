@@ -11,7 +11,7 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-namespace PdfViewerLibrary.Model.EventArgs
+namespace PdfViewerLibrary.Args
 {
     /// <summary>
     /// ExportJpgProgressArgs class

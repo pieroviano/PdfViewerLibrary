@@ -15,9 +15,7 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Security;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Model.EventArgs;
-using PdfViewerLibrary.Utility;
+using PdfViewerLibrary.Args;
 
 namespace PdfViewerLibrary.Controls
 {

@@ -12,18 +12,17 @@
 // <summary></summary>
 // ***********************************************************************
 
-using System;
 using System.Collections.Generic;
 using System.Reflection;
-using CoreLibrary.Interfaces.IoC;
+using CoreLibrary.IoC;
 
-namespace PdfViewerLibrary.Utility
+namespace PdfViewerLibrary
 {
     /// <summary>
     ///     Class ResolverConfiguration.
-    ///     Implements the <see cref="CoreLibrary.Interfaces.IoC.IResolverConfiguration" />
+    ///     Implements the <see cref="IResolverConfiguration" />
     /// </summary>
-    /// <seealso cref="CoreLibrary.Interfaces.IoC.IResolverConfiguration" />
+    /// <seealso cref="IResolverConfiguration" />
     public class ResolverConfiguration : IResolverConfiguration
     {
         /// <summary>
@@ -45,21 +44,22 @@ namespace PdfViewerLibrary.Utility
         /// </summary>
         public unsafe void ConfigureAssemblies()
         {
-            AssempliesToSkip.Add("PdfLibNetLibrary, Version=1.0.0.0, Culture=neutral, PublicKeyToken=edb8ba7a3bfbfbcc");
-            AssempliesToSkip.Add("PdfLibNet64, Version=1.0.7.0, Culture=neutral, PublicKeyToken=edb8ba7a3bfbfbcc");
-            AssempliesToSkip.Add("PdfLibNet32, Version=1.0.7.0, Culture=neutral, PublicKeyToken=edb8ba7a3bfbfbcc");
+            AssembliesToSkip.Add("PdfLibNetLibrary, Version=1.0.0.0, Culture=neutral, PublicKeyToken=edb8ba7a3bfbfbcc");
+            AssembliesToSkip.Add("PdfLibNet64, Version=1.0.7.0, Culture=neutral, PublicKeyToken=edb8ba7a3bfbfbcc");
+            AssembliesToSkip.Add("PdfLibNet32, Version=1.0.7.0, Culture=neutral, PublicKeyToken=edb8ba7a3bfbfbcc");
         }
 
         /// <summary>
         ///     Gets the assemplies to skip.
         /// </summary>
         /// <value>The assemplies to skip.</value>
-        public List<string> AssempliesToSkip => _parent.AssempliesToSkip;
+        public List<string> AssembliesToSkip => _parent.AssembliesToSkip;
 
         /// <summary>
         ///     Gets the loaded assemplies.
         /// </summary>
         /// <value>The loaded assemplies.</value>
-        public Dictionary<string, Assembly> LoadedAssemplies => _parent.LoadedAssemplies;
+        public IDictionary<string, Assembly> LoadedAssemblies => _parent.LoadedAssemblies;
+
     }
 }

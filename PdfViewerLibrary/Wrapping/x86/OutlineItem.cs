@@ -14,16 +14,14 @@
 using System;
 using System.Collections.Generic;
 using CoreLibrary.Logging;
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Model;
-using PdfViewerLibrary.Model.Enums;
+using PdfViewerLibrary.Enums;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
     /// OutlineItem class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IOutlineItem" />
+    /// <seealso cref="IOutlineItem" />
     public class OutlineItem : IOutlineItem
     {
         /// <summary>

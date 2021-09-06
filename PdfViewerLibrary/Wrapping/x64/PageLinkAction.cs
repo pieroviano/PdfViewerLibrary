@@ -11,16 +11,15 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using PdfViewerLibrary.Interfaces;
-using PdfViewerLibrary.Model;
-using PdfViewerLibrary.Model.Enums;
+
+using PdfViewerLibrary.Enums;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
     /// PageLinkAction class
     /// </summary>
-    /// <seealso cref="PdfViewerLibrary.Interfaces.IPageLinkAction" />
+    /// <seealso cref="IPageLinkAction" />
     public class PageLinkAction : IPageLinkAction
     {
         /// <summary>

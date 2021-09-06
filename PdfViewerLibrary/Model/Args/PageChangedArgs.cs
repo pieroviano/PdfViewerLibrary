@@ -6,43 +6,41 @@
 // Last Modified By : Piero Viano
 // Last Modified On : 04-14-2019
 // ***********************************************************************
-// <copyright file="PageZoomArgs.cs" company="AutoInform">
+// <copyright file="PageChangedArgs.cs" company="AutoInform">
 //     Copyright © AutoInform 2019-2020
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using System.Drawing;
-
-namespace PdfViewerLibrary.Model.EventArgs
+namespace PdfViewerLibrary.Args
 {
     /// <summary>
-    /// PageZoomArgs class
+    /// PageChangedArgs class
     /// Implements the <see cref="System.EventArgs" />
     /// </summary>
     /// <seealso cref="System.EventArgs" />
-    public class PageZoomArgs: System.EventArgs
+    public class PageChangedArgs: System.EventArgs
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="PageZoomArgs" /> class.
+        /// Initializes a new instance of the <see cref="PageChangedArgs" /> class.
         /// </summary>
-        /// <param name="lastSize">The last size.</param>
-        /// <param name="newSize">The new size.</param>
-        PageZoomArgs(Size lastSize, Size newSize)
+        /// <param name="lastPage">The last page.</param>
+        /// <param name="newPage">The new page.</param>
+        PageChangedArgs(int lastPage, int newPage)
         {
-            LastSize= lastSize;
-            NewSize = newSize;
+            LastPage =lastPage;
+            NewPage = newPage;
         }
 
         /// <summary>
-        /// Gets or sets the new size.
+        /// Creates new page.
         /// </summary>
-        /// <value>The new size.</value>
-        public Size NewSize { get; set; }
+        /// <value>The new page.</value>
+        public int NewPage { get; }
 
         /// <summary>
-        /// Gets or sets the last size.
+        /// Gets the last page.
         /// </summary>
-        /// <value>The last size.</value>
-        public Size LastSize { get; set; }
+        /// <value>The last page.</value>
+        public int LastPage { get; }
     } 
 }

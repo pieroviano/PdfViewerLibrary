@@ -283,7 +283,11 @@ using namespace System::Threading;
 	}
 	
 	xPDFStream::xPDFStream(System::IO::Stream ^stream)
-		: StreamWriter(stream,System::Text::Encoding::UTF8)
+		: StreamWriter(stream,System::Text::Encoding::UTF8
+#ifdef NETCORE
+			, -1, false
+#endif
+		)
 		, _writeToStream(nullptr)
 	{
 		this->AutoFlush=true;
@@ -293,7 +297,11 @@ using namespace System::Threading;
 		}
 	}
 	xPDFStream::xPDFStream(System::IO::Stream ^stream,System::Text::Encoding ^enc)
-		: StreamWriter(stream,enc)
+		: StreamWriter(stream,enc
+#ifdef NETCORE
+			, -1, false
+#endif
+		)
 		, _writeToStream(nullptr)
 	{
 		this->AutoFlush=true;
