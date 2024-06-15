@@ -1,58 +1,63 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" />
-  <PropertyGroup>
-    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{BFAF972E-1561-4437-869D-D71098F7D9A3}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>PdfLibNetLibrary</RootNamespace>
-    <AssemblyName>PdfLibNetLibrary</AssemblyName>
-    <TargetFrameworks>net4.0;netcoreapp3.1</TargetFrameworks>
-    <FileAlignment>512</FileAlignment>
-    <Deterministic>true</Deterministic>
-    <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>PdfViewerLibrary.snk</AssemblyOriginatorKeyFile>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Pack)'==''">
-    <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
-  <ItemGroup Condition="'$(TargetFramework)'!='netcoreapp3.1'">
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="..\Bin_Win32\PdfLibNet32.dll" Link="x86\PdfLibNet32.dll" Pack="True" PackagePath="lib\net40" Condition="Exists('..\Bin_Win32\PdfLibNet32.dll')" />
-    <None Include="..\Bin_Win32\PdfLibNet32.NetCore.dll" Link="x86\PdfLibNet32.NetCore.dll" Pack="True" PackagePath="lib\netcoreapp3.1" Condition="Exists('..\Bin_Win32\PdfLibNet32.NetCore.dll')" />
-    <None Include="..\NetCoreBin_Win32\ijwhost.dll" Link="x86\ijwhost.dll" Pack="True" PackagePath="runtimes\x86" Condition="Exists('..\NetCoreBin_Win32\ijwhost.dll')" />
-    <None Include="..\Bin_x64\PdfLibNet64.dll" Link="x64\PdfLibNet64.dll" Pack="True" PackagePath="lib\net40" Condition="Exists('..\Bin_x64\PdfLibNet64.dll')" />
-    <None Include="..\Bin_x64\PdfLibNet64.NetCore.dll" Link="x64\PdfLibNet64.NetCore.dll" Pack="True" PackagePath="lib\netcoreapp3.1" Condition="Exists('..\Bin_x64\PdfLibNet64.NetCore.dll')" />
-    <None Include="..\NetCoreBin_x64\ijwhost.dll" Link="x64\ijwhost.dll" Pack="True" PackagePath="runtimes\x64" Condition="Exists('..\NetCoreBin_x64\ijwhost.dll')" />
-    <None Include="PdfViewerLibrary.snk" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(Configuration)'=='Debug'">
-    <None Include="..\Bin_Win32\PdfLibNet32.pdb" Link="PdfLibNet32.pdb" Pack="True" PackagePath="lib\net40" Condition="Exists('..\Bin_Win32\PdfLibNet32.pdb')" />
-    <None Include="..\Bin_x64\PdfLibNet64.pdb" Link="PdfLibNet64.pdb" Pack="True" PackagePath="lib\net40" Condition="Exists('..\Bin_x64\PdfLibNet64.pdb')" />
-  </ItemGroup>
-  <PropertyGroup>
-    <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
-    <PackageOutputPath>..\..\Packages\</PackageOutputPath>
-    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="NuGetUtility" Version="$(NuGetUtilityVersion)" PrivateAssets="All" />
-  </ItemGroup>
-  <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets')" />
+    <PropertyGroup>
+        <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+        <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+        <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+        <ProjectGuid>{BFAF972E-1561-4437-869D-D71098F7D9A3}</ProjectGuid>
+        <OutputType>Library</OutputType>
+        <AppDesignerFolder>Properties</AppDesignerFolder>
+        <RootNamespace>PdfLibNetLibrary</RootNamespace>
+        <AssemblyName>PdfLibNetLibrary</AssemblyName>
+        <TargetFrameworks>net4.0;netcoreapp3.1</TargetFrameworks>
+        <FileAlignment>512</FileAlignment>
+        <Deterministic>true</Deterministic>
+        <SignAssembly>true</SignAssembly>
+        <AssemblyOriginatorKeyFile>PdfViewerLibrary.snk</AssemblyOriginatorKeyFile>
+        <DontConvert>True</DontConvert>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Pack)'==''">
+        <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+    <ItemGroup>
+        <Reference Include="Microsoft.CSharp" Condition="'$(TargetFramework)'!='netcoreapp3.1'" />
+        <Reference Include="System" Condition="'$(TargetFramework)'!='netcoreapp3.1'" />
+        <Reference Include="System.Core" Condition="'$(TargetFramework)'!='netcoreapp3.1'" />
+        <Reference Include="System.Data" Condition="'$(TargetFramework)'!='netcoreapp3.1'" />
+        <Reference Include="System.Data.DataSetExtensions" Condition="'$(TargetFramework)'!='netcoreapp3.1'" />
+        <Reference Include="System.Drawing" Condition="'$(TargetFramework)'!='netcoreapp3.1'" />
+        <Reference Include="System.Xml" Condition="'$(TargetFramework)'!='netcoreapp3.1'" />
+        <Reference Include="System.Xml.Linq" Condition="'$(TargetFramework)'!='netcoreapp3.1'" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="..\Bin_Win32\PdfLibNet32.dll" Condition="Exists('..\Bin_Win32\PdfLibNet32.dll')" Link="x86\PdfLibNet32.dll" Pack="True" PackagePath="lib\net40" />
+        <None Include="..\Bin_Win32\PdfLibNet32.NetCore.dll" Condition="Exists('..\Bin_Win32\PdfLibNet32.NetCore.dll')" Link="x86\PdfLibNet32.NetCore.dll" Pack="True" PackagePath="lib\netcoreapp3.1" />
+        <None Include="..\NetCoreBin_Win32\ijwhost.dll" Condition="Exists('..\NetCoreBin_Win32\ijwhost.dll')" Link="x86\ijwhost.dll" Pack="True" PackagePath="runtimes\x86" />
+        <None Include="..\Bin_x64\PdfLibNet64.dll" Condition="Exists('..\Bin_x64\PdfLibNet64.dll')" Link="x64\PdfLibNet64.dll" Pack="True" PackagePath="lib\net40" />
+        <None Include="..\Bin_x64\PdfLibNet64.NetCore.dll" Condition="Exists('..\Bin_x64\PdfLibNet64.NetCore.dll')" Link="x64\PdfLibNet64.NetCore.dll" Pack="True" PackagePath="lib\netcoreapp3.1" />
+        <None Include="..\NetCoreBin_x64\ijwhost.dll" Condition="Exists('..\NetCoreBin_x64\ijwhost.dll')" Link="x64\ijwhost.dll" Pack="True" PackagePath="runtimes\x64" />
+        <None Include="PdfViewerLibrary.snk" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(Configuration)'=='Debug'">
+        <None Include="..\Bin_Win32\PdfLibNet32.pdb" Condition="Exists('..\Bin_Win32\PdfLibNet32.pdb')" Link="PdfLibNet32.pdb" Pack="True" PackagePath="lib\net40" />
+        <None Include="..\Bin_x64\PdfLibNet64.pdb" Condition="Exists('..\Bin_x64\PdfLibNet64.pdb')" Link="PdfLibNet64.pdb" Pack="True" PackagePath="lib\net40" />
+    </ItemGroup>
+    <PropertyGroup>
+        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageOutputPath>..\..\Packages\</PackageOutputPath>
+        <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+        <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
+    </ItemGroup>
+    <PropertyGroup>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="README.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+    </ItemGroup>
 </Project>

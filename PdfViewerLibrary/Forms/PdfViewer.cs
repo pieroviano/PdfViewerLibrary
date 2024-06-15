@@ -74,6 +74,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets a value indicating whether open visible.
         /// </summary>
         /// <value><c>true</c> if open visible; otherwise, <c>false</c>.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool OpenVisible
         {
             get => Instance.OpenVisible;
@@ -89,6 +90,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the entry assembly.
         /// </summary>
         /// <value>The entry assembly.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Assembly EntryAssembly
         {
             get => Instance.EntryAssembly;
@@ -99,6 +101,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the full path of the Pdf file.
         /// </summary>
         /// <value>The full path of the Pdf file.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string PdfFullPath
         {
             get => Instance.PdfFullPath;
@@ -109,6 +112,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the hinstance.
         /// </summary>
         /// <value>The hinstance.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public IntPtr Hinstance
         {
             get => Instance.Hinstance;
@@ -136,6 +140,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets a value indicating whether the status strip is visible.
         /// </summary>
         /// <value><c>true</c> if status strip is visible; otherwise, <c>false</c>.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool StatusStripVisible
         {
             get => Instance.StatusStripVisible;
@@ -176,6 +181,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the name of the PDF file.
         /// </summary>
         /// <value>The name of the PDF file.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string PdfFileName
         {
             get => Instance.PdfFileName;
@@ -188,6 +194,7 @@ namespace PdfViewerLibrary.Forms
         /// <value>The page separator.</value>
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string PageSeparator
         {
             get => Instance.PageSeparator;
@@ -224,6 +231,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the PDF initial directory.
         /// </summary>
         /// <value>The PDF initial directory.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string PdfInitialDirectory
         {
             get => Instance.PdfInitialDirectory;
@@ -234,6 +242,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the current tab.
         /// </summary>
         /// <value>The current tab.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int CurrentTab
         {
             get => Instance.CurrentTab;
@@ -244,6 +253,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the save text initial directory.
         /// </summary>
         /// <value>The save text initial directory.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string SaveTextInitialDirectory
         {
             get => Instance.SaveTextInitialDirectory;

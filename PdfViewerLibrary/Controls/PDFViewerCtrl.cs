@@ -12,6 +12,7 @@
 // <summary></summary>
 // ***********************************************************************
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Security;
@@ -56,12 +57,14 @@ namespace PdfViewerLibrary.Controls
         /// Path to to the xpdfrc file
         /// </summary>
         /// <value>The configuration file.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string ConfigFile { get; set; } = "xpdfrc";
 
         /// <summary>
         /// Enable/disable Antialias
         /// </summary>
         /// <value><c>true</c> if antialias; otherwise, <c>false</c>.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool Antialias
         {
             get => PdfParamHelper.GetInstance().AntiAlias;
@@ -74,9 +77,10 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        /// Enable/Disable vect orantialias
+        /// Enable/Disable vector antialias
         /// </summary>
         /// <value><c>true</c> if [vector antialias]; otherwise, <c>false</c>.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool VectorAntialias
         {
             get => PdfParamHelper.GetInstance().VectorAntiAlias;
@@ -105,6 +109,7 @@ namespace PdfViewerLibrary.Controls
         /// Owner password
         /// </summary>
         /// <value>The owner password.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string OwnerPassword
         {
             set
@@ -118,6 +123,7 @@ namespace PdfViewerLibrary.Controls
         /// User password
         /// </summary>
         /// <value>The user password.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string UserPassword
         {
             set

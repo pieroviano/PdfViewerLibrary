@@ -11,6 +11,17 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+using ConfigurationLibrary.Arguments;
+using CoreLibrary.Logging;
+using CoreLibrary.StringManipulation;
+using Microsoft.Win32;
+using PdfLibNetLibrary;
+using PdfViewerLibrary.Args;
+using PdfViewerLibrary.Enums;
+using PdfViewerLibrary.Forms;
+using PdfViewerLibrary.Model;
+using PdfViewerLibrary.Resources;
+using PdfViewerLibrary.UserActivityMonitor;
 using System;
 using System.ComponentModel;
 using System.Configuration;
@@ -23,15 +34,6 @@ using System.Security;
 using System.Threading;
 using System.Windows.Forms;
 using WindowsFormsLibrary;
-using ConfigurationLibrary.Arguments;
-using CoreLibrary.Logging;
-using CoreLibrary.StringManipulation;
-using Microsoft.Win32;
-using PdfViewerLibrary.Args;
-using PdfViewerLibrary.Enums;
-using PdfViewerLibrary.Forms;
-using PdfViewerLibrary.Resources;
-using PdfViewerLibrary.UserActivityMonitor;
 
 namespace PdfViewerLibrary.Controls
 {
@@ -46,11 +48,21 @@ namespace PdfViewerLibrary.Controls
     /// <seealso cref="IPdfViewer" />
     public partial class PdfViewerControl : UserControl, IPdfViewerControl
     {
+        /// <summary>
+        /// Occurs when a PDF file is opened.
+        /// </summary>
+        public event EventHandler<FileNameEventArgs> PdfOpened;
+
+        /// <summary>
+        /// Occurs when a PDF file is closed.
+        /// </summary>
+        public event EventHandler<FileNameEventArgs> PdfClosed;
 
         /// <summary>
         /// Gets or sets a value indicating whether open visible.
         /// </summary>
         /// <value><c>true</c> if open visible; otherwise, <c>false</c>.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool OpenVisible
         {
             get { return tsbOpen.Visible; }
@@ -71,6 +83,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         /// <value>The hinstance.</value>
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public IntPtr Hinstance
         {
             get { return HookManager.Hinstance; }
@@ -81,6 +94,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets a value indicating whether the status strip is visible.
         /// </summary>
         /// <value><c>true</c> if status strip is visible; otherwise, <c>false</c>.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool StatusStripVisible
         {
             get
@@ -157,6 +171,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the current tab.
         /// </summary>
         /// <value>The current tab.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int CurrentTab
         {
             get => tabView.SelectedIndex;
@@ -184,12 +199,12 @@ namespace PdfViewerLibrary.Controls
                 PdfDocument = null;
             }
 
-            //if (_pdfDoc == null)
+            //if (PdfDocument == null)
             //{
             PdfDocument = new PdfWrapperCreator().GetPdfWrapper();
-            PdfDocument.RenderNotifyFinished += _pdfDoc_RenderNotifyFinished;
-            PdfDocument.PdfLoadCompeted += _pdfDoc_PDFLoadCompeted;
-            PdfDocument.PdfLoadBegin += _pdfDoc_PDFLoadBegin;
+            PdfDocument.RenderNotifyFinished += PdfDocument_RenderNotifyFinished;
+            PdfDocument.PdfLoadCompeted += PdfDocument_PDFLoadCompeted;
+            PdfDocument.PdfLoadBegin += PdfDocument_PDFLoadBegin;
 
             try
             {
@@ -306,14 +321,14 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        /// Handles the ExportJpgFinished event of the _pdfDoc control.
+        /// Handles the ExportJpgFinished event of the PdfDocument control.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        private void _pdfDoc_ExportJpgFinished(object sender, EventArgs e)
+        private void PdfDocument_ExportJpgFinished(object sender, EventArgs e)
         {
-            PdfDocument.ExportJpgProgress -= _pdfDoc_ExportJpgProgress;
-            PdfDocument.ExportJpgFinished -= _pdfDoc_ExportJpgFinished;
+            PdfDocument.ExportJpgProgress -= PdfDocument_ExportJpgProgress;
+            PdfDocument.ExportJpgFinished -= PdfDocument_ExportJpgFinished;
             StatusLabel.Text = UIStrings.StatusReady;
         }
 
@@ -322,18 +337,18 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The e.</param>
-        private void _pdfDoc_ExportJpgProgress(object sender, ExportJpgProgressArgs e)
+        private void PdfDocument_ExportJpgProgress(object sender, ExportJpgProgressArgs e)
         {
             StatusLabel.Text = string.Format(UIStrings.StatusExportingPage, e.CurrentPage, e.PageCount);
             e.ReturnValue = true;
         }
 
         /// <summary>
-        /// Handles the PDFLoadBegin event of the _pdfDoc control.
+        /// Handles the PDFLoadBegin event of the PdfDocument control.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        private void _pdfDoc_PDFLoadBegin(object sender, EventArgs e)
+        private void PdfDocument_PDFLoadBegin(object sender, EventArgs e)
         {
             UpdateParamsUI(false);
 
@@ -354,6 +369,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the entry assembly.
         /// </summary>
         /// <value>The entry assembly.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Assembly EntryAssembly
         {
             get { return HookManager.EntryAssembly; }
@@ -361,11 +377,11 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        /// Handles the PDFLoadCompeted event of the _pdfDoc control.
+        /// Handles the PDFLoadCompeted event of the PdfDocument control.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        private void _pdfDoc_PDFLoadCompeted(object sender, EventArgs e)
+        private void PdfDocument_PDFLoadCompeted(object sender, EventArgs e)
         {
             tvwOutline.BeforeExpand += tvwOutline_BeforeExpand;
             tvwOutline.NodeMouseClick += tvwOutline_NodeMouseClick;
@@ -383,11 +399,11 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        /// Handles the RenderFinished event of the _pdfDoc control.
+        /// Handles the RenderFinished event of the PdfDocument control.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        private void _pdfDoc_RenderFinished(object sender, EventArgs e)
+        private void PdfDocument_RenderFinished(object sender, EventArgs e)
         {
             try
             {
@@ -403,7 +419,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The e.</param>
-        private void _pdfDoc_RenderNotifyFinished(object sender, RenderNotifyFinishedArgs e)
+        private void PdfDocument_RenderNotifyFinished(object sender, RenderNotifyFinishedArgs e)
         {
             Invoke(new EventHandler<RenderNotifyFinishedArgs>(RenderNotifyFinished), this, e);
         }
@@ -457,23 +473,23 @@ namespace PdfViewerLibrary.Controls
                 Size sF = new Size(view.Right, view.Bottom);
                 Rectangle r = new Rectangle(location, sF);
 
-                _pdfDoc.SliceBox = new Rectangle(Convert.ToInt32(view.X * _pdfDoc.Zoom / 72), Convert.ToInt32(view.Y * _pdfDoc.Zoom / 72), view.Width, view.Height);
-                _pdfDoc.RenderPage(pageViewControl1.Handle, true);
+                PdfDocument.SliceBox = new Rectangle(Convert.ToInt32(view.X * PdfDocument.Zoom / 72), Convert.ToInt32(view.Y * PdfDocument.Zoom / 72), view.Width, view.Height);
+                PdfDocument.RenderPage(pageViewControl1.Handle, true);
 
-                _pdfDoc.ClientBounds = r;
-                _pdfDoc.CurrentX = 0;
-                _pdfDoc.CurrentY = 0;
+                PdfDocument.ClientBounds = r;
+                PdfDocument.CurrentX = 0;
+                PdfDocument.CurrentY = 0;
 
-                _pdfDoc.DrawPageHDC(g.GetHdc());
+                PdfDocument.DrawPageHDC(g.GetHdc());
                 g.ReleaseHdc();*/
                 /*
-                if (_pdfDoc.RenderDPI >= g.DpiX)
+                if (PdfDocument.RenderDPI >= g.DpiX)
                 {
-                    foreach (PageLink pl in _pdfDoc.GetLinks(_pdfDoc.CurrentPage))
+                    foreach (PageLink pl in PdfDocument.GetLinks(PdfDocument.CurrentPage))
                     {
                         //Convert coordinates
-                        Point p1 = Point.Ceiling(_pdfDoc.PointUserToDev(new PointF(pl.Bounds.Left, pl.Bounds.Top)));
-                        Point p2 = Point.Ceiling(_pdfDoc.PointUserToDev(new PointF(pl.Bounds.Right, pl.Bounds.Bottom)));
+                        Point p1 = Point.Ceiling(PdfDocument.PointUserToDev(new PointF(pl.Bounds.Left, pl.Bounds.Top)));
+                        Point p2 = Point.Ceiling(PdfDocument.PointUserToDev(new PointF(pl.Bounds.Right, pl.Bounds.Bottom)));
                         Rectangle linkLoc = new Rectangle(p1.X, p1.Y, p2.X - p1.X, p1.Y - p2.Y);
                         //Translate
                         linkLoc.Offset(-view.X, -view.Y);
@@ -528,8 +544,8 @@ namespace PdfViewerLibrary.Controls
                     PdfDocument.FitToHeight(p.Handle);
                 }
 
-                PdfDocument.RenderFinished -= _pdfDoc_RenderFinished;
-                PdfDocument.RenderFinished += _pdfDoc_RenderFinished;
+                PdfDocument.RenderFinished -= PdfDocument_RenderFinished;
+                PdfDocument.RenderFinished += PdfDocument_RenderFinished;
                 PdfDocument.RenderPageThread(pageViewControl1.Handle, false);
             }
         }
@@ -547,8 +563,8 @@ namespace PdfViewerLibrary.Controls
                     PdfDocument.FitToWidth(p.Handle);
                 }
 
-                PdfDocument.RenderFinished -= _pdfDoc_RenderFinished;
-                PdfDocument.RenderFinished += _pdfDoc_RenderFinished;
+                PdfDocument.RenderFinished -= PdfDocument_RenderFinished;
+                PdfDocument.RenderFinished += PdfDocument_RenderFinished;
 
                 PdfDocument.RenderPageThread(pageViewControl1.Handle, true);
             }
@@ -689,6 +705,17 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        private bool LoadFile(Stream filename, IPdfWrapper pdfDoc)
+        {
+            if (this._fs != null)
+            {
+                this._fs.Close();
+                this._fs = null;
+            }
+            bool flag = pdfDoc.LoadPdf(filename);
+            return flag;
+        }
+
         /// <summary>
         /// Loads the file.
         /// </summary>
@@ -770,7 +797,7 @@ namespace PdfViewerLibrary.Controls
             }
 
             listView2.Invalidate(listView2.Items[e.Page - 1].Bounds);
-            //PDFPage pg = _pdfDoc.Pages[page];
+            //PDFPage pg = PdfDocument.Pages[page];
             //Bitmap bmp = pg.LoadThumbnail(imageList1.ImageSize.Width, (int)(imageList1.ImageSize.Width * pg.Height / pg.Width));
         }
 
@@ -1048,7 +1075,7 @@ namespace PdfViewerLibrary.Controls
             Thread tryOpenPdfThread = new Thread(() => { pdfTryLoader.TryLoadPdf(PdfFileName); });
             tryOpenPdfThread.Start();
 
-            pdfTryLoader.AutoEvent.WaitOne(ArgumentGetter.Instance.IntegerFromArguments["PdfLoadTimeout",5000]);
+            pdfTryLoader.AutoEvent.WaitOne(ArgumentGetter.Instance.IntegerFromArguments["PdfLoadTimeout", 5000]);
 
             if (pdfTryLoader.TryLoadPdfOk)
             {
@@ -1114,9 +1141,9 @@ namespace PdfViewerLibrary.Controls
             }
 
             PdfDocument = new PdfWrapperCreator().GetPdfWrapper();
-            PdfDocument.RenderNotifyFinished += _pdfDoc_RenderNotifyFinished;
-            PdfDocument.PdfLoadCompeted += _pdfDoc_PDFLoadCompeted;
-            PdfDocument.PdfLoadBegin += _pdfDoc_PDFLoadBegin;
+            PdfDocument.RenderNotifyFinished += PdfDocument_RenderNotifyFinished;
+            PdfDocument.PdfLoadCompeted += PdfDocument_PDFLoadCompeted;
+            PdfDocument.PdfLoadBegin += PdfDocument_PDFLoadBegin;
             PdfDocument.PdfLoadCompeted += PdfDocument_PdfLoadCompeted;
             var ts = Environment.TickCount;
             using (var sb = new StatusBusy(this, UIStrings.StatusLoadingFile))
@@ -1152,10 +1179,18 @@ namespace PdfViewerLibrary.Controls
             SaveToText.Enabled = true;
         }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool PrintVisible
+        {
+            get => tsbPrint.Visible;
+            set => tsbPrint.Visible = value;
+        }
+
         /// <summary>
         /// Gets or sets the full name of the Pdf file.
         /// </summary>
         /// <value>The full name of the Pdf file.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string PdfFullPath
         {
             get => _pdfFullPath;
@@ -1185,6 +1220,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the name of the PDF file.
         /// </summary>
         /// <value>The name of the PDF file.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string PdfFileName
         {
             get
@@ -1209,6 +1245,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the PDF initial directory.
         /// </summary>
         /// <value>The PDF initial directory.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string PdfInitialDirectory { get; set; }
 
         /// <summary>
@@ -1261,8 +1298,8 @@ namespace PdfViewerLibrary.Controls
                         }
                         else if (saveFileDialog.FileName.EndsWith(".jpg"))
                         {
-                            PdfDocument.ExportJpgProgress += _pdfDoc_ExportJpgProgress;
-                            PdfDocument.ExportJpgFinished += _pdfDoc_ExportJpgFinished;
+                            PdfDocument.ExportJpgProgress += PdfDocument_ExportJpgProgress;
+                            PdfDocument.ExportJpgFinished += PdfDocument_ExportJpgFinished;
                             var frm = new ExportJpg(PdfDocument, saveFileDialog.FileName);
                             frm.Show();
                         }
@@ -1280,15 +1317,15 @@ namespace PdfViewerLibrary.Controls
                         }
                         else if (saveFileDialog.FileName.EndsWith(".eps"))
                         {
-                            //_pdfDoc.ExportEPS(saveFileDialog1.FileName, 1, _pdfDoc.PageCount);
+                            //PdfDocument.ExportEPS(saveFileDialog1.FileName, 1, PdfDocument.PageCount);
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                PdfDocument.ExportJpgProgress -= _pdfDoc_ExportJpgProgress;
-                PdfDocument.ExportJpgFinished -= _pdfDoc_ExportJpgFinished;
+                PdfDocument.ExportJpgProgress -= PdfDocument_ExportJpgProgress;
+                PdfDocument.ExportJpgFinished -= PdfDocument_ExportJpgFinished;
                 MessageBox.Show(ex.ToString());
             }
         }
@@ -1332,8 +1369,8 @@ namespace PdfViewerLibrary.Controls
                     if (PdfDocument != null)
                     {
                         PdfDocument.ZoomIn();
-                        PdfDocument.RenderFinished -= _pdfDoc_RenderFinished;
-                        PdfDocument.RenderFinished += _pdfDoc_RenderFinished;
+                        PdfDocument.RenderFinished -= PdfDocument_RenderFinished;
+                        PdfDocument.RenderFinished += PdfDocument_RenderFinished;
                         PdfDocument.RenderPageThread(pageViewControl1.Handle, false);
                         Render(null, null);
                     }
@@ -1359,8 +1396,8 @@ namespace PdfViewerLibrary.Controls
                     if (PdfDocument != null)
                     {
                         PdfDocument.ZoomOut();
-                        PdfDocument.RenderFinished -= _pdfDoc_RenderFinished;
-                        PdfDocument.RenderFinished += _pdfDoc_RenderFinished;
+                        PdfDocument.RenderFinished -= PdfDocument_RenderFinished;
+                        PdfDocument.RenderFinished += PdfDocument_RenderFinished;
                         PdfDocument.RenderPageThread(pageViewControl1.Handle, false);
                         Render(null, null);
                     }
@@ -1393,13 +1430,13 @@ namespace PdfViewerLibrary.Controls
                 return;
             }
 
-            if (PdfDocument != null /*&& !_pdfDoc.IsBusy*/
+            if (PdfDocument != null /*&& !PdfDocument.IsBusy*/
             )
             {
                 pdfImagesThumbView1.LoadImageList(PdfDocument, PdfDocument.CurrentPage);
             }
 
-            /*else if (_pdfDoc != null && _pdfDoc.IsBusy)
+            /*else if (PdfDocument != null && PdfDocument.IsBusy)
             {
                 MessageBox.Show("The document is busy in a background thread, try again in a moment", "PDFLibNet", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }*/
@@ -1508,6 +1545,20 @@ namespace PdfViewerLibrary.Controls
         {
             get => txtTextView.Text;
             private set => txtTextView.Text = value;
+        }
+
+        /// <summary>
+        /// Gets the tab pages.
+        /// </summary>
+        /// <value>
+        /// The tab pages.
+        /// </value>
+        public TabControl.TabPageCollection TabPages
+        {
+            get
+            {
+                return tabView.TabPages;
+            }
         }
 
         /// <summary>
@@ -1737,7 +1788,7 @@ namespace PdfViewerLibrary.Controls
                 {
                     switch (link.Action.Kind)
                     {
-                        case LinkActionKind.ActionGoTo:
+                        case PdfViewerLibrary.Enums.LinkActionKind.ActionGoTo:
 
                             var plgo = PageLinkGoToHelper.GetInstance(link.Action.Item);
                             if (plgo.Destination != null)
@@ -1762,7 +1813,7 @@ namespace PdfViewerLibrary.Controls
                             }
 
                             break;
-                        case LinkActionKind.ActionUri:
+                        case PdfViewerLibrary.Enums.LinkActionKind.ActionUri:
                             var uri = PageLinkUriHelper.GetInstance(link.Action.Item);
                             if (MessageBox.Show("Ejecutar aplicación externa?" + Environment.NewLine + uri.Url, Text,
                                     MessageBoxButtons.OKCancel) == DialogResult.OK)
@@ -1825,8 +1876,8 @@ namespace PdfViewerLibrary.Controls
                     Console.WriteLine(ol.Destination.Page);
                     switch (ol.GetKind())
                     {
-                        case LinkActionKind.ActionGoTo:
-                        case LinkActionKind.ActionGoToR:
+                        case Enums.LinkActionKind.ActionGoTo:
+                        case Enums.LinkActionKind.ActionGoToR:
                             //Transform the coordinates
                             var loc = PdfDocument.PointUserToDev(new PointF((float)ol.Destination.Left,
                                 (float)ol.Destination.Top));
@@ -1840,11 +1891,11 @@ namespace PdfViewerLibrary.Controls
                             }
 
                             break;
-                        case LinkActionKind.ActionLaunch:
+                        case Enums.LinkActionKind.ActionLaunch:
                             break;
-                        case LinkActionKind.ActionMovie:
+                        case Enums.LinkActionKind.ActionMovie:
                             break;
-                        case LinkActionKind.ActionUri:
+                        case Enums.LinkActionKind.ActionUri:
                             break;
                     }
 
@@ -2170,6 +2221,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         /// <value>The location.</value>
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public new Point Location
         {
             get => (DesignMode) ? default(Point) : base.Location;
@@ -2187,6 +2239,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         /// <value>The name.</value>
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public new string Name
         {
             get => (DesignMode) ? null : base.Name;
@@ -2204,6 +2257,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         /// <value>The page separator.</value>
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string PageSeparator
         {
             get => (DesignMode) ? null : _pageSeparator;
@@ -2234,6 +2288,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the save text initial directory.
         /// </summary>
         /// <value>The save text initial directory.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string SaveTextInitialDirectory { get; set; }
 
         private void toolStripButtonSaveImages_Click(object sender, EventArgs e)
@@ -2241,9 +2296,108 @@ namespace PdfViewerLibrary.Controls
             folderBrowserDialog.SelectedPath = Path.GetDirectoryName(PdfFullPath);
             if (folderBrowserDialog.ShowDialog() == DialogResult.OK)
             {
-                Clipboard.SetText(string.Join("\n",PdfToImageHelper.Instance.ConvertPdfToFiles(PdfFullPath, folderBrowserDialog.SelectedPath)));
+                Clipboard.SetText(string.Join("\n", PdfToImageHelper.Instance.ConvertPdfToFiles(PdfFullPath, folderBrowserDialog.SelectedPath)));
             }
         }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string FileName { get; set; }
+
+        public void ClosePdf()
+        {
+            if (this.PdfDocument != null)
+            {
+                this.PdfDocument.Dispose();
+                this.PdfDocument = null;
+                if (this.PdfClosed != null)
+                {
+                    this.PdfClosed(this, new FileNameEventArgs(this.FileName));
+                }
+            }
+            this.pageViewControl1.Invalidate();
+            this.FileName = null;
+        }
+
+        private void PreparePdfLoad()
+        {
+            this.PdfDocument = new PdfWrapperCreator().GetPdfWrapper();
+            this.PdfDocument.RenderNotifyFinished += this.PdfDocument_RenderNotifyFinished;
+            this.PdfDocument.PdfLoadCompeted += this.PdfDocument_PDFLoadCompeted;
+            this.PdfDocument.PdfLoadBegin += this.PdfDocument_PDFLoadBegin;
+            int tickCount = Environment.TickCount;
+        }
+
+        public void OpenPdf(string fileName)
+        {
+            this.ClosePdf();
+            this.PreparePdfLoad();
+            using (StatusBusy statusBusy = new StatusBusy(this, UIStrings.PdfViewerControl_OpenPdf_Loading_File))
+            {
+                if (this.LoadFile(fileName, this.PdfDocument))
+                {
+                    this.PostLoad();
+                }
+            }
+            if (this.PdfOpened != null)
+            {
+                this.PdfOpened(this, new FileNameEventArgs(fileName));
+            }
+        }
+
+        public void OpenPdf(Stream fileStream, string fileName)
+        {
+            this.ClosePdf();
+            this.PreparePdfLoad();
+            using (StatusBusy statusBusy = new StatusBusy(this, UIStrings.PdfViewerControl_OpenPdf_Loading_File))
+            {
+                if (this.LoadFile(fileStream, this.PdfDocument))
+                {
+                    this.PostLoad();
+                }
+            }
+            if (this.PdfOpened != null)
+            {
+                this.PdfOpened(this, new FileNameEventArgs(fileName));
+            }
+        }
+
+        private void PostLoad()
+        {
+            this.Text = string.Format($"{1} - {0}", this.PdfDocument.Author, this.PdfDocument.Title);
+            this.FillTree();
+            this.PdfDocument.CurrentPage = 1;
+            this.UpdateText(1);
+            this.PdfDocument.FitToWidth(this.pageViewControl1.Handle);
+            this.PdfDocument.RenderPage(this.pageViewControl1.Handle);
+            this.Render(this,EventArgs.Empty);
+            var item = this.PdfDocument.Pages[1];
+            this.listView2.TileSize = new Size(134, (int)(128 * item.Height / item.Width) + 10);
+            this.listView2.BeginUpdate();
+            this.listView2.Clear();
+            for (int i = 0; i < this.PdfDocument.PageCount; i++)
+            {
+                int num = i + 1;
+                this.listView2.Items.Add(num.ToString());
+            }
+            this.listView2.EndUpdate();
+        }
+
+        /// <summary>
+        /// Raises the <see cref="E:PdfOpened" /> event.
+        /// </summary>
+        /// <param name="e">The <see cref="FileNameEventArgs"/> instance containing the event data.</param>
+        protected virtual void OnPdfOpened(FileNameEventArgs e)
+        {
+            PdfOpened?.Invoke(this, e);
+        }
+
+        /// <summary>
+        /// Raises the <see cref="E:PdfClosed" /> event.
+        /// </summary>
+        /// <param name="e">The <see cref="FileNameEventArgs"/> instance containing the event data.</param>
+        protected virtual void OnPdfClosed(FileNameEventArgs e)
+        {
+            PdfClosed?.Invoke(this, e);
+        }
     }
 }

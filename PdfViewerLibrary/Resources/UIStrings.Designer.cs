@@ -19,7 +19,7 @@ namespace PdfViewerLibrary.Resources {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "16.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class UIStrings {
@@ -93,6 +93,15 @@ namespace PdfViewerLibrary.Resources {
         internal static string PdfViewerControl_InitializeComponent_Save_pdf_as_images {
             get {
                 return ResourceManager.GetString("PdfViewerControl_InitializeComponent_Save_pdf_as_images", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading File.
+        /// </summary>
+        internal static string PdfViewerControl_OpenPdf_Loading_File {
+            get {
+                return ResourceManager.GetString("PdfViewerControl_OpenPdf_Loading_File", resourceCulture);
             }
         }
         

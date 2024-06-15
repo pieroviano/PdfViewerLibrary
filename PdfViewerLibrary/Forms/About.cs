@@ -12,6 +12,7 @@
 // <summary></summary>
 // ***********************************************************************
 using System;
+using System.ComponentModel;
 using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
@@ -36,6 +37,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the assembly title.
         /// </summary>
         /// <value>The assembly title.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string AssemblyTitle { get; set; } = GetAssemblyTitle();
 
         /// <summary>
@@ -48,30 +50,35 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the assembly version.
         /// </summary>
         /// <value>The assembly version.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string AssemblyVersion { get; set; } = Assembly.GetName().Version.ToString();
 
         /// <summary>
         /// Gets or sets the assembly description.
         /// </summary>
         /// <value>The assembly description.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string AssemblyDescription { get; set; } = GetAssemblyDescription();
 
         /// <summary>
         /// Gets or sets the assembly product.
         /// </summary>
         /// <value>The assembly product.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string AssemblyProduct { get; set; } = GetAssemblyProduct();
 
         /// <summary>
         /// Gets or sets the assembly copyright.
         /// </summary>
         /// <value>The assembly copyright.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string AssemblyCopyright { get; set; } = GetAssemblyCopyright();
 
         /// <summary>
         /// Gets or sets the assembly company.
         /// </summary>
         /// <value>The assembly company.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string AssemblyCompany { get; set; } = GetAssemblyCompany();
 
         /// <summary>

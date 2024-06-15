@@ -359,6 +359,7 @@ namespace PdfViewerLibrary.ColorControls
         [Browsable(true)]
         [Category("ColorPicker")]
         [Description("Set/get the text to be displayed.")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string TextRefresh
         {
             get => Text;

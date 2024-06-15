@@ -57,6 +57,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Gets or sets the panel border style.
         /// </summary>
         /// <value>The panel border style.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public BorderStyle PanelBorderStyle
         {
             get => _colorPanel.BorderStyle;
@@ -67,6 +68,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Gets or sets the color.
         /// </summary>
         /// <value>The color.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Color Color
         {
             get => _colorPanel.Color;
@@ -77,6 +79,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Gets or sets the color set.
         /// </summary>
         /// <value>The color set.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public ColorSet ColorSet
         {
             get => _colorPanel.ColorSet;
@@ -87,6 +90,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Gets or sets the size of the color well.
         /// </summary>
         /// <value>The size of the color well.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Size ColorWellSize
         {
             get => _colorPanel.ColorWellSize;
@@ -97,6 +101,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Gets or sets the color sort order.
         /// </summary>
         /// <value>The color sort order.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public ColorSortOrder ColorSortOrder
         {
             get => _colorPanel.ColorSortOrder;
@@ -107,6 +112,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Gets or sets the columns.
         /// </summary>
         /// <value>The columns.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int Columns
         {
             get => _colorPanel.Columns;
@@ -117,6 +123,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Gets or sets the custom colors.
         /// </summary>
         /// <value>The custom colors.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Color[] CustomColors
         {
             get => _colorPanel.CustomColors;
@@ -128,6 +135,7 @@ namespace PdfViewerLibrary.ColorControls
         /// width of the control.
         /// </summary>
         /// <value>The width of the parent.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         internal int ParentWidth
         {
             set => _colorPanel.ParentWidth = value;

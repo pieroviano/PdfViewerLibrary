@@ -11,11 +11,12 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
-using System;
-using System.Drawing;
-using System.Windows.Forms;
 using PdfViewerLibrary.Args;
 using PdfViewerLibrary.Enums;
+using System;
+using System.ComponentModel;
+using System.Drawing;
+using System.Windows.Forms;
 
 namespace PdfViewerLibrary.Controls
 {
@@ -76,6 +77,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets a value indicating whether [draw shadow].
         /// </summary>
         /// <value><c>true</c> if [draw shadow]; otherwise, <c>false</c>.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool DrawShadow
         {
             get => _drawShadow;
@@ -90,6 +92,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets a value indicating whether [draw border].
         /// </summary>
         /// <value><c>true</c> if [draw border]; otherwise, <c>false</c>.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool DrawBorder
         {
             get => _drawRect;
@@ -104,6 +107,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the color of the page.
         /// </summary>
         /// <value>The color of the page.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Color PageColor
         {
             get => _bgColor;
@@ -119,6 +123,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the color of the border.
         /// </summary>
         /// <value>The color of the border.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Color BorderColor
         {
             get => _rectColor;
@@ -781,6 +786,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the paint method.
         /// </summary>
         /// <value>The paint method.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public DoubleBufferMethod PaintMethod
         {
             get => _PaintMethod;
@@ -1010,6 +1016,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the size of the page.
         /// </summary>
         /// <value>The size of the page.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public virtual Size PageSize
         {
             get => _pageSize;
@@ -1116,6 +1123,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets or sets the scroll position.
         /// </summary>
         /// <value>The scroll position.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public virtual Point ScrollPosition
         {
             get

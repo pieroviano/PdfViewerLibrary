@@ -20,8 +20,8 @@
     <None Remove="Properties\**" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="ConfigurationLibrary" Version="$(ConfigurationLibraryVersion).$(VersionBuildSuffix)" />
-    <PackageReference Include="PdfViewerLibrary" Version="1.0.26.10" />
+    <PackageReference Include="Net4x.ConfigurationLibrary" Version="$(ConfigurationLibraryVersion).$(VersionBuildSuffix)" />
+    <PackageReference Include="Net4x.PdfViewerLibrary" Version="1.0.26.10" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />

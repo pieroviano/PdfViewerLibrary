@@ -51,6 +51,7 @@ namespace PdfViewerLibrary.ColorControls
         /// Sets the width of the parent.
         /// </summary>
         /// <value>The width of the parent.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         internal int ParentWidth
         {
             set

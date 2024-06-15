@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.4.33213.308
+# Visual Studio Version 18
+VisualStudioVersion = 18.7.11919.86 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary", "PdfViewerLibrary\PdfViewerLibrary.csproj", "{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}"
 EndProject
@@ -14,11 +14,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Batches", "Batches", "{69B9
 		Directory.Build.Props = Directory.Build.Props
 		Directory.NuGet.props = Directory.NuGet.props
 		PostBuild.bat = PostBuild.bat
-	EndProjectSection
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{BFB798FE-BAD8-4D94-9FBD-76C4DAEED760}"
-	ProjectSection(SolutionItems) = preProject
-		Docs\PdfViewerLibrary\html\PdfViewerLibrary.chm = Docs\PdfViewerLibrary\html\PdfViewerLibrary.chm
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LoadStream", "LoadStream\LoadStream.csproj", "{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2}"

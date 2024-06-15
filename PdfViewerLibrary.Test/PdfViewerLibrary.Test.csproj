@@ -1,11 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk">
-	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project = "$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
 	<PropertyGroup>
 		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
 		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
 		<MyType>Windows</MyType>
-		<TargetFramework>net6.0</TargetFramework>
+		<TargetFramework>net48</TargetFramework>
 		<ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
 		<VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
 		<TestProjectType>UnitTest</TestProjectType>
@@ -18,8 +18,10 @@
 		<IncludeSymbols>true</IncludeSymbols>
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="Net4x.NunitTests" Version="1.1.0" />
+		<PackageReference Include="Net4x.NunitTests" Version="$(Net4xMsTestsVersion).$(VersionBuildSuffix)" />
 		<PackageReference Include="Net4x.PdfLibNetLibrary" Version="$(PdfLibNetVersion).$(VersionBuildSuffix)" PrivateAssets="All" />
+		<!-- Direct reference to align Microsoft.Bcl.AsyncInterfaces version and resolve transitive conflict -->
+		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="7.0.0" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />
@@ -29,5 +31,5 @@
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
 	</ItemGroup>
-	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
+	<Import Project = "$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
 </Project>

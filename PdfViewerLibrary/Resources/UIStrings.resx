@@ -159,4 +159,7 @@
   <data name="PdfViewerControl_InitializeComponent_Save_pdf_as_images" xml:space="preserve">
 	  <value>Save pdf as images</value>
   </data>
+  <data name="PdfViewerControl_OpenPdf_Loading_File" xml:space="preserve">
+	  <value>Loading File</value>
+  </data>
 </root>

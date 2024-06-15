@@ -1,0 +1,73 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.7.11919.86 stable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XPdf", "XPdfWin\xpdfWin.vcxproj", "{05E39E0D-7FC0-4B90-A43B-355C6B8BF0E6}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FreeType", "FreeType\builds\win32\visualc\freetype.vcxproj", "{78B079BD-9FC7-4B9E-B4A6-96DA0F00248B}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PdfLibNet", "PDFLibNet\PDFLibNet.vcxproj", "{4DB564DB-6FE1-4543-89BC-6EE87815C064}"
+	ProjectSection(ProjectDependencies) = postProject
+		{05E39E0D-7FC0-4B90-A43B-355C6B8BF0E6} = {05E39E0D-7FC0-4B90-A43B-355C6B8BF0E6}
+		{0457835D-4C6E-4577-A33A-7184B9C99E84} = {0457835D-4C6E-4577-A33A-7184B9C99E84}
+		{78B079BD-9FC7-4B9E-B4A6-96DA0F00248B} = {78B079BD-9FC7-4B9E-B4A6-96DA0F00248B}
+		{B1F575D7-1FE6-469F-8BED-E393E906908B} = {B1F575D7-1FE6-469F-8BED-E393E906908B}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "AfPdfLib", "libAFPDFLib\AFPDFLib.vcxproj", "{8BDE8E0A-4F7C-4671-AF23-2B077A385AFD}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "LibJpeg", "LibJpeg\libjpg.vcxproj", "{B1F575D7-1FE6-469F-8BED-E393E906908B}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ZLib", "ZLib\zlib.vcxproj", "{0457835D-4C6E-4577-A33A-7184B9C99E84}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfLibNetLibrary", "PdfLibNetLibrary\PdfLibNetLibrary.csproj", "{BFAF972E-1561-4437-869D-D71098F7D9A3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{AB527A7B-7966-4BAB-83A2-B0069ADFAEBF}"
+	ProjectSection(SolutionItems) = preProject
+		Build.bat = Build.bat
+		Directory.Build.Props = Directory.Build.Props
+		Directory.NuGet.props = Directory.NuGet.props
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{05E39E0D-7FC0-4B90-A43B-355C6B8BF0E6}.Debug|x64.ActiveCfg = Debug|x64
+		{05E39E0D-7FC0-4B90-A43B-355C6B8BF0E6}.Debug|x64.Build.0 = Debug|x64
+		{05E39E0D-7FC0-4B90-A43B-355C6B8BF0E6}.Release|x64.ActiveCfg = Release|x64
+		{05E39E0D-7FC0-4B90-A43B-355C6B8BF0E6}.Release|x64.Build.0 = Release|x64
+		{78B079BD-9FC7-4B9E-B4A6-96DA0F00248B}.Debug|x64.ActiveCfg = Debug|x64
+		{78B079BD-9FC7-4B9E-B4A6-96DA0F00248B}.Debug|x64.Build.0 = Debug|x64
+		{78B079BD-9FC7-4B9E-B4A6-96DA0F00248B}.Release|x64.ActiveCfg = Release|x64
+		{78B079BD-9FC7-4B9E-B4A6-96DA0F00248B}.Release|x64.Build.0 = Release|x64
+		{4DB564DB-6FE1-4543-89BC-6EE87815C064}.Debug|x64.ActiveCfg = Debug|x64
+		{4DB564DB-6FE1-4543-89BC-6EE87815C064}.Debug|x64.Build.0 = Debug|x64
+		{4DB564DB-6FE1-4543-89BC-6EE87815C064}.Release|x64.ActiveCfg = Release|x64
+		{4DB564DB-6FE1-4543-89BC-6EE87815C064}.Release|x64.Build.0 = Release|x64
+		{8BDE8E0A-4F7C-4671-AF23-2B077A385AFD}.Debug|x64.ActiveCfg = Debug|x64
+		{8BDE8E0A-4F7C-4671-AF23-2B077A385AFD}.Debug|x64.Build.0 = Debug|x64
+		{8BDE8E0A-4F7C-4671-AF23-2B077A385AFD}.Release|x64.ActiveCfg = Release|x64
+		{8BDE8E0A-4F7C-4671-AF23-2B077A385AFD}.Release|x64.Build.0 = Release|x64
+		{B1F575D7-1FE6-469F-8BED-E393E906908B}.Debug|x64.ActiveCfg = Debug|x64
+		{B1F575D7-1FE6-469F-8BED-E393E906908B}.Debug|x64.Build.0 = Debug|x64
+		{B1F575D7-1FE6-469F-8BED-E393E906908B}.Release|x64.ActiveCfg = Release|x64
+		{B1F575D7-1FE6-469F-8BED-E393E906908B}.Release|x64.Build.0 = Release|x64
+		{0457835D-4C6E-4577-A33A-7184B9C99E84}.Debug|x64.ActiveCfg = Debug|x64
+		{0457835D-4C6E-4577-A33A-7184B9C99E84}.Debug|x64.Build.0 = Debug|x64
+		{0457835D-4C6E-4577-A33A-7184B9C99E84}.Release|x64.ActiveCfg = Release|x64
+		{0457835D-4C6E-4577-A33A-7184B9C99E84}.Release|x64.Build.0 = Release|x64
+		{BFAF972E-1561-4437-869D-D71098F7D9A3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{BFAF972E-1561-4437-869D-D71098F7D9A3}.Debug|x64.Build.0 = Debug|Any CPU
+		{BFAF972E-1561-4437-869D-D71098F7D9A3}.Release|x64.ActiveCfg = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B8187F58-E7E6-4F3E-83C3-122A34FFF50E}
+	EndGlobalSection
+EndGlobal

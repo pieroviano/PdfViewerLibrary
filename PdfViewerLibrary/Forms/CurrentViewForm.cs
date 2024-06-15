@@ -12,6 +12,7 @@
 // <summary></summary>
 // ***********************************************************************
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -54,6 +55,7 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the form scale.
         /// </summary>
         /// <value>The form scale.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public float FormScale
         {
             get => _scale;
@@ -72,6 +74,7 @@ namespace PdfViewerLibrary.Forms
         /// Sets the size of the form.
         /// </summary>
         /// <value>The size of the form.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Size FormSize
         {
             set
@@ -96,12 +99,14 @@ namespace PdfViewerLibrary.Forms
         /// Gets or sets the factor.
         /// </summary>
         /// <value>The factor.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public float Factor { get; set; }
 
         /// <summary>
         /// Gets or sets the current view.
         /// </summary>
         /// <value>The current view.</value>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Rectangle CurrentView
         {
             get => _currentView;

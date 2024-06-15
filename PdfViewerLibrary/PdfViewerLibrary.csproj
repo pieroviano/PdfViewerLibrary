@@ -1,18 +1,17 @@
-<?xml version="1.0" encoding="utf-16"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-    <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" />
     <PropertyGroup>
         <ProjectGuid>{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}</ProjectGuid>
         <SignAssembly>true</SignAssembly>
         <AssemblyOriginatorKeyFile />
-        <TargetFrameworks>net40;net45;net5.0-windows;net6.0-windows;net7.0-windows;net8.0-windows</TargetFrameworks>
+        <TargetFrameworks>net40;net45;net6.0-windows;net8.0-windows;net10.0-windows</TargetFrameworks>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <IncludeSymbols>true</IncludeSymbols>
         <AssemblyTitle>PdfViewerLibrary</AssemblyTitle>
         <Company>AutoInform</Company>
         <Product>PdfViewerLibrary</Product>
         <Description>Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL</Description>
-        <Copyright>Copyright © AutoInform 2019 - 2020</Copyright>
+        <Copyright>Copyright (c) Piero Viano. All rights reserved.</Copyright>
         <Version>$(VersionPrefix).$(VersionSuffix)</Version>
         <FileVersion>1.0.26.10</FileVersion>
         <DebugSymbols>true</DebugSymbols>
@@ -32,51 +31,39 @@
         <Reference Include="System.XML" Condition="'$(TargetFrameworks)'=='net40' or '$(TargetFrameworks)'=='net45'" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Net4x.PdfLibNetLibrary" Version="$(PdfLibNetVersion).$(VersionBuildSuffix)" PrivateAssets="All" />
+        <!-- Only reference AsyncInterfaces for target frameworks that support it (exclude net40/net45) -->
+        <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="7.0.0" Condition="'$(TargetFramework)' != 'net40' and '$(TargetFramework)' != 'net45'" />
+        <PackageReference Include="Net4x.InputBoxLibrary.WinForms" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.PdfLibNetLibrary" PrivateAssets="All" Version="$(PdfLibNetVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.Win32Library" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.InputBoxLibrary.WinForms" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.WindowsFormsLibrary" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
     </ItemGroup>
     <ItemGroup>
-        <Compile Update="Controls\PageViewer.cs" />
-        <Compile Update="Controls\PDFImagesThumbView.cs" />
         <Compile Update="Controls\PDFImagesThumbView.Designer.cs">
             <DependentUpon>PDFImagesThumbView.cs</DependentUpon>
         </Compile>
-        <Compile Update="Forms\PdfViewer.cs" />
         <Compile Update="Forms\PdfViewer.Designer.cs">
             <DependentUpon>PdfViewer.cs</DependentUpon>
         </Compile>
-        <Compile Update="Controls\PdfViewerControl.cs" />
         <Compile Update="Controls\PdfViewerControl.Designer.cs">
             <DependentUpon>PdfViewerControl.cs</DependentUpon>
         </Compile>
-        <Compile Update="ColorControls\ColorPanel.cs" />
-        <Compile Update="ColorControls\ColorPanelForm.cs" />
-        <Compile Update="ColorControls\ColorPanelWithCapture.cs" />
-        <Compile Update="ColorControls\ColorPicker.cs" />
-        <Compile Update="Forms\ExportJpg.cs" />
         <Compile Update="Forms\ExportJpg.Designer.cs">
             <DependentUpon>ExportJpg.cs</DependentUpon>
         </Compile>
-        <Compile Update="Forms\About.cs" />
         <Compile Update="Forms\About.Designer.cs">
             <DependentUpon>About.cs</DependentUpon>
         </Compile>
-        <Compile Update="Forms\CurrentViewForm.cs" />
         <Compile Update="Forms\CurrentViewForm.Designer.cs">
             <DependentUpon>CurrentViewForm.cs</DependentUpon>
         </Compile>
-        <Compile Update="Forms\Password.cs" />
         <Compile Update="Forms\Password.Designer.cs">
             <DependentUpon>Password.cs</DependentUpon>
         </Compile>
-        <Compile Update="Forms\Search.cs" />
         <Compile Update="Forms\Search.Designer.cs">
             <DependentUpon>Search.cs</DependentUpon>
         </Compile>
-        <Compile Update="Controls\PDFViewerCtrl.cs" />
         <Compile Update="Controls\PDFViewerCtrl.Designer.cs">
             <DependentUpon>PDFViewerCtrl.cs</DependentUpon>
         </Compile>
@@ -180,13 +167,13 @@
             <DependentUpon>Resources.resx</DependentUpon>
             <DesignTime>True</DesignTime>
         </Compile>
-        <EmbeddedResource Include="$(SolutionDir)PdfLibNet\Bin_Win32\PdfLibNet32.NetCore.dll" Link="PDFLibNet32.NetCore.dll" />
-        <EmbeddedResource Include="$(SolutionDir)PdfLibNet\NetCoreBin_Win32\ijwhost.dll" Link="ijwhost32.dll" />
-        <EmbeddedResource Include="$(SolutionDir)PdfLibNet\Bin_x64\PdfLibNet64.NetCore.dll" Link="PDFLibNet64.NetCore.dll" />
-        <EmbeddedResource Include="$(SolutionDir)PdfLibNet\NetCoreBin_x64\ijwhost.dll" Link="ijwhost64.dll" />
-        <EmbeddedResource Include="$(SolutionDir)PdfLibNet\Bin_Win32\PdfLibNet32.dll" Link="PDFLibNet32.dll" />
-        <EmbeddedResource Include="$(SolutionDir)PdfLibNet\Bin_x64\PDFLibNet64.dll" Link="PDFLibNet64.dll" />
-        <EmbeddedResource Include="$(SolutionDir)PdfLibNet\Bin_x64\PdfLibNetLibrary.dll" Link="PdfLibNetLibrary.dll" />
+        <EmbeddedResource Include="..\PdfLibNet\Bin_Win32\PdfLibNet32.NetCore.dll" Link="PDFLibNet32.NetCore.dll" />
+        <EmbeddedResource Include="..\PdfLibNet\NetCoreBin_Win32\ijwhost.dll" Link="ijwhost32.dll" />
+        <EmbeddedResource Include="..\PdfLibNet\Bin_x64\PdfLibNet64.NetCore.dll" Link="PDFLibNet64.NetCore.dll" />
+        <EmbeddedResource Include="..\PdfLibNet\NetCoreBin_x64\ijwhost.dll" Link="ijwhost64.dll" />
+        <EmbeddedResource Include="..\PdfLibNet\Bin_Win32\PdfLibNet32.dll" Link="PDFLibNet32.dll" />
+        <EmbeddedResource Include="..\PdfLibNet\Bin_x64\PDFLibNet64.dll" Link="PDFLibNet64.dll" />
+        <EmbeddedResource Include="..\PdfLibNet\Bin_x64\PdfLibNetLibrary.dll" Link="PdfLibNetLibrary.dll" />
         <None Include="Properties\Settings.settings">
             <Generator>SettingsSingleFileGenerator</Generator>
             <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -236,7 +223,12 @@
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="NuGetUtility" Version="$(NuGetUtilityVersion)" PrivateAssets="All" />
+        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
     </ItemGroup>
-    <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets')" />
+    <PropertyGroup>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="README.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+    </ItemGroup>
 </Project>
