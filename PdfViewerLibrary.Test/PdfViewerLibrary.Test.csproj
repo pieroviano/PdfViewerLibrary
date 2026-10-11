@@ -1,35 +1,38 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-	<Import Project = "$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
-	<PropertyGroup>
-		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
-		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
-		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
-		<MyType>Windows</MyType>
-		<TargetFramework>net48</TargetFramework>
-		<ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
-		<VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
-		<TestProjectType>UnitTest</TestProjectType>
-		<DefaultItemExcludes>$(DefaultItemExcludes);$(ProjectDir)**\*.vb</DefaultItemExcludes>
-		<LangVersion>latest</LangVersion>
-		<DocumentationFile>PdfViewerLibrary.Test.xml</DocumentationFile>
-		<OutputPath>bin\$(Configuration)\</OutputPath>
-		<NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
-		<DefineTrace>true</DefineTrace>
-		<IncludeSymbols>true</IncludeSymbols>
-	</PropertyGroup>
-	<ItemGroup>
-		<PackageReference Include="Net4x.NunitTests" Version="$(Net4xMsTestsVersion).$(VersionBuildSuffix)" />
-		<PackageReference Include="Net4x.PdfLibNetLibrary" Version="$(PdfLibNetVersion).$(VersionBuildSuffix)" PrivateAssets="All" />
-		<!-- Direct reference to align Microsoft.Bcl.AsyncInterfaces version and resolve transitive conflict -->
-		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="7.0.0" />
-	</ItemGroup>
-	<ItemGroup>
-		<ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />
-	</ItemGroup>
-	<ItemGroup>
-		<None Include="FilesToRecognize\stampeFineGiornata.pdf">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-	</ItemGroup>
-	<Import Project = "$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
+  <PropertyGroup>
+    <PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
+    <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+    <MyType>Windows</MyType>
+    <TargetFramework>net48</TargetFramework>
+    <ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+    <TestProjectType>UnitTest</TestProjectType>
+    <DefaultItemExcludes>$(DefaultItemExcludes);$(ProjectDir)**\*.vb</DefaultItemExcludes>
+    <LangVersion>latest</LangVersion>
+    <DocumentationFile>PdfViewerLibrary.Test.xml</DocumentationFile>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
+    <DefineTrace>true</DefineTrace>
+    <IncludeSymbols>true</IncludeSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="Net4x.PdfLibNetLibrary" Version="$(PdfLibNetVersion).$(VersionBuildSuffix)" PrivateAssets="All" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.12" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PdfViewerLibrary\PdfViewerLibrary.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="FilesToRecognize\stampeFineGiornata.pdf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
 </Project>

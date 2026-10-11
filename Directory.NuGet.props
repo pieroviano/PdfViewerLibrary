@@ -4,13 +4,12 @@
         <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'=='' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))'!='true'">~/.nuget/packages/</NuGetPackageRoot>
         <VersionBuildSuffix Condition="'$(Configuration)'!='Release'">*</VersionBuildSuffix>
         <VersionBuildSuffix Condition="'$(Configuration)'=='Release'">*</VersionBuildSuffix>
-        <NuGetUtilityVersion Condition="'$(NuGetUtilityVersion)'==''">1.0.16</NuGetUtilityVersion>
+        <NuGetUtilityVersion Condition="'$(NuGetUtilityVersion)'==''">1.0.17</NuGetUtilityVersion>
         <DirectoryNuGet Condition="'$(DirectoryNuGet)'==''">true</DirectoryNuGet>
         <VersionBuildSuffix Condition="'$(VersionBuildSuffix)'==''">*</VersionBuildSuffix>
         <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'==''">$(USERPROFILE)\.nuget\packages\</NuGetPackageRoot>
         <ConfigurationLibraryVersion>2.5.0</ConfigurationLibraryVersion>
         <InputBoxLibraryVersion>2.0.0</InputBoxLibraryVersion>
-        <Net4xMsTestsVersion>1.5.0</Net4xMsTestsVersion>
         <ObfuscarVersion>2.2.37</ObfuscarVersion>
         <PdfLibNetVersion>2.1.0</PdfLibNetVersion>
         <PdfViewerLibraryVersion>2.2.0</PdfViewerLibraryVersion>
