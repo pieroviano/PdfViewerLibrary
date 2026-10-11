@@ -12,8 +12,6 @@
         <TargetFrameworks>net4.0;netcoreapp3.1</TargetFrameworks>
         <FileAlignment>512</FileAlignment>
         <Deterministic>true</Deterministic>
-        <SignAssembly>true</SignAssembly>
-        <AssemblyOriginatorKeyFile>PdfViewerLibrary.snk</AssemblyOriginatorKeyFile>
         <DontConvert>True</DontConvert>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Pack)'==''">
@@ -39,7 +37,6 @@
         <None Include="..\Bin_x64\PdfLibNet64.dll" Condition="Exists('..\Bin_x64\PdfLibNet64.dll')" Link="x64\PdfLibNet64.dll" Pack="True" PackagePath="lib\net40" />
         <None Include="..\Bin_x64\PdfLibNet64.NetCore.dll" Condition="Exists('..\Bin_x64\PdfLibNet64.NetCore.dll')" Link="x64\PdfLibNet64.NetCore.dll" Pack="True" PackagePath="lib\netcoreapp3.1" />
         <None Include="..\NetCoreBin_x64\ijwhost.dll" Condition="Exists('..\NetCoreBin_x64\ijwhost.dll')" Link="x64\ijwhost.dll" Pack="True" PackagePath="runtimes\x64" />
-        <None Include="PdfViewerLibrary.snk" />
     </ItemGroup>
     <ItemGroup Condition="'$(Configuration)'=='Debug'">
         <None Include="..\Bin_Win32\PdfLibNet32.pdb" Condition="Exists('..\Bin_Win32\PdfLibNet32.pdb')" Link="PdfLibNet32.pdb" Pack="True" PackagePath="lib\net40" />

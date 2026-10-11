@@ -11,7 +11,7 @@
     <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'==''">$(USERPROFILE)\.nuget\packages\</NuGetPackageRoot>
     <ObfuscarVersion>2.2.37</ObfuscarVersion>
     <PdfLibNetVersion>2.1.0</PdfLibNetVersion>
-	<PdfLibNetx86Version>2.1.0</PdfLibNetx86Version>
+    <PdfLibNetx86Version>2.1.0</PdfLibNetx86Version>
     <PdfLibNetx64NetCoreVersion>2.1.0</PdfLibNetx64NetCoreVersion>
   </PropertyGroup>
   <PropertyGroup>

@@ -1,9 +1,36 @@
 <?xml version="1.0"?>
 <doc>
     <assembly>
-        <name>PdfViewerLibrary.Test</name>
+        <name>PdfViewerLibrary.Tests</name>
     </assembly>
     <members>
+        <member name="T:PdfViewerLibrary.Test.ColorUtilityTests">
+            <summary>
+            Tests for <see cref="T:PdfViewerLibrary.ColorControls.Utility.ColorUtility" />.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.HexEncodingCompressTests">
+            <summary>
+            Tests for <see cref="M:PdfViewerLibrary.HexEncoding.CompressHex(System.String)" />.
+            Correctness is asserted by round-tripping through a reference decoder built from the
+            same count tables the class itself declares (Zebra ACS: G-Y = 1-19, g-z = 20-400).
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.HexEncodingCompressTests.Decompress(System.String)">
+            <summary>
+            Expands a Zebra-ACS compressed string back to its original characters.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.HexEncodingTests">
+            <summary>
+            Tests for <see cref="T:PdfViewerLibrary.HexEncoding" />. GetBytes/ToString are the paths PrintingUtils uses.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.StringUtilityExtensionTests">
+            <summary>
+            Tests for <see cref="T:PdfViewerLibrary.StringUtilityExtension" />. Used on extracted page text by PdfViewerControl.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.TestRecognizePdf">
             <summary>
             Defines test class TestRecognizePdf.

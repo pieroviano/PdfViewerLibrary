@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+    <!-- Strong-names every assembly of this repository with the PdfViewerLibrary key. -->
+    <PropertyGroup>
+        <SignAssembly Condition="'$(SignAssembly)'==''">true</SignAssembly>
+        <DelaySign Condition="'$(DelaySign)'==''">false</DelaySign>
+        <AssemblyOriginatorKeyFile Condition="'$(AssemblyOriginatorKeyFile)'==''">$(MSBuildThisFileDirectory)PdfViewerLibrary.snk</AssemblyOriginatorKeyFile>
+        <!-- Public key of PdfViewerLibrary.snk, for InternalsVisibleTo on signed assemblies. -->
+        <PdfViewerLibraryPublicKey>00240000048000009400000006020000002400005253413100040000010001006d960abcb290d0d26051b331ae8beb565f1d0a5ccc45d90a6ce39b82b5c4253284e3fcd0a7ce14c8e121713cb739d88544d2fcec3ea25030b0b45e4ff6ba709a1669780df14cf5806fbecd7716e09d3a9ab63aac4cb1f3b4850154b9fd5cc7d7fb1555106f91a7503db28e2e3ad4723218cc044f32c68e8286925b75caae3ee0</PdfViewerLibraryPublicKey>
+    </PropertyGroup>
+</Project>
