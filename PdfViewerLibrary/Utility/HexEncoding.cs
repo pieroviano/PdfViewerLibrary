@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -19,7 +19,13 @@ namespace PdfViewerLibrary
         /// <summary>
         /// The dictionary
         /// </summary>
-        private static readonly Dictionary<int, string> Dictionary = new Dictionary<int, string>();
+        private static readonly Dictionary<int, string> Dictionary = new Dictionary<int, string>
+        {
+            {20, "g"}, {40, "h"}, {60, "i"}, {80, "j"}, {100, "k"},
+            {120, "l"}, {140, "m"}, {160, "n"}, {180, "o"}, {200, "p"},
+            {220, "q"}, {240, "r"}, {260, "s"}, {280, "t"}, {300, "u"},
+            {320, "v"}, {340, "w"}, {360, "x"}, {380, "y"}, {400, "z"}
+        };
 
         /// <summary>
         /// Comprime la cadena hexadecimal usando el formato de zebra
@@ -28,84 +34,50 @@ namespace PdfViewerLibrary
         /// <returns>System.String.</returns>
         public static string CompressHex(string hexData)
         {
-            if (Dictionary.Count == 0)
+            if (string.IsNullOrEmpty(hexData))
             {
-                Dictionary.Add(20, "g");
-                Dictionary.Add(40, "h");
-                Dictionary.Add(60, "i");
-                Dictionary.Add(80, "j");
-                Dictionary.Add(100, "k");
-                Dictionary.Add(120, "l");
-                Dictionary.Add(140, "m");
-                Dictionary.Add(160, "n");
-                Dictionary.Add(180, "o");
-                Dictionary.Add(200, "p");
-                Dictionary.Add(220, "q");
-                Dictionary.Add(240, "r");
-                Dictionary.Add(260, "s");
-                Dictionary.Add(280, "t");
-                Dictionary.Add(300, "u");
-                Dictionary.Add(320, "v");
-                Dictionary.Add(340, "w");
-                Dictionary.Add(360, "x");
-                Dictionary.Add(380, "y");
-                Dictionary.Add(400, "z");
+                return "";
             }
 
             var sb = new StringBuilder();
-            var lastChar = hexData.Substring(0, 1);
-            var countChar = 0;
-            var compressed = "";
-            for (var i = 1; i < hexData.Length; i++)
+            var runChar = hexData[0];
+            var runLength = 1;
+            // i == hexData.Length closes the final run, so no run is left unemitted
+            for (var i = 1; i <= hexData.Length; i++)
             {
-                if (hexData.Substring(i, 1) == lastChar)
+                if (i < hexData.Length && hexData[i] == runChar)
                 {
-                    countChar++;
+                    runLength++;
+                    continue;
                 }
-                else if (countChar > 0)
+
+                AppendRun(sb, runLength, runChar);
+                if (i < hexData.Length)
                 {
-                    if (countChar > 419)
-                    {
-                        var div = 2;
-                        var res = countChar;
-                        var num = 0;
-                        while (countChar / div > 419)
-                        {
-                            div++;
-                        }
-
-                        do
-                        {
-                            if (num == 0)
-                            {
-                                num = countChar / div;
-                                res = countChar - div;
-                            }
-                            else
-                            {
-                                if (num > res)
-                                {
-                                    num = res;
-                                }
-
-                                res -= num;
-                            }
-
-                            compressed += GetEncodedString(num, lastChar);
-                        } while (res > 0);
-                    }
-                    else
-                    {
-                        compressed = GetEncodedString(countChar, lastChar);
-                    }
-
-                    sb.Append(compressed);
-                    countChar = 0;
-                    lastChar = hexData.Substring(i, 1);
+                    runChar = hexData[i];
+                    runLength = 1;
                 }
             }
 
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// Appends one run of equal characters, split into chunks no larger than a single
+        /// count can express (400 from <see cref="Dictionary" /> plus 19 from <see cref="Encode" />).
+        /// </summary>
+        /// <param name="sb">The builder to append to.</param>
+        /// <param name="runLength">The number of times the character repeats.</param>
+        /// <param name="runChar">The repeated character.</param>
+        private static void AppendRun(StringBuilder sb, int runLength, char runChar)
+        {
+            const int maxEncodable = 419;
+            while (runLength > 0)
+            {
+                var chunk = runLength > maxEncodable ? 400 : runLength;
+                sb.Append(GetEncodedString(chunk, runChar));
+                runLength -= chunk;
+            }
         }
 
         /// <summary>
@@ -252,7 +224,7 @@ namespace PdfViewerLibrary
         /// <param name="countChar">The count character.</param>
         /// <param name="lastChar">The last character.</param>
         /// <returns>System.String.</returns>
-        private static string GetEncodedString(int countChar, string lastChar)
+        private static string GetEncodedString(int countChar, char lastChar)
         {
             var compressed = "";
             var modCount = countChar % 20;
