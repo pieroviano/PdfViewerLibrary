@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <ProjectGuid>{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}</ProjectGuid>
@@ -232,6 +232,6 @@
         <None Include="README.md" Link="README.md" Pack="true" PackagePath="\README.md" />
     </ItemGroup>
     <ItemGroup>
-        <InternalsVisibleTo Include="PdfViewerLibrary.Test" />
+        <InternalsVisibleTo Include="PdfViewerLibrary.Tests" />
     </ItemGroup>
 </Project>
