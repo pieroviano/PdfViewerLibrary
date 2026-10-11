@@ -1,17 +1,4 @@
-﻿// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 12-08-2019
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 07-30-2020
-// ***********************************************************************
-// <copyright file="AssemblyInfo.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-using System.Reflection;
+﻿using System.Reflection;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTrademark("Microsoft, xpdf")]
 

@@ -1,17 +1,3 @@
-// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 12-09-2019
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 05-16-2020
-// ***********************************************************************
-// <copyright file="IPdfViewerControl.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-
 using System;
 using System.IO;
 using System.Reflection;

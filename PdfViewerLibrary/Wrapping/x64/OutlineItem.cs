@@ -1,17 +1,4 @@
-﻿// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 07-27-2019
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 01-02-2020
-// ***********************************************************************
-// <copyright file="OutlineItem.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using System.Windows.Forms;

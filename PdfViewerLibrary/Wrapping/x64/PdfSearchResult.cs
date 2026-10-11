@@ -1,17 +1,4 @@
-﻿// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 07-27-2019
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 01-26-2020
-// ***********************************************************************
-// <copyright file="PdfSearchResult.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-using System.Drawing;
+﻿using System.Drawing;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {

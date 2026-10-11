@@ -1,16 +1,3 @@
-// ***********************************************************************
-// Assembly         : PdfViewerLibrary.Test
-// Author           : Piero
-// Created          : 08-02-2020
-//
-// Last Modified By : Piero
-// Last Modified On : 08-02-2020
-// ***********************************************************************
-// <copyright file="TestRecognizePdf.cs" company="">
-//     Copyright (c) . All rights reserved.
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
 using System.IO;
 using System.Linq;
 using NUnit.Framework;

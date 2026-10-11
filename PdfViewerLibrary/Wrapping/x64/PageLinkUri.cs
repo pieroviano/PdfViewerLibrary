@@ -1,18 +1,4 @@
-﻿// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 07-27-2019
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 04-12-2019
-// ***********************************************************************
-// <copyright file="PageLinkUri.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-
-using PDFLibNet64;
+﻿using PDFLibNet64;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {

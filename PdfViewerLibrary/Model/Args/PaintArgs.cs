@@ -1,17 +1,3 @@
-// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 07-27-2019
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 07-30-2020
-// ***********************************************************************
-// <copyright file="PaintArgs.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-
 using System.Drawing;
 
 namespace PdfViewerLibrary.Args

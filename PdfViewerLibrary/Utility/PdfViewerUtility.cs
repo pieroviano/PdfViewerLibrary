@@ -1,17 +1,3 @@
-// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 12-08-2019
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 12-08-2019
-// ***********************************************************************
-// <copyright file="PdfViewerUtility.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-
 using System.Windows.Forms;
 using PdfViewerLibrary.Forms;
 

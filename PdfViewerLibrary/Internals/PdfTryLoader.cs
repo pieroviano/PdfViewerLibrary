@@ -1,17 +1,3 @@
-// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 01-01-2020
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 01-10-2020
-// ***********************************************************************
-// <copyright file="PdfTryLoader.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-
 using System;
 using System.Threading;
 using System.Windows.Forms;

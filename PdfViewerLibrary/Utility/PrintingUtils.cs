@@ -1,17 +1,3 @@
-// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 07-27-2019
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 04-12-2019
-// ***********************************************************************
-// <copyright file="PrintingUtils.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-
 using System;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -131,7 +117,7 @@ namespace PdfViewerLibrary
         /// </summary>
         /// <param name="hexRaw">RAW en hexadecimal</param>
         /// <param name="pixelFormat">Profundidad en bits</param>
-        /// <param name="size">Tamaño de la imagen (ancho x alto)</param>
+        /// <param name="size">Tamaï¿½o de la imagen (ancho x alto)</param>
         /// <returns>Imagen creada</returns>
         public static Bitmap RawToImage(string hexRaw, PixelFormat pixelFormat, Size size)
         {
@@ -156,7 +142,7 @@ namespace PdfViewerLibrary
         }
 
         /// <summary>
-        /// Cambiar tamaño de imagen, utiliza metodos nativos de GDI+
+        /// Cambiar tamaï¿½o de imagen, utiliza metodos nativos de GDI+
         /// </summary>
         /// <param name="bitmap">The bitmap.</param>
         /// <param name="newSize">The new size.</param>

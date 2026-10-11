@@ -1,18 +1,4 @@
-﻿// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 07-27-2019
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 04-14-2019
-// ***********************************************************************
-// <copyright file="IOutlineItem.cs" company="AutoInform">
-//     Copyright © AutoInform 2019-2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PdfViewerLibrary.Enums;
 
 namespace PdfViewerLibrary

@@ -1,18 +1,4 @@
-﻿// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 08-10-2021
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 08-10-2021
-// ***********************************************************************
-// <copyright file="PdfToImageHelperInternal.cs" company="AutoInform">
-//     Copyright © AutoInform 2019 - 2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;

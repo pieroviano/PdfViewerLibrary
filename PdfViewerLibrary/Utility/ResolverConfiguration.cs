@@ -1,18 +1,4 @@
-﻿// ***********************************************************************
-// Assembly         : PdfViewerLibrary
-// Author           : Piero Viano
-// Created          : 06-27-2021
-//
-// Last Modified By : Piero Viano
-// Last Modified On : 06-27-2021
-// ***********************************************************************
-// <copyright file="ResolverConfiguration.cs" company="Piero Viano">
-//     Copyright © Piero Viano 2019 - 2020
-// </copyright>
-// <summary></summary>
-// ***********************************************************************
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Reflection;
 using CoreLibrary.IoC;
 
