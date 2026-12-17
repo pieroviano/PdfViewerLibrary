@@ -51,6 +51,18 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
+        public void Author_IsReadBeforeTitle()
+        {
+            // Regression: Author tested the title buffer, so reading it before Title returned an empty string.
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                Assert.Equal(TestPdfBuilder.Author, wrapper.Author);
+                Assert.Equal(TestPdfBuilder.Title, wrapper.Title);
+            }
+        }
+
+        [Fact]
         public void CreationAndModificationDates_AreParsedFromThePdfDateFormat()
         {
             // Regression: both used to throw FormatException, and the modification date read a non-existent key.

@@ -227,7 +227,7 @@ using namespace System::Runtime::InteropServices;
 			String ^get(){
 				if(_author==nullptr){
 					author=_pdfDoc->GetAuthor();
-					if(title!=0)
+					if(author!=0)
 						_author = gcnew String(author);
 					else 
 						return String::Empty;

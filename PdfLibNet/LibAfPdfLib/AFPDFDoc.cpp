@@ -607,13 +607,15 @@
 	, m_renderThumbs(0)
 	, m_thumbOut(0)
 	, m_LastOpenedFile(new GString())
+	, m_bCaseSensitive(false)
 	{
 		
 		// GMutex m;
 		gInitMutex(&hgMutex);
 
 		//hgMutex = CreateMutex(NULL,FALSE,NULL);
-		hRenderFinished = CreateEvent(NULL,TRUE,FALSE,TEXT("RenderFinishedEvent"));
+		// Unnamed: a named event would be shared by every document in every process.
+		hRenderFinished = CreateEvent(NULL,TRUE,FALSE,NULL);
 
 		for(int i=0;i<MAX_BITMAP_CACHE;i++){
 			_bitmapCache[i]=0;
