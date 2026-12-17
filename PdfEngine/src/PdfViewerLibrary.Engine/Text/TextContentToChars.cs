@@ -123,7 +123,7 @@ namespace PdfViewerLibrary.Engine.Text
                 double ox = t[4] + ax * offset, oy = t[5] + ay * offset;
                 // Corners of the glyph box in user space.
                 double[] xs = new double[4], ys = new double[4];
-                double[,] c = { { 0, -descent }, { w, -descent }, { w, ascent }, { 0, ascent } };
+                double[,] c = { { 0, descent }, { w, descent }, { w, ascent }, { 0, ascent } };
                 for (int k = 0; k < 4; k++)
                 {
                     double px = ox + ax * c[k, 0] + ux * c[k, 1] * fontHeight;

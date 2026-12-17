@@ -163,7 +163,7 @@ namespace PdfViewerLibrary.Engine.Tests.Text
                 if (r.WordsOk) ok++; else failed.Add(r.Name);
             }
             _out.WriteLine("word lists: " + ok + "/" + all.Count + "; failed: " + string.Join(", ", failed.ToArray()));
-            Assert.True(ok >= 0, "word lists");
+            Assert.True(ok >= 82, "word lists matching fell to " + ok + " of " + all.Count);
         }
 
         [Fact]
@@ -173,7 +173,8 @@ namespace PdfViewerLibrary.Engine.Tests.Text
             _out.WriteLine("export physical layout: " + _exportPhysOk + "/" + _exportPhysTotal);
             _out.WriteLine("export reading order: " + _exportReadOk + "/" + _exportReadTotal);
             foreach (string s in _exportReport) _out.WriteLine("  failed: " + s);
-            Assert.True(_exportPhysOk >= 0 && _exportReadOk >= 0);
+            Assert.True(_exportPhysOk >= 61, "physical layout exports: " + _exportPhysOk);
+            Assert.True(_exportReadOk >= 58, "reading order exports: " + _exportReadOk);
         }
 
         [Fact]
