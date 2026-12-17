@@ -112,7 +112,7 @@ namespace PdfViewerLibrary.Engine.Tests.ColorSpaces
         }
 
         [Theory]
-        [MemberData("PostScriptCases")]
+        [MemberData(nameof(PostScriptCases))]
         public void PostScriptInterpreterMatchesPdfJs(int index, string description)
         {
             JToken p = Data["ps"][index];
