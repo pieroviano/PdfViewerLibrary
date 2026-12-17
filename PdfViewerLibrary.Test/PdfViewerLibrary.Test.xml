@@ -9,6 +9,11 @@
             Tests for <see cref="T:PdfViewerLibrary.ColorControls.Utility.ColorUtility" />.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.DrawingUtilityTests">
+            <summary>
+            Functional tests of the GDI drawing helpers, checked on real bitmaps.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.HexEncodingCompressTests">
             <summary>
             Tests for <see cref="M:PdfViewerLibrary.HexEncoding.CompressHex(System.String)" />.
@@ -26,10 +31,75 @@
             Tests for <see cref="T:PdfViewerLibrary.HexEncoding" />. GetBytes/ToString are the paths PrintingUtils uses.
             </summary>
         </member>
+        <member name="M:PdfViewerLibrary.Test.ImageAssert.CountDarkPixels(System.Drawing.Bitmap,System.Drawing.Rectangle)">
+            <summary>Counts pixels inside <paramref name="area" /> whose brightness is below 50%.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ImageAssert.IsUniform(System.Drawing.Bitmap,System.Drawing.Rectangle,System.Drawing.Color)">
+            <summary>True when every pixel of <paramref name="area" /> is within a small tolerance of <paramref name="expected" />.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.ModelArgsTests">
+            <summary>
+            Tests of the event argument types raised by the viewer.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfConversionUtilityTests">
+            <summary>
+            Functional tests of the PDF-to-image and PDF-to-text utilities.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfParametersTests">
+            <summary>
+            Tests of the export and rendering parameter wrappers.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfWrapperDocumentTests">
+            <summary>
+            Functional tests of document loading and document-level properties through the native wrapper.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfWrapperExportTests">
+            <summary>
+            Functional tests of the text, HTML, JPEG and PostScript exports.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfWrapperNavigationTests">
+            <summary>
+            Functional tests of paging, zoom, coordinates and rendering through the native wrapper.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfWrapperOutlineAndLinkTests">
+            <summary>
+            Functional tests of bookmarks (outline), link annotations and named destinations.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfWrapperPageTests">
+            <summary>
+            Functional tests of the per-page API (<see cref="T:PdfViewerLibrary.IPdfPage" />) through the native wrapper.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfWrapperSearchTests">
+            <summary>
+            Functional tests of text search through the native wrapper. "Alpha" appears once on each page.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.StringUtilityExtensionTests">
             <summary>
             Tests for <see cref="T:PdfViewerLibrary.StringUtilityExtension" />. Used on extracted page text by PdfViewerControl.
             </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.TestFiles">
+            <summary>
+            A temporary directory holding a freshly generated <see cref="T:PdfViewerLibrary.Test.TestPdfBuilder" /> PDF; deleted on dispose.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.TestPdfBuilder">
+            <summary>
+            Builds a small, fully known PDF so functional tests can assert exact text, metadata,
+            outline, links and destinations instead of depending on an opaque sample file.
+            </summary>
+        </member>
+        <member name="F:PdfViewerLibrary.Test.TestPdfBuilder.Page1Width">
+            <summary>Page 1 is US Letter, page 2 is A4 rotated by 90 degrees.</summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.TestRecognizePdf">
             <summary>

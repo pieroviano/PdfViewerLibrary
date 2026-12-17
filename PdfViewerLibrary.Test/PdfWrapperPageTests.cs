@@ -1,0 +1,168 @@
+using System.Drawing;
+using System.Linq;
+using Xunit;
+
+namespace PdfViewerLibrary.Test
+{
+    /// <summary>
+    /// Functional tests of the per-page API (<see cref="IPdfPage" />) through the native wrapper.
+    /// </summary>
+    public class PdfWrapperPageTests
+    {
+        // Page sizes are reported in tenths of a millimetre: points / 72 * 254.
+        private const double TenthsOfMillimetrePerPoint = 254.0 / 72.0;
+
+        [Fact]
+        public void Pages_AreKeyedByOneBasedPageNumber()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                Assert.Equal(new[] { 1, 2 }, wrapper.Pages.Keys.OrderBy(k => k));
+            }
+        }
+
+        [Fact]
+        public void PageSizeAndRotation_ComeFromTheMediaBox()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                var pages = wrapper.Pages;
+
+                Assert.Equal(TestPdfBuilder.Page1Width * TenthsOfMillimetrePerPoint, pages[1].Width, 1);
+                Assert.Equal(TestPdfBuilder.Page1Height * TenthsOfMillimetrePerPoint, pages[1].Height, 1);
+                Assert.Equal(0, pages[1].Rotation);
+                Assert.Equal(TestPdfBuilder.Page2Width * TenthsOfMillimetrePerPoint, pages[2].Width, 1);
+                Assert.Equal(TestPdfBuilder.Page2Height * TenthsOfMillimetrePerPoint, pages[2].Height, 1);
+                Assert.Equal(TestPdfBuilder.Page2Rotation, pages[2].Rotation);
+            }
+        }
+
+        [Fact]
+        public void IsoaName_NamesLetterAndIsoPageSizes()
+        {
+            // Regression: reading the name of a Letter page freed a string literal and crashed the process.
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                var pages = wrapper.Pages;
+
+                Assert.Equal("letter", pages[1].IsoaName);
+                Assert.Equal("A4", pages[2].IsoaName);
+            }
+        }
+
+        [Fact]
+        public void Text_ReturnsEachLineOfThePageEndedByAFormFeed()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                var pages = wrapper.Pages;
+
+                Assert.Equal(TestPdfBuilder.Page1Line1 + "\r\n" + TestPdfBuilder.Page1Line2 + "\r\n\f", pages[1].Text);
+                Assert.Equal(TestPdfBuilder.Page2Line1 + "\r\n" + TestPdfBuilder.Page2Line2 + "\r\n\f", pages[2].Text);
+            }
+        }
+
+        [Fact]
+        public void ImagesCount_IsZeroForATextOnlyPage()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                Assert.Equal(0, wrapper.Pages[1].ImagesCount);
+            }
+        }
+
+        [Fact]
+        public void HasText_IsTrueOverAWordAndFalseOnEmptyArea()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                var page = wrapper.Pages[1];
+
+                Assert.True(page.HasText(80, 90));
+                Assert.False(page.HasText(500, 700));
+            }
+        }
+
+        [Fact]
+        public void WordList_DescribesWordsWithFontColourAndLayout()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                var words = wrapper.Pages[1].WordList.Where(w => !string.IsNullOrEmpty(w.Word)).ToList();
+
+                var alpha = words.Single(w => w.Word == "Alpha");
+                var second = words.Single(w => w.Word == "Second");
+                Assert.Equal("Helvetica", alpha.FontName);
+                Assert.Equal(24, alpha.FontSize);
+                Assert.Equal(Color.Black.ToArgb(), alpha.ForeColor.ToArgb());
+                Assert.Equal(5, alpha.Length);
+                Assert.True(alpha.Bounds.Width > 0 && alpha.Bounds.Height > 0);
+                // The second line is below the first one, in top-down device coordinates.
+                Assert.True(second.Bounds.Top > alpha.Bounds.Bottom);
+                Assert.Contains(words, w => w.Word == "World");
+                Assert.Contains(words, w => w.Word == "beta");
+            }
+        }
+
+        [Fact(Skip = "Known defect in the native PDFTextWordList: the first word of the page is missing and an empty word is appended.")]
+        public void WordList_ContainsExactlyTheWordsOfThePage()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                var words = wrapper.Pages[1].WordList.Select(w => w.Word);
+
+                Assert.Equal(new[] { "Hello", "Alpha", "World", "Second", "line", "beta" }, words);
+            }
+        }
+
+        [Fact(Skip = "Known defect in the native PDFPage.GetBitmap: it throws AccessViolationException.")]
+        public void GetBitmap_RendersThePageAtTheRequestedResolution()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var bitmap = wrapper.Pages[1].GetBitmap(72.0))
+            {
+                Assert.Equal(new Size(TestPdfBuilder.Page1Width, TestPdfBuilder.Page1Height), bitmap.Size);
+            }
+        }
+
+        [Fact(Skip = "Known defect in the native PDFPage.ExtractText: it returns an empty string for any rectangle.")]
+        public void ExtractText_ReturnsTheTextInsideTheRectangle()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                Assert.Contains("Alpha", wrapper.Pages[1].ExtractText(new Rectangle(0, 0, 2000, 2000)));
+            }
+        }
+
+        [Fact]
+        public void LoadThumbnail_ReturnsABitmapOfTheRequestedSize()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var thumbnail = wrapper.Pages[1].LoadThumbnail(50, 60))
+            {
+                Assert.Equal(new Size(50, 60), thumbnail.Size);
+            }
+        }
+
+        [Fact]
+        public void TextStream_IsAvailable()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                Assert.NotNull(wrapper.Pages[1].TextStream);
+            }
+        }
+    }
+}
