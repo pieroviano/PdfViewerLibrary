@@ -183,7 +183,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
                 "/.notdef 1 RD x ND\n" +
                 "end");
             Type1FontProgram program = parser.ExtractFontProgram(new FontProperties());
-            Assert.Equal(1, program.Charstrings.Count);
+            Assert.Single(program.Charstrings);
             Assert.Equal(".notdef", program.Charstrings[0].GlyphName);
             Assert.Equal(99.0, program.PrivateData["ExpansionFactor"]);
             Assert.Equal(4.0, program.PrivateData["lenIV"]);
@@ -369,7 +369,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
             var parser = new Type1Parser(CreateCidKeyedFontStream(binary), false, true);
             Type1FontProgram program = parser.ExtractCidKeyedFontProgram(new FontProperties());
 
-            Assert.Equal(0, program.Subrs.Count);
+            Assert.Empty(program.Subrs);
             Assert.Equal(new[] { ".notdef", "cid1", "cid2" }, program.Charstrings.Select(c => c.GlyphName).ToArray());
             Assert.Equal(500, program.Charstrings[0].Width);
             Assert.Equal(500, program.Charstrings[1].Width);
@@ -415,7 +415,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
             var parser = new Type1Parser(CreateCidKeyedFontStream(binary, cidCount: 2, subrMapOffset: 3, subrCount: 1, sdBytes: 1), false, true);
             Type1FontProgram program = parser.ExtractCidKeyedFontProgram(new FontProperties());
 
-            Assert.Equal(1, program.Subrs.Count);
+            Assert.Single(program.Subrs);
             Assert.Equal(500, program.Charstrings[0].Width);
             Assert.Equal(333, program.Charstrings[1].Width);
         }
