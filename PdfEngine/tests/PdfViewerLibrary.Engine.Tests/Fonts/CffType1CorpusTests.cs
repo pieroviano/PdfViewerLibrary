@@ -2,7 +2,6 @@
 // pdf.js corpus through the engine's PdfFile/Catalog, parsed, compiled to CFF and re-parsed.
 using System.Collections.Generic;
 using System.Linq;
-using NSubstitute;
 using PdfViewerLibrary.Engine.Fonts;
 using Xunit;
 
@@ -75,10 +74,12 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
             Assert.Equal("parenleftbig1", font.Charstrings[mapping[0] - 1].GlyphName);
         }
 
-        private static ICharCodeMap StubCMap()
+        // A real CMap in which charCode = cid + 100 (cmap port: MapCidRange).
+        private static CMap OffsetCMap()
         {
-            ICharCodeMap cmap = Substitute.For<ICharCodeMap>();
-            cmap.CharCodeOf(Arg.Any<int>()).Returns(ci => ci.Arg<int>() + 100);
+            var cmap = new CMap();
+            cmap.AddCodespaceRange(2, 0, 0xffff);
+            cmap.MapCidRange(100, 0xffff, 0);
             return cmap;
         }
 
@@ -88,7 +89,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
             CorpusFont f = Pick("cid_cff.pdf", "C0_0");
             FontProperties p = f.NewProperties();
             p.Composite = true;
-            p.CMap = StubCMap();
+            p.CMap = OffsetCMap();
             var font = new CFFFont(f.NewStream(), p);
             Assert.True(font.Cff.IsCIDFont);
             int count = font.GetCharset().Count;
@@ -137,7 +138,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
             CorpusFont f = Pick("issue845r.pdf", "T1_0");
             FontProperties p = f.NewProperties();
             p.Composite = true;
-            p.CMap = StubCMap();
+            p.CMap = OffsetCMap();
             var font = new Type1Font("TestFont", f.NewStream(), p);
             Dictionary<int, int> mapping = font.GetGlyphMapping(p);
             Assert.Equal(font.Charstrings.Count, mapping.Count);

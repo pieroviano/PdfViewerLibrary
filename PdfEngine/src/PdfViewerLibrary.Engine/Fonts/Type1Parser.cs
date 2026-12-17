@@ -1078,7 +1078,7 @@ namespace PdfViewerLibrary.Engine.Fonts
                         if (encodingArg == null || !DigitsOnly.IsMatch(encodingArg))
                         {
                             // encoding name is specified
-                            encoding = FontsUtils.GetEncoding(encodingArg);
+                            encoding = Encodings.GetEncoding(encodingArg);
                         }
                         else
                         {

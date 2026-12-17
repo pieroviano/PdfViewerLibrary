@@ -40,9 +40,7 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
 
         public static string PdfPath(string name)
         {
-            string path = Path.Combine(PdfJsDir, "test", "pdfs", name);
-            if (!File.Exists(path)) throw new FileNotFoundException("Corpus file missing: " + path);
-            return path;
+            return Corpus.PdfPath(name);
         }
 
         /// <summary>Image streams whose only filter is DCTDecode and whose data starts with an SOI marker.</summary>

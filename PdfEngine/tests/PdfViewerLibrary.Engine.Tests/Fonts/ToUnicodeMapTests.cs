@@ -13,7 +13,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
         public void ForEach_MapsExtensionBCharactersUsingCodePointAt()
         {
             var cmap = new CharCodeMap();
-            cmap.Set(0x20, "\uD840\uDC00"); // U+20000
+            cmap.Set(0x20u, "\uD840\uDC00"); // U+20000
             var map = new ToUnicodeMap(cmap);
             var seen = new List<KeyValuePair<int, int>>();
             map.ForEach((c, u) => seen.Add(new KeyValuePair<int, int>(c, u)));
@@ -26,9 +26,9 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
         public void ToUnicodeMap_GetHasSizeCharCodeOf()
         {
             var cmap = new CharCodeMap();
-            cmap.Set(1, "a");
-            cmap.Set(2, "b");
-            cmap.Set(0x12345, "a");
+            cmap.Set(1u, "a");
+            cmap.Set(2u, "b");
+            cmap.Set(0x12345u, "a");
             var map = new ToUnicodeMap(cmap);
             Assert.Equal(3, map.Size);
             Assert.True(map.Has(2));
@@ -44,11 +44,11 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
         public void ToUnicodeMap_AmendOverridesAndAdds()
         {
             var cmap = new CharCodeMap();
-            cmap.Set(1, "a");
+            cmap.Set(1u, "a");
             var map = new ToUnicodeMap(cmap);
             var extra = new CharCodeMap();
-            extra.Set(1, "x");
-            extra.Set(2, "y");
+            extra.Set(1u, "x");
+            extra.Set(2u, "y");
             map.Amend(extra);
             Assert.Equal(2, map.Size);
             Assert.Equal("x", map.Get(1));
@@ -82,30 +82,29 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
         public void CharCodeMap_InsertionOrderDenseAndSparse()
         {
             var m = new CharCodeMap();
-            m.Set(70000, "s");
-            m.Set(5, "d");
-            m.Set(-1, "neg");
-            m.Set(5, "d2"); // overwrite keeps position and size
+            m.Set(70000u, "s");
+            m.Set(5u, "d");
+            m.Set(0xFFFFFFFFu, "max");
+            m.Set(5u, "d2"); // overwrite keeps position and size
             Assert.Equal(3, m.Size);
-            var order = new List<int>();
+            var order = new List<uint>();
             m.ForEach((c, v) => order.Add(c));
-            Assert.Equal(new[] { 70000, 5, -1 }, order);
-            Assert.Equal("d2", m.Get(5));
-            Assert.Equal("neg", m.Get(-1));
-            Assert.Null(m.Get(6));
-            Assert.Null(m.Get(0xffff));
-            Assert.Throws<ArgumentNullException>(() => m.Set(1, null));
+            Assert.Equal(new[] { 70000u, 5u, 0xFFFFFFFFu }, order);
+            Assert.Equal("d2", m.Get(5u));
+            Assert.Equal("max", m.Get(0xFFFFFFFFu));
+            Assert.Null(m.Get(6u));
+            Assert.Null(m.Get(0xffffu));
         }
 
         [Fact]
         public void CharCodeMap_CharCodeOf_FirstInsertedWinsAlsoAfterReverseMapIsBuilt()
         {
             var m = new CharCodeMap();
-            for (int i = 0; i < 10; i++) m.Set(i, "v" + (i % 5)); // v0 at 0 and 5
+            for (int i = 0; i < 10; i++) m.Set((uint)i, "v" + (i % 5)); // v0 at 0 and 5
             for (int n = 0; n < 200; n++) Assert.Equal(0, m.CharCodeOf("v0")); // crosses the reverse-map threshold
             Assert.Equal(4, m.CharCodeOf("v4"));
             Assert.Equal(-1, m.CharCodeOf("nope"));
-            m.Set(100, "fresh"); // invalidates the reverse map
+            m.Set(100u, "fresh"); // invalidates the reverse map
             Assert.Equal(100, m.CharCodeOf("fresh"));
         }
 
@@ -113,15 +112,15 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
         public void CharCodeMap_Clone_IsIndependent()
         {
             var m = new CharCodeMap();
-            m.Set(1, "a");
-            m.Set(100000, "b");
+            m.Set(1u, "a");
+            m.Set(100000u, "b");
             var c = m.Clone();
-            c.Set(1, "z");
-            c.Set(2, "y");
-            Assert.Equal("a", m.Get(1));
+            c.Set(1u, "z");
+            c.Set(2u, "y");
+            Assert.Equal("a", m.Get(1u));
             Assert.Equal(2, m.Size);
-            Assert.Equal("z", c.Get(1));
-            Assert.Equal("b", c.Get(100000));
+            Assert.Equal("z", c.Get(1u));
+            Assert.Equal("b", c.Get(100000u));
             Assert.Equal(3, c.Size);
         }
     }

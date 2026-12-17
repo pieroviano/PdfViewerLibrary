@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Linq;
 using PdfViewerLibrary.Enums;
 using Xunit;

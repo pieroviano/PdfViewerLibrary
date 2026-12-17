@@ -5,29 +5,8 @@ using System.Collections.Generic;
 
 namespace PdfViewerLibrary.Engine.Fonts
 {
-    /// <summary>CMap view needed to map CIDs back to character codes (pdf.js <c>CMap.charCodeOf</c>).</summary>
-    public interface ICharCodeMap
-    {
-        /// <summary>The character code for <paramref name="cid"/>, or -1.</summary>
-        int CharCodeOf(int cid);
-    }
-
-    /// <summary>PDF font descriptor flags (pdf.js <c>FontFlags</c>).</summary>
-    public static class FontFlags
-    {
-        public const int FixedPitch = 1;
-        public const int Serif = 2;
-        public const int Symbolic = 4;
-        public const int Script = 8;
-        public const int Nonsymbolic = 32;
-        public const int Italic = 64;
-        public const int AllCap = 65536;
-        public const int SmallCap = 131072;
-        public const int ForceBold = 262144;
-    }
-
     /// <summary>The subset of the pdf.js font "properties" object used by the CFF and Type 1 code.</summary>
-    public class FontProperties
+    public class FontProperties : IType1MappingProperties
     {
         public FontProperties()
         {
@@ -40,7 +19,7 @@ namespace PdfViewerLibrary.Engine.Fonts
         /// <summary>Type 0 (CID-keyed) font.</summary>
         public bool Composite { get; set; }
 
-        public ICharCodeMap CMap { get; set; }
+        public CMap CMap { get; set; }
 
         /// <summary>The /CIDToGIDMap (CID to GID), when one is present and not the identity.</summary>
         public Dictionary<int, int> CidToGidMap { get; set; }
@@ -72,6 +51,8 @@ namespace PdfViewerLibrary.Engine.Fonts
 
         /// <summary>/Differences: character code to glyph name, in insertion order.</summary>
         public Dictionary<int, string> Differences { get; set; }
+
+        IEnumerable<KeyValuePair<int, string>> IType1MappingProperties.Differences { get { return Differences; } }
 
         /// <summary>Type 1 Private dict values: <c>double</c>, or <c>double[]</c> for the array valued entries.</summary>
         public Dictionary<string, object> PrivateData { get; set; }

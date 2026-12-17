@@ -414,7 +414,7 @@ namespace PdfViewerLibrary.Engine.Fonts
         }
     }
 
-    public class CFFFDSelect
+    public class CFFFDSelect : ICffFdSelect
     {
         public int Format;
         public List<int> FdSelect;

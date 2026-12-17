@@ -253,7 +253,7 @@ namespace PdfViewerLibrary.Engine.Fonts
                 // Map CIDs directly to GIDs.
                 for (int glyphId = 0, charstringsLen = charstrings.Count; glyphId < charstringsLen; glyphId++)
                 {
-                    int charCode = properties.CMap.CharCodeOf(glyphId);
+                    int charCode = (int)properties.CMap.CharCodeOf(glyphId);
                     // Add 1 because glyph 0 is duplicated.
                     charCodeToGlyphId[charCode] = glyphId + 1;
                 }
