@@ -21,7 +21,7 @@ namespace PdfViewerLibrary.Engine.Document
         public LinkTarget Target { get; internal set; }
     }
 
-    public sealed class Page
+    public sealed partial class Page
     {
         public static readonly double[] LetterSizeMediaBox = { 0, 0, 612, 792 };
 
