@@ -182,3 +182,70 @@ The word list also fails on `alphatrans/1`, `blendmode/1`, `perf_text_truetype/1
 in the invisible 1 pt line and of tied rows), and on the pages above.
 Reading order export fails on the documents whose page text fails, plus `nested_outline` (reason: see the debug output of `TEXT_DEBUG=nested_outline`; not yet analysed), `blendmode` and `perf_text_truetype` (block ordering of the invisible line and of three text columns).
 Behaviour change for the orchestrator to decide: the new engine returns the first word of each page, which the recorded word lists lack, and does not emit the trailing empty word; the comparison skips the first word. Dehyphenation is off by default (no native evidence).
+
+## Hardening (fuzzing of the parsing layers), 2026-12-17
+
+**Harness.** `tests/PdfViewerLibrary.Engine.Tests/Fuzz/` (shared with the console tool `tools/Fuzz`, net8.0-windows and net48).
+Each case is one PDF (or a `.bcmap`) and is a pure function of (master seed, index), so every failure is replayed with
+`Fuzz case INDEX --seed S`. Seeds: the 93 corpus PDFs raw, the same rewritten uncompressed, 353+356 per-object mini documents
+(fonts, images, shadings, functions, CMaps, colour spaces, font files, forms, ICC), 6 synthetic documents (`/W`, functions, shadings,
+colour spaces, images) and the 168 built-in binary CMaps. Mutations: bit flips, byte insert/delete, truncation, chunk duplication/swap,
+numeric tokens replaced by extremes, dictionary-key deletion, name replacement, deep nesting. Every case drives `PdfFile.Open`,
+Catalog/outline/links/info, all pages, every object (stream decoders, lexer/parser, images, CMaps, functions, shadings, fonts and font
+programs, colour spaces). Each case has a 20 s deadline on a 1 MiB-stack worker; the tool runs 10 child processes, each with a 1.5 GB
+heap limit, and counts a hang (exit 3), memory (exit 4) or any other process death (stack overflow `0xC00000FD`) as a bug.
+Acceptable: `PdfException` subclasses and `FormatException` (the existing tests require the latter from CCITT and `PdfStringUtils`).
+Everything else (IndexOutOfRange, NullReference, InvalidCast, Overflow, OutOfMemory, StackOverflow, hang) is a bug.
+`Fuzz stack FILE` (net48 build) prints the stack of a hung case; `Fuzz min FILE` minimises an input (ddmin); `Fuzz baseline` runs every unmutated seed.
+To keep memory-hungry cases finishing under the 1.5 GB limit, the harness (only) lowers `MaxDecodedStreamSize` to 48 MiB,
+`MaxImagePixels` to 8M and `MaxCMapEntries` to 2^20 (`FuzzLimits.Apply()`); the engine defaults below are unchanged.
+
+**Statistics.** About 1.6 M cases executed (about 1.47 M distinct (seed, index) pairs; the seed 20260101 rounds r3/r5 repeated indices of
+r1/r2): 14 rounds, each of 3 000 to 70 000 cases per seed. The last full round (seeds 3001, 3002, 3003, 3 x 70 000 = 210 000 cases) found
+0 bugs, 0 process deaths and 0 guarded internal errors. Roughly 25% of mutants stop at `InvalidPdfException` in `XRef.IndexObjects`
+(too damaged to open), the rest reach the decoders. The 1 058 unmutated seeds run with 0 bugs (`baseline`).
+
+**Bug classes found and fixed at the root** (each has a minimised or original input in `Fuzz/Regressions`, 33 files):
+
+| Class | Root cause | Fix |
+| --- | --- | --- |
+| Overflow on valid corpus files (`issue6231_1`, `perf_shadings_mesh_triangles`) | mesh lattice with fewer than 2 rows gave a negative array size | `Math.Max(0, ...)` in `MeshShading.BuildMeshVertexData` |
+| IndexOutOfRange (CMap) / ArgumentOutOfRange | bad codespace byte count; `bcmap` number too long | `FormatError` |
+| OutOfMemory / near hang in CMap and sampled functions | `/BitsPerSample` 2^32 saturated, huge sample tables, 16 M map entries under a memory limit | `bps` 1..32, `lengthD * 8 <= MaxDecodedStreamSize` |
+| IndexOutOfRange in tint transforms (`AlternateCS`) | function wrote more outputs than the destination holds | scratch buffer, typed-array semantics, in `PdfFunction.Invoke` |
+| Stack overflow | arrays/dictionaries nested 100 000 deep; stitched functions that fetch each other (fresh dictionaries each time, so the ancestor check misses) | `Parser.GetObj` depth `MaxNesting`; stitched function depth |
+| `/W` and `/W2` ranges | `[0 2147483647 500]` makes billions of dictionary entries (pdf.js has no cap) | ranges clipped to CID 0xFFFF, 1 M entries per font (`FontLoader.ExtractWidths`) |
+| JBIG2 (about 12 classes) | segment-type table one too small; symbol, pattern and export counts of 2^32; export runs of 2^32; empty height classes looped forever; pattern index past the last pattern; halftone without patterns; bitmaps above 65 535 / 2^29; Huffman tables of 2^32 lines; symbol ids past the dictionary; garbage decoded after the data ended (hangs) | caps and checks listed below; pixels outside a bitmap read 0 |
+| JPX (about 6 classes) | SIZ of 2^31 x 2^31; no tiles; label table index; missing tile or quantisation data; `width * height` overflow per resolution | SIZ and resolution checks, `JpxException` |
+| JPEG OutOfMemory | 65 535 x 65 535 x 4 components | pixel limit in `PrepareComponents` |
+| Image OutOfMemory/hang | dictionary `/Width` x `/Height` of billions | `PdfLimits.CheckedPixels` in `PdfImage` |
+| Colour spaces | `Indexed` with a Pattern base or `hival` of 2^31, `DeviceN` over `/Pattern` (negative array length) | `FormatError` in `IndexedCS` / `AlternateCS` |
+| Encryption hang | `/Length` of 2^30 bits drives a 50-round MD5 loop over the key length | key length 40..256 bits |
+
+**Limits introduced** (`Core/PdfLimits.cs`, public mutable statics so a host can tighten or loosen them):
+
+| Limit | Value | Precedent |
+| --- | --- | --- |
+| `MaxDecodedStreamSize` (`DecodeStream.EnsureBuffer`) | 512 MiB | PDFium Flate `kMaxTotalOutSize` 1 GiB |
+| `MaxImageDimension` / `MaxImagePixels` | 0x1FFFF / 256 M | PDFium `CPDF_DIB` `kMaxImageDimension` 0x01FFFF |
+| `MaxJbig2ImageSize` | 65 535 per side (area also below 2^29 and `MaxImagePixels`) | PDFium `kJBig2MaxImageSize` |
+| JBIG2 referred segments / symbols / patterns | segment types 64; 2^20 new or exported symbols; pattern index 65 535; instances <= 32 x data size | PDFium `kJBig2MaxReferredSegmentCount` 64, `kJBig2MaxExportSymbols`/`MaxNewSymbols` 2^20, `kJBig2MaxPatternIndex` 65 535 |
+| `MaxNesting` (parser, stitched functions) | 64 | PDFium `kParserMaxRecursionDepth` 64 |
+| `MaxCMapEntries` | 2^24 - 1 | pdf.js `MAX_MAP_RANGE` (unchanged; an existing test depends on it) |
+| `MaxWidthsRange` / `MaxFontTableEntries` | 0xFFFF / 2^20 | defensive, no precedent (CIDs are 16-bit) |
+| Encryption key length | 40..256 bits | PDFium rejects keys over 32 bytes |
+| Arithmetic decoder past the data end | 64 K bytes (`ArithmeticDecoder`), and 4 M pixels after the data ended per JBIG2 context | defensive |
+| Empty JBIG2 height classes in a row | 4 096 | defensive |
+| Huffman table lines (JBIG2 tables segment) | 65 536 | defensive |
+
+Behaviour changes to note: images over 256 M pixels, or with a dimension over 131 071, are now a `FormatError` when the image is built
+(the existing test `ADrawSizeBeyondTheArrayLimit_IsAFormatError` now wraps the construction as well, since a 60 000 x 60 000 mask fails earlier).
+`Jbig2Stream`, `JpxStream` and `JpegStream` run their decoders inside `CodecGuard` (`Core/CodecGuard.cs`), which turns an unexpected
+internal exception (IndexOutOfRange, NullReference, InvalidCast, Overflow, ...) of these three large ported codecs into the public
+`CodecError : FormatError` (with the original in `Inner`). The harness reports such cases separately; the last round had none, but
+the guard stays as the boundary for codec states the fuzzing did not reach. All other layers are not guarded and throw only engine exceptions.
+
+**Not covered / residual.** Only the parsing layers were fuzzed, not rendering, the evaluator or text. Memory is bounded by the limits above,
+not by a per-document budget (a 256 M pixel image still takes gigabytes; hosts that need less can lower `PdfLimits`). The JPX bit-model
+case found in round 2 (220 KB input) and the CMap out-of-memory input (needs the harness heap limit) are not stored in `Regressions`, only
+fixed. Run-time of the regression test: under 10 s. Reproduce: `dotnet run --project tools/Fuzz -c Release -f net8.0-windows -- run --cases 70000 --seed 3001 --jobs 10 --out DIR`.
