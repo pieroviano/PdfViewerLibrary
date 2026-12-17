@@ -148,3 +148,37 @@ all the same size):
 - Consequence for tuning: the aa/noaa pair shows that a renderer that ignores the anti-aliasing switch would still pass on 91 of the 126 pages (72 %),
   so the `noaa` check needs a page set with text or thin lines (or a tighter SSIM bound) to detect it; revisit
   when the first renders exist.
+
+## Text pipeline (`PdfViewerLibrary.Engine.Text`), 2026-12-17
+
+Measured by `TextCorpusTests` (net8.0-windows and net48) against the recorded `page-NNN.txt`, `words-NNN.json` and
+`export-text*.txt` of 91 documents. The characters are rebuilt from the recorded words (their boxes are truncated to integers,
+the first word of each page is missing and is put back from the page text, glyph advances are not known), so these rates are a
+lower bound of what exact input gives, and assume the font metric lookup (`TextFontMetrics`, set by `TextContentToChars` from the base
+font name) for the column pitch. Word boundaries are given by the recorded words, so the word list rate measures ordering and bounds,
+not word breaking; the word break gap thresholds are unverified. The tests also require 25 of the 48 non-empty pages to match exactly. Details of the rules and the evidence: `TEXT-LAYOUT.md`.
+
+| Measure | Match | Of |
+| --- | --- | --- |
+| Page text (physical layout, `IPdfPage.Text`), exact | 83 | 106 pages (58 of them empty pages, `"\f"`) |
+| Word list (same words in order, x, y, width, height within 1 unit) | 82 | 106 pages |
+| `ExportText` physical layout, exact | 61 | 72 documents with a complete export file |
+| `ExportText` reading order, exact | 58 | 72 documents |
+
+Documents compared for the export: those with both export files, whose page count equals the `\f` count and with no page left
+out (`standard_fonts`, `page_with_number_and_link`, `bug900822`, `issue17215` are not compared).
+
+Pages that do not match (page text), and why:
+
+- `ArabicCIDTrueType/1` (right to left), `XiaoBiaoSong/1` (CJK): the reference word and column rules for these scripts are not modelled.
+- `rotated/1`, `issue2948/1`, `issue6231_1/1`: mixed text directions or graph labels laid out by an unexplained column mapping.
+- `perf_text_cff/1`: words of different fonts overlap in x and land on different rows in the reference; `perf_text_cid_truetype/1`,
+  `perf_text_type1/1`, `perf_text_standard14/1`: columns are right but the points-per-column pitch is not derivable (std14 fits 3.62, not 4.34).
+- `radial_gradients/2`, `/4`, `shading_extend/1`: pitch not derivable (fits 5.45, 4.63, about 5.7 against 6.77 from the font table).
+- `standard_fonts/1` to `/10`: the tables use a nonlinear x-to-column mapping and column-major blocks.
+- `bug900822/1`: recorded words cover only part of the page text.
+
+The word list also fails on `alphatrans/1`, `blendmode/1`, `perf_text_truetype/1` and `radial_gradients/5` (order of words
+in the invisible 1 pt line and of tied rows), and on the pages above.
+Reading order export fails on the documents whose page text fails, plus `nested_outline` (reason: see the debug output of `TEXT_DEBUG=nested_outline`; not yet analysed), `blendmode` and `perf_text_truetype` (block ordering of the invisible line and of three text columns).
+Behaviour change for the orchestrator to decide: the new engine returns the first word of each page, which the recorded word lists lack, and does not emit the trailing empty word; the comparison skips the first word. Dehyphenation is off by default (no native evidence).
