@@ -1,0 +1,47 @@
+PdfViewerLibrary.Engine
+=======================
+
+This engine is a clean-room C# port built only from the permissively licensed
+sources listed below. No GPL code (xpdf, Splash, poppler) was used.
+
+1. pdf.js - Apache License 2.0
+   Copyright Mozilla Foundation and the pdf.js contributors.
+   https://github.com/mozilla/pdf.js
+   Pinned commit: 79cabe3657648676ceaeb76d3677fd1abff73e77
+   Ported files carry a header naming the source file and this commit.
+   Full license text: see LICENSE.
+
+2. PDFium - BSD 3-Clause License
+   Copyright (c) The PDFium Authors.
+   https://pdfium.googlesource.com/pdfium
+   Pinned commit: f9f6f9502c49545b9dc5b08d4a7f2a954d2f9ad2
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are met:
+     * Redistributions of source code must retain the above copyright notice,
+       this list of conditions and the following disclaimer.
+     * Redistributions in binary form must reproduce the above copyright
+       notice, this list of conditions and the following disclaimer in the
+       documentation and/or other materials provided with the distribution.
+     * Neither the name of the copyright holder nor the names of its
+       contributors may be used to endorse or promote products derived from
+       this software without specific prior written permission.
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+   ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+   LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+   CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+   SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+   INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+   CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+   POSSIBILITY OF SUCH DAMAGE.
+
+3. Anti-Grain Geometry (AGG) 2.3, as bundled by PDFium in third_party/agg23
+   Copyright (C) 2002-2005 Maxim Shemanarev (http://www.antigrain.com)
+   Permission to copy, use, modify, sell and distribute this software is
+   granted provided this copyright notice appears in all copies. This software
+   is provided "as is" without express or implied warranty, and with no claim
+   as to its suitability for any purpose.
+   PDFium's modified copy is at the pinned PDFium commit above.
