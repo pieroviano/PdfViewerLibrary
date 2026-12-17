@@ -100,5 +100,9 @@ namespace PdfViewerLibrary.Engine.Filters
             0x50001, 0x50011, 0x50009, 0x50019, 0x50005, 0x50015, 0x5000d, 0x5001d,
             0x50003, 0x50013, 0x5000b, 0x5001b, 0x50007, 0x50017, 0x5000f, 0x00000,
         };
+
+        // Declared after the arrays: static field initializers of a partial class run in textual order.
+        private static readonly HuffmanTable FixedLitCodeTab = new HuffmanTable(FixedLitCodes, 9);
+        private static readonly HuffmanTable FixedDistCodeTab = new HuffmanTable(FixedDistCodes, 5);
     }
 }

@@ -21,9 +21,6 @@ namespace PdfViewerLibrary.Engine.Filters
             }
         }
 
-        private static readonly HuffmanTable FixedLitCodeTab = new HuffmanTable(FixedLitCodes, 9);
-        private static readonly HuffmanTable FixedDistCodeTab = new HuffmanTable(FixedDistCodes, 5);
-
         private readonly BaseStream _stream;
         private int _codeSize;
         private int _codeBuf;
