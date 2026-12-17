@@ -14,6 +14,11 @@ namespace PdfViewerLibrary
         /// <returns>IOutlineItem.</returns>
         public static IOutlineItem GetInstance(object item)
         {
+            if (item is Wrapping.Managed.OutlineItem managed)
+            {
+                return managed;
+            }
+
             if (X64Detector.Is64BitProcess)
             {
                 return OutlineItemX64(item);

@@ -13,6 +13,11 @@ namespace PdfViewerLibrary
         /// <returns>IPdfParam.</returns>
         public static IPdfParam GetInstance()
         {
+            if (PdfWrapperCreator.Engine == Enums.PdfEngineKind.Managed)
+            {
+                return new Wrapping.Managed.PdfParam();
+            }
+
             if (X64Detector.Is64BitProcess)
             {
                 return PdfParamX64();

@@ -1,6 +1,8 @@
 using System;
+using System.Configuration;
 using System.Reflection;
 using PDFLibNet64;
+using PdfViewerLibrary.Enums;
 using PdfViewerLibrary.Wrapping.x86;
 
 namespace PdfViewerLibrary
@@ -16,7 +18,68 @@ namespace PdfViewerLibrary
         /// <returns>IPdfWrapper.</returns>
         public IPdfWrapper GetPdfWrapper()
         {
+            return GetPdfWrapper(Engine);
+        }
+
+        /// <summary>
+        /// Gets a PDF wrapper backed by the given engine, whatever <see cref="Engine" /> says.
+        /// </summary>
+        /// <param name="engine">The engine.</param>
+        /// <returns>IPdfWrapper.</returns>
+        public IPdfWrapper GetPdfWrapper(PdfEngineKind engine)
+        {
+            if (engine == PdfEngineKind.Managed)
+            {
+                return new Wrapping.Managed.PdfWrapper();
+            }
+
             return PdfWrapper(AssemblyLoader.Assembly);
+        }
+
+        /// <summary>
+        /// Name of the application setting that selects the engine (<c>Native</c> or <c>Managed</c>) when
+        /// <see cref="Engine" /> has not been assigned.
+        /// </summary>
+        public const string EngineSettingName = "PdfViewerLibrary.Engine";
+
+        private static PdfEngineKind? _engine;
+
+        /// <summary>
+        /// Gets or sets the engine used by <see cref="GetPdfWrapper()" />. When it has not been assigned the
+        /// <c>PdfViewerLibrary.Engine</c> application setting decides; without it the engine is
+        /// <see cref="PdfEngineKind.Native" />. An assigned value wins over the setting.
+        /// </summary>
+        public static PdfEngineKind Engine
+        {
+            get => _engine ?? ReadEngineSetting();
+            set => _engine = value;
+        }
+
+        /// <summary>Forgets an assigned <see cref="Engine" />, so that the application setting applies again.</summary>
+        internal static void ResetEngine()
+        {
+            _engine = null;
+        }
+
+        internal static PdfEngineKind ParseEngineSetting(string setting)
+        {
+            return Enum.TryParse(setting, true, out PdfEngineKind kind) && Enum.IsDefined(typeof(PdfEngineKind), kind)
+                ? kind
+                : PdfEngineKind.Native;
+        }
+
+        private static PdfEngineKind ReadEngineSetting()
+        {
+            string setting = null;
+            try
+            {
+                setting = ConfigurationManager.AppSettings[EngineSettingName];
+            }
+            catch (ConfigurationErrorsException)
+            {
+            }
+
+            return ParseEngineSetting(setting);
         }
 
         private static IPdfWrapper PdfWrapper(Assembly assembly)

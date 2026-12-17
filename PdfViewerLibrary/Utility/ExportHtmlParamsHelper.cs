@@ -13,6 +13,11 @@ namespace PdfViewerLibrary
         /// <returns>IExportHtmlParams.</returns>
         public static IExportHtmlParams GetInstance()
         {
+            if (PdfWrapperCreator.Engine == Enums.PdfEngineKind.Managed)
+            {
+                return new Wrapping.Managed.ExportHtmlParams();
+            }
+
             if (X64Detector.Is64BitProcess)
             {
                 return ExportHtmlParamsX64();
