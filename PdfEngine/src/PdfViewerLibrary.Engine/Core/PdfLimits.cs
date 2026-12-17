@@ -9,7 +9,7 @@ namespace PdfViewerLibrary.Engine.Core
     /// Process-wide limits of the parsing layers. They are fields so an application (or a test) can tighten them;
     /// the defaults are far above anything a real document needs.
     /// </summary>
-    public static class PdfLimits
+    internal static class PdfLimits
     {
         /// <summary>
         /// Largest decoded stream, in bytes (any filter chain). PDFium: <c>kMaxTotalOutSize</c> of the Flate module is 1 GiB;
@@ -19,9 +19,6 @@ namespace PdfViewerLibrary.Engine.Core
 
         /// <summary>Largest width or height of a raster image. PDFium: <c>kMaxImageDimension</c> = 0x01FFFF in CPDF_DIB.</summary>
         public static int MaxImageDimension = 0x01FFFF;
-
-        /// <summary>Largest decoded raster, in pixels (all components of a pixel count once); bounds the allocations of the codecs.</summary>
-        public static long MaxImagePixels = 256L * 1024 * 1024;
 
         /// <summary>Largest JBIG2 bitmap side. PDFium: <c>kJBig2MaxImageSize</c> = 65535.</summary>
         public static int MaxJbig2ImageSize = 65535;
@@ -67,7 +64,21 @@ namespace PdfViewerLibrary.Engine.Core
             return (int)total;
         }
 
-        /// <summary>Checks the dimensions of a raster before it is allocated; returns the pixel count.</summary>
+        /// <summary>
+        /// Checks the dimensions of a raster: each side up to <see cref="MaxImageDimension"/> (PDFium; pdf.js has no limit) and
+        /// the decoded bytes (<c>ceil(width * components * bitsPerComponent / 8) * height</c>) up to <see cref="MaxDecodedStreamSize"/>.
+        /// Returns the byte count.
+        /// </summary>
+        public static long CheckedRaster(long width, long height, long components, long bitsPerComponent, string what)
+        {
+            CheckedPixels(width, height, what);
+            if (components < 1 || bitsPerComponent < 1) throw new FormatError("Invalid format of " + what + ".");
+            // The sides are at most 0x1FFFF and the factors below 2^16 in practice; saturate instead of overflowing.
+            long rowBits = width * Math.Min(components, 1 << 16) * Math.Min(bitsPerComponent, 64);
+            return CheckedSize((rowBits + 7) >> 3, height, what);
+        }
+
+        /// <summary>Checks the sides of a raster before it is allocated; returns the pixel count.</summary>
         public static long CheckedPixels(long width, long height, string what)
         {
             if (width < 0 || height < 0 || width > MaxImageDimension || height > MaxImageDimension)
@@ -75,9 +86,7 @@ namespace PdfViewerLibrary.Engine.Core
                 throw new FormatError("Invalid dimensions of " + what + ": " + width.ToString(CultureInfo.InvariantCulture) + "x"
                     + height.ToString(CultureInfo.InvariantCulture) + ".");
             }
-            long pixels = width * height;
-            if (pixels > MaxImagePixels) throw new FormatError("The raster of " + what + " is too large.");
-            return pixels;
+            return width * height;
         }
     }
 }

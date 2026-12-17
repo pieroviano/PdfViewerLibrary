@@ -1,4 +1,4 @@
-﻿// Tests of groups, blend modes, soft masks, tiling patterns and shadings in the page renderer. The shading painter and
+// Tests of groups, blend modes, soft masks, tiling patterns and shadings in the page renderer. The shading painter and
 // soft mask compositor are replaced by test doubles (the real ones are separate ports).
 using System.Collections.Generic;
 using NSubstitute;

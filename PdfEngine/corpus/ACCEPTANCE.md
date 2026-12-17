@@ -197,8 +197,7 @@ heap limit, and counts a hang (exit 3), memory (exit 4) or any other process dea
 Acceptable: `PdfException` subclasses and `FormatException` (the existing tests require the latter from CCITT and `PdfStringUtils`).
 Everything else (IndexOutOfRange, NullReference, InvalidCast, Overflow, OutOfMemory, StackOverflow, hang) is a bug.
 `Fuzz stack FILE` (net48 build) prints the stack of a hung case; `Fuzz min FILE` minimises an input (ddmin); `Fuzz baseline` runs every unmutated seed.
-To keep memory-hungry cases finishing under the 1.5 GB limit, the harness (only) lowers `MaxDecodedStreamSize` to 48 MiB,
-`MaxImagePixels` to 8M and `MaxCMapEntries` to 2^20 (`FuzzLimits.Apply()`); the engine defaults below are unchanged.
+To keep memory-hungry cases finishing under the 1.5 GB limit, the harness (only) lowers `MaxDecodedStreamSize` to 24 MiB and `MaxCMapEntries` to 2^20 (`FuzzLimits.Apply()`); the engine defaults below are unchanged.
 
 **Statistics.** About 1.6 M cases executed (about 1.47 M distinct (seed, index) pairs; the seed 20260101 rounds r3/r5 repeated indices of
 r1/r2): 14 rounds, each of 3 000 to 70 000 cases per seed. The last full round (seeds 3001, 3002, 3003, 3 x 70 000 = 210 000 cases) found
@@ -227,22 +226,26 @@ r1/r2): 14 rounds, each of 3 000 to 70 000 cases per seed. The last full round (
 | Limit | Value | Precedent |
 | --- | --- | --- |
 | `MaxDecodedStreamSize` (`DecodeStream.EnsureBuffer`) | 512 MiB | PDFium Flate `kMaxTotalOutSize` 1 GiB |
-| `MaxImageDimension` / `MaxImagePixels` | 0x1FFFF / 256 M | PDFium `CPDF_DIB` `kMaxImageDimension` 0x01FFFF |
-| `MaxJbig2ImageSize` | 65 535 per side (area also below 2^29 and `MaxImagePixels`) | PDFium `kJBig2MaxImageSize` |
+| `MaxImageDimension` | 0x1FFFF per side; the decoded bytes of an image (`ceil(w * components * bpc / 8) * h`; JPEG/JPX: `w * h * components`; JBIG2: one byte per pixel) are bounded by `MaxDecodedStreamSize`. There is no pixel-count limit (an A0 scan at 600 dpi, JPEG panoramas and large JPX are valid) | PDFium `CPDF_DIB` `kMaxImageDimension` 0x01FFFF; pdf.js has no limit |
+| `MaxJbig2ImageSize` | 65 535 per side (area also below 2^29 and `MaxDecodedStreamSize`) | PDFium `kJBig2MaxImageSize` |
 | JBIG2 referred segments / symbols / patterns | segment types 64; 2^20 new or exported symbols; pattern index 65 535; instances <= 32 x data size | PDFium `kJBig2MaxReferredSegmentCount` 64, `kJBig2MaxExportSymbols`/`MaxNewSymbols` 2^20, `kJBig2MaxPatternIndex` 65 535 |
 | `MaxNesting` (parser, stitched functions) | 64 | PDFium `kParserMaxRecursionDepth` 64 |
 | `MaxCMapEntries` | 2^24 - 1 | pdf.js `MAX_MAP_RANGE` (unchanged; an existing test depends on it) |
 | `MaxWidthsRange` / `MaxFontTableEntries` | 0xFFFF / 2^20 | defensive, no precedent (CIDs are 16-bit) |
 | Encryption key length | 40..256 bits | PDFium rejects keys over 32 bytes |
-| Arithmetic decoder past the data end | 64 K bytes (`ArithmeticDecoder`), and 4 M pixels after the data ended per JBIG2 context | defensive |
-| Empty JBIG2 height classes in a row | 4 096 | defensive |
-| Huffman table lines (JBIG2 tables segment) | 65 536 | defensive |
+| Arithmetic decoder past the data end | 64 K bytes, JBIG2 only (`ArithmeticDecoder.LimitOverrun`); JPX is not limited because truncated code-blocks are legitimate there | heuristic |
+| Pixels decoded after the arithmetic data ended (JBIG2 context) | 4 M | heuristic |
+| Empty JBIG2 height classes in a row | 4 096 | heuristic |
+| Huffman table lines (JBIG2 tables segment) | 65 536 | heuristic |
 
-Behaviour changes to note: images over 256 M pixels, or with a dimension over 131 071, are now a `FormatError` when the image is built
-(the existing test `ADrawSizeBeyondTheArrayLimit_IsAFormatError` now wraps the construction as well, since a 60 000 x 60 000 mask fails earlier).
+The four marked "heuristic" have no precedent in the JBIG2 specification, PDFium or pdf.js: they are values chosen far above anything a valid stream needs,
+to stop damaged data that would otherwise loop for minutes. `PdfLimits` is `internal` (no public API growth before the API review).
+
+Behaviour changes to note: images with a side over 131 071, or whose decoded bytes exceed 512 MiB, are now a `FormatError` when the image is built
+(the draw-size check in `CreateImageData` is unchanged and still tested by `ADrawSizeBeyondTheArrayLimit_IsAFormatError`).
 `Jbig2Stream`, `JpxStream` and `JpegStream` run their decoders inside `CodecGuard` (`Core/CodecGuard.cs`), which turns an unexpected
 internal exception (IndexOutOfRange, NullReference, InvalidCast, Overflow, ...) of these three large ported codecs into the public
-`CodecError : FormatError` (with the original in `Inner`). The harness reports such cases separately; the last round had none, but
+`CodecError : FormatError` (with the original as `InnerException`). The tool reports such cases separately and the regression and smoke tests fail on them; the last round had none, but
 the guard stays as the boundary for codec states the fuzzing did not reach. All other layers are not guarded and throw only engine exceptions.
 
 **Not covered / residual.** Only the parsing layers were fuzzed, not rendering, the evaluator or text. Memory is bounded by the limits above,

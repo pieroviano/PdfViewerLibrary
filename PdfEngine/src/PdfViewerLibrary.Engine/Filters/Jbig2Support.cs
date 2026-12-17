@@ -198,7 +198,7 @@ namespace PdfViewerLibrary.Engine.Filters
         {
             // PDFium: kJBig2MaxImageSize per side; one byte per pixel here, so also bound the area.
             if (width > PdfLimits.MaxJbig2ImageSize || height > PdfLimits.MaxJbig2ImageSize
-                || (width > 0 && height > 0 && width * height > Math.Min(1L << 29, PdfLimits.MaxImagePixels)))
+                || (width > 0 && height > 0 && width * height > Math.Min(1L << 29, (long)PdfLimits.MaxDecodedStreamSize)))
             {
                 throw new Jbig2Error("bitmap too large: " + width + "x" + height);
             }

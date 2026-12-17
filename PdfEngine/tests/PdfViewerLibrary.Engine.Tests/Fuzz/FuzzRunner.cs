@@ -21,13 +21,11 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
     internal sealed class FuzzLimits : IDisposable
     {
         private readonly int _decoded = PdfLimits.MaxDecodedStreamSize;
-        private readonly long _pixels = PdfLimits.MaxImagePixels;
         private readonly long _cmap = PdfLimits.MaxCMapEntries;
 
         private FuzzLimits()
         {
-            PdfLimits.MaxDecodedStreamSize = 48 * 1024 * 1024;
-            PdfLimits.MaxImagePixels = 8L * 1024 * 1024;
+            PdfLimits.MaxDecodedStreamSize = 24 * 1024 * 1024;
             PdfLimits.MaxCMapEntries = 1L << 20;
         }
 
@@ -39,7 +37,6 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
         public void Dispose()
         {
             PdfLimits.MaxDecodedStreamSize = _decoded;
-            PdfLimits.MaxImagePixels = _pixels;
             PdfLimits.MaxCMapEntries = _cmap;
         }
     }

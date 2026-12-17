@@ -874,7 +874,8 @@ namespace PdfViewerLibrary.Engine.Filters
 
         private static void PrepareComponents(JpegFrame frame)
         {
-            if ((long)frame.SamplesPerLine * frame.ScanLines > PdfViewerLibrary.Engine.Core.PdfLimits.MaxImagePixels)
+            // One byte per sample is the decoded size; the block buffers hold 16-bit values.
+            if ((long)frame.SamplesPerLine * frame.ScanLines * Math.Max(1, frame.Components.Count) > PdfViewerLibrary.Engine.Core.PdfLimits.MaxDecodedStreamSize)
             {
                 throw new JpegError("image dimensions are too large");
             }

@@ -262,16 +262,16 @@ namespace PdfEngine.Fuzz
                     {
                         Count(ok, sig);
                         var ce = f.Exception as CodecError;
-                        if (ce != null && ce.Inner != null)
+                        if (ce != null && ce.InnerException != null)
                         {
-                            string gsig = "guard-" + FuzzClassifier.Signature(ce.Inner);
-                            Count(guarded, FuzzClassifier.Signature(ce.Inner));
+                            string gsig = "guard-" + FuzzClassifier.Signature(ce.InnerException);
+                            Count(guarded, FuzzClassifier.Signature(ce.InnerException));
                             int gn;
                             saved.TryGetValue(gsig, out gn);
                             if (gn < 2)
                             {
                                 saved[gsig] = gn + 1;
-                                SaveFailure(c, new FuzzFailure { Step = f.Step, Exception = ce.Inner }, gsig);
+                                SaveFailure(c, new FuzzFailure { Step = f.Step, Exception = ce.InnerException }, gsig);
                             }
                         }
                         continue;
@@ -337,7 +337,7 @@ namespace PdfEngine.Fuzz
                 Console.WriteLine((FuzzClassifier.IsAcceptable(f.Exception) ? "  ok   " : "  BUG  ") + f);
                 if (!FuzzClassifier.IsAcceptable(f.Exception)) Console.WriteLine(f.Exception.StackTrace);
                 var ce = f.Exception as CodecError;
-                if (ce != null) Console.WriteLine("    inner: " + ce.Inner);
+                if (ce != null) Console.WriteLine("    inner: " + ce.InnerException);
             }
             return failures.Any(f => !FuzzClassifier.IsAcceptable(f.Exception)) ? 1 : 0;
         }

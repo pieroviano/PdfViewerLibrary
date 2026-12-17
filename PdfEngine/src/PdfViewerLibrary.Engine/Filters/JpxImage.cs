@@ -280,7 +280,7 @@ namespace PdfViewerLibrary.Engine.Filters
                                 long imageWidth = siz.Xsiz - siz.XOsiz, imageHeight = siz.Ysiz - siz.YOsiz;
                                 if (imageWidth <= 0 || imageHeight <= 0 || imageWidth > PdfLimits.MaxImageDimension
                                     || imageHeight > PdfLimits.MaxImageDimension
-                                    || imageWidth * imageHeight * Math.Max(1, componentsCount) > PdfLimits.MaxImagePixels)
+                                    || imageWidth * imageHeight * Math.Max(1, componentsCount) > PdfLimits.MaxDecodedStreamSize)
                                 {
                                     throw new JpxException("Invalid image size");
                                 }

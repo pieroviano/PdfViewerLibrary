@@ -38,7 +38,7 @@ namespace PdfViewerLibrary.Engine.Filters
 
         public ArithmeticDecoder Decoder
         {
-            get { return _decoder ?? (_decoder = new ArithmeticDecoder(Data, Start, End)); }
+            get { return _decoder ?? (_decoder = new ArithmeticDecoder(Data, Start, End) { LimitOverrun = true }); }
         }
 
         // Pixels decoded after the arithmetic data ran out; they are all garbage, so only so many are tolerated.

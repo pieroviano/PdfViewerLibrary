@@ -448,7 +448,10 @@ namespace PdfViewerLibrary.Engine.Filters
                 int width = resolution.Trx1 - resolution.Trx0;
                 int height = resolution.Try1 - resolution.Try0;
                 // Allocate space for the whole sublevel.
-                PdfViewerLibrary.Engine.Core.PdfLimits.CheckedPixels(width, height, "a JPX resolution level");
+                if ((long)width * height > PdfViewerLibrary.Engine.Core.PdfLimits.MaxDecodedStreamSize || width < 0 || height < 0)
+                {
+                    throw new JpxException("Invalid resolution size");
+                }
                 var coefficients = new float[width * height];
 
                 for (int j = 0; j < resolution.Subbands.Count; j++)

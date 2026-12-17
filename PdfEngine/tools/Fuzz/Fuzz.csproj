@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <!-- Signed with the repository key so the engine's InternalsVisibleTo reaches it (the harness drives internal decoders). -->
   <Import Project="..\..\..\Signing.props" />
   <PropertyGroup>
@@ -12,6 +12,7 @@
     <NuGetAudit>false</NuGetAudit>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SignAssembly>true</SignAssembly>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)'=='net48'">

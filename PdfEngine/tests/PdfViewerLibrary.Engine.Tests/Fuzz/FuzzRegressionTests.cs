@@ -62,7 +62,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
                 bool finished = FuzzRunner.RunWithDeadline(data, FuzzRunner.KindOfFile(path), TimeLimitMs, out failures);
                 Assert.True(finished, name + " did not finish within " + TimeLimitMs + " ms");
             }
-            List<FuzzFailure> bugs = FuzzDriver.Bugs(failures);
+            List<FuzzFailure> bugs = Strict(failures);
             Assert.True(bugs.Count == 0, name + ": " + string.Join("; ", bugs.Select(b => b.ToString()).ToArray()));
         }
 
@@ -110,33 +110,67 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
             List<FuzzFailure> failures;
             bool finished = FuzzRunner.RunWithDeadline(data, SeedKind.Raw, TimeLimitMs, out failures);
             Assert.True(finished, "timeout");
-            Assert.Empty(FuzzDriver.Bugs(failures));
+            Assert.Empty(Strict(failures));
         }
 
         [Fact]
         public void Limits_RejectOversizedRasters()
         {
-            Assert.Throws<FormatError>(() => PdfLimits.CheckedPixels(PdfLimits.MaxImageDimension + 1L, 1, "x"));
-            Assert.Throws<FormatError>(() => PdfLimits.CheckedPixels(-1, 5, "x"));
-            Assert.Throws<FormatError>(() => PdfLimits.CheckedPixels(PdfLimits.MaxImageDimension, PdfLimits.MaxImageDimension, "x"));
-            Assert.Equal(12L, PdfLimits.CheckedPixels(3, 4, "x"));
+            Assert.Throws<FormatError>(() => PdfLimits.CheckedRaster(PdfLimits.MaxImageDimension + 1L, 1, 1, 1, "x"));
+            Assert.Throws<FormatError>(() => PdfLimits.CheckedRaster(-1, 5, 1, 1, "x"));
+            // Each side is valid but the decoded bytes (3 components, 8 bits) are not.
+            Assert.Throws<FormatError>(() => PdfLimits.CheckedRaster(PdfLimits.MaxImageDimension, PdfLimits.MaxImageDimension, 3, 8, "x"));
+            Assert.Equal(12L, PdfLimits.CheckedRaster(3, 4, 1, 8, "x"));
+            // A large 1-bit raster is fine (an A0 scan at 600 dpi is about 19800 x 28000): no pixel count limit, only bytes.
+            Assert.Equal(69300000L, PdfLimits.CheckedRaster(19800, 28000, 1, 1, "x"));
         }
 
         [Fact]
         public void CodecGuard_ConvertsInternalErrorsToCodecError()
         {
             var ex = Assert.Throws<CodecError>(() => CodecGuard.Run("TEST", () => { var a = new int[1]; a[CodecGuardIndex] = 1; }));
-            Assert.IsType<IndexOutOfRangeException>(ex.Inner);
+            Assert.IsType<IndexOutOfRangeException>(ex.InnerException);
+            // Misuse errors are not data errors and pass through.
+            Assert.Throws<InvalidOperationException>(() => CodecGuard.Run("TEST", () => { throw new InvalidOperationException(); }));
             Assert.Throws<FormatError>(() => CodecGuard.Run("TEST", () => { throw new FormatError("x"); }));
         }
 
         private static int CodecGuardIndex = 5;
+
+        // A CodecError means a codec hit an unexpected internal error: the tool counts it separately, the tests fail on it,
+        // so a reverted codec fix cannot stay green behind the guard.
+        private static List<FuzzFailure> Strict(List<FuzzFailure> all)
+        {
+            List<FuzzFailure> list = FuzzDriver.Bugs(all);
+            foreach (FuzzFailure f in all)
+            {
+                if (f.Exception is CodecError && !list.Contains(f)) list.Add(f);
+            }
+            return list;
+        }
+
+        [Fact]
+        public void AnImageWhoseDecodedBytesExceedTheLimit_IsRejectedWhenBuilt()
+        {
+            int saved = PdfLimits.MaxDecodedStreamSize;
+            try
+            {
+                PdfLimits.MaxDecodedStreamSize = 1000;
+                Assert.Throws<FormatError>(() => PdfLimits.CheckedRaster(100, 100, 1, 8, "the image"));
+                Assert.Equal(1000L, PdfLimits.CheckedRaster(100, 10, 1, 8, "the image"));
+            }
+            finally
+            {
+                PdfLimits.MaxDecodedStreamSize = saved;
+            }
+        }
+
         // A few hundred generated cases on every test run: the full campaign is the Fuzz tool (see ACCEPTANCE.md).
         [Fact]
         public void GeneratedCases_FromTheCorpus_RaiseOnlyEngineExceptions()
         {
             string dir = SeedSet.DefaultCorpusDir;
-            if (!Directory.Exists(dir)) return; // The corpus is optional (PDFENGINE_FUZZ_CORPUS).
+            // Without the corpus (PDFENGINE_FUZZ_CORPUS) the seed set is the synthetic documents and the built-in CMaps.
             SeedSet seeds = SeedSet.Load(dir);
             var problems = new List<string>();
             using (FuzzLimits.Apply())
@@ -147,7 +181,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
                     List<FuzzFailure> failures;
                     bool finished = FuzzRunner.RunWithDeadline(c.Data, c.Kind, TimeLimitMs, out failures);
                     if (!finished) problems.Add("case " + index + " (" + c.SeedName + "): timeout");
-                    foreach (FuzzFailure f in FuzzDriver.Bugs(failures)) problems.Add("case " + index + " (" + c.SeedName + " " + c.Mutations + "): " + f);
+                    foreach (FuzzFailure f in Strict(failures)) problems.Add("case " + index + " (" + c.SeedName + " " + c.Mutations + "): " + f);
                 }
             }
             Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.ToArray()));

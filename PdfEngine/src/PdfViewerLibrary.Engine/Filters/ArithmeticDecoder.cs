@@ -67,7 +67,9 @@ namespace PdfViewerLibrary.Engine.Filters
             return (uint)index < (uint)_data.Length ? _data[index] : 0;
         }
 
-        // Bytes read past the end of the data; a decoder that keeps going this far is looping on garbage.
+        // Bytes read past the end of the data. JBIG2 sets LimitOverrun (a decoder that keeps going this far loops on garbage);
+        // JPX leaves it off because truncated code-blocks are legitimate there.
+        public bool LimitOverrun { get; set; }
         private int _overrun;
 
         /// <summary>True once the decoder has read up to the end of its data.</summary>
@@ -100,7 +102,7 @@ namespace PdfViewerLibrary.Engine.Filters
             else
             {
                 bp++;
-                if (bp >= _dataEnd && ++_overrun > MaxOverrun)
+                if (LimitOverrun && bp >= _dataEnd && ++_overrun > MaxOverrun)
                 {
                     throw new PdfViewerLibrary.Engine.Core.FormatError("The arithmetic-coded data ended unexpectedly.");
                 }

@@ -1226,7 +1226,11 @@ namespace PdfViewerLibrary.Engine.Fonts
                             if (!PdfNumber.IsNumber(width)) continue;
                             double w = PdfNumber.ToDouble(width);
                             long lo = Math.Max(start, 0), hi = Math.Min(codeEnd, PdfLimits.MaxWidthsRange);
-                            if (hi >= lo && (rangeBudget -= hi - lo + 1) < 0) break; // Too many entries: invalid /W data.
+                            if (hi >= lo && (rangeBudget -= hi - lo + 1) < 0)
+                            {
+                                PdfLog.Warn("ExtractWidths - too many /W entries, ignoring the rest.");
+                                break; // Invalid /W data.
+                            }
                             for (long j = lo; j <= hi; j++) glyphsWidths[(int)j] = w;
                         }
                         else
@@ -1277,7 +1281,11 @@ namespace PdfViewerLibrary.Engine.Fonts
                                 if (!vmetric.All(PdfNumber.IsNumber)) continue;
                                 double[] values = vmetric.Select(PdfNumber.ToDouble).ToArray();
                                 long lo = Math.Max(start, 0), hi = Math.Min(codeEnd, PdfLimits.MaxWidthsRange);
-                                if (hi >= lo && (rangeBudget -= hi - lo + 1) < 0) break; // Too many entries: invalid /W2 data.
+                                if (hi >= lo && (rangeBudget -= hi - lo + 1) < 0)
+                                {
+                                    PdfLog.Warn("ExtractWidths - too many /W2 entries, ignoring the rest.");
+                                    break; // Invalid /W2 data.
+                                }
                                 for (long j = lo; j <= hi; j++) glyphsVMetrics[(int)j] = values;
                             }
                             else
