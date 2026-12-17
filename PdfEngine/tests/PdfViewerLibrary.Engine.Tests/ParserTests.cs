@@ -175,7 +175,8 @@ namespace PdfViewerLibrary.Engine.Tests
             string data = "\u00ff\u00d8\u00ff\u00e0\u0000\u0004ab\u00ff\u00d9";
             Parser p = ParserFor("BI /W 1 /H 1 /F /DCT ID " + data + " EI Q", true, null, Known);
             var image = (BaseStream)p.GetObj();
-            Assert.Equal(data, image.GetString());
+            // The DCT filter is registered, so read the raw inline data from the source stream.
+            Assert.Equal(data, CoreUtils.BytesToString(image.Source.GetBytes()));
             Assert.Same(Cmd.Get("Q"), Skip(p, "EI"));
         }
 
