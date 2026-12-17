@@ -44,14 +44,6 @@ namespace PdfViewerLibrary.Engine.Core
             return ToArray(seg);
         }
 
-        /// <summary>Same as <see cref="GetBytesSegment"/> but returns a <see cref="ReadOnlySpan{T}"/> (emulated on net40/net45).</summary>
-        public ReadOnlySpan<byte> GetBytesSpan(int length = 0)
-        {
-            ArraySegment<byte> seg = GetBytesSegment(length);
-            if (seg.Count == 0 || seg.Array == null) return new ReadOnlySpan<byte>(new byte[0]);
-            return new ReadOnlySpan<byte>(seg.Array, seg.Offset, seg.Count);
-        }
-
         internal static byte[] ToArray(ArraySegment<byte> seg)
         {
             if (seg.Count == 0 || seg.Array == null) return new byte[0];
