@@ -60,6 +60,49 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
             AssertBlocks(img.GetData(w, h, isSourcePDF: true), w, h, 1, BlockValue);
         }
 
+        [Fact]
+        public void ShortJfifSegment_DecodesLikeNormalJpeg()
+        {
+            Func<int, int, int, int> dc = (c, r, col) => DcFor(BlockValue(c, r, col));
+            byte[] expected = new TestJpegBuilder { Width = 16, Height = 16, Dc = dc }.Build();
+            byte[] shortJfif = new TestJpegBuilder { Width = 16, Height = 16, Dc = dc, ShortJfif = true }.Build();
+            Assert.Equal(Parse(expected).GetData(16, 16, isSourcePDF: true), Parse(shortJfif).GetData(16, 16, isSourcePDF: true));
+        }
+
+        [Fact]
+        public void FillBytesBeforeMarker_DecodeIdentically()
+        {
+            Func<int, int, int, int> dc = (c, r, col) => DcFor(BlockValue(c, r, col));
+            byte[] expected = new TestJpegBuilder { Width = 16, Height = 16, Dc = dc }.Build();
+            byte[] filled = new TestJpegBuilder { Width = 16, Height = 16, Dc = dc, FillBytes = true }.Build();
+            Assert.Equal(Parse(expected).GetData(16, 16, isSourcePDF: true), Parse(filled).GetData(16, 16, isSourcePDF: true));
+        }
+
+        // A flat block whose DC differs from the previous by 4..7 is exactly 8 bits (category 3, 3 value bits, EOB), so the scan data ends on
+        // a byte boundary and the decoder meets the marker right after the last block.
+        [Fact]
+        public void DnlMarker_CorrectsTooLargeDeclaredHeight()
+        {
+            byte[] expected = new TestJpegBuilder { Width = 8, Height = 16, Dc = (c, r, col) => 4 * (r + 1) }.Build();
+            byte[] dnl = new TestJpegBuilder
+            {
+                Width = 8, Height = 16, Dc = (c, r, col) => 4 * (r + 1), DeclaredHeight = 24, WriteDnl = true
+            }.Build();
+            JpegImage img = Parse(dnl);
+            Assert.Equal(16, img.Height);
+            Assert.Equal(Parse(expected).GetData(8, 16, isSourcePDF: true), img.GetData(8, 16, isSourcePDF: true));
+        }
+
+        [Fact]
+        public void EarlyEoi_WithFarTooManyDeclaredLines_UsesDecodedRows()
+        {
+            byte[] expected = new TestJpegBuilder { Width = 8, Height = 8, Dc = (c, r, col) => 4 }.Build();
+            byte[] early = new TestJpegBuilder { Width = 8, Height = 8, Dc = (c, r, col) => 4, DeclaredHeight = 80 }.Build();
+            JpegImage img = Parse(early);
+            Assert.Equal(8, img.Height);
+            Assert.Equal(Parse(expected).GetData(8, 8, isSourcePDF: true), img.GetData(8, 8, isSourcePDF: true));
+        }
+
         [Theory]
         [InlineData(1)]
         [InlineData(2)]

@@ -21,6 +21,18 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
         public bool WriteEoi = true;
         public bool OmitDqt;
 
+        /// <summary>Writes a JFIF APP0 segment holding only 'JFIF\0' and the version (length 9).</summary>
+        public bool ShortJfif;
+
+        /// <summary>Writes 0xFF fill bytes before the DQT marker.</summary>
+        public bool FillBytes;
+
+        /// <summary>Height written in the SOF (defaults to Height); 0 together with <see cref="WriteDnl"/> tests DNL.</summary>
+        public int? DeclaredHeight;
+
+        /// <summary>Writes a DNL segment with Height after the first scan.</summary>
+        public bool WriteDnl;
+
         /// <summary>Replaces the entropy-coded data of the baseline scan.</summary>
         public byte[] ScanOverride;
 
@@ -94,6 +106,8 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
             {
                 o.AddRange(new byte[] { 0xff, 0xee, 0, 14, (byte)'A', (byte)'d', (byte)'o', (byte)'b', (byte)'e', 0, 100, 0, 0, 0, 0, (byte)AdobeTransform.Value });
             }
+            if (ShortJfif) o.AddRange(new byte[] { 0xff, 0xe0, 0, 9, (byte)'J', (byte)'F', (byte)'I', (byte)'F', 0, 1, 1 });
+            if (FillBytes) o.AddRange(new byte[] { 0xff, 0xff, 0xff });
             // DQT: table 0, all ones.
             if (!OmitDqt)
             {
@@ -104,7 +118,7 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
             o.AddRange(new byte[] { 0xff, Progressive ? (byte)0xc2 : (byte)0xc0 });
             U16(o, 8 + 3 * Components);
             o.Add(8);
-            U16(o, Height);
+            U16(o, DeclaredHeight ?? Height);
             U16(o, Width);
             o.Add((byte)Components);
             for (int c = 0; c < Components; c++)
@@ -138,6 +152,11 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
             {
                 WriteScan(o, 0, 0, 0, SuccessiveBit, false);
                 if (SuccessiveBit > 0) WriteScan(o, 0, 0, SuccessiveBit, SuccessiveBit - 1, true);
+            }
+            if (WriteDnl)
+            {
+                o.AddRange(new byte[] { 0xff, 0xdc, 0, 4 });
+                U16(o, Height);
             }
             if (WriteEoi)
             {

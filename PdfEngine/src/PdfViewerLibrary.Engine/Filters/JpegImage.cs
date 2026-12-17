@@ -957,10 +957,10 @@ namespace PdfViewerLibrary.Engine.Filters
                                 appData[3] == 0x46 && appData[4] == 0)
                             {
                                 int tw = U8(appData, 12), th = U8(appData, 13);
-                                int thumbEnd = Math.Min(14 + 3 * tw * th, appData.Length);
-                                int thumbLen = Math.Max(0, thumbEnd - 14);
-                                var thumb = new byte[thumbLen];
-                                Buffer.BlockCopy(appData, 14, thumb, 0, thumbLen);
+                                int thumbStart = Math.Min(14, appData.Length);
+                                int thumbEnd = Math.Max(thumbStart, Math.Min(14 + 3 * tw * th, appData.Length));
+                                var thumb = new byte[thumbEnd - thumbStart];
+                                Buffer.BlockCopy(appData, thumbStart, thumb, 0, thumb.Length);
                                 jfif = new JfifInfo
                                 {
                                     VersionMajor = U8(appData, 5),

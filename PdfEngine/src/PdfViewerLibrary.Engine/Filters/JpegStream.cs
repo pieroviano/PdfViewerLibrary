@@ -1,4 +1,5 @@
-// Ported from pdf.js v3.11.174 src/core/jpeg_stream.js (commit ce871674), Apache-2.0. Copyright Mozilla Foundation.
+// Ported from pdf.js v3.11.174 src/core/jpeg_stream.js (commit ce871674) and src/core/jpeg_stream.js at commit 79cabe36 (isImageStream),
+// Apache-2.0. Copyright Mozilla Foundation.
 // Left out: the browser-native decoding path of pdf.js HEAD (ImageDecoder / getTransferableImage, async decodeImage,
 // getJpegImageInfo), which does not exist outside a browser. Every image is decoded by JpegImage.
 using System.Collections.Generic;
@@ -66,8 +67,11 @@ namespace PdfViewerLibrary.Engine.Filters
             }
         }
 
-        // The decoder supplies the entire buffer, so there is nothing to override of pdf.js `ensureBuffer`: the
-        // base implementation only grows an array that ReadBlock replaces.
+        // pdf.js overrides ensureBuffer as a no-op: ReadBlock replaces the whole buffer.
+        protected override byte[] EnsureBuffer(int requested)
+        {
+            return Buffer;
+        }
 
         public override void ReadBlock()
         {

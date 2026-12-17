@@ -61,7 +61,7 @@ namespace PdfViewerLibrary.Engine.Core
             set { _pos = value; }
         }
 
-        protected byte[] EnsureBuffer(int requested)
+        protected virtual byte[] EnsureBuffer(int requested)
         {
             byte[] buffer = Buffer;
             if (requested <= buffer.Length) return buffer;
