@@ -108,3 +108,43 @@ cause and who approved it.
 crashed 7 (native heap corruption in the metadata getters, outputs recovered with `metadata.*` skipped),
 partial 3 (`WordList` access violation on Type 3 and CJK pages), timeout 1 (`perf_shadings_mesh_triangles.pdf`, 60 s).
 `reference\summary.json` has the per-file detail.
+
+## Comparison tool (`PdfEngine/tools/ReferenceCompare`)
+
+`ReferenceCompare` (library: PNG comparison, SSIM, text diff, `document.json` comparison, the known-defect table as data,
+report writer), `ReferenceCompare.Runner` (`ReferenceCompare.exe`, net48 and net8.0-windows) and
+`ReferenceCompare.Tests`. The runner takes an `IEngineUnderTest`; today only the managed engine's document data is
+implemented (page count, page sizes, rotation, metadata, link count/kind, outline), rendering and text report "not
+supported yet" and are skipped.
+
+```
+dotnet build PdfEngine/tools/ReferenceCompare.Runner -c Release
+ReferenceCompare.exe run [--filter TEXT] [--out DIR]       report.html + report.json (default C:\CommonLibrary\_PortCorpus\compare)
+ReferenceCompare.exe validate [--filter TEXT]              metrics on the reference set itself, writes validate.csv
+```
+
+Thresholds are options (`--pixel-tolerance`, `--max-over-percent`, `--min-ssim`, `--ssim-window uniform8|gaussian11`,
+`--page-size-tolerance`, `--normalize-text`, `--no-known-defect ID`). The run prints the distribution (min, p10, p50, p90,
+p99, max) of the over-tolerance percentage, SSIM and channel differences so the thresholds can be tuned. SSIM is computed
+by us on luminance (Rec. 601), valid window positions only, C1 = (0.01*255)^2, C2 = (0.03*255)^2; default window 8 x 8
+uniform, 11 x 11 Gaussian (sigma 1.5) available. Not compared yet: link bounds (coordinate space of the reference bounds),
+word lists, `export-text*.txt`. A document that neither engine opens and that has no password in the manifest
+(`encrypted-attachment.pdf`) is skipped.
+
+### Metric validation on the reference set (2026-12-17, thresholds as above, 8 x 8 uniform SSIM)
+
+`ReferenceCompare.exe validate` over every page that has both the 150 dpi `aa` and `noaa` renders (126 pages of 91 documents,
+all the same size):
+
+- A render against itself: 126 of 126 pass; SSIM 1, 0 pixels over tolerance.
+- `render-NNN-150-aa` against `render-NNN-150-noaa` of the same page: 95 of 126 pages differ at all (the rest have no
+  text or vector edges the switch changes); of those 95, 60 pass the rules and 35 fail the 0.5 % pixel rule. 18 of the 35 also fail
+  SSIM >= 0.98. Over the 126 pages: pixels over tolerance p50 0.10 %, p90 2.27 %, p99 12.7 %, max 21.2 %
+  (`perf_patterns_tiling_colored`); SSIM min 0.819, p10 0.964, p50 0.999. Over the 95 differing pages: median 0.27 % over tolerance,
+  median SSIM 0.997.
+- So the per-pixel rule alone does not separate aa from noaa on most pages (only the text-heavy `perf_text_*` and
+  pattern pages fail it clearly, with 9 to 21 % of the pixels over tolerance and SSIM 0.82 to 0.85); SSIM is high for most
+  pages. Example: `alphatrans` page 1, 0.183 % over tolerance, SSIM 0.9983, max channel difference 255.
+- Consequence for tuning: the aa/noaa pair shows that a renderer that ignores the anti-aliasing switch would still pass on 91 of the 126 pages (72 %),
+  so the `noaa` check needs a page set with text or thin lines (or a tighter SSIM bound) to detect it; revisit
+  when the first renders exist.
