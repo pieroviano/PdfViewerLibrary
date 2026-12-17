@@ -10,6 +10,7 @@ using Xunit;
 
 namespace PdfViewerLibrary.Engine.Tests
 {
+    [Collection("FilterFactory")]
     public class ParserTests
     {
         private static readonly Dictionary<string, KnownCommand> Known = new Dictionary<string, KnownCommand>
@@ -155,7 +156,8 @@ namespace PdfViewerLibrary.Engine.Tests
         {
             Parser p = ParserFor("BI /W 1 /H 1 /F /A85 ID abc~> EI Q", true, null, Known);
             var image = (BaseStream)p.GetObj();
-            Assert.Equal("abc~", image.GetString());
+            // The data is decoded now that the ASCII85 decoder is registered: "abc" is a partial group of two bytes.
+            Assert.Equal("\u00c9\u0089", image.GetString());
             Assert.Same(Cmd.Get("EI"), p.GetObj());
             Assert.Same(Cmd.Get("Q"), p.GetObj());
         }
@@ -165,7 +167,7 @@ namespace PdfViewerLibrary.Engine.Tests
         {
             Parser p = ParserFor("BI /W 1 /H 1 /F /AHx ID 4142> EI Q", true, null, Known);
             var image = (BaseStream)p.GetObj();
-            Assert.Equal("4142>", image.GetString());
+            Assert.Equal("AB", image.GetString()); // decoded by the registered ASCIIHex decoder
             Assert.Same(Cmd.Get("Q"), Skip(p, "EI"));
         }
 
