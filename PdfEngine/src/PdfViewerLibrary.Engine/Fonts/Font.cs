@@ -524,10 +524,14 @@ namespace PdfViewerLibrary.Engine.Fonts
                     if (cidToGidMap.Count != ToUnicode.Size && properties.HasIncludedToUnicodeMap && ToUnicode is IdentityToUnicodeMap)
                     {
                         // Like pdf.js, this tests the (possibly already remapped) value of the entry.
-                        foreach (int charCode in new List<int>(map.Keys))
+                        // Rebuilt instead of removing in place, so the insertion order stays like a JS Map.
+                        var kept = new Dictionary<int, object>();
+                        foreach (KeyValuePair<int, object> kv in map)
                         {
-                            if (!cidToGidMap.ContainsKey((int)map[charCode]) && ToUnicode.Has(charCode)) map.Remove(charCode);
+                            if (!cidToGidMap.ContainsKey((int)kv.Value) && ToUnicode.Has(kv.Key)) continue;
+                            kept[kv.Key] = kv.Value;
                         }
+                        map = kept;
                     }
                 }
 

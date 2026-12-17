@@ -12,7 +12,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using PdfViewerLibrary.Engine.Core;
@@ -354,10 +353,7 @@ namespace PdfViewerLibrary.Engine.Fonts
             stream.Reset();
             byte[] bytes = stream.GetBytes();
             stream.Pos = pos;
-            using (MD5 md5 = MD5.Create())
-            {
-                return BitConverter.ToString(md5.ComputeHash(bytes)).Replace("-", "");
-            }
+            return BitConverter.ToString(CryptoHashes.CalculateMD5(bytes, 0, bytes.Length)).Replace("-", "");
         }
 
         /// <summary>pdf.js preEvaluateFont: validates the dictionaries and computes the hash that identifies equal fonts.</summary>

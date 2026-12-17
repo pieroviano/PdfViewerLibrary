@@ -397,8 +397,9 @@ namespace PdfViewerLibrary.Engine.Fonts
                         else
                         {
                             int k = offsetIndex + j - segStart[segIndex];
-                            // An offset past the data reads undefined in JS (NaN, which & 0xffff turns into 0 + delta).
-                            gid = k >= 0 && k < offsets.Count ? offsets[k] : 0;
+                            // An offset past the data reads undefined in JS: NaN & 0xffff is 0, without the delta.
+                            if (k < 0 || k >= offsets.Count) { mappings.Add(new TtMapping { CharCode = j, GlyphId = 0 }); continue; }
+                            gid = offsets[k];
                         }
                         gid = (gid + delta) & 0xffff;
                         mappings.Add(new TtMapping { CharCode = j, GlyphId = gid });

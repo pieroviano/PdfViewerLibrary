@@ -115,7 +115,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
                     if (font.DataFormat != FontDataFormat.None && g.IsInFont && g.GlyphId >= 0)
                     {
                         // The glyph id must be drawable from the original font program.
-                        font.GetGlyphOutline(g.GlyphId);
+                        Assert.NotNull(font.GetGlyphOutline(g.GlyphId));
                         mapped++;
                     }
                     if (font.Composite || widths == null) continue;
