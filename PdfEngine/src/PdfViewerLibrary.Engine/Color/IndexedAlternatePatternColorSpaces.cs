@@ -16,6 +16,8 @@ namespace PdfViewerLibrary.Engine.Color
         public AlternateCS(int numComps, ColorSpace baseCS, PdfFunction tintFn)
             : base("Alternate", numComps)
         {
+            // A Pattern (or missing) base has no components to tint into.
+            if (baseCS == null || baseCS.NumComps < 1) throw new FormatError("Invalid alternate color space.");
             Base = baseCS;
             TintFn = tintFn;
         }
