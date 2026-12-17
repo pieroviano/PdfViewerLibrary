@@ -15,4 +15,10 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.SourceLink.Bitbucket.Git" Version="11.0.100-preview.7.26381.103" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
     </ItemGroup>
+    <PropertyGroup>
+	    <PackageIcon>nuget-icon.png</PackageIcon>
+    </PropertyGroup>
+    <ItemGroup>
+	    <None Include="$(MSBuildThisFileDirectory)nuget-icon.png" Pack="true" PackagePath="\" />
+    </ItemGroup>
 </Project>
