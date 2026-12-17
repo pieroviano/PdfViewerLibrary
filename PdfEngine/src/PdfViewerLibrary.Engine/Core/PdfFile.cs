@@ -285,7 +285,10 @@ namespace PdfViewerLibrary.Engine.Core
             }
             else
             {
-                byte[] head = Stream.GetByteRange(0, FingerprintFirstBytes);
+                // pdf.js hashes a fixed 1024-byte window, so short files are zero-padded.
+                var head = new byte[FingerprintFirstBytes];
+                byte[] got = Stream.GetByteRange(0, FingerprintFirstBytes);
+                Buffer.BlockCopy(got, 0, head, 0, Math.Min(got.Length, FingerprintFirstBytes));
                 using (MD5 md5 = MD5.Create())
                 {
                     hashOriginal = md5.ComputeHash(head);

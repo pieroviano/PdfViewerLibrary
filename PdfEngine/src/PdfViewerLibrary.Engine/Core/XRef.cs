@@ -285,11 +285,13 @@ namespace PdfViewerLibrary.Engine.Core
         {
             Dict dict = stream.Dict;
             var byteWidths = dict.Get("W") as List<object>;
-            var index = dict.Get("Index") as List<object>;
+            object index = dict.Get("Index");
+            // pdf.js: `dict.get("Index") || [0, Size]`; a truthy non-array /Index yields no ranges.
             // Copy: the entry ranges are consumed pairwise and must not alter the dictionary's array.
-            List<object> entryRanges = index != null
-                ? new List<object>(index)
-                : new List<object> { 0, dict.Get("Size") };
+            List<object> entryRanges = index == null || false.Equals(index) || 0.Equals(index) || 0.0.Equals(index) ||
+                                       "".Equals(index)
+                ? new List<object> { 0, dict.Get("Size") }
+                : index is List<object> ? new List<object>((List<object>)index) : new List<object>();
 
             ReadXRefStream(stream, byteWidths, entryRanges);
             return dict;

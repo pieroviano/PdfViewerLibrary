@@ -151,6 +151,37 @@ namespace PdfViewerLibrary.Engine.Tests.Xref
         }
 
         [Fact]
+        public void RecoveryFallsBackToAnEarlierGenerationWhenTheTrailerRefHasAHigherOne()
+        {
+            // No startxref and no xref table: the table is rebuilt. The only trailer says /Root 1 1 R but object 1 has
+            // generation 0, so the first pass fails validation and the generation-fallback pass must accept it.
+            SyntheticPdf pdf = SyntheticPdf.Basic();
+            pdf.Trailer("/Size 4 /Root 1 1 R /ID [(abcdefghijklmnop) (abcdefghijklmnop)]");
+
+            PdfFile file = PdfFile.Open(pdf.ToBytes());
+            Assert.True(file.Xref.ParsedWithRecovery);
+            var root = Assert.IsType<Dict>(file.Root);
+            Assert.True(Primitives.IsName(root.Get("Type"), "Catalog"));
+            var fetched = Assert.IsType<Dict>(file.Xref.Fetch(Ref.Get(1, 1)));
+            Assert.True(Primitives.IsName(fetched.Get("Type"), "Catalog"));
+        }
+
+        [Fact]
+        public void ShortFileFingerprintHashesTheHeadZeroPaddedTo1024Bytes()
+        {
+            byte[] data = SyntheticPdf.Classic().ToBytes();
+            Assert.True(data.Length < 1024);
+            var padded = new byte[1024];
+            Buffer.BlockCopy(data, 0, padded, 0, data.Length);
+            string expected;
+            using (var md5 = System.Security.Cryptography.MD5.Create())
+            {
+                expected = BitConverter.ToString(md5.ComputeHash(padded)).Replace("-", "").ToLowerInvariant();
+            }
+            Assert.Equal(expected, PdfFile.Open(data).Fingerprint);
+        }
+
+        [Fact]
         public void SelfReferencingStreamLengthDoesNotHang()
         {
             SyntheticPdf pdf = SyntheticPdf.Basic();
@@ -524,6 +555,7 @@ namespace PdfViewerLibrary.Engine.Tests.Xref
         }
     }
 
+    [Collection("SecurityHandlers")]
     public class XRefEncryptionTests : IDisposable
     {
         private readonly SecurityHandlerFactory _saved;

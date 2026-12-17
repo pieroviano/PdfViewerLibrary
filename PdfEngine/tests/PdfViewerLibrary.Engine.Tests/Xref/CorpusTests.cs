@@ -1,5 +1,5 @@
-// Opens real files of the pdf.js corpus (test/pdfs) through PdfFile. Ported from pdf.js src/core/xref.js and
-// src/core/document.js (commit 79cabe36), Apache-2.0. Copyright Mozilla Foundation.
+// Opens real files of the pdf.js corpus (test/pdfs) through PdfFile. Original tests of the ports of pdf.js
+// src/core/xref.js and src/core/document.js (commit 79cabe36); the corpus files are Apache-2.0, Copyright Mozilla Foundation.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,6 +9,16 @@ using Xunit;
 
 namespace PdfViewerLibrary.Engine.Tests.Xref
 {
+    /// <summary>A theory that is reported as skipped (not passed) when the Flate decoder is not registered.</summary>
+    public sealed class FlateTheoryAttribute : TheoryAttribute
+    {
+        public FlateTheoryAttribute()
+        {
+            if (!FilterFactory.IsRegistered("FlateDecode")) Skip = "FlateDecode not registered";
+        }
+    }
+
+    [Collection("SecurityHandlers")]
     public class CorpusTests
     {
         internal static string PdfsDir()
@@ -108,11 +118,10 @@ namespace PdfViewerLibrary.Engine.Tests.Xref
             }
         }
 
-        [Theory]
+        [FlateTheory]
         [MemberData(nameof(CompressedStructureFiles))]
         public void OpensFileWithCompressedXrefStream(string name)
         {
-            if (!FilterFactory.IsRegistered("FlateDecode")) return; // Decoder not part of this branch.
             PdfFile file = OpenCorpus(name);
             Assert.False(file.Xref.ParsedWithRecovery, "needed recovery");
             AssertValidCatalog(file);
