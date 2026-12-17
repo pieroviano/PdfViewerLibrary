@@ -90,8 +90,9 @@ Each phase ends with the engine-neutral functional tests passing on the new engi
   - the speed of the emulated span against arrays on net48, since it is not a `ref struct` and the JIT does not
     treat it as an intrinsic. Hot loops in the decoders and the rasterizer may need array or pointer paths
     behind `#if`.
-  - Covering anything else that is missing (`ValueTuple`, read-only collection interfaces) with
-    `Net4x.BaseTypes`.
+
+  Anything else that is missing on net40/net45 (`ValueTuple`, read-only collection interfaces) is covered by
+  `Net4x.BaseTypes`.
 
 ### 1. Plug-in point (days)
 
