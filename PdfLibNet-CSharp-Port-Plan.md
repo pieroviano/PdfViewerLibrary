@@ -91,6 +91,12 @@ Each phase ends with the engine-neutral functional tests passing on the new engi
     treat it as an intrinsic. Hot loops in the decoders and the rasterizer may need array or pointer paths
     behind `#if`.
 
+  **Finding (2026-12-17):** a net45-compiled assembly that uses the emulated `Span<T>` fails with
+  `TypeLoadException` in a .NET Framework 4.7.2+ process. There NuGet resolves `Net4x.BaseExtensions` to its net472
+  asset, which has no `ReadOnlySpan<T>` (it relies on System.Memory but does not type-forward to it). Until that
+  asset forwards the span types to System.Memory, the engine uses arrays and `ArraySegment<byte>` only, and no span
+  type appears in its code or API.
+
   Anything else that is missing on net40/net45 (`ValueTuple`, read-only collection interfaces) is covered by
   `Net4x.BaseTypes`.
 
