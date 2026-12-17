@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+    <!-- Intentionally empty: stops MSBuild from importing the repository's Directory.Build.Props
+         (NuGetUtility, SourceLink, packaging). The tools build standalone and unsigned. -->
+</Project>
