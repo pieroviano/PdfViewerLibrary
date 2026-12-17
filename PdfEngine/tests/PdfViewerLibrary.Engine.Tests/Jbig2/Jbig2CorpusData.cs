@@ -60,7 +60,7 @@ namespace PdfViewerLibrary.Engine.Tests.Jbig2
             "issue20439.pdf",
         };
 
-        /// <summary>Files that need MMR (CCITT) decoding: they fail until the CCITT decoder is wired in.</summary>
+        /// <summary>MMR-coded files (decoded through the CCITT decoder) that pdf.js decodes to the reference picture.</summary>
         public static readonly string[] MmrPictures =
         {
             "bitmap-halftone-10bpp-mmr.pdf",
@@ -69,6 +69,11 @@ namespace PdfViewerLibrary.Engine.Tests.Jbig2
             "bitmap-symbol-symhuff-texthuffB10B13.pdf",
             "bitmap-symbol-symhuffB5B3-texthuffB7B9B12.pdf",
             "bitmap-symbol-symhuffcustom-texthuffcustom.pdf",
+        };
+
+        /// <summary>Huffman-coded refinement: pdf.js 3.11.174 throws Jbig2Error "... with Huffman is not supported".</summary>
+        public static readonly string[] HuffmanRefinementUnsupported =
+        {
             "bitmap-symbol-symhuffrefine-textrefine.pdf",
             "bitmap-symbol-symhuffrefineone.pdf",
             "bitmap-symbol-symhuffrefineseveral.pdf",
@@ -80,6 +85,11 @@ namespace PdfViewerLibrary.Engine.Tests.Jbig2
             "bitmap-symbol-texthuffrefinecustomposdims.pdf",
             "bitmap-symbol-texthuffrefinecustomsize.pdf",
         };
+
+        public static IEnumerable<object[]> HuffmanRefinement()
+        {
+            foreach (string name in HuffmanRefinementUnsupported) yield return new object[] { name };
+        }
 
         /// <summary>Files using features that pdf.js 3.11.174 does not implement (it throws Jbig2Error).</summary>
         public static readonly string[] UnsupportedByPdfJs =

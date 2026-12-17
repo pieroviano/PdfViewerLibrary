@@ -38,18 +38,28 @@ namespace PdfViewerLibrary.Engine.Filters
     }
 
     /// <summary>
-    /// Hook for MMR-coded bitmaps, which pdf.js decodes with its CCITTFaxDecoder. The CCITT port is a separate
-    /// task, so the merge wires it:
-    /// <c>Jbig2Mmr.CreateReader = (source, width, height, endOfBlock) =&gt; { var d = new CCITTFaxDecoder(source,
-    /// options with K = -1, Columns = width, Rows = height, BlackIs1 = true, EndOfBlock = endOfBlock);
-    /// return d.ReadNextChar; }</c>.
-    /// A source rather than a byte range is needed because several bitmaps (halftone bit planes) are read
-    /// from one continuous MMR stream and the decoder consumes the shared reader.
+    /// MMR-coded bitmaps: pdf.js decodes them with its CCITTFaxDecoder (K = -1, Columns = width, Rows = height,
+    /// BlackIs1, EndOfBlock). The reader factory is a replaceable hook so tests can substitute a fake; the
+    /// default is the CCITT port. A source rather than a byte range is needed because several bitmaps
+    /// (halftone bit planes) are read from one continuous MMR stream and the decoder consumes the shared reader.
     /// </summary>
     internal static class Jbig2Mmr
     {
-        /// <summary>Creates the <c>readNextChar</c> function of a CCITT decoder over the source; null when absent.</summary>
-        internal static Func<ICcittSource, int, int, bool, Func<int>> CreateReader;
+        /// <summary>Creates the <c>readNextChar</c> function of a CCITT decoder over the source.</summary>
+        internal static Func<ICcittSource, int, int, bool, Func<int>> CreateReader = CreateCcittReader;
+
+        private static Func<int> CreateCcittReader(ICcittSource source, int width, int height, bool endOfBlock)
+        {
+            var decoder = new CcittFaxDecoder(source.Next, new CcittFaxOptions
+            {
+                K = -1,
+                Columns = width,
+                Rows = height,
+                BlackIs1 = true,
+                EndOfBlock = endOfBlock,
+            });
+            return decoder.ReadNextChar;
+        }
 
         /// <summary>
         /// Convenience for tests and callers with a plain byte range: decodes one MMR bitmap into packed rows

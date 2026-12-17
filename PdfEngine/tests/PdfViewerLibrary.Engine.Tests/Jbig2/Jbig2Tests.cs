@@ -180,14 +180,23 @@ namespace PdfViewerLibrary.Engine.Tests.Jbig2
 
         [Theory]
         [MemberData(nameof(Jbig2CorpusData.Mmr), MemberType = typeof(Jbig2CorpusData))]
-        public void MmrImagesNeedTheCcittDecoder(string name)
+        public void MmrImagesDecodeThroughTheCcittDecoder(string name)
+        {
+            Jbig2Sample sample;
+            byte[] decoded = DecodeCorpus(name, out sample);
+            Assert.Equal(399, sample.Width);
+            Assert.Equal(400, sample.Height);
+            Assert.Equal(PackedSize(sample), decoded.Length);
+            Assert.Equal(Jbig2CorpusData.ReferenceChecksum, Jbig2TestHelpers.Fnv1a(decoded));
+        }
+
+        [Theory]
+        [MemberData(nameof(Jbig2CorpusData.HuffmanRefinement), MemberType = typeof(Jbig2CorpusData))]
+        public void HuffmanRefinementIsRejectedLikePdfJs(string name)
         {
             Jbig2Sample sample = Jbig2TestHelpers.Load(name);
-            WithMmrHook(null, () =>
-            {
-                PdfException error = Assert.Throws<PdfException>(() => Jbig2TestHelpers.Decode(sample.Data, sample.Globals));
-                Assert.Equal("JBIG2 MMR needs the CCITT decoder", error.Message);
-            });
+            Jbig2Error error = Assert.Throws<Jbig2Error>(() => Jbig2TestHelpers.Decode(sample.Data, sample.Globals));
+            Assert.Contains("with Huffman is not supported", error.Message);
         }
 
         [Fact]
