@@ -19,6 +19,15 @@
             Tests for <see cref="T:PdfViewerLibrary.ColorControls.Utility.ColorUtility" />.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.CorpusFactAttribute">
+            <summary>Skips a test when the corpus outputs of the native engine are not on this machine.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.CorpusReferenceTests">
+            <summary>
+            Compares the managed engine with what the native engine reported for the corpus
+            (<c>PdfEngine/corpus/ACCEPTANCE.md</c>): metadata, page geometry, links, outline and destinations.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.DialogTests">
             <summary>
             Functional tests of the dialogs: search, password, about, current view and JPEG export.
@@ -32,6 +41,12 @@
         <member name="T:PdfViewerLibrary.Test.DrawingUtilityTests">
             <summary>
             Functional tests of the GDI drawing helpers, checked on real bitmaps.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.EncryptedPdfBuilder">
+            <summary>
+            Builds a one-page PDF encrypted with the standard security handler, RC4 128 bit (V2, R3), the scheme the
+            native engine opens. The user and owner passwords are known, so password handling can be asserted.
             </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.HexEncodingCompressTests">
@@ -77,6 +92,12 @@
             Functional tests of the PDF-to-image and PDF-to-text utilities.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.PdfEngineSelectionTests">
+            <summary>
+            Engine selection (<see cref="P:PdfViewerLibrary.PdfWrapperCreator.Engine" /> and the application setting), password handling
+            on every engine, and the members the managed engine does not support yet.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.PdfImagesThumbViewTests">
             <summary>
             Tests of <see cref="T:PdfViewerLibrary.Controls.PdfImagesThumbView" />, which lists the images of a page as thumbnails.
@@ -97,6 +118,9 @@
             <summary>
             Functional tests of the lightweight <see cref="T:PdfViewerLibrary.Controls.PdfViewerCtrl" /> page viewer.
             </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfWrapperActionTests">
+            <summary>Link kinds of remote and launch actions, and raw URI strings.</summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.PdfWrapperDocumentTests">
             <summary>
@@ -133,6 +157,24 @@
             Tests for <see cref="T:PdfViewerLibrary.StringUtilityExtension" />. Used on extracted page text by PdfViewerControl.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.TestEngines">
+            <summary>
+            The engines the functional tests run against. When the managed engine learns a capability, add it to the
+            matching list below (or to <see cref="F:PdfViewerLibrary.Test.TestEngines.All" />) and the theories pick it up.
+            </summary>
+        </member>
+        <member name="F:PdfViewerLibrary.Test.TestEngines.All">
+            <summary>Engines that implement loading, metadata, page sizes, outline, links and navigation state.</summary>
+        </member>
+        <member name="F:PdfViewerLibrary.Test.TestEngines.Rendering">
+            <summary>Engines that can render, extract text, search and export (the native one only, for now).</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.AllEnginesAttribute">
+            <summary>Runs a theory once per engine of <see cref="F:PdfViewerLibrary.Test.TestEngines.All" />.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.RenderingEnginesAttribute">
+            <summary>Runs a theory once per engine of <see cref="F:PdfViewerLibrary.Test.TestEngines.Rendering" />.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.TestFiles">
             <summary>
             A temporary directory holding a freshly generated <see cref="T:PdfViewerLibrary.Test.TestPdfBuilder" /> PDF; deleted on dispose.
@@ -146,6 +188,12 @@
         </member>
         <member name="F:PdfViewerLibrary.Test.TestPdfBuilder.Page1Width">
             <summary>Page 1 is US Letter, page 2 is A4 rotated by 90 degrees.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildActions(System.Boolean,System.String,System.String)">
+            <summary>
+            One page with a GoToR link, a Launch link and a URI link without scheme (in that order), and an outline
+            with one GoToR item.
+            </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.TestRecognizePdf">
             <summary>

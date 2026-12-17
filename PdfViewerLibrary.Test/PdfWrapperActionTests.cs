@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using PdfViewerLibrary.Enums;
 using Xunit;
 
@@ -100,7 +100,7 @@ namespace PdfViewerLibrary.Test
 
         [Theory]
         [AllEngines]
-        public void GetLinks_JavaScriptAction_IsNotReportedAsAnUri(PdfEngineKind engine)
+        public void GetLinks_JavaScriptAction_IsReportedAsUnknown(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
             {
@@ -109,7 +109,7 @@ namespace PdfViewerLibrary.Test
                     launchAction: "<< /S /JavaScript /JS (app.launchURL\\(\"http://x\"\\)) >>"));
                 using (var wrapper = TestFiles.Open(path, engine))
                 {
-                    Assert.NotEqual(LinkActionKind.ActionUri, wrapper.GetLinks(1)[1].Action.Kind);
+                    Assert.Equal(LinkActionKind.ActionUnknown, wrapper.GetLinks(1)[1].Action.Kind);
                 }
             }
         }
