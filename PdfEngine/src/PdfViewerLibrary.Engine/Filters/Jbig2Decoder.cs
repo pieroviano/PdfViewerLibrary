@@ -621,6 +621,10 @@ namespace PdfViewerLibrary.Engine.Filters
                             int symbolId = DecodeIAID(contextCache, decoder, symbolCodeLength);
                             long rdx = DecodeInteger(contextCache, "IARDX", decoder).GetValueOrDefault(); // 6.4.11.3
                             long rdy = DecodeInteger(contextCache, "IARDY", decoder).GetValueOrDefault(); // 6.4.11.4
+                            if (symbolId < 0 || symbolId - symbols.Count >= newSymbols.Count)
+                            {
+                                throw new Jbig2Error("invalid symbol id");
+                            }
                             Jbig2Bitmap symbol = symbolId < symbols.Count
                                 ? symbols[symbolId]
                                 : newSymbols[symbolId - symbols.Count];
@@ -735,6 +739,8 @@ namespace PdfViewerLibrary.Engine.Filters
                 {
                     throw new Jbig2Error("invalid export flags");
                 }
+                // Flags past the symbol count are never used; do not allocate them.
+                run = Math.Min(run, totalSymbolsLength - flags.Count);
                 while (run-- > 0)
                 {
                     flags.Add(currentFlag);
@@ -744,7 +750,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int n;
             for (n = 0; n < symbols.Count; n++)
             {
-                if (flags[n])
+                if (n < flags.Count && flags[n])
                 {
                     exportedSymbols.Add(symbols[n]);
                 }

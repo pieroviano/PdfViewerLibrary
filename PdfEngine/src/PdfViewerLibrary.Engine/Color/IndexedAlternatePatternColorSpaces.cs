@@ -120,6 +120,9 @@ namespace PdfViewerLibrary.Engine.Color
         public IndexedCS(ColorSpace baseCS, int highVal, object lookup)
             : base("Indexed", 1)
         {
+            // The specification allows 255; larger tables are tolerated up to the 16-bit range.
+            if (baseCS == null || baseCS.NumComps < 1) throw new FormatError("Invalid Indexed base color space.");
+            if (highVal < 0 || highVal > 0xFFFF) throw new FormatError("Invalid Indexed hival: " + highVal);
             HighVal = highVal;
 
             int count = highVal + 1;
