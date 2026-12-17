@@ -91,7 +91,7 @@ namespace PdfViewerLibrary.Engine.Fonts
                     {
                         object cidObject = charsets[glyphId];
                         int cid = cidObject is int ? (int)cidObject : -1;
-                        charCode = properties.CMap.CharCodeOf(cid);
+                        charCode = (int)properties.CMap.CharCodeOf(cid);
 
                         int mapped;
                         if (invCidToGidMap != null && invCidToGidMap.TryGetValue(charCode, out mapped))
@@ -113,7 +113,7 @@ namespace PdfViewerLibrary.Engine.Fonts
                     // If it is NOT actually a CID font then CIDs should be mapped directly to GIDs.
                     for (glyphId = 0; glyphId < cff.CharStrings.Count; glyphId++)
                     {
-                        charCode = properties.CMap.CharCodeOf(glyphId);
+                        charCode = (int)properties.CMap.CharCodeOf(glyphId);
                         charCodeToGlyphId[charCode] = glyphId;
                     }
                 }

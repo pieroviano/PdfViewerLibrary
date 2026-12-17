@@ -533,7 +533,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
         {
             var props = new FontProperties();
             Parser("/FontBBox {-168 -218 1000 898} readonly def /Encoding StandardEncoding def").ExtractFontHeader(props);
-            Assert.Same(FontsUtils.GetEncoding("StandardEncoding"), props.BuiltInEncoding);
+            Assert.Same(Encodings.GetEncoding("StandardEncoding"), props.BuiltInEncoding);
             Assert.Equal("A", props.BuiltInEncoding[65]);
             Assert.Equal(898, props.Ascent);
             Assert.Equal(-218, props.Descent);

@@ -4,7 +4,8 @@
 // Left out: Float16Array output (always the Float32 equivalent, see GlyphOutline.GetPath), compileFontPathInfo
 // (obj_bin_transform_core.js; the GlyphOutline command list replaces the binary path info) and the Promise/worker
 // plumbing. The CFF parser (cff_parser.js), glyphlist.js and encodings.js are separate ports: they are reached through
-// FontRendererFactory.CffParser, GlyphNameToUnicode and StandardEncodingLookup.
+// FontRendererFactory.CffParser, GlyphNameToUnicode and StandardEncodingLookup, which default to those ports
+// (ParseCff, GlyphList.GetGlyphsUnicode, Encodings.StandardEncoding) and can be replaced, e.g. by tests.
 using System;
 using System.Collections.Generic;
 using PdfViewerLibrary.Engine.Core;
@@ -54,14 +55,61 @@ namespace PdfViewerLibrary.Engine.Fonts
     /// <summary>pdf.js FontRendererFactory.</summary>
     public static class FontRendererFactory
     {
-        /// <summary>Parser for the "CFF " table (pdf.js CFFParser + parseCff). Must be set to render CFF fonts.</summary>
-        public static CffParseDelegate CffParser { get; set; }
+        private static CffParseDelegate _cffParser = ParseCff;
+        private static Func<string, int> _glyphNameToUnicode = DefaultGlyphNameToUnicode;
+        private static Func<int, string> _standardEncodingLookup = DefaultStandardEncoding;
 
-        /// <summary>glyphlist.js getGlyphsUnicode(): glyph name to Unicode, or -1. Needed for seac accents.</summary>
-        public static Func<string, int> GlyphNameToUnicode { get; set; }
+        /// <summary>Parser for the "CFF " table (default <see cref="ParseCff"/>); null makes CFF fonts fail.</summary>
+        public static CffParseDelegate CffParser { get { return _cffParser; } set { _cffParser = value; } }
 
-        /// <summary>encodings.js StandardEncoding[code]: glyph name or null. Needed for seac accents.</summary>
-        public static Func<int, string> StandardEncodingLookup { get; set; }
+        /// <summary>glyphlist.js getGlyphsUnicode(): glyph name to Unicode, or -1 (default: the glyph list). Needed for seac accents.</summary>
+        public static Func<string, int> GlyphNameToUnicode { get { return _glyphNameToUnicode; } set { _glyphNameToUnicode = value; } }
+
+        /// <summary>encodings.js StandardEncoding[code]: glyph name or null (default: StandardEncoding). Needed for seac accents.</summary>
+        public static Func<int, string> StandardEncodingLookup { get { return _standardEncodingLookup; } set { _standardEncodingLookup = value; } }
+
+        private static int DefaultGlyphNameToUnicode(string name)
+        {
+            int unicode;
+            return name != null && GlyphList.GetGlyphsUnicode().TryGetValue(name, out unicode) ? unicode : -1;
+        }
+
+        private static string DefaultStandardEncoding(int code)
+        {
+            string[] encoding = Encodings.StandardEncoding;
+            return code >= 0 && code < encoding.Length ? encoding[code] : null;
+        }
+
+        /// <summary>pdf.js parseCff: parses <c>data[start..end)</c> and extracts what the renderer needs.</summary>
+        public static CffFontInfo ParseCff(byte[] data, int start, int end, bool seacAnalysisEnabled, bool validate)
+        {
+            var bytes = new byte[Math.Max(0, end - start)];
+            Array.Copy(data, start, bytes, 0, bytes.Length);
+            CFF cff = new CFFParser(bytes, new FontProperties(), seacAnalysisEnabled).Parse(validate);
+            var info = new CffFontInfo
+            {
+                Glyphs = cff.CharStrings.Objects.ToArray(),
+                Subrs = cff.TopDict.PrivateDict != null && cff.TopDict.PrivateDict.SubrsIndex != null
+                    ? cff.TopDict.PrivateDict.SubrsIndex.Objects.ToArray() : null,
+                Gsubrs = cff.GlobalSubrIndex != null ? cff.GlobalSubrIndex.Objects.ToArray() : null,
+                IsCFFCIDFont = cff.IsCIDFont,
+                FdSelect = cff.FdSelect,
+            };
+            if (cff.FdArray != null)
+            {
+                var fdArray = new List<CffFontDictInfo>();
+                foreach (CFFTopDict fd in cff.FdArray)
+                {
+                    fdArray.Add(new CffFontDictInfo
+                    {
+                        Subrs = fd.PrivateDict != null && fd.PrivateDict.SubrsIndex != null ? fd.PrivateDict.SubrsIndex.Objects.ToArray() : null,
+                        FontMatrix = fd.GetArray("FontMatrix"),
+                    });
+                }
+                info.FdArray = fdArray;
+            }
+            return info;
+        }
 
         /// <summary>
         /// pdf.js FontRendererFactory.create. <paramref name="fontMatrix"/> is <c>font.fontMatrix</c> (may be null).
