@@ -41,6 +41,16 @@ namespace PdfViewerLibrary.Engine.Filters
             get { return _decoder ?? (_decoder = new ArithmeticDecoder(Data, Start, End)); }
         }
 
+        // Pixels decoded after the arithmetic data ran out; they are all garbage, so only so many are tolerated.
+        private long _pixelsAfterEnd;
+
+        public void CheckRowBudget(int width)
+        {
+            if (_decoder == null || !_decoder.IsExhausted) return;
+            _pixelsAfterEnd += width + 1;
+            if (_pixelsAfterEnd > (1L << 22)) throw new Jbig2Error("the arithmetic-coded data ended unexpectedly");
+        }
+
         public ContextCache ContextCache
         {
             get { return _contextCache ?? (_contextCache = new ContextCache()); }
@@ -233,6 +243,7 @@ namespace PdfViewerLibrary.Engine.Filters
 
             for (int i = 0; i < height; i++)
             {
+                decodingContext.CheckRowBudget(width);
                 byte[] row = new byte[width];
                 bitmap.Add(row);
                 byte[] row1 = i < 1 ? row : bitmap[i - 1];
@@ -357,6 +368,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int contextLabel = 0;
             for (int i = 0; i < height; i++)
             {
+                decodingContext.CheckRowBudget(width);
                 if (prediction)
                 {
                     int sltp = decoder.ReadBit(contexts, pseudoPixelContext);
@@ -453,6 +465,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int ltp = 0;
             for (int i = 0; i < height; i++)
             {
+                decodingContext.CheckRowBudget(width);
                 if (prediction)
                 {
                     int sltp = decoder.ReadBit(contexts, pseudoPixelContext);

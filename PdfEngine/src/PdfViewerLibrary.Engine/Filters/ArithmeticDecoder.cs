@@ -67,6 +67,15 @@ namespace PdfViewerLibrary.Engine.Filters
             return (uint)index < (uint)_data.Length ? _data[index] : 0;
         }
 
+        // Bytes read past the end of the data; a decoder that keeps going this far is looping on garbage.
+        private int _overrun;
+
+        /// <summary>True once the decoder has read up to the end of its data.</summary>
+        public bool IsExhausted { get { return _bp >= _dataEnd || _atMarker; } }
+
+        private bool _atMarker;
+        private const int MaxOverrun = 1 << 16;
+
         // C.3.4 Compressed data input (BYTEIN)
         private void ByteIn()
         {
@@ -78,6 +87,7 @@ namespace PdfViewerLibrary.Engine.Filters
                 {
                     _clow += 0xff00;
                     _ct = 8;
+                    _atMarker = true;
                 }
                 else
                 {
@@ -90,6 +100,10 @@ namespace PdfViewerLibrary.Engine.Filters
             else
             {
                 bp++;
+                if (bp >= _dataEnd && ++_overrun > MaxOverrun)
+                {
+                    throw new PdfViewerLibrary.Engine.Core.FormatError("The arithmetic-coded data ended unexpectedly.");
+                }
                 _clow += bp < _dataEnd ? At(bp) << 8 : 0xff00;
                 _ct = 8;
                 _bp = bp;

@@ -19,8 +19,15 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
         {
             get
             {
-                string here = Path.GetDirectoryName(typeof(FuzzRegressionTests).Assembly.Location);
-                return Path.Combine(here, "Fuzz", "Regressions");
+                // The assembly may be shadow-copied by the runner: also try the application base directory.
+                string[] roots = { Path.GetDirectoryName(typeof(FuzzRegressionTests).Assembly.Location), AppDomain.CurrentDomain.BaseDirectory };
+                foreach (string root in roots)
+                {
+                    if (string.IsNullOrEmpty(root)) continue;
+                    string candidate = Path.Combine(root, "Fuzz", "Regressions");
+                    if (Directory.Exists(candidate)) return candidate;
+                }
+                return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fuzz", "Regressions");
             }
         }
 
@@ -89,6 +96,41 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
             Assert.True(changed > 90, "only " + changed + " of 100 mutations changed the input");
         }
 
+        // Generated rather than stored: 200k nested brackets or dictionaries overflowed the stack of the parser.
+        [Theory]
+        [InlineData("[", "")]
+        [InlineData("<< /K ", "")]
+        [InlineData("[ << /K ", "")]
+        public void DeeplyNestedObjects_AreRejectedWithoutOverflowingTheStack(string unit, string tail)
+        {
+            var sb = new System.Text.StringBuilder("%PDF-1.4\n1 0 obj\n");
+            for (int i = 0; i < 200000; i++) sb.Append(unit);
+            sb.Append(tail).Append("\nendobj\ntrailer\n<< /Root 1 0 R /Size 2 >>\n%%EOF\n");
+            byte[] data = System.Text.Encoding.ASCII.GetBytes(sb.ToString());
+            List<FuzzFailure> failures;
+            bool finished = FuzzRunner.RunWithDeadline(data, SeedKind.Raw, TimeLimitMs, out failures);
+            Assert.True(finished, "timeout");
+            Assert.Empty(FuzzDriver.Bugs(failures));
+        }
+
+        [Fact]
+        public void Limits_RejectOversizedRasters()
+        {
+            Assert.Throws<FormatError>(() => PdfLimits.CheckedPixels(PdfLimits.MaxImageDimension + 1L, 1, "x"));
+            Assert.Throws<FormatError>(() => PdfLimits.CheckedPixels(-1, 5, "x"));
+            Assert.Throws<FormatError>(() => PdfLimits.CheckedPixels(PdfLimits.MaxImageDimension, PdfLimits.MaxImageDimension, "x"));
+            Assert.Equal(12L, PdfLimits.CheckedPixels(3, 4, "x"));
+        }
+
+        [Fact]
+        public void CodecGuard_ConvertsInternalErrorsToCodecError()
+        {
+            var ex = Assert.Throws<CodecError>(() => CodecGuard.Run("TEST", () => { var a = new int[1]; a[CodecGuardIndex] = 1; }));
+            Assert.IsType<IndexOutOfRangeException>(ex.Inner);
+            Assert.Throws<FormatError>(() => CodecGuard.Run("TEST", () => { throw new FormatError("x"); }));
+        }
+
+        private static int CodecGuardIndex = 5;
         // A few hundred generated cases on every test run: the full campaign is the Fuzz tool (see ACCEPTANCE.md).
         [Fact]
         public void GeneratedCases_FromTheCorpus_RaiseOnlyEngineExceptions()

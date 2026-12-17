@@ -285,6 +285,7 @@ namespace PdfViewerLibrary.Engine.Images
                 width = ToDimension(widthValue, "width");
                 height = ToDimension(heightValue, "height");
             }
+            PdfLimits.CheckedPixels(width, height, "the image");
             _width = width;
             _height = height;
 

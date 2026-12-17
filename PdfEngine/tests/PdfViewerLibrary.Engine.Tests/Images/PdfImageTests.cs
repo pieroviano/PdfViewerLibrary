@@ -533,8 +533,12 @@ namespace PdfViewerLibrary.Engine.Tests.Images
         [Fact]
         public void ADrawSizeBeyondTheArrayLimit_IsAFormatError()
         {
-            PdfImage image = _kit.Create(1, 1, B(1, 2, 3), smask: _kit.SMask(60000, 60000, B(1), bpc: 1));
-            Assert.Throws<FormatError>(() => image.CreateImageData());
+            // The raster limit rejects the 60000 x 60000 mask when the image is built (or, failing that, when it is drawn).
+            Assert.Throws<FormatError>(() =>
+            {
+                PdfImage image = _kit.Create(1, 1, B(1, 2, 3), smask: _kit.SMask(60000, 60000, B(1), bpc: 1));
+                image.CreateImageData();
+            });
         }
 
         [Fact]
