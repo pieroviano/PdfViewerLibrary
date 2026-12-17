@@ -1,0 +1,143 @@
+// Original code for the PdfViewerLibrary engine port (Phase 0 acceptance harness). Apache-2.0. Not a port of any third-party source.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using PdfEngine.ReferenceCompare;
+
+namespace PdfEngine.ReferenceCompare.Runner
+{
+    static class Program
+    {
+        const string Usage = @"ReferenceCompare - compares an engine with the recorded reference outputs.
+
+  ReferenceCompare [run] [options]        run the corpus through the managed engine and write report.html/json
+  ReferenceCompare validate [options]     validate the image metrics on the reference set itself
+
+Options:
+  --manifest FILE        default: PdfEngine/corpus/manifest.json found above the exe
+  --pdfs DIR             default: C:\CommonLibrary\_PortCorpus\pdfs
+  --reference DIR        default: C:\CommonLibrary\_PortCorpus\reference
+  --out DIR              default: C:\CommonLibrary\_PortCorpus\compare
+  --filter TEXT          only documents whose file name contains TEXT
+  --max-pages N          pages per document (default 10)
+  --pixel-tolerance N    per-channel tolerance 0..255 (default 16)
+  --max-over-percent P   max % of pixels over tolerance (default 0.5)
+  --min-ssim S           minimum SSIM (default 0.98)
+  --ssim-window W        uniform8 | gaussian11 (default uniform8)
+  --page-size-tolerance  points (default 0.5)
+  --normalize-text       compare text with whitespace normalisation
+  --no-known-defect ID   count the known defect ID as a failure (repeatable)
+  --jobs N               parallel images for validate (default 4)
+Exit code: 0 when nothing failed, 1 on failures, 2 on usage errors.";
+
+        static int Main(string[] args)
+        {
+            try { return Run(args); }
+            catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); Console.Error.WriteLine(Usage); return 2; }
+        }
+
+        static int Run(string[] args)
+        {
+            string mode = "run";
+            int i = 0;
+            if (args.Length > 0 && !args[0].StartsWith("--", StringComparison.Ordinal)) { mode = args[0]; i = 1; }
+            if (mode == "help" || mode == "-h") { Console.WriteLine(Usage); return 0; }
+
+            var config = new RunConfig { ManifestPath = FindManifest() };
+            int jobs = 4;
+            for (; i < args.Length; i++)
+            {
+                string a = args[i];
+                Func<string> next = () =>
+                {
+                    if (i + 1 >= args.Length) throw new ArgumentException("Missing value for " + a);
+                    return args[++i];
+                };
+                var o = config.Options;
+                switch (a)
+                {
+                    case "--manifest": config.ManifestPath = next(); break;
+                    case "--pdfs": config.PdfsDir = next(); break;
+                    case "--reference": config.ReferenceDir = next(); break;
+                    case "--out": config.OutDir = next(); break;
+                    case "--filter": config.Filter = next(); break;
+                    case "--max-pages": config.MaxPages = int.Parse(next(), CultureInfo.InvariantCulture); break;
+                    case "--pixel-tolerance": o.PixelTolerance = int.Parse(next(), CultureInfo.InvariantCulture); break;
+                    case "--max-over-percent": o.MaxOverTolerancePercent = double.Parse(next(), CultureInfo.InvariantCulture); break;
+                    case "--min-ssim": o.MinSsim = double.Parse(next(), CultureInfo.InvariantCulture); break;
+                    case "--page-size-tolerance": o.PageSizeTolerancePoints = double.Parse(next(), CultureInfo.InvariantCulture); break;
+                    case "--ssim-window":
+                        string w = next().ToLowerInvariant();
+                        if (w == "uniform8") o.SsimWindow = SsimWindow.Uniform8;
+                        else if (w == "gaussian11") o.SsimWindow = SsimWindow.Gaussian11;
+                        else throw new ArgumentException("Unknown SSIM window " + w);
+                        break;
+                    case "--normalize-text": o.NormalizeText = true; break;
+                    case "--no-known-defect": o.EnabledKnownDefects.Remove(next()); break;
+                    case "--jobs": jobs = int.Parse(next(), CultureInfo.InvariantCulture); break;
+                    default: throw new ArgumentException("Unknown option " + a);
+                }
+            }
+
+            if (mode == "validate") return Validate(config, jobs);
+            if (mode != "run") throw new ArgumentException("Unknown command " + mode);
+            return RunCompare(config);
+        }
+
+        static int RunCompare(RunConfig config)
+        {
+            RunReport report = CompareRunner.Run(config, () => new ManagedEngine(), Console.WriteLine);
+            ReportWriter.Write(report, config.OutDir);
+            Console.WriteLine();
+            foreach (string d in report.Distributions) Console.WriteLine(d);
+            Console.WriteLine("Documents: {0} pass, {1} fail, {2} skip. Checks: {3} pass, {4} fail, {5} skip.",
+                report.CountDocuments(CheckStatus.Pass), report.CountDocuments(CheckStatus.Fail), report.CountDocuments(CheckStatus.Skip),
+                report.Count(CheckStatus.Pass), report.Count(CheckStatus.Fail), report.Count(CheckStatus.Skip));
+            Console.WriteLine("Report: " + Path.Combine(config.OutDir, "report.html"));
+            return report.Count(CheckStatus.Fail) > 0 ? 1 : 0;
+        }
+
+        static int Validate(RunConfig config, int jobs)
+        {
+            var rows = ReferenceValidator.Run(config.ReferenceDir, config.Options, config.Filter, config.MaxPages, jobs);
+            var dists = new Dictionary<string, Dictionary<string, Distribution>>();
+            int identityFailures = 0;
+            foreach (var row in rows)
+            {
+                if (!dists.ContainsKey(row.Case)) dists[row.Case] = CompareRunner.NewDistributions();
+                CompareRunner.AddToDistributions(dists[row.Case], row.Result);
+                if (row.Case.StartsWith("identity", StringComparison.Ordinal) && !row.Result.Passed) identityFailures++;
+            }
+            Directory.CreateDirectory(config.OutDir);
+            using (var w = new StreamWriter(Path.Combine(config.OutDir, "validate.csv")))
+            {
+                w.WriteLine("document,page,case,sizeMatches,overTolerancePercent,ssim,maxChannelDifference,passed");
+                foreach (var r in rows)
+                    w.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5},{6},{7}", r.Document, r.Page, r.Case,
+                        r.Result.SizeMatches, r.Result.OverTolerancePercent, r.Result.Ssim, r.Result.MaxChannelDifference, r.Result.Passed));
+            }
+            foreach (var kv in dists)
+            {
+                int total = 0, passed = 0;
+                foreach (var r in rows) if (r.Case == kv.Key) { total++; if (r.Result.Passed) passed++; }
+                Console.WriteLine("{0}: {1} pages, {2} pass the rules", kv.Key, total, passed);
+                foreach (var d in kv.Value.Values) Console.WriteLine("  " + d);
+            }
+            Console.WriteLine("Identity failures: " + identityFailures);
+            return identityFailures > 0 ? 1 : 0;
+        }
+
+        static string FindManifest()
+        {
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+            while (!string.IsNullOrEmpty(dir))
+            {
+                string candidate = Path.Combine(dir, "corpus", "manifest.json");
+                if (File.Exists(candidate)) return candidate;
+                dir = Path.GetDirectoryName(dir.TrimEnd(Path.DirectorySeparatorChar));
+            }
+            return "manifest.json";
+        }
+    }
+}
