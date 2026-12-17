@@ -237,15 +237,15 @@ namespace PdfViewerLibrary.Controls
                         Cursor = Cursors.Hand;
                         offsetX = e.X - _pointCurrent.X;
                         offsetY = e.Y - _pointCurrent.Y;
+                        _pointX = ScrollPosition.X;
+                        _pointY = ScrollPosition.Y;
                         if (PageBounds.Width > ViewBounds.Width)
                         {
-                            _pointX = hsb.Value;
                             _pointX -= offsetX;
                         }
 
                         if (PageBounds.Height > ViewBounds.Height)
                         {
-                            _pointY = vsb.Value;
                             _pointY -= offsetY;
                         }
 
@@ -349,7 +349,7 @@ namespace PdfViewerLibrary.Controls
                             _bHasMorePagesT = true;
                             if (_bHasMorePagesD)
                             {
-                                ScrollPosition = new Point(hsb.Value, 0);
+                                ScrollPosition = new Point(ScrollPosition.X, -Margin.Top);
                             }
                         }
                     }
@@ -372,7 +372,7 @@ namespace PdfViewerLibrary.Controls
                             _bHasMorePagesD = true;
                             if (_bHasMorePagesT)
                             {
-                                ScrollPosition = new Point(hsb.Value, vsb.Maximum);
+                                ScrollPosition = new Point(ScrollPosition.X, vsb.Maximum);
                             }
                         }
                     }
@@ -1122,11 +1122,11 @@ namespace PdfViewerLibrary.Controls
             set
             {
                 var pos = value;
+                // The getter subtracts the margin; add it back so that setting what was read is a no-op.
+                pos.Offset(Margin.Left, Margin.Top);
                 //Greater equal to zero
                 pos.X = Math.Max(0, pos.X);
                 pos.Y = Math.Max(0, pos.Y);
-                //Margin offset
-                //pos.Offset(Margin.Left, Margin.Top);
 
                 //Lower equal to hsb.Maximum
                 hsb.Value = Math.Min(pos.X, hsb.Maximum);

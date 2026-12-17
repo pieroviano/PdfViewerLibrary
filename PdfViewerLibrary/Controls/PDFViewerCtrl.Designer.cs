@@ -31,11 +31,15 @@ namespace PdfViewerLibrary.Controls
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
+            if (disposing)
             {
-                components.Dispose();
+                components?.Dispose();
+                // Nothing to release when no file was loaded; the stream keeps the file locked until closed.
+                _pdfDoc?.Dispose();
+                _pdfDoc = null;
+                _fs?.Dispose();
+                _fs = null;
             }
-            _pdfDoc.Dispose();
             base.Dispose(disposing);
         }
 

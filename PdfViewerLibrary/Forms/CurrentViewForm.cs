@@ -66,7 +66,7 @@ namespace PdfViewerLibrary.Forms
         {
             set
             {
-                if (Math.Abs(_scale) < 0.0)
+                if (Math.Abs(_scale) < float.Epsilon)
                 {
                     _scale = 1f;
                 }

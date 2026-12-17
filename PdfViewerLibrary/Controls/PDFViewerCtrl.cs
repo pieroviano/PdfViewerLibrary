@@ -224,7 +224,7 @@ namespace PdfViewerLibrary.Controls
         public override void ZoomIn()
         {
             CheckStatus();
-            _pdfDoc.ZoomOut();
+            _pdfDoc.ZoomIn();
             _pdfDoc.RenderPage(Handle);
             Invalidate();
         }
@@ -235,7 +235,7 @@ namespace PdfViewerLibrary.Controls
         public override void ZoomOut()
         {
             CheckStatus();
-            _pdfDoc.ZoomIn();
+            _pdfDoc.ZoomOut();
             _pdfDoc.RenderPage(Handle);
             Invalidate();
         }

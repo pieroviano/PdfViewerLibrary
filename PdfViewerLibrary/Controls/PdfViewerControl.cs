@@ -408,7 +408,33 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">The e.</param>
         private void PdfDocument_RenderNotifyFinished(object sender, RenderNotifyFinishedArgs e)
         {
-            Invoke(new EventHandler<RenderNotifyFinishedArgs>(RenderNotifyFinished), this, e);
+            InvokeFromRenderThread(new EventHandler<RenderNotifyFinishedArgs>(RenderNotifyFinished), this, e);
+        }
+
+        /// <summary>
+        /// Marshals a native render callback to the UI thread. The callback runs on a native thread and can
+        /// arrive after the control was closed; an exception there would terminate the process.
+        /// </summary>
+        /// <param name="method">The method to invoke.</param>
+        /// <param name="args">The arguments.</param>
+        private void InvokeFromRenderThread(Delegate method, params object[] args)
+        {
+            if (IsDisposed || !IsHandleCreated)
+            {
+                return;
+            }
+
+            try
+            {
+                Invoke(method, args);
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
+                // The handle was destroyed between the check and the call.
+            }
         }
 
         /// <summary>
@@ -768,7 +794,7 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">The e.</param>
         private void pg_RenderThumbnailFinished(object sender, RenderNotifyFinishedArgs e)
         {
-            Invoke(new EventHandler<RenderNotifyFinishedArgs>(pg_RenderThumbnailFinishedInvoke), this, e);
+            InvokeFromRenderThread(new EventHandler<RenderNotifyFinishedArgs>(pg_RenderThumbnailFinishedInvoke), this, e);
         }
 
         /// <summary>
@@ -783,7 +809,11 @@ namespace PdfViewerLibrary.Controls
                 listView2.Invalidate();
             }
 
-            listView2.Invalidate(listView2.Items[e.Page - 1].Bounds);
+            // The list is cleared when the document closes while thumbnails are still rendering.
+            if (e.Page >= 1 && e.Page <= listView2.Items.Count)
+            {
+                listView2.Invalidate(listView2.Items[e.Page - 1].Bounds);
+            }
             //PDFPage pg = PdfDocument.Pages[page];
             //Bitmap bmp = pg.LoadThumbnail(imageList1.ImageSize.Width, (int)(imageList1.ImageSize.Width * pg.Height / pg.Width));
         }
@@ -1023,6 +1053,7 @@ namespace PdfViewerLibrary.Controls
             {
                 if (!string.IsNullOrEmpty(fileName))
                 {
+                    PdfFileName = fileName;
                     TryLoad(out result);
                 }
                 else
@@ -2351,7 +2382,7 @@ namespace PdfViewerLibrary.Controls
 
         private void PostLoad()
         {
-            this.Text = string.Format($"{1} - {0}", this.PdfDocument.Author, this.PdfDocument.Title);
+            this.Text = string.Format("{1} - {0}", this.PdfDocument.Author, this.PdfDocument.Title);
             this.FillTree();
             this.PdfDocument.CurrentPage = 1;
             this.UpdateText(1);

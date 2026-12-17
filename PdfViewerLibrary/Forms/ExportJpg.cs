@@ -53,7 +53,8 @@ namespace PdfViewerLibrary.Forms
         /// <param name="e">The e.</param>
         private void _doc_ExportJpgProgress(object sende, ExportJpgProgressArgs e)
         {
-            e.ReturnValue= (bool)Invoke(new EventHandler<ExportJpgProgressArgs>(UpdateProgress),this,  e);
+            // UpdateProgress sets e.ReturnValue; Invoke returns null for a void delegate, so its result is not usable.
+            Invoke(new EventHandler<ExportJpgProgressArgs>(UpdateProgress), this, e);
         }
 
         /// <summary>

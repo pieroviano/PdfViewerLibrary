@@ -222,7 +222,7 @@ namespace PdfViewerLibrary.Forms
         public string PdfInitialDirectory
         {
             get => Instance.PdfInitialDirectory;
-            set => Instance.PageSeparator = value;
+            set => Instance.PdfInitialDirectory = value;
         }
 
         /// <summary>
