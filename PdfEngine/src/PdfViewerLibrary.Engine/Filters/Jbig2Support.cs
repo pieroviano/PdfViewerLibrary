@@ -786,6 +786,8 @@ namespace PdfViewerLibrary.Engine.Filters
                 prefixLength = reader.ReadBits(prefixSizeBits);
                 rangeLength = reader.ReadBits(rangeSizeBits);
                 lines.Add(new HuffmanLine(currentRangeLow, prefixLength, rangeLength, 0));
+                // A table line covers at least one value; the range is 32 bits wide, so damaged data can ask for billions.
+                if (lines.Count > 65536) throw new Jbig2Error("too many lines in the Huffman table");
                 currentRangeLow += 1 << rangeLength;
             }
             while (currentRangeLow < highestValue);
