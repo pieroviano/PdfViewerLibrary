@@ -133,7 +133,7 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
                 {
                     for (int x = 0; x < w; x += step)
                     {
-                        Color c = reference.GetPixel(x, y);
+                        System.Drawing.Color c = reference.GetPixel(x, y);
                         int o = (y * w + x) * 3;
                         int d = Math.Max(Math.Abs(c.R - ours[o]), Math.Max(Math.Abs(c.G - ours[o + 1]), Math.Abs(c.B - ours[o + 2])));
                         sum += d;
