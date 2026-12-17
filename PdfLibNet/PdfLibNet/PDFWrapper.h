@@ -251,7 +251,7 @@ using namespace System::Runtime::InteropServices;
 		property String ^Subject{
 			String ^get(){
 				
-				if(_title==nullptr){
+				if(_subject==nullptr){
 					subject=_pdfDoc->GetSubject();
 					if(subject!=0)
 						_subject = gcnew String(subject);
@@ -292,7 +292,7 @@ using namespace System::Runtime::InteropServices;
 				
 				if(_producer==nullptr){
 					producer=_pdfDoc->GetProducer();
-					if(title!=0)
+					if(producer!=0)
 						_producer = gcnew String(producer);
 					else 
 						return String::Empty;
@@ -302,32 +302,57 @@ using namespace System::Runtime::InteropServices;
 		}
 		property DateTime CreationDate{
 			DateTime get(){
-				
+
 				if(_creationdate.Equals(DateTime::MinValue)){
 					char *creationDate=_pdfDoc->GetCreationDate();
-					if(title!=0 && title[0]!='\0')
-						_creationdate = DateTime::Parse(%String(creationDate), System::Globalization::CultureInfo::GetCultureInfo("en-US"));
-					else 
-						return DateTime::MinValue;
-					delete creationDate;
+					if(creationDate!=0){
+						_creationdate = ParsePdfDate(gcnew String(creationDate));
+						delete[] creationDate;
+					}
 				}
 				return _creationdate;
 			}
 		}
 		property DateTime LastModifiedDate{
 			DateTime get(){
-				
+
 				if(_lastmodifieddate.Equals(DateTime::MinValue)){
 					char *lastmodifieddate=_pdfDoc->GetLastModifiedDate();
-					if(title!=0 && title[0]!='\0')
-						_lastmodifieddate = DateTime::Parse(%String(lastmodifieddate), System::Globalization::CultureInfo::GetCultureInfo("en-US"));
-					else 
-						return DateTime::MinValue;
-					delete lastmodifieddate;
+					if(lastmodifieddate!=0){
+						_lastmodifieddate = ParsePdfDate(gcnew String(lastmodifieddate));
+						delete[] lastmodifieddate;
+					}
 				}
 				return _lastmodifieddate;
 			}
 		}
+	private:
+		// Parses a PDF date string (D:YYYYMMDDHHmmSSOHH'mm', every field after the year optional)
+		// into the wall-clock time it states; the UTC offset is ignored. MinValue when unparsable.
+		static DateTime ParsePdfDate(String ^value){
+			if(String::IsNullOrEmpty(value))
+				return DateTime::MinValue;
+			String ^s = value->Trim();
+			if(s->StartsWith("D:"))
+				s = s->Substring(2);
+			int digits = 0;
+			while(digits < s->Length && digits < 14 && Char::IsDigit(s[digits]))
+				digits++;
+			if(digits < 4)
+				return DateTime::MinValue;
+			int year = Int32::Parse(s->Substring(0, 4), System::Globalization::CultureInfo::InvariantCulture);
+			int month = digits >= 6 ? Int32::Parse(s->Substring(4, 2), System::Globalization::CultureInfo::InvariantCulture) : 1;
+			int day = digits >= 8 ? Int32::Parse(s->Substring(6, 2), System::Globalization::CultureInfo::InvariantCulture) : 1;
+			int hour = digits >= 10 ? Int32::Parse(s->Substring(8, 2), System::Globalization::CultureInfo::InvariantCulture) : 0;
+			int minute = digits >= 12 ? Int32::Parse(s->Substring(10, 2), System::Globalization::CultureInfo::InvariantCulture) : 0;
+			int second = digits >= 14 ? Int32::Parse(s->Substring(12, 2), System::Globalization::CultureInfo::InvariantCulture) : 0;
+			try{
+				return DateTime(year, month, day, hour, minute, second);
+			}catch(ArgumentOutOfRangeException ^){
+				return DateTime::MinValue;
+			}
+		}
+	public:
 
 		property double Zoom {
 			double get(){

@@ -92,7 +92,7 @@
 
 	char **splitString(const char *buf, const char *sep, int *argc)
 	{
-		char *srcBuf = new char[strlen(buf)];
+		char *srcBuf = new char[strlen(buf) + 1];
 		strcpy(srcBuf, buf);
 
 		int cCount = 0;
@@ -108,7 +108,7 @@
 		char **argv =new char* [cCount];
 
 		cCount = 0;
-		srcBuf = new char[strlen(buf)];
+		// Reuse the buffer: strtok_s replaced the separators, so copy the text again.
 		strcpy(srcBuf, buf);
 
 		argv[0] = tk1 = strtok_s(srcBuf, sep,&nexttk);
@@ -2534,15 +2534,18 @@ void* AFPDFDoc::GetOutlinePtr(long iOutline)
 		char *datetime = new char[256];
 		//USES_CONVERSION;
 		CUnicodeString buff(s);
-		parseDateTime(datetime, buff);
+		// Return the raw PDF date (D:YYYYMMDDHHmmSSOHH'mm'); the managed wrapper parses it.
+		strncpy(datetime, buff, 255);
+		datetime[255] = '\0';
 		return datetime;
 	}
 	char * AFPDFDoc::getLastModifiedDate(){
-		wchar_t *s = getDocInfo("LastModifiedDate",m_PDFDoc);
+		wchar_t *s = getDocInfo("ModDate",m_PDFDoc);
 		char *datetime=new char[256];
 		//USES_CONVERSION;
 		CUnicodeString buff(s);
-		parseDateTime(datetime,buff);
+		strncpy(datetime, buff, 255);
+		datetime[255] = '\0';
 		return datetime;
 	}
 

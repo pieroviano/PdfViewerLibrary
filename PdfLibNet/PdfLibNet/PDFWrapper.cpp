@@ -189,7 +189,7 @@ static void RaiseErrorCode(int errCode)
 		return FindText(sText,iPage,SearchOrder,bCaseSensitive,bBackward,bMarkAll,bWholeDoc,true);
 	}
 	long PDFWrapper::FindText(String ^sText, Int32 iPage, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord){
-		return FindText(sText,iPage,SearchOrder,bCaseSensitive,bBackward,bMarkAll,bWholeDoc,true,false);
+		return FindText(sText,iPage,SearchOrder,bCaseSensitive,bBackward,bMarkAll,bWholeDoc,bWholeWord,false);
 	}
 	long PDFWrapper::FindText(String ^sText, Int32 iPage, PdfLibNetLibrary::PDFSearchOrder SearchOrder, Boolean bCaseSensitive, Boolean bBackward, Boolean bMarkAll, Boolean bWholeDoc, Boolean bWholeWord, Boolean stopOnFirstPageResults){
 		IntPtr ptr = Marshal::StringToCoTaskMemUni(sText);

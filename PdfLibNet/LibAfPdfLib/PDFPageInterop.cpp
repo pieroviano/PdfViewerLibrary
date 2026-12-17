@@ -382,12 +382,13 @@ char *PDFPageInterop::getISOANum(){
 	double wISO, hISO;
 	double w = doc->getDoc()->getPageCropWidth(_page);
     double h = doc->getDoc()->getPageCropHeight(_page);
+    // Always heap-allocated: the caller releases the result with delete[].
     char *iso=new char[64];
 
 	if ((fabs(w - 612) < 0.1 && fabs(h - 792) < 0.1) ||	(fabs(w - 792) < 0.1 && fabs(h - 612) < 0.1)) {
 		//Letter page Size
-		delete iso;
-		return "letter";
+		strcpy(iso, "letter");
+		return iso;
 	} else {
 		//ISO A page Size
 		hISO = sqrt(sqrt(2.0)) * 7200 / 2.54;
@@ -401,9 +402,9 @@ char *PDFPageInterop::getISOANum(){
 			wISO /= sqrt(2.0);
 		}
 	}
-	delete iso;
 	//Unknow ISO Name Size
-	return "unknown";
+	strcpy(iso, "unknown");
+	return iso;
 }
 
 int PDFPageInterop::getPageRotate()

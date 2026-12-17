@@ -106,9 +106,10 @@ using namespace System::Runtime::InteropServices;
 		property String ^ISOAName
 		{
 			String ^get(){
+				loadPage();
 				char *iso = _page->getISOANum();
 				String ^isoS = gcnew String(iso);
-				delete iso;
+				delete[] iso;
 				return isoS;
 			}
 		}

@@ -60,7 +60,8 @@ using namespace System::Runtime::InteropServices;
 				return _default->_globalParams->getPrintError();
 			}
 			void set(System::Boolean value){
-				_default->_globalParams->setPrintError(value);
+				// setPrintError(x) stores errQuiet = !x and getPrintError() returns errQuiet.
+				_default->_globalParams->setPrintError(!value);
 			}
 		}
 
