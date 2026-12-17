@@ -140,6 +140,7 @@ namespace PdfViewerLibrary.Engine.Filters
     {
         private const int RegionSegmentInformationFieldLength = 17;
         private const long UnknownLength = 0xffffffffL;
+        private const long MaxPageBytes = 1L << 30;
 
         // 7.3 Segment types
         private static readonly string[] SegmentTypes = BuildSegmentTypes();
@@ -240,18 +241,22 @@ namespace PdfViewerLibrary.Engine.Filters
             long referredToCount = (referredFlags >> 5) & 7;
             var retainBits = new List<int> { referredFlags & 31 };
             long position = start + 6;
-            if (referredFlags == 7)
+            // Deviation from pdf.js 3.11, which compares the whole byte (referredFlags == 7) and so never takes the
+            // long form for real files: 7.2.4 puts the count field in the top 3 bits, and the retain bits take
+            // ceil((count + 1) / 8) bytes.
+            int countField = (referredFlags >> 5) & 7;
+            if (countField == 7)
             {
                 referredToCount = Jbig2Util.ReadUint32(data, position - 1) & 0x1fffffff;
                 position += 3;
-                long bytes = (referredToCount + 7) >> 3;
+                long bytes = (referredToCount + 8) >> 3;
                 retainBits[0] = Jbig2Util.At(data, position++);
                 while (--bytes > 0)
                 {
                     retainBits.Add(Jbig2Util.At(data, position++));
                 }
             }
-            else if (referredFlags == 5 || referredFlags == 6)
+            else if (countField == 5 || countField == 6)
             {
                 throw new Jbig2Error("invalid referred-to flags");
             }
@@ -545,6 +550,8 @@ namespace PdfViewerLibrary.Engine.Filters
                 case 49: // EndOfPage
                     break;
                 case 50: // EndOfStripe
+                    // Extension to pdf.js: the end row of a stripe sizes a page of unknown height.
+                    EnsureRows(Jbig2Util.ReadUint32(data, position) + 1);
                     break;
                 case 51: // EndOfFile
                     break;
@@ -564,9 +571,10 @@ namespace PdfViewerLibrary.Engine.Filters
         {
             _currentPageInfo = info;
             long rowSize = (info.Width + 7) >> 3;
-            // An unknown height gives an empty buffer in pdf.js (NaN length), so no region is drawn.
+            // An unknown height gives an empty buffer in pdf.js (NaN length), so no region is drawn. Here the buffer
+            // grows with the regions and the end-of-stripe rows instead (EnsureRows).
             long size = info.Height.HasValue ? rowSize * info.Height.Value : 0;
-            if (size > int.MaxValue)
+            if (size > MaxPageBytes)
             {
                 throw new Jbig2Error("invalid page size");
             }
@@ -578,6 +586,33 @@ namespace PdfViewerLibrary.Engine.Filters
                 for (int i = 0; i < buffer.Length; i++) buffer[i] = 0xff;
             }
             _buffer = buffer;
+        }
+
+        // Grows the buffer of a page with unknown height to hold the given number of rows.
+        private void EnsureRows(long rows)
+        {
+            PageInfo pageInfo = _currentPageInfo;
+            if (pageInfo == null || pageInfo.Height.HasValue || _buffer == null)
+            {
+                return;
+            }
+            long rowSize = (pageInfo.Width + 7) >> 3;
+            long size = rowSize * rows;
+            if (size > MaxPageBytes)
+            {
+                throw new Jbig2Error("invalid page size");
+            }
+            if (size <= _buffer.Length)
+            {
+                return;
+            }
+            var grown = new byte[size];
+            Buffer.BlockCopy(_buffer, 0, grown, 0, _buffer.Length);
+            if (pageInfo.DefaultPixelValue != 0)
+            {
+                for (long i = _buffer.Length; i < size; i++) grown[i] = 0xff;
+            }
+            _buffer = grown;
         }
 
         private void DrawBitmap(RegionInfo regionInfo, Bitmap bitmap)
@@ -593,6 +628,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int combinationOperator = pageInfo.CombinationOperatorOverride
                 ? regionInfo.CombinationOperator
                 : pageInfo.CombinationOperator;
+            EnsureRows(regionInfo.Y + regionInfo.Height);
             byte[] buffer = _buffer;
             int x = unchecked((int)regionInfo.X);
             int mask0 = 128 >> (x & 7);

@@ -180,6 +180,15 @@ namespace PdfViewerLibrary.Engine.Filters
             return (int)value;
         }
 
+        /// <summary>Rejects bitmaps of more than 2^29 pixels (one byte each); a damaged or hostile header would exhaust memory.</summary>
+        public static void CheckBitmapSize(long width, long height)
+        {
+            if (width > 0 && height > 0 && width * height > (1L << 29))
+            {
+                throw new Jbig2Error("bitmap too large: " + width + "x" + height);
+            }
+        }
+
         public static int Clamp(long value)
         {
             return value > int.MaxValue ? int.MaxValue : value < 0 ? 0 : (int)value;

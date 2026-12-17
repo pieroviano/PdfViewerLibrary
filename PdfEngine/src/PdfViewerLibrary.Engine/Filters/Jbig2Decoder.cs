@@ -271,6 +271,7 @@ namespace PdfViewerLibrary.Engine.Filters
         public static Bitmap DecodeBitmap(bool mmr, int width, int height, int templateIndex, bool prediction,
             byte[][] skip, List<Jbig2Point> at, DecodingContext decodingContext)
         {
+            Jbig2Util.CheckBitmapSize(width, height);
             if (mmr)
             {
                 var input = new Reader(decodingContext.Data, decodingContext.Start, decodingContext.End);
@@ -424,6 +425,7 @@ namespace PdfViewerLibrary.Engine.Filters
         public static Bitmap DecodeRefinement(int width, int height, int templateIndex, Bitmap referenceBitmap,
             long offsetX, long offsetY, bool prediction, List<Jbig2Point> at, DecodingContext decodingContext)
         {
+            Jbig2Util.CheckBitmapSize(width, height);
             var codingTemplate = new List<Jbig2Point>(RefinementCoding[templateIndex]);
             if (templateIndex == 0)
             {
@@ -743,6 +745,7 @@ namespace PdfViewerLibrary.Engine.Filters
             HuffmanTables huffmanTables, int refinementTemplateIndex, List<Jbig2Point> refinementAt,
             DecodingContext decodingContext, int logStripSize, Reader huffmanInput)
         {
+            Jbig2Util.CheckBitmapSize(width, height);
             if (huffman && refinement)
             {
                 throw new Jbig2Error("refinement with Huffman is not supported");
@@ -956,6 +959,8 @@ namespace PdfViewerLibrary.Engine.Filters
             long gridHeight, int gridOffsetX, int gridOffsetY, int gridVectorX, int gridVectorY,
             DecodingContext decodingContext)
         {
+            Jbig2Util.CheckBitmapSize(regionWidth, regionHeight);
+            Jbig2Util.CheckBitmapSize(gridWidth, gridHeight);
             if (enableSkip)
             {
                 throw new Jbig2Error("skip is not supported");
@@ -1076,6 +1081,7 @@ namespace PdfViewerLibrary.Engine.Filters
 
         public static Bitmap ReadUncompressedBitmap(Reader reader, int width, int height)
         {
+            Jbig2Util.CheckBitmapSize(width, height);
             var bitmap = new Bitmap();
             for (int y = 0; y < height; y++)
             {
@@ -1092,6 +1098,7 @@ namespace PdfViewerLibrary.Engine.Filters
 
         public static Bitmap DecodeMmrBitmap(Reader input, int width, int height, bool endOfBlock)
         {
+            Jbig2Util.CheckBitmapSize(width, height);
             // MMR is the same compression algorithm as the PDF filter
             // CCITTFaxDecode with /K -1.
             Func<ICcittSource, int, int, bool, Func<int>> create = Jbig2Mmr.CreateReader;
