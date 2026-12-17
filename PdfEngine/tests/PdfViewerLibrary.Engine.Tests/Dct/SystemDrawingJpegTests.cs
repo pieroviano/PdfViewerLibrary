@@ -34,7 +34,7 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
             {
                 for (int x = 0; x < w; x++)
                 {
-                    bmp.SetPixel(x, y, Color.FromArgb(
+                    bmp.SetPixel(x, y, System.Drawing.Color.FromArgb(
                         80 + (x * 60 / Math.Max(1, w - 1)),
                         100 + (y * 60 / Math.Max(1, h - 1)),
                         120 + ((x + y) * 60 / Math.Max(1, w + h - 2))));
@@ -47,7 +47,7 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
         {
             var bmp = new Bitmap(w, h, PixelFormat.Format8bppIndexed);
             ColorPalette pal = bmp.Palette;
-            for (int i = 0; i < 256; i++) pal.Entries[i] = Color.FromArgb(i, i, i);
+            for (int i = 0; i < 256; i++) pal.Entries[i] = System.Drawing.Color.FromArgb(i, i, i);
             bmp.Palette = pal;
             BitmapData bd = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format8bppIndexed);
             var row = new byte[Math.Abs(bd.Stride)];
@@ -78,7 +78,7 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
                 {
                     for (int x = 0; x < w; x++)
                     {
-                        Color c = reference.GetPixel(x, y);
+                        System.Drawing.Color c = reference.GetPixel(x, y);
                         int o = (y * w + x) * 3;
                         int d = Math.Max(Math.Abs(c.R - ours[o]), Math.Max(Math.Abs(c.G - ours[o + 1]), Math.Abs(c.B - ours[o + 2])));
                         sum += d;
