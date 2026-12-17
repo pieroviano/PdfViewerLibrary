@@ -216,7 +216,7 @@ namespace PdfViewerLibrary.Engine.Tests.Filters
         public void CorruptDynamicTable_KeepsDataDecodedBeforeIt()
         {
             // A stored block followed by a dynamic block whose tables are garbage.
-            var w = new BitWriter();
+            var w = new DeflateBitWriter();
             w.Bits(0, 1);
             w.Bits(0, 2);
             var head = new List<byte> { 0x78, 0x9c };
@@ -226,9 +226,9 @@ namespace PdfViewerLibrary.Engine.Tests.Filters
             Assert.Equal("abc", Decode(head.ToArray()));
         }
 
-        private static byte[] FixedBlock(Action<BitWriter> body)
+        private static byte[] FixedBlock(Action<DeflateBitWriter> body)
         {
-            var w = new BitWriter();
+            var w = new DeflateBitWriter();
             w.Bits(1, 1); // BFINAL
             w.Bits(1, 2); // fixed Huffman
             body(w);

@@ -175,8 +175,8 @@ namespace PdfViewerLibrary.Engine.Filters
         // Visitor state
         private PageInfo _currentPageInfo;
         private byte[] _buffer;
-        private Dictionary<long, List<Bitmap>> _symbols;
-        private Dictionary<long, List<Bitmap>> _patterns;
+        private Dictionary<long, List<Jbig2Bitmap>> _symbols;
+        private Dictionary<long, List<Jbig2Bitmap>> _patterns;
         private Dictionary<long, HuffmanTable> _customTables;
 
         /// <summary>Parses the chunks in order (globals first) and returns the page, 1 bit per pixel, 1 = black.</summary>
@@ -615,7 +615,7 @@ namespace PdfViewerLibrary.Engine.Filters
             _buffer = grown;
         }
 
-        private void DrawBitmap(RegionInfo regionInfo, Bitmap bitmap)
+        private void DrawBitmap(RegionInfo regionInfo, Jbig2Bitmap bitmap)
         {
             PageInfo pageInfo = _currentPageInfo;
             if (pageInfo == null)
@@ -672,7 +672,7 @@ namespace PdfViewerLibrary.Engine.Filters
         {
             RegionInfo regionInfo = region.Info;
             var decodingContext = new DecodingContext(data, start, end);
-            Bitmap bitmap = Jbig2Decoder.DecodeBitmap(
+            Jbig2Bitmap bitmap = Jbig2Decoder.DecodeBitmap(
                 region.Mmr,
                 Jbig2Util.Dim(regionInfo.Width),
                 Jbig2Util.Dim(regionInfo.Height),
@@ -699,13 +699,13 @@ namespace PdfViewerLibrary.Engine.Filters
             // Combines exported symbols from all referred segments
             if (_symbols == null)
             {
-                _symbols = new Dictionary<long, List<Bitmap>>();
+                _symbols = new Dictionary<long, List<Jbig2Bitmap>>();
             }
 
-            var inputSymbols = new List<Bitmap>();
+            var inputSymbols = new List<Jbig2Bitmap>();
             foreach (long referredSegment in referredSegments)
             {
-                List<Bitmap> referredSymbols;
+                List<Jbig2Bitmap> referredSymbols;
                 // referredSymbols is missing when we have a reference to a Tables
                 // segment instead of a SymbolDictionary.
                 if (_symbols.TryGetValue(referredSegment, out referredSymbols))
@@ -738,10 +738,10 @@ namespace PdfViewerLibrary.Engine.Filters
             Reader huffmanInput = null;
 
             // Combines exported symbols from all referred segments
-            var inputSymbols = new List<Bitmap>();
+            var inputSymbols = new List<Jbig2Bitmap>();
             foreach (long referredSegment in referredSegments)
             {
-                List<Bitmap> referredSymbols;
+                List<Jbig2Bitmap> referredSymbols;
                 if (_symbols != null && _symbols.TryGetValue(referredSegment, out referredSymbols))
                 {
                     inputSymbols.AddRange(referredSymbols);
@@ -756,7 +756,7 @@ namespace PdfViewerLibrary.Engine.Filters
             }
 
             var decodingContext = new DecodingContext(data, start, end);
-            Bitmap bitmap = Jbig2Decoder.DecodeTextRegion(
+            Jbig2Bitmap bitmap = Jbig2Decoder.DecodeTextRegion(
                 region.Huffman,
                 region.Refinement,
                 Jbig2Util.Dim(regionInfo.Width),
@@ -784,7 +784,7 @@ namespace PdfViewerLibrary.Engine.Filters
         {
             if (_patterns == null)
             {
-                _patterns = new Dictionary<long, List<Bitmap>>();
+                _patterns = new Dictionary<long, List<Jbig2Bitmap>>();
             }
             var decodingContext = new DecodingContext(data, start, end);
             _patterns[currentSegment] = Jbig2Decoder.DecodePatternDictionary(
@@ -800,7 +800,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int start, int end)
         {
             // HalftoneRegion refers to exactly one PatternDictionary.
-            List<Bitmap> patterns;
+            List<Jbig2Bitmap> patterns;
             if (_patterns == null || referredSegments.Count == 0 ||
                 !_patterns.TryGetValue(referredSegments[0], out patterns))
             {
@@ -808,7 +808,7 @@ namespace PdfViewerLibrary.Engine.Filters
             }
             RegionInfo regionInfo = region.Info;
             var decodingContext = new DecodingContext(data, start, end);
-            Bitmap bitmap = Jbig2Decoder.DecodeHalftoneRegion(
+            Jbig2Bitmap bitmap = Jbig2Decoder.DecodeHalftoneRegion(
                 region.Mmr,
                 patterns,
                 region.Template,

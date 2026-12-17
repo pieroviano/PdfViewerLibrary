@@ -220,11 +220,11 @@ namespace PdfViewerLibrary.Engine.Filters
             return (uint)index < (uint)row.Length ? row[index] : 0;
         }
 
-        private static Bitmap DecodeBitmapTemplate0(int width, int height, DecodingContext decodingContext)
+        private static Jbig2Bitmap DecodeBitmapTemplate0(int width, int height, DecodingContext decodingContext)
         {
             ArithmeticDecoder decoder = decodingContext.Decoder;
             byte[] contexts = decodingContext.ContextCache.GetContexts("GB");
-            var bitmap = new Bitmap();
+            var bitmap = new Jbig2Bitmap();
 
             // ...ooooo....
             // ..ooooooo... Context template for current pixel (X)
@@ -268,7 +268,7 @@ namespace PdfViewerLibrary.Engine.Filters
         }
 
         /// <summary>6.2 Generic Region Decoding Procedure.</summary>
-        public static Bitmap DecodeBitmap(bool mmr, int width, int height, int templateIndex, bool prediction,
+        public static Jbig2Bitmap DecodeBitmap(bool mmr, int width, int height, int templateIndex, bool prediction,
             byte[][] skip, List<Jbig2Point> at, DecodingContext decodingContext)
         {
             Jbig2Util.CheckBitmapSize(width, height);
@@ -348,7 +348,7 @@ namespace PdfViewerLibrary.Engine.Filters
 
             int pseudoPixelContext = ReusedContexts[templateIndex];
             byte[] row = new byte[width];
-            var bitmap = new Bitmap();
+            var bitmap = new Jbig2Bitmap();
 
             ArithmeticDecoder decoder = decodingContext.Decoder;
             byte[] contexts = decodingContext.ContextCache.GetContexts("GB");
@@ -422,7 +422,7 @@ namespace PdfViewerLibrary.Engine.Filters
         }
 
         /// <summary>6.3.2 Generic Refinement Region Decoding Procedure.</summary>
-        public static Bitmap DecodeRefinement(int width, int height, int templateIndex, Bitmap referenceBitmap,
+        public static Jbig2Bitmap DecodeRefinement(int width, int height, int templateIndex, Jbig2Bitmap referenceBitmap,
             long offsetX, long offsetY, bool prediction, List<Jbig2Point> at, DecodingContext decodingContext)
         {
             Jbig2Util.CheckBitmapSize(width, height);
@@ -443,7 +443,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int referenceHeight = referenceBitmap.Count;
 
             int pseudoPixelContext = RefinementReusedContexts[templateIndex];
-            var bitmap = new Bitmap();
+            var bitmap = new Jbig2Bitmap();
 
             ArithmeticDecoder decoder = decodingContext.Decoder;
             byte[] contexts = decodingContext.ContextCache.GetContexts("GR");
@@ -509,16 +509,16 @@ namespace PdfViewerLibrary.Engine.Filters
             return copy;
         }
 
-        private static List<Bitmap> Concat(List<Bitmap> a, List<Bitmap> b)
+        private static List<Jbig2Bitmap> Concat(List<Jbig2Bitmap> a, List<Jbig2Bitmap> b)
         {
-            var result = new List<Bitmap>(a.Count + b.Count);
+            var result = new List<Jbig2Bitmap>(a.Count + b.Count);
             result.AddRange(a);
             result.AddRange(b);
             return result;
         }
 
         /// <summary>6.5.5 Decoding the symbol dictionary.</summary>
-        public static List<Bitmap> DecodeSymbolDictionary(bool huffman, bool refinement, List<Bitmap> symbols,
+        public static List<Jbig2Bitmap> DecodeSymbolDictionary(bool huffman, bool refinement, List<Jbig2Bitmap> symbols,
             long numberOfNewSymbols, long numberOfExportedSymbols, HuffmanTables huffmanTables, int templateIndex,
             List<Jbig2Point> at, int refinementTemplateIndex, List<Jbig2Point> refinementAt,
             DecodingContext decodingContext, Reader huffmanInput)
@@ -528,7 +528,7 @@ namespace PdfViewerLibrary.Engine.Filters
                 throw new Jbig2Error("symbol refinement with Huffman is not supported");
             }
 
-            var newSymbols = new List<Bitmap>();
+            var newSymbols = new List<Jbig2Bitmap>();
             long currentHeight = 0;
             int symbolCodeLength = Jbig2Util.Log2(symbols.Count + numberOfNewSymbols);
 
@@ -567,7 +567,7 @@ namespace PdfViewerLibrary.Engine.Filters
                     }
                     currentWidth += deltaWidth.Value;
                     totalWidth += currentWidth;
-                    Bitmap bitmap;
+                    Jbig2Bitmap bitmap;
                     if (refinement)
                     {
                         // 6.5.8.2 Refinement/aggregate-coded symbol bitmap
@@ -600,7 +600,7 @@ namespace PdfViewerLibrary.Engine.Filters
                             int symbolId = DecodeIAID(contextCache, decoder, symbolCodeLength);
                             long rdx = DecodeInteger(contextCache, "IARDX", decoder).GetValueOrDefault(); // 6.4.11.3
                             long rdy = DecodeInteger(contextCache, "IARDY", decoder).GetValueOrDefault(); // 6.4.11.4
-                            Bitmap symbol = symbolId < symbols.Count
+                            Jbig2Bitmap symbol = symbolId < symbols.Count
                                 ? symbols[symbolId]
                                 : newSymbols[symbolId - symbols.Count];
                             bitmap = DecodeRefinement(
@@ -642,7 +642,7 @@ namespace PdfViewerLibrary.Engine.Filters
                     // 6.5.9 Height class collective bitmap
                     long? bitmapSize = huffmanTables.TableBitmapSize.Decode(huffmanInput);
                     huffmanInput.ByteAlign();
-                    Bitmap collectiveBitmap;
+                    Jbig2Bitmap collectiveBitmap;
                     if (bitmapSize == 0)
                     {
                         // Uncompressed collective bitmap
@@ -679,7 +679,7 @@ namespace PdfViewerLibrary.Engine.Filters
                         {
                             long bitmapWidth = symbolWidths[i];
                             long xMax = xMin + bitmapWidth;
-                            var symbolBitmap = new Bitmap();
+                            var symbolBitmap = new Jbig2Bitmap();
                             for (int y = 0; y < currentHeight; y++)
                             {
                                 symbolBitmap.Add(Subarray(collectiveBitmap[y], Jbig2Util.Clamp(xMin),
@@ -693,7 +693,7 @@ namespace PdfViewerLibrary.Engine.Filters
             }
 
             // 6.5.10 Exported symbols
-            var exportedSymbols = new List<Bitmap>();
+            var exportedSymbols = new List<Jbig2Bitmap>();
             var flags = new List<bool>();
             bool currentFlag = false;
             long totalSymbolsLength = symbols.Count + numberOfNewSymbols;
@@ -739,8 +739,8 @@ namespace PdfViewerLibrary.Engine.Filters
         }
 
         /// <summary>6.4 Text Region Decoding Procedure.</summary>
-        public static Bitmap DecodeTextRegion(bool huffman, bool refinement, int width, int height,
-            int defaultPixelValue, long numberOfSymbolInstances, int stripSize, List<Bitmap> inputSymbols,
+        public static Jbig2Bitmap DecodeTextRegion(bool huffman, bool refinement, int width, int height,
+            int defaultPixelValue, long numberOfSymbolInstances, int stripSize, List<Jbig2Bitmap> inputSymbols,
             int symbolCodeLength, bool transposed, int dsOffset, int referenceCorner, int combinationOperator,
             HuffmanTables huffmanTables, int refinementTemplateIndex, List<Jbig2Point> refinementAt,
             DecodingContext decodingContext, int logStripSize, Reader huffmanInput)
@@ -752,7 +752,7 @@ namespace PdfViewerLibrary.Engine.Filters
             }
 
             // Prepare bitmap
-            var bitmap = new Bitmap();
+            var bitmap = new Jbig2Bitmap();
             for (int n = 0; n < height; n++)
             {
                 byte[] r = new byte[width];
@@ -807,7 +807,7 @@ namespace PdfViewerLibrary.Engine.Filters
                     {
                         throw new Jbig2Error("invalid symbol id " + symbolId);
                     }
-                    Bitmap symbolBitmap = inputSymbols[(int)symbolId];
+                    Jbig2Bitmap symbolBitmap = inputSymbols[(int)symbolId];
                     long symbolWidth = symbolBitmap[0].Length;
                     long symbolHeight = symbolBitmap.Count;
                     if (applyRefinement)
@@ -833,7 +833,7 @@ namespace PdfViewerLibrary.Engine.Filters
                     long offsetS = currentS - ((referenceCorner & 2) != 0 ? symbolWidth - 1 : 0);
                     if (transposed)
                     {
-                        // Place Symbol Bitmap from T1,S1
+                        // Place Symbol Jbig2Bitmap from T1,S1
                         for (long s2 = 0; s2 < symbolHeight; s2++)
                         {
                             long rowIndex = offsetS + s2;
@@ -913,7 +913,7 @@ namespace PdfViewerLibrary.Engine.Filters
         }
 
         /// <summary>6.7 Pattern Dictionary Decoding Procedure.</summary>
-        public static List<Bitmap> DecodePatternDictionary(bool mmr, int patternWidth, int patternHeight,
+        public static List<Jbig2Bitmap> DecodePatternDictionary(bool mmr, int patternWidth, int patternHeight,
             long maxPatternIndex, int template, DecodingContext decodingContext)
         {
             var at = new List<Jbig2Point>();
@@ -928,7 +928,7 @@ namespace PdfViewerLibrary.Engine.Filters
                 }
             }
             long collectiveWidth = (maxPatternIndex + 1) * patternWidth;
-            Bitmap collectiveBitmap = DecodeBitmap(
+            Jbig2Bitmap collectiveBitmap = DecodeBitmap(
                 mmr,
                 Jbig2Util.Dim(collectiveWidth),
                 patternHeight,
@@ -938,10 +938,10 @@ namespace PdfViewerLibrary.Engine.Filters
                 at,
                 decodingContext);
             // Divide collective bitmap into patterns.
-            var patterns = new List<Bitmap>();
+            var patterns = new List<Jbig2Bitmap>();
             for (long i = 0; i <= maxPatternIndex; i++)
             {
-                var patternBitmap = new Bitmap();
+                var patternBitmap = new Jbig2Bitmap();
                 int xMin = Jbig2Util.Clamp(patternWidth * i);
                 int xMax = Jbig2Util.Clamp(xMin + (long)patternWidth);
                 for (int y = 0; y < patternHeight; y++)
@@ -954,7 +954,7 @@ namespace PdfViewerLibrary.Engine.Filters
         }
 
         /// <summary>6.6 Halftone Region Decoding Procedure.</summary>
-        public static Bitmap DecodeHalftoneRegion(bool mmr, List<Bitmap> patterns, int template, int regionWidth,
+        public static Jbig2Bitmap DecodeHalftoneRegion(bool mmr, List<Jbig2Bitmap> patterns, int template, int regionWidth,
             int regionHeight, int defaultPixelValue, bool enableSkip, int combinationOperator, long gridWidth,
             long gridHeight, int gridOffsetX, int gridOffsetY, int gridVectorX, int gridVectorY,
             DecodingContext decodingContext)
@@ -971,7 +971,7 @@ namespace PdfViewerLibrary.Engine.Filters
             }
 
             // Prepare bitmap.
-            var regionBitmap = new Bitmap();
+            var regionBitmap = new Jbig2Bitmap();
             for (int i = 0; i < regionHeight; i++)
             {
                 byte[] r = new byte[regionWidth];
@@ -986,7 +986,7 @@ namespace PdfViewerLibrary.Engine.Filters
             }
 
             int numberOfPatterns = patterns.Count;
-            Bitmap pattern0 = patterns[0];
+            Jbig2Bitmap pattern0 = patterns[0];
             int patternWidth = pattern0[0].Length, patternHeight = pattern0.Count;
             int bitsPerValue = Jbig2Util.Log2(numberOfPatterns);
             var at = new List<Jbig2Point>();
@@ -1003,7 +1003,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int gridW = Jbig2Util.Dim(gridWidth);
             int gridH = Jbig2Util.Dim(gridHeight);
             // Annex C. Gray-scale Image Decoding Procedure.
-            var grayScaleBitPlanes = new Bitmap[bitsPerValue];
+            var grayScaleBitPlanes = new Jbig2Bitmap[bitsPerValue];
             Reader mmrInput = null;
             if (mmr)
             {
@@ -1013,7 +1013,7 @@ namespace PdfViewerLibrary.Engine.Filters
             }
             for (int i = bitsPerValue - 1; i >= 0; i--)
             {
-                Bitmap bitmap;
+                Jbig2Bitmap bitmap;
                 if (mmr)
                 {
                     bitmap = DecodeMmrBitmap(mmrInput, gridW, gridH, true);
@@ -1036,7 +1036,7 @@ namespace PdfViewerLibrary.Engine.Filters
                         bit ^= grayScaleBitPlanes[j][mg][ng]; // Gray decoding
                         patternIndex |= bit << j;
                     }
-                    Bitmap patternBitmap = patterns[patternIndex];
+                    Jbig2Bitmap patternBitmap = patterns[patternIndex];
                     int x = unchecked((int)((long)gridOffsetX + (long)mg * gridVectorY + (long)ng * gridVectorX)) >> 8;
                     int y = unchecked((int)((long)gridOffsetY + (long)mg * gridVectorX - (long)ng * gridVectorY)) >> 8;
                     // Draw patternBitmap at (x, y).
@@ -1079,10 +1079,10 @@ namespace PdfViewerLibrary.Engine.Filters
             return regionBitmap;
         }
 
-        public static Bitmap ReadUncompressedBitmap(Reader reader, int width, int height)
+        public static Jbig2Bitmap ReadUncompressedBitmap(Reader reader, int width, int height)
         {
             Jbig2Util.CheckBitmapSize(width, height);
-            var bitmap = new Bitmap();
+            var bitmap = new Jbig2Bitmap();
             for (int y = 0; y < height; y++)
             {
                 var row = new byte[width];
@@ -1096,7 +1096,7 @@ namespace PdfViewerLibrary.Engine.Filters
             return bitmap;
         }
 
-        public static Bitmap DecodeMmrBitmap(Reader input, int width, int height, bool endOfBlock)
+        public static Jbig2Bitmap DecodeMmrBitmap(Reader input, int width, int height, bool endOfBlock)
         {
             Jbig2Util.CheckBitmapSize(width, height);
             // MMR is the same compression algorithm as the PDF filter
@@ -1107,7 +1107,7 @@ namespace PdfViewerLibrary.Engine.Filters
                 throw new PdfException("JBIG2 MMR needs the CCITT decoder");
             }
             Func<int> readNextChar = create(input, width, height, endOfBlock);
-            var bitmap = new Bitmap();
+            var bitmap = new Jbig2Bitmap();
             int currentByte = 0;
             bool eof = false;
 

@@ -21,18 +21,7 @@ namespace PdfViewerLibrary.Engine.Tests.Jbig2
     {
         public static string PdfDirectory
         {
-            get
-            {
-                string root = Environment.GetEnvironmentVariable("PDFENGINE_PDFJS_DIR");
-                if (string.IsNullOrEmpty(root)) root = @"C:\CommonLibrary\_PortSources\pdf.js";
-                string dir = Path.Combine(root, "test", "pdfs");
-                if (!Directory.Exists(dir))
-                {
-                    throw new DirectoryNotFoundException("The pdf.js corpus was not found at '" + dir +
-                        "'. Set PDFENGINE_PDFJS_DIR to the pdf.js checkout.");
-                }
-                return dir;
-            }
+            get { return Corpus.PdfsDir(); }
         }
 
         public static Jbig2Sample Load(string pdfName)

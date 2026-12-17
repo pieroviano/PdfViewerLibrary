@@ -555,7 +555,6 @@ namespace PdfViewerLibrary.Engine.Tests.Xref
         }
     }
 
-    [Collection("SecurityHandlers")]
     public class XRefEncryptionTests : IDisposable
     {
         private readonly SecurityHandlerFactory _saved;

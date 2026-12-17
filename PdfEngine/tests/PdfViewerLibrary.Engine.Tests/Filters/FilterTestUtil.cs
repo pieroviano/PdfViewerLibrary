@@ -99,26 +99,17 @@ namespace PdfViewerLibrary.Engine.Tests.Filters
 
         public static string PdfJsDir()
         {
-            string dir = Environment.GetEnvironmentVariable("PDFENGINE_PDFJS_DIR");
-            if (string.IsNullOrEmpty(dir)) dir = @"C:\CommonLibrary\_PortSources\pdf.js";
-            if (!Directory.Exists(Path.Combine(dir, "test", "pdfs")))
-            {
-                throw new DirectoryNotFoundException("The pdf.js corpus was not found at \"" + dir +
-                    "\". Set PDFENGINE_PDFJS_DIR to a pdf.js checkout containing test/pdfs.");
-            }
-            return dir;
+            return Corpus.PdfJsDir();
         }
 
         public static byte[] ReadCorpusFile(string name)
         {
-            string path = Path.Combine(PdfJsDir(), "test", "pdfs", name);
-            if (!File.Exists(path)) throw new FileNotFoundException("Corpus file missing: " + path);
-            return File.ReadAllBytes(path);
+            return Corpus.ReadPdf(name);
         }
     }
 
     /// <summary>LSB-first bit writer used to hand-assemble deflate blocks.</summary>
-    internal sealed class BitWriter
+    internal sealed class DeflateBitWriter
     {
         private readonly List<byte> _bytes = new List<byte>();
         private int _acc;

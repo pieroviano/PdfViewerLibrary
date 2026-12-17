@@ -76,6 +76,13 @@ namespace PdfViewerLibrary.Engine.Core
             lock (Sync) return Creators.Remove(Canonicalize(name));
         }
 
+        /// <summary>The creator registered under a filter name, or null (lets tests restore a registration).</summary>
+        internal static FilterCreator Find(string name)
+        {
+            FilterCreator creator;
+            lock (Sync) return Creators.TryGetValue(Canonicalize(name), out creator) ? creator : null;
+        }
+
         public static bool IsRegistered(string name)
         {
             lock (Sync) return Creators.ContainsKey(Canonicalize(name));

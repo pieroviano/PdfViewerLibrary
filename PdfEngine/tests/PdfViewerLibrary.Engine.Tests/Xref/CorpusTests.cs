@@ -9,26 +9,11 @@ using Xunit;
 
 namespace PdfViewerLibrary.Engine.Tests.Xref
 {
-    /// <summary>A theory that is reported as skipped (not passed) when the Flate decoder is not registered.</summary>
-    public sealed class FlateTheoryAttribute : TheoryAttribute
-    {
-        public FlateTheoryAttribute()
-        {
-            if (!FilterFactory.IsRegistered("FlateDecode")) Skip = "FlateDecode not registered";
-        }
-    }
-
-    [Collection("SecurityHandlers")]
     public class CorpusTests
     {
         internal static string PdfsDir()
         {
-            string root = Environment.GetEnvironmentVariable("PDFENGINE_PDFJS_DIR");
-            if (string.IsNullOrEmpty(root)) root = @"C:\CommonLibrary\_PortSources\pdf.js";
-            string dir = Path.Combine(Path.Combine(root, "test"), "pdfs");
-            Assert.True(Directory.Exists(dir),
-                "The pdf.js corpus was not found at '" + dir + "'. Set PDFENGINE_PDFJS_DIR to the pdf.js checkout.");
-            return dir;
+            return Corpus.PdfsDir();
         }
 
         private static PdfFile OpenCorpus(string name)
@@ -106,7 +91,7 @@ namespace PdfViewerLibrary.Engine.Tests.Xref
             AssertValidCatalog(file);
         }
 
-        // Cross-reference streams and object streams are Flate compressed, so these need the Flate decoder.
+        // Cross-reference streams and object streams are Flate compressed.
         public static IEnumerable<object[]> CompressedStructureFiles
         {
             get
@@ -118,7 +103,7 @@ namespace PdfViewerLibrary.Engine.Tests.Xref
             }
         }
 
-        [FlateTheory]
+        [Theory]
         [MemberData(nameof(CompressedStructureFiles))]
         public void OpensFileWithCompressedXrefStream(string name)
         {

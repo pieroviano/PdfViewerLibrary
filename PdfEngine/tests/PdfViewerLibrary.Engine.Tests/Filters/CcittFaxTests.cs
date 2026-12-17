@@ -488,15 +488,7 @@ namespace PdfViewerLibrary.Engine.Tests.Filters
 
         private static string CorpusDir()
         {
-            string root = Environment.GetEnvironmentVariable("PDFENGINE_PDFJS_DIR");
-            if (string.IsNullOrEmpty(root)) root = @"C:\CommonLibrary\_PortSources\pdf.js";
-            string dir = Path.Combine(root, Path.Combine("test", "pdfs"));
-            if (!Directory.Exists(dir))
-            {
-                throw new DirectoryNotFoundException("The pdf.js corpus was not found at '" + dir
-                    + "'. Set PDFENGINE_PDFJS_DIR to the pdf.js checkout.");
-            }
-            return dir;
+            return Corpus.PdfsDir();
         }
 
         private sealed class CcittImage

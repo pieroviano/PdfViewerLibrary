@@ -9,15 +9,8 @@ using Xunit;
 
 namespace PdfViewerLibrary.Engine.Tests.Filters
 {
-    // The filter registry is process-wide and ParserTests unregisters built-ins, hence the shared collection.
-    [Collection("FilterFactory")]
     public class FilterPipelineTests
     {
-        public FilterPipelineTests()
-        {
-            BuiltIns.RegisterBasicFilters();
-        }
-
         private static byte[] Decode(string dict, byte[] data)
         {
             return FilterTestUtil.ParseStream(dict, data).GetBytes();

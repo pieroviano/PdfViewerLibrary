@@ -10,7 +10,6 @@ using Xunit;
 
 namespace PdfViewerLibrary.Engine.Tests
 {
-    [Collection("FilterFactory")]
     public class ParserTests
     {
         private static readonly Dictionary<string, KnownCommand> Known = new Dictionary<string, KnownCommand>
@@ -318,6 +317,7 @@ namespace PdfViewerLibrary.Engine.Tests
         [Fact]
         public void Filter_AbbreviationsResolveToCanonicalRegistration()
         {
+            FilterCreator saved = FilterFactory.Find("ASCIIHexDecode");
             FilterFactory.Register("ASCIIHexDecode", ctx => new StringStream("hex:" + ctx.Name));
             try
             {
@@ -327,7 +327,8 @@ namespace PdfViewerLibrary.Engine.Tests
             }
             finally
             {
-                FilterFactory.Unregister("ASCIIHexDecode");
+                if (saved != null) FilterFactory.Register("ASCIIHexDecode", saved);
+                else FilterFactory.Unregister("ASCIIHexDecode");
             }
         }
 

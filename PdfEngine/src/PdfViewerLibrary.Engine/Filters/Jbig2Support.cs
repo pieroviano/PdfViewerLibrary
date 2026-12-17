@@ -13,7 +13,7 @@ namespace PdfViewerLibrary.Engine.Filters
     }
 
     /// <summary>A bitmap as a list of rows of 0/1 pixels (pdf.js uses an array of Uint8Array).</summary>
-    internal sealed class Bitmap : List<byte[]>
+    internal sealed class Jbig2Bitmap : List<byte[]>
     {
     }
 
@@ -57,7 +57,7 @@ namespace PdfViewerLibrary.Engine.Filters
         /// </summary>
         internal static byte[] Decode(byte[] data, int start, int end, int width, int height, bool endOfBlock)
         {
-            Bitmap bitmap = Jbig2Decoder.DecodeMmrBitmap(new Reader(data, start, end), width, height, endOfBlock);
+            Jbig2Bitmap bitmap = Jbig2Decoder.DecodeMmrBitmap(new Reader(data, start, end), width, height, endOfBlock);
             int rowSize = (width + 7) >> 3;
             var packed = new byte[rowSize * height];
             for (int y = 0; y < height; y++)

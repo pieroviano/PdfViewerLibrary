@@ -21,17 +21,7 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
     {
         public static string PdfJsDir
         {
-            get
-            {
-                string dir = Environment.GetEnvironmentVariable("PDFENGINE_PDFJS_DIR");
-                if (string.IsNullOrEmpty(dir)) dir = @"C:\CommonLibrary\_PortSources\pdf.js";
-                if (!Directory.Exists(Path.Combine(dir, "test", "pdfs")))
-                {
-                    throw new InvalidOperationException("The pdf.js corpus was not found at '" + dir +
-                        "'. Set PDFENGINE_PDFJS_DIR to the pdf.js checkout (it must contain test/pdfs).");
-                }
-                return dir;
-            }
+            get { return Corpus.PdfJsDir(); }
         }
 
         /// <summary>The SOF marker (0xFFC0, 0xFFC1 or 0xFFC2) of a JPEG, or 0 if none is found.</summary>

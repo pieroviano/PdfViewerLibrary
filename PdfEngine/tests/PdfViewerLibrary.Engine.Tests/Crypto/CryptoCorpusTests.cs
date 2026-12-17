@@ -94,12 +94,7 @@ namespace PdfViewerLibrary.Engine.Tests.Crypto
 
         private static string CorpusDir()
         {
-            string dir = Environment.GetEnvironmentVariable("PDFENGINE_PDFJS_DIR");
-            if (string.IsNullOrEmpty(dir)) dir = @"C:\CommonLibrary\_PortSources\pdf.js";
-            string pdfs = Path.Combine(dir, "test", "pdfs");
-            Assert.True(Directory.Exists(pdfs),
-                "pdf.js corpus not found at '" + pdfs + "'. Set PDFENGINE_PDFJS_DIR to the pdf.js checkout.");
-            return pdfs;
+            return Corpus.PdfsDir();
         }
 
         private static Doc Open(string file)

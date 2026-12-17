@@ -11,15 +11,7 @@ namespace PdfViewerLibrary.Engine.Tests.Jpx
     {
         public static string PdfDirectory()
         {
-            string root = Environment.GetEnvironmentVariable("PDFENGINE_PDFJS_DIR");
-            if (string.IsNullOrEmpty(root))
-            {
-                root = @"C:\CommonLibrary\_PortSources\pdf.js";
-            }
-            string dir = Path.Combine(root, Path.Combine("test", "pdfs"));
-            Assert.True(Directory.Exists(dir),
-                "The pdf.js corpus was not found at '" + dir + "'. Set PDFENGINE_PDFJS_DIR to the pdf.js checkout.");
-            return dir;
+            return Corpus.PdfsDir();
         }
 
         /// <summary>
