@@ -48,3 +48,16 @@ sources listed below. No GPL code (xpdf, Splash, poppler) was used.
    is provided "as is" without express or implied warranty, and with no claim
    as to its suitability for any purpose.
    PDFium's modified copy is at the pinned PDFium commit above.
+
+4. Adobe CMap resources (Fonts/BCMaps/*.bcmap, embedded in the engine assembly)
+   Copyright 1990-2009 Adobe Systems Incorporated. All rights reserved.
+   BSD 3-Clause License; the full text ships with them as Fonts/BCMaps/LICENSE.
+   The files are the binary CMaps distributed with pdf.js (external/bcmaps) at
+   the pinned pdf.js commit.
+
+5. Adobe Glyph List and standard-14 font metrics
+   The glyph-name tables (Fonts/GlyphList*) and the standard-14 widths
+   (Fonts/FontMetrics*) are generated from pdf.js src/core/glyphlist.js and
+   src/core/metrics.js (Apache-2.0), which derive from the Adobe Glyph List
+   (Copyright 2002-2019 Adobe, BSD 3-Clause) and Adobe's Core 14 AFM files
+   (Copyright Adobe Systems Incorporated; freely redistributable).
