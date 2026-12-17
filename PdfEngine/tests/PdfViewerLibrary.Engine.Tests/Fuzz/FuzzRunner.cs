@@ -17,6 +17,33 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
         public byte[] Data;
     }
 
+    /// <summary>Tighter limits for fuzzing, so a runaway allocation is detected in milliseconds instead of exhausting the machine.</summary>
+    internal sealed class FuzzLimits : IDisposable
+    {
+        private readonly int _decoded = PdfLimits.MaxDecodedStreamSize;
+        private readonly long _pixels = PdfLimits.MaxImagePixels;
+        private readonly long _cmap = PdfLimits.MaxCMapEntries;
+
+        private FuzzLimits()
+        {
+            PdfLimits.MaxDecodedStreamSize = 48 * 1024 * 1024;
+            PdfLimits.MaxImagePixels = 8L * 1024 * 1024;
+            PdfLimits.MaxCMapEntries = 1L << 20;
+        }
+
+        public static IDisposable Apply()
+        {
+            return new FuzzLimits();
+        }
+
+        public void Dispose()
+        {
+            PdfLimits.MaxDecodedStreamSize = _decoded;
+            PdfLimits.MaxImagePixels = _pixels;
+            PdfLimits.MaxCMapEntries = _cmap;
+        }
+    }
+
     internal static class FuzzRunner
     {
         /// <summary>Stack size of the worker threads: the default of a Windows thread, so recursion bugs show up as they would for a caller.</summary>

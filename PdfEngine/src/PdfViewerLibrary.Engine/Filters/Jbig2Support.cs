@@ -180,6 +180,9 @@ namespace PdfViewerLibrary.Engine.Filters
             return k;
         }
 
+        /// <summary>PDFium: kJBig2MaxExportSymbols and kJBig2MaxNewSymbols.</summary>
+        public const long MaxSymbols = 1 << 20;
+
         /// <summary>Converts a decoded size to an int; JavaScript would fail allocating a negative or huge array.</summary>
         public static int Dim(long value)
         {
@@ -193,7 +196,9 @@ namespace PdfViewerLibrary.Engine.Filters
         /// <summary>Rejects bitmaps of more than 2^29 pixels (one byte each); a damaged or hostile header would exhaust memory.</summary>
         public static void CheckBitmapSize(long width, long height)
         {
-            if (width > 0 && height > 0 && width * height > (1L << 29))
+            // PDFium: kJBig2MaxImageSize per side; one byte per pixel here, so also bound the area.
+            if (width > PdfLimits.MaxJbig2ImageSize || height > PdfLimits.MaxJbig2ImageSize
+                || (width > 0 && height > 0 && width * height > Math.Min(1L << 29, PdfLimits.MaxImagePixels)))
             {
                 throw new Jbig2Error("bitmap too large: " + width + "x" + height);
             }

@@ -35,6 +35,11 @@ namespace PdfViewerLibrary.Engine.Filters
 
         public override void ReadBlock()
         {
+            CodecGuard.Run("JBIG2", ReadBlockCore);
+        }
+
+        private void ReadBlockCore()
+        {
             if (Eof)
             {
                 return;

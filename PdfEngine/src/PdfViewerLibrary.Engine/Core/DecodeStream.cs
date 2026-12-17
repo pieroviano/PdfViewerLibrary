@@ -65,6 +65,11 @@ namespace PdfViewerLibrary.Engine.Core
         {
             byte[] buffer = Buffer;
             if (requested <= buffer.Length) return buffer;
+            // A negative request is an int overflow of the caller's arithmetic; both cases are malformed data.
+            if (requested < 0 || requested > PdfLimits.MaxDecodedStreamSize)
+            {
+                throw new FormatError("The decoded stream exceeds the size limit.");
+            }
             long size = MinBufferLength;
             while (size < requested) size *= 2;
             var buffer2 = new byte[size];

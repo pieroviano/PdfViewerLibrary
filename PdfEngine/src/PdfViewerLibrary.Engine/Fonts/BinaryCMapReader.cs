@@ -94,7 +94,7 @@ namespace PdfViewerLibrary.Engine.Fonts
                     int b = GetByte();
                     if (b < 0) throw new FormatError("unexpected EOF in bcmap");
                     last = (b & 0x80) == 0;
-                    if (sp >= stack.Length) throw new IndexOutOfRangeException("bcmap number too long");
+                    if (sp >= stack.Length) throw new FormatError("bcmap number too long");
                     stack[sp++] = (byte)(b & 0x7f);
                 } while (!last);
                 int i = size, buffer = 0, bufferSize = 0;

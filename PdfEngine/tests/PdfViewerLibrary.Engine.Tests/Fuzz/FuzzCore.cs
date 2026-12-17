@@ -79,7 +79,22 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
         /// </summary>
         public static bool IsAcceptable(Exception ex)
         {
-            return ex is PdfException;
+            // FormatException is the documented error of the CCITT parameters and of the URI helpers.
+            return ex is PdfException || ex is FormatException;
+        }
+
+        // Names a method, mapping compiler generated closures back to the method that contains them.
+        private static string Readable(System.Reflection.MethodBase m)
+        {
+            Type type = m.DeclaringType;
+            string name = m.Name;
+            if (name.StartsWith("<", StringComparison.Ordinal))
+            {
+                int end = name.IndexOf('>');
+                if (end > 1) name = name.Substring(1, end - 1);
+            }
+            while (type.DeclaringType != null && type.Name.StartsWith("<", StringComparison.Ordinal)) type = type.DeclaringType;
+            return type.Name + "." + name;
         }
 
         public static string Signature(Exception ex)
@@ -96,14 +111,14 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
                     string ns = m.DeclaringType.FullName ?? "";
                     if (ns.StartsWith("PdfViewerLibrary.Engine", StringComparison.Ordinal) && !ns.Contains(".Tests."))
                     {
-                        where = m.DeclaringType.Name + "." + m.Name;
+                        where = Readable(m);
                         break;
                     }
                 }
                 if (where == "?" && trace.FrameCount > 0)
                 {
                     var m0 = trace.GetFrame(0).GetMethod();
-                    if (m0 != null && m0.DeclaringType != null) where = m0.DeclaringType.Name + "." + m0.Name;
+                    if (m0 != null && m0.DeclaringType != null) where = Readable(m0);
                 }
             }
             catch (Exception)

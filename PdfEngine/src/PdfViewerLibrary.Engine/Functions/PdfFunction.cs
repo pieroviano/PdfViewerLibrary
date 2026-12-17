@@ -40,7 +40,20 @@ namespace PdfViewerLibrary.Engine.Functions
 
         public void Invoke(double[] src, int srcOffset, double[] dest, int destOffset)
         {
-            _evaluator(src, srcOffset, dest, destOffset);
+            if (destOffset >= 0 && (long)destOffset + NumOutputs <= dest.Length)
+            {
+                _evaluator(src, srcOffset, dest, destOffset);
+                return;
+            }
+            // A function with more outputs than the caller's buffer holds (a damaged tint transform): like a typed array
+            // in pdf.js, the writes past the end are dropped.
+            var scratch = new double[Math.Max(0, NumOutputs)];
+            _evaluator(src, srcOffset, scratch, 0);
+            for (int i = 0; i < scratch.Length; i++)
+            {
+                long d = (long)destOffset + i;
+                if (d >= 0 && d < dest.Length) dest[d] = scratch[i];
+            }
         }
 
         /// <summary>Convenience: evaluates on <paramref name="inputs"/> and returns a new output array.</summary>

@@ -404,7 +404,8 @@ namespace PdfViewerLibrary.Engine.Filters
                             if (j0 >= 0 && j0 < width)
                             {
                                 int i0 = i + templateY[k];
-                                if (i0 >= 0)
+                                // Rows not decoded yet read as 0 (PDFium: pixels outside the bitmap are 0).
+                                if (i0 >= 0 && i0 < bitmap.Count)
                                 {
                                     if (bitmap[i0][j0] != 0)
                                     {

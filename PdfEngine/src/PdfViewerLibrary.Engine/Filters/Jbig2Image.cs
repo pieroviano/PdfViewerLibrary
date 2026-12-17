@@ -147,7 +147,7 @@ namespace PdfViewerLibrary.Engine.Filters
 
         private static string[] BuildSegmentTypes()
         {
-            var types = new string[63];
+            var types = new string[64];
             types[0] = "SymbolDictionary";
             types[4] = "IntermediateTextRegion";
             types[6] = "ImmediateTextRegion";
@@ -419,6 +419,11 @@ namespace PdfViewerLibrary.Engine.Filters
                     position += 4;
                     dictionary.NumberOfNewSymbols = Jbig2Util.ReadUint32(data, position);
                     position += 4;
+                    // PDFium: kJBig2MaxExportSymbols / kJBig2MaxNewSymbols.
+                    if (dictionary.NumberOfExportedSymbols > Jbig2Util.MaxSymbols || dictionary.NumberOfNewSymbols > Jbig2Util.MaxSymbols)
+                    {
+                        throw new Jbig2Error("too many symbols in the dictionary");
+                    }
                     OnSymbolDictionary(dictionary, header.Number, header.ReferredTo, data,
                         Jbig2Util.Clamp(position), end);
                     break;
@@ -460,6 +465,11 @@ namespace PdfViewerLibrary.Engine.Filters
                     }
                     textRegion.NumberOfSymbolInstances = Jbig2Util.ReadUint32(data, position);
                     position += 4;
+                    // PDFium: an instance takes at least 1/4 bit, so the stream holds at most 32 instances per byte.
+                    if (textRegion.NumberOfSymbolInstances > (long)data.Length * 32)
+                    {
+                        throw new Jbig2Error("invalid number of symbol instances");
+                    }
                     OnImmediateTextRegion(textRegion, header.ReferredTo, data, Jbig2Util.Clamp(position), end);
                     break;
                 }

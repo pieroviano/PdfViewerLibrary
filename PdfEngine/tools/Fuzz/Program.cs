@@ -1,4 +1,4 @@
-﻿// Mutation fuzzer of the PDF engine parsing layers (hardening phase). Commands:
+// Mutation fuzzer of the PDF engine parsing layers (hardening phase). Commands:
 //   run     --cases N [--seed S] [--jobs J] [--start K] [--out DIR] [--timeout MS] [--corpus DIR]   supervised parallel run
 //   replay  FILE [--kind bcmap]                                                                   run one input, print failures
 //   min     FILE [--out FILE]                                                                     shrink a failing input
@@ -13,6 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Tests.Fuzz;
 
 namespace PdfEngine.Fuzz
@@ -155,6 +156,7 @@ namespace PdfEngine.Fuzz
             var acceptable = new SortedDictionary<string, long>();
             var bugs = new SortedDictionary<string, long>();
             var kinds = new SortedDictionary<string, long>();
+            var guarded = new SortedDictionary<string, long>();
             foreach (string f in Directory.GetFiles(Path.Combine(outDir, "stats"), "*.txt"))
             {
                 foreach (string line in File.ReadAllLines(f))
@@ -166,6 +168,7 @@ namespace PdfEngine.Fuzz
                     else if (p[0] == "ok") Add(acceptable, p[1], n);
                     else if (p[0] == "bug") Add(bugs, p[1], n);
                     else if (p[0] == "kind") Add(kinds, p[1], n);
+                    else if (p[0] == "guard") Add(guarded, p[1], n);
                 }
             }
             string crashLog = Path.Combine(outDir, "crash", "log.txt");
@@ -175,6 +178,8 @@ namespace PdfEngine.Fuzz
             Console.WriteLine("By seed kind: " + string.Join(", ", kinds.Select(kv => kv.Key + "=" + kv.Value)));
             Console.WriteLine("Acceptable (engine exceptions): " + acceptable.Values.Sum() + " (" + acceptable.Count + " signatures)");
             foreach (var kv in acceptable.OrderByDescending(k => k.Value).Take(15)) Console.WriteLine("    " + kv.Value + "  " + kv.Key);
+            Console.WriteLine("Internal errors converted to CodecError by the codec guard: " + guarded.Values.Sum() + " (" + guarded.Count + " signatures)");
+            foreach (var kv in guarded.OrderByDescending(k => k.Value).Take(25)) Console.WriteLine("    " + kv.Value + "  " + kv.Key);
             Console.WriteLine("BUGS: " + bugs.Values.Sum() + " (" + bugs.Count + " signatures)");
             foreach (var kv in bugs.OrderByDescending(k => k.Value)) Console.WriteLine("    " + kv.Value + "  " + kv.Key);
             File.WriteAllText(Path.Combine(outDir, "summary.txt"), "done=" + done + " bugsignatures=" + bugs.Count + " crashes=" + crashes + Environment.NewLine);
@@ -197,6 +202,7 @@ namespace PdfEngine.Fuzz
 
         private static int Child(Dictionary<string, string> o)
         {
+            FuzzLimits.Apply();
             ulong seed = Seed(o);
             long first = long.Parse(Opt(o, "first", "0"), CultureInfo.InvariantCulture);
             long step = long.Parse(Opt(o, "step", "1"), CultureInfo.InvariantCulture);
@@ -213,6 +219,7 @@ namespace PdfEngine.Fuzz
             var ok = new Dictionary<string, long>();
             var bugs = new Dictionary<string, long>();
             var kinds = new Dictionary<string, long>();
+            var guarded = new Dictionary<string, long>();
             var saved = new Dictionary<string, int>();
             // Memory watchdog: the hard heap limit usually raises OutOfMemoryException first; this catches the rest.
             var watchdog = new Thread(delegate ()
@@ -240,7 +247,7 @@ namespace PdfEngine.Fuzz
                 bool finished = FuzzRunner.RunWithDeadline(c.Data, c.Kind, timeout, out failures);
                 if (!finished)
                 {
-                    Flush(statsFile, done, ok, bugs, kinds);
+                    Flush(statsFile, done, ok, bugs, kinds, guarded);
                     Environment.Exit(3);
                 }
                 done++;
@@ -252,6 +259,8 @@ namespace PdfEngine.Fuzz
                     if (FuzzClassifier.IsAcceptable(f.Exception))
                     {
                         Count(ok, sig);
+                        var ce = f.Exception as CodecError;
+                        if (ce != null && ce.Inner != null) Count(guarded, FuzzClassifier.Signature(ce.Inner));
                         continue;
                     }
                     if (!seen.Add(sig)) continue;
@@ -264,9 +273,9 @@ namespace PdfEngine.Fuzz
                         SaveFailure(c, f, sig);
                     }
                 }
-                if (done % 500 == 0) Flush(statsFile, done, ok, bugs, kinds);
+                if (done % 500 == 0) Flush(statsFile, done, ok, bugs, kinds, guarded);
             }
-            Flush(statsFile, done, ok, bugs, kinds);
+            Flush(statsFile, done, ok, bugs, kinds, guarded);
             return 0;
         }
 
@@ -277,12 +286,13 @@ namespace PdfEngine.Fuzz
             d[k] = v + 1;
         }
 
-        private static void Flush(string file, long done, Dictionary<string, long> ok, Dictionary<string, long> bugs, Dictionary<string, long> kinds)
+        private static void Flush(string file, long done, Dictionary<string, long> ok, Dictionary<string, long> bugs, Dictionary<string, long> kinds, Dictionary<string, long> guarded)
         {
             var sb = new StringBuilder();
             sb.Append("done\t-\t").Append(done).AppendLine();
             foreach (var kv in ok) sb.Append("ok\t").Append(kv.Key).Append('\t').Append(kv.Value).AppendLine();
             foreach (var kv in bugs) sb.Append("bug\t").Append(kv.Key).Append('\t').Append(kv.Value).AppendLine();
+            foreach (var kv in guarded) sb.Append("guard\t").Append(kv.Key).Append('\t').Append(kv.Value).AppendLine();
             foreach (var kv in kinds) sb.Append("kind\t").Append(kv.Key).Append('\t').Append(kv.Value).AppendLine();
             File.WriteAllText(file, sb.ToString());
         }
@@ -302,6 +312,7 @@ namespace PdfEngine.Fuzz
 
         private static int Replay(List<string> pos, Dictionary<string, string> o)
         {
+            FuzzLimits.Apply();
             byte[] data = File.ReadAllBytes(pos[0]);
             SeedKind kind = FuzzRunner.KindOfFile(pos[0]);
             List<FuzzFailure> failures;
@@ -326,6 +337,7 @@ namespace PdfEngine.Fuzz
         // Delta debugging on bytes, keeping the first failure's signature.
         private static int Minimize(List<string> pos, Dictionary<string, string> o)
         {
+            FuzzLimits.Apply();
             byte[] data = File.ReadAllBytes(pos[0]);
             SeedKind kind = FuzzRunner.KindOfFile(pos[0]);
             int timeout = int.Parse(Opt(o, "timeout", "3000"));
