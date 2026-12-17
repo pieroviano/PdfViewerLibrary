@@ -8,6 +8,9 @@ sources listed below. No GPL code (xpdf, Splash, poppler) was used.
    Copyright Mozilla Foundation and the pdf.js contributors.
    https://github.com/mozilla/pdf.js
    Pinned commit: 79cabe3657648676ceaeb76d3677fd1abff73e77
+   The JBIG2, CCITT and JPX decoders (jbig2.js, ccitt.js, arithmetic_decoder.js,
+   jpx.js) come from tag v3.11.174, commit ce87167432819f85df49b6b16c7a78556e9a4ee0,
+   the last release in which they were written in JavaScript.
    Ported files carry a header naming the source file and this commit.
    Full license text: see LICENSE.
 

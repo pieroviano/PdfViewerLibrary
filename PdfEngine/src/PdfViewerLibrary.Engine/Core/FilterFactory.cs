@@ -53,6 +53,7 @@ namespace PdfViewerLibrary.Engine.Core
         static FilterFactory()
         {
             Creators["Crypt"] = CreateCrypt;
+            BuiltIns.EnsureRegistered();
         }
 
         /// <summary>Canonical name of a filter (abbreviation resolved).</summary>
