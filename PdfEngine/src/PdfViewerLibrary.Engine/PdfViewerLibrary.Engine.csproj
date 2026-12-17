@@ -19,6 +19,7 @@
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="PdfViewerLibrary.Engine.Tests" Key="$(PdfViewerLibraryPublicKey)" />
+        <InternalsVisibleTo Include="PdfViewerLibrary.Engine.Fuzz" Key="$(PdfViewerLibraryPublicKey)" />
     </ItemGroup>
     <ItemGroup>
         <EmbeddedResource Include="Fonts\BCMaps\*.bcmap" LogicalName="PdfViewerLibrary.Engine.Fonts.BCMaps.%(Filename)%(Extension)" />

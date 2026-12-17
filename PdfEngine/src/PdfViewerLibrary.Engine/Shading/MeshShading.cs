@@ -717,7 +717,8 @@ namespace PdfViewerLibrary.Engine.Shading
                 else if (figure.Type == MeshFigureType.Lattice && figure.VerticesPerRow > 0)
                 {
                     int vpr = figure.VerticesPerRow;
-                    vertexCount += (figure.Coords.Length / vpr - 1) * (vpr - 1) * 6;
+                    // A lattice with fewer than two rows has no triangles (a negative count would throw in the allocation below).
+                    vertexCount += Math.Max(0, figure.Coords.Length / vpr - 1) * (vpr - 1) * 6;
                 }
             }
 
