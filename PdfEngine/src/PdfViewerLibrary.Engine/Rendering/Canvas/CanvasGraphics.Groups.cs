@@ -9,8 +9,8 @@
 // active is drawn on a layer and composited as a unit, which is what the canvas does through the suspended context.
 // Left out: knockout groups (drawn as ordinary groups) and the non-isolated backdrop copy (non-isolated groups with
 // blending are drawn as isolated ones).
-// Tiling patterns are drawn by running the pattern operator list once per tile that intersects the clip, instead of
-// building a tile canvas and a CanvasPattern.
+// Tiling patterns with few tiles are drawn by running the pattern operator list once per tile that intersects the clip;
+// patterns with many tiles render one cell bitmap (capped at 3000 pixels, as pdf.js) and repeat it.
 using System;
 using System.Collections.Generic;
 using PdfViewerLibrary.Engine.Evaluator;
@@ -22,7 +22,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
 {
     public sealed partial class CanvasGraphics
     {
-        private const int MaxTiles = 40000;
+        private const int MaxTiles = 256;
+        private const int MaxPatternSize = 3000;
 
         private sealed class GroupFrame
         {
@@ -36,8 +37,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         }
 
         private readonly List<GroupFrame> _groupStack = new List<GroupFrame>();
-        private readonly List<SoftMaskState> _smaskStates = new List<SoftMaskState>();
-        private readonly Stack<DibBitmap> _layerPool = new Stack<DibBitmap>();
+        private Stack<DibBitmap> _layerPool = new Stack<DibBitmap>();
+        private int _layerAllocations;
         private SoftMaskState _tempSMask;
         private int _elementDepth;
         private ISoftMaskCompositor _fallbackCompositor;
@@ -63,6 +64,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 return pooled;
             }
             DibBitmap layer = new DibBitmap();
+            _layerAllocations++;
             if (!layer.Create(_width, _height, FxDibFormat.Bgra))
             {
                 throw new InvalidOperationException("Cannot allocate a " + _width + "x" + _height + " layer.");
@@ -128,10 +130,6 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         private DibBitmap GetMask(SoftMaskState s)
         {
             if (s == null) return null;
-            if (s.Mask == null)
-            {
-                s.Mask = Compositor.BuildMask(s.Group, s.Subtype == "Luminosity", s.Backdrop, s.TransferMap);
-            }
             return s.Mask;
         }
 
@@ -206,14 +204,21 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             if (group.Smask != null)
             {
                 SoftMaskGroupInfo info = group.Smask;
+                // Every input of the mask is known here: build it now and give the full-size layer back to the pool.
                 SoftMaskState state = new SoftMaskState
                 {
-                    Group = frame.Layer,
                     Subtype = info.Subtype,
                     Backdrop = BackdropArgb(info.Backdrop),
                     TransferMap = info.TransferMap,
                 };
-                _smaskStates.Add(state);
+                try
+                {
+                    state.Mask = Compositor.BuildMask(frame.Layer, info.Subtype == "Luminosity", state.Backdrop, info.TransferMap);
+                }
+                finally
+                {
+                    ReturnLayer(frame.Layer);
+                }
                 _tempSMask = state;
                 return;
             }
@@ -310,9 +315,11 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             long j0 = (long)Math.Ceiling((box[1] - by1) / ystep);
             long j1 = (long)Math.Floor((box[3] - by0) / ystep);
             if (i1 < i0 || j1 < j0) return;
-            if ((i1 - i0 + 1) * (j1 - j0 + 1) > MaxTiles)
+            long tiles = (i1 - i0 + 1) * (j1 - j0 + 1);
+            if (tiles > MaxTiles)
             {
-                throw new InvalidOperationException("The tiling pattern has too many tiles.");
+                PaintTilingFromCell(t, list, patternToDevice, alpha, i0, i1, j0, j1, xstep, ystep, bx0, by0, bx1, by1);
+                return;
             }
 
             bool layered = alpha < 1;
@@ -371,6 +378,130 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 _baseTransform = savedBase;
                 _pendingClip = savedClip;
                 _stackFloor = floor;
+                if (layered)
+                {
+                    _bmp = realBitmap;
+                    _drv = realDriver;
+                    _elementDepth--;
+                }
+            }
+            if (layered)
+            {
+                try { CompositeLayer(layer, null, BlendMode.Normal, alpha); }
+                finally { ReturnLayer(layer); }
+            }
+        }
+
+        /// <summary>
+        /// pdf.js TilingPattern.createPatternCanvas: the tile is drawn once into a cell bitmap (at most MAX_PATTERN_SIZE
+        /// pixels a side, scaled down when larger) and the bitmap is repeated at the step lattice.
+        /// </summary>
+        private void PaintTilingFromCell(TilingPatternIR t, OperatorList list, double[] patternToDevice, double alpha,
+            long i0, long i1, long j0, long j1, double xstep, double ystep, double bx0, double by0, double bx1, double by1)
+        {
+            double bw = bx1 - bx0, bh = by1 - by0;
+            if (bw <= 0 || bh <= 0) return;
+            double sx = Hypot(patternToDevice[0], patternToDevice[1]);
+            double sy = Hypot(patternToDevice[2], patternToDevice[3]);
+            if (sx <= 0 || sy <= 0 || double.IsNaN(sx) || double.IsNaN(sy)) return;
+            double cw = Math.Max(1, Math.Ceiling(bw * sx)), ch = Math.Max(1, Math.Ceiling(bh * sy));
+            if (cw > MaxPatternSize) cw = MaxPatternSize;
+            if (ch > MaxPatternSize) ch = MaxPatternSize;
+            sx = cw / bw;
+            sy = ch / bh;
+
+            DibBitmap cell = new DibBitmap();
+            if (!cell.Create((int)cw, (int)ch, FxDibFormat.Bgra)) throw new InvalidOperationException("Cannot allocate the pattern cell.");
+            cell.Clear(0);
+
+            // Draw the tile into the cell: pattern space (x right, y up) onto the bitmap (row 0 at the top of the bbox).
+            DibBitmap realBitmap = _bmp;
+            AggDeviceDriver realDriver = _drv;
+            Stack<DibBitmap> realPool = _layerPool;
+            int realWidth = _width, realHeight = _height;
+            CanvasExtraState savedCurrent = _current;
+            double[] savedCtm = _ctm;
+            double[] savedBase = _baseTransform;
+            int savedClip = _pendingClip;
+            int floor = _stackFloor;
+            int savedElementDepth = _elementDepth;
+            try
+            {
+                _bmp = cell;
+                _drv = new AggDeviceDriver(cell);
+                _layerPool = new Stack<DibBitmap>();
+                _width = cell.Width;
+                _height = cell.Height;
+                _elementDepth = 0;
+                _current = new CanvasExtraState();
+                if (t.PaintType == 2)
+                {
+                    uint c = CanvasUtil.ParseColor(t.Color);
+                    _current.FillColor = c;
+                    _current.StrokeColor = c;
+                }
+                _ctm = new[] { sx, 0, 0, -sy, -bx0 * sx, by1 * sy };
+                _baseTransform = _ctm;
+                _pendingClip = 0;
+                Save();
+                _stackFloor = _stateStack.Count;
+                try
+                {
+                    ClipRect(new[] { bx0, by0, bx1, by1 }, _ctm);
+                    ExecuteOperatorList(list);
+                }
+                finally
+                {
+                    UnwindStateTo(_stackFloor);
+                    _stackFloor = floor;
+                    Restore();
+                }
+            }
+            finally
+            {
+                _bmp = realBitmap;
+                _drv = realDriver;
+                _layerPool = realPool;
+                _width = realWidth;
+                _height = realHeight;
+                _current = savedCurrent;
+                _ctm = savedCtm;
+                _baseTransform = savedBase;
+                _pendingClip = savedClip;
+                _stackFloor = floor;
+                _elementDepth = savedElementDepth;
+            }
+
+            bool layered = alpha < 1;
+            DibBitmap layer = null;
+            if (layered)
+            {
+                layer = RentLayer();
+                _bmp = layer;
+                _drv = new AggDeviceDriver(layer);
+                _elementDepth++;
+            }
+            try
+            {
+                FxRect clipBox = realDriver.GetClipBox();
+                double[] inverse = CanvasUtil.Invert(patternToDevice);
+                for (long j = j0; j <= j1; j++)
+                {
+                    for (long i = i0; i <= i1; i++)
+                    {
+                        double[] place = CanvasUtil.Mul(patternToDevice, new[] { bw, 0, 0, bh, bx0 + i * xstep, by0 + j * ystep });
+                        // Cull the cells outside the clip box (device bbox of the unit square).
+                        double minX = Math.Min(Math.Min(place[4], place[4] + place[0]), Math.Min(place[4] + place[2], place[4] + place[0] + place[2]));
+                        double maxX = Math.Max(Math.Max(place[4], place[4] + place[0]), Math.Max(place[4] + place[2], place[4] + place[0] + place[2]));
+                        double minY = Math.Min(Math.Min(place[5], place[5] + place[1]), Math.Min(place[5] + place[3], place[5] + place[1] + place[3]));
+                        double maxY = Math.Max(Math.Max(place[5], place[5] + place[1]), Math.Max(place[5] + place[3], place[5] + place[1] + place[3]));
+                        if (maxX < clipBox.Left || minX > clipBox.Right || maxY < clipBox.Top || minY > clipBox.Bottom) continue;
+                        DrawDib(cell, place, false, false, 0, 1.0);
+                    }
+                }
+            }
+            finally
+            {
                 if (layered)
                 {
                     _bmp = realBitmap;

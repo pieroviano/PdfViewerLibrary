@@ -70,9 +70,13 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             {
                 // getImageSmoothingEnabled: smoothing only when the image is not magnified more than 4/3 (the CSS
                 // pixel ratio); magnified images stay blocky.
-                double sx = Hypot(m[0], m[1]) / dib.Width;
-                double sy = Hypot(m[2], m[3]) / dib.Height;
-                if (sx > 4.0 / 3.0 || sy > 4.0 / 3.0) options.NoSmoothing = true;
+                // Util.singularValueDecompose2dScale of the matrix scaled by the image size.
+                double a = m[0] / dib.Width, b = m[1] / dib.Width, c = m[2] / dib.Height, d = m[3] / dib.Height;
+                double s1 = a * a + b * b + c * c + d * d;
+                double s2 = (a * a + b * b - c * c - d * d) * (a * a + b * b - c * c - d * d) + 4 * (a * c + b * d) * (a * c + b * d);
+                double root = Math.Sqrt(s2);
+                double major = Math.Sqrt((s1 + root) / 2), minor = Math.Sqrt(Math.Max(0, (s1 - root) / 2));
+                if (major > 4.0 / 3.0 || minor > 4.0 / 3.0) options.NoSmoothing = true;
             }
             Agg.AggImageRenderer renderer = _drv.StartDIBits(dib, isMask ? 1f : (float)alpha, isMask ? maskColor : 0u,
                 CanvasUtil.ToCfx(m), options, BlendMode.Normal);

@@ -291,6 +291,65 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         }
 
         [Fact]
+        public void SmallStepTilingPatternOverAPageStillPaintsTheFarCorners()
+        {
+            // 3 x 3 cells over 300 x 300 pt: 10000 tiles.
+            var ops = new OpBuilder().Fill("#ff0000").Rect(Ops.Fill, 0, 0, 2, 2);
+            var t = new TilingPatternIR
+            {
+                OperatorList = ops.List,
+                Matrix = new double[] { 1, 0, 0, 1, 0, 0 },
+                Bbox = new double[] { 0, 0, 3, 3 },
+                XStep = 3,
+                YStep = 3,
+                PaintType = 1,
+                TilingType = 1,
+            };
+            var list = new OpBuilder().Op(Ops.SetFillColorN, t).Rect(Ops.Fill, 0, 0, 300, 300);
+            DibBitmap bmp = K.Render(list, 300, 300);
+            Assert.Equal(K.Red, K.Cell(bmp, 0, 0));
+            Assert.Equal(K.Red, K.Cell(bmp, 297, 297));
+            Assert.Equal(K.Red, K.Cell(bmp, 297, 0));
+            Assert.Equal(K.Red, K.Cell(bmp, 0, 297));
+            Assert.Equal(K.White, K.Cell(bmp, 2, 2));
+            Assert.Equal(K.White, K.Cell(bmp, 299, 299));
+        }
+
+        private sealed class CountingCompositor : ISoftMaskCompositor
+        {
+            private readonly BasicSoftMaskCompositor _inner = new BasicSoftMaskCompositor();
+            public readonly List<DibBitmap> Groups = new List<DibBitmap>();
+
+            public DibBitmap BuildMask(DibBitmap maskGroup, bool luminosity, uint backdropArgb, byte[] transfer)
+            {
+                Groups.Add(maskGroup);
+                return _inner.BuildMask(maskGroup, luminosity, backdropArgb, transfer);
+            }
+
+            public void CompositeGroup(DibBitmap target, DibBitmap group, int left, int top, DibBitmap softMask, BlendMode blendMode,
+                double alpha, AggClipRgn clip)
+            {
+                _inner.CompositeGroup(target, group, left, top, softMask, blendMode, alpha, clip);
+            }
+        }
+
+        [Fact]
+        public void SoftMaskGroupLayersAreReusedAcrossMasks()
+        {
+            var group = new GroupOptions { Isolated = true, NeedsIsolation = true, HasSoftMask = true, Smask = new SoftMaskGroupInfo { Subtype = "Luminosity" } };
+            var b = new OpBuilder();
+            for (int i = 0; i < 10; i++)
+            {
+                b.Save().Op(Ops.BeginGroup, group).Fill("#ffffff").Rect(Ops.Fill, 20, 20, 40, 40).Op(Ops.EndGroup)
+                    .GState(OpBuilder.G("SMask", true)).Fill("#ff0000").Rect(Ops.Fill, 0, 0, 10, 10).Restore();
+            }
+            var comp = new CountingCompositor();
+            K.Render(b, 100, 100, null, new CanvasRenderServices { ThrowOnError = true, SoftMaskCompositor = comp });
+            Assert.Equal(10, comp.Groups.Count);
+            Assert.True(new HashSet<DibBitmap>(comp.Groups).Count <= 2, "layers are returned to the pool after the mask is built");
+        }
+
+        [Fact]
         public void TilingPatternMatrixScalesTheTiles()
         {
             TilingPatternIR t = Tile(1);

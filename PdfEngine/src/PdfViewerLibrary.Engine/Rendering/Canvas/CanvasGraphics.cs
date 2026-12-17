@@ -37,8 +37,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
 
         private readonly CanvasRenderServices _services;
         private readonly bool _antiAlias;
-        private readonly int _width;
-        private readonly int _height;
+        private int _width;
+        private int _height;
         private readonly List<StateFrame> _stateStack = new List<StateFrame>();
         private readonly Stack<double[]> _baseTransformStack = new Stack<double[]>();
         private readonly List<bool> _markedContentVisible = new List<bool>();
@@ -86,11 +86,6 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             _stackFloor = 0;
             while (_stateStack.Count > 0) Restore();
             _current.ActiveSMask = null;
-            foreach (SoftMaskState s in _smaskStates)
-            {
-                ReturnLayer(s.Group);
-            }
-            _smaskStates.Clear();
             _tempSMask = null;
         }
 
@@ -249,7 +244,13 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
 
         private void SetDash(object dashArray, double phase)
         {
-            _current.Dash = CanvasUtil.ToDoubles(dashArray) ?? new double[0];
+            double[] dash = CanvasUtil.ToDoubles(dashArray) ?? new double[0];
+            // Canvas setLineDash ignores a list with a negative or non-finite entry and keeps the previous dash.
+            foreach (double v in dash)
+            {
+                if (v < 0 || double.IsNaN(v) || double.IsInfinity(v)) return;
+            }
+            _current.Dash = dash;
             _current.DashPhase = phase;
         }
 
@@ -519,7 +520,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         {
             if (_pendingClip != 0)
             {
-                // An empty path leaves the clip alone (pdf.js skips ctx.clip when nothing was accumulated).
+                // An empty path leaves the clip alone (pdf.js skips ctx.clip when nothing was accumulated; it also collapses its
+                // clipBox culling box, which is not mirrored here).
                 if (path.Count > 0)
                 {
                     _drv.SetClipPathFill(path, CanvasUtil.ToCfx(_ctm), FillOptions(_pendingClip == 2, _antiAlias));
