@@ -22,6 +22,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{16528914
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Tests", "PdfViewerLibrary.Test\PdfViewerLibrary.Tests.csproj", "{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Engine", "PdfEngine\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj", "{6A1B0C11-3D4E-4F50-8A61-0B1C2D3E4F01}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{00EE9B18-3EC0-4E3F-ACB6-872C4D1E5220}"
 	ProjectSection(SolutionItems) = preProject
 		Build.bat = Build.bat
@@ -58,6 +60,12 @@ Global
 		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.Release|Any CPU.Build.0 = Release|Any CPU
 		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
 		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
+		{6A1B0C11-3D4E-4F50-8A61-0B1C2D3E4F01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A1B0C11-3D4E-4F50-8A61-0B1C2D3E4F01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A1B0C11-3D4E-4F50-8A61-0B1C2D3E4F01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A1B0C11-3D4E-4F50-8A61-0B1C2D3E4F01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A1B0C11-3D4E-4F50-8A61-0B1C2D3E4F01}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
+		{6A1B0C11-3D4E-4F50-8A61-0B1C2D3E4F01}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

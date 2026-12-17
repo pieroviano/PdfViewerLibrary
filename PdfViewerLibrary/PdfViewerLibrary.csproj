@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\BaseExtensions.props" />
     <PropertyGroup>
         <ProjectGuid>{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}</ProjectGuid>
         <TargetFrameworks>net40;net45;net6.0-windows;net8.0-windows;net10.0-windows</TargetFrameworks>
@@ -37,6 +38,20 @@
         <PackageReference Include="Net4x.Win32Library" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.WindowsFormsLibrary" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
     </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\PdfEngine\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" PrivateAssets="All" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Net4x.BaseExtensions" Version="$(BaseExtensionsVersion)" Condition="'$(TargetFramework)' == 'net40' or '$(TargetFramework)' == 'net45'" />
+    </ItemGroup>
+    <PropertyGroup>
+        <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeEngineInPackage</TargetsForTfmSpecificBuildOutput>
+    </PropertyGroup>
+    <Target Name="IncludeEngineInPackage" DependsOnTargets="ResolveReferences">
+        <ItemGroup>
+            <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' and '%(ReferenceCopyLocalPaths.Extension)' == '.dll'" />
+        </ItemGroup>
+    </Target>
     <ItemGroup>
         <Compile Update="Controls\PDFImagesThumbView.Designer.cs">
             <DependentUpon>PDFImagesThumbView.cs</DependentUpon>

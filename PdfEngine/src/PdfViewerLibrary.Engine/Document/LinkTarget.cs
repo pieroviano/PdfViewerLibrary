@@ -35,6 +35,9 @@ namespace PdfViewerLibrary.Engine.Document
         /// <summary>Named destination (string) or explicit destination array (<c>List&lt;object&gt;</c>), or null.</summary>
         public object Dest { get; set; }
 
+        /// <summary>The /S action type of the action dictionary ("GoTo", "GoToR", "Launch", "URI", ...), or null.</summary>
+        public string ActionType { get; set; }
+
         /// <summary>Named action ("NextPage", "PrevPage", "FirstPage", "LastPage", "GoBack", ...), or null.</summary>
         public string Action { get; set; }
 

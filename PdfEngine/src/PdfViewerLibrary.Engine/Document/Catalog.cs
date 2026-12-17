@@ -748,6 +748,7 @@ namespace PdfViewerLibrary.Engine.Document
                     return;
                 }
                 string actionName = actionType.Value;
+                resultObj.ActionType = actionName;
 
                 switch (actionName)
                 {
