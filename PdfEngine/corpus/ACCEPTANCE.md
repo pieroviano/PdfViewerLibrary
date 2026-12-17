@@ -145,6 +145,6 @@ all the same size):
 - So the per-pixel rule alone does not separate aa from noaa on most pages (only the text-heavy `perf_text_*` and
   pattern pages fail it clearly, with 9 to 21 % of the pixels over tolerance and SSIM 0.82 to 0.85); SSIM is high for most
   pages. Example: `alphatrans` page 1, 0.183 % over tolerance, SSIM 0.9983, max channel difference 255.
-- Consequence for tuning: the aa/noaa pair shows that a renderer that ignores the anti-aliasing switch would still pass on 91 of the 126 pages (72 %)
-  , so the `noaa` check needs a page set with text or thin lines (or a tighter SSIM bound) to detect it; revisit
+- Consequence for tuning: the aa/noaa pair shows that a renderer that ignores the anti-aliasing switch would still pass on 91 of the 126 pages (72 %),
+  so the `noaa` check needs a page set with text or thin lines (or a tighter SSIM bound) to detect it; revisit
   when the first renders exist.
