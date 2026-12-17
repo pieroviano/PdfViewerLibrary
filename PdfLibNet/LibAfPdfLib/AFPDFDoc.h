@@ -65,7 +65,13 @@ protected:
 	HANDLE hExportJpgFinished;
 
 	CRITICAL_SECTION hgMutex;
+	// Incremented before m_PDFDoc is deleted; queued thumbnails of an older document are skipped.
+	volatile LONG m_docGeneration;
+	// Held by the thumbnail thread while it renders one thumbnail. The UI thread never takes hgMutex: the page
+	// render thread holds it while it calls back into the UI, so waiting for it there could deadlock.
+	CRITICAL_SECTION m_thumbLock;
 	PDFDoc *createDoc(char *FileName);
+	void DeleteDocument();
 public:
 	PROGRESSHANDLE m_ExportProgressHandle;
 	NOTIFYHANDLE m_ExportFinishHandle;

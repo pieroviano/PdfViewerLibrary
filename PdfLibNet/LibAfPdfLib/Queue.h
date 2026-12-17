@@ -43,6 +43,7 @@ public:
 		::CloseHandle(handles[SemaphoreIndex]);
 		::CloseHandle(handles[StopperIndex]);
 		::CloseHandle(handles[CancelIndex]);
+		::CloseHandle(handles[CancelHead]);
 		::DeleteCriticalSection(&lock);
 
 		Dispose();
@@ -140,7 +141,8 @@ public:
 	}
 protected:
 	enum {StopperIndex, SemaphoreIndex, CancelIndex, CancelHead };
-	HANDLE handles[3];
+	// RemoveHead waits on the first three; CancelHead is created too, so the array holds four.
+	HANDLE handles[4];
 
 	CRITICAL_SECTION lock;
 	LPVOID lastResult;

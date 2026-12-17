@@ -156,6 +156,32 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
+        public void DisposeAndReload_WhileThumbnailsRender_DoNotCrash()
+        {
+            // Regression: the document was deleted while the thumbnail thread was still rendering from it.
+            using (var files = new TestFiles())
+            {
+                for (var i = 0; i < 10; i++)
+                {
+                    using (var wrapper = TestFiles.Open(files.PdfPath))
+                    {
+                        QueueThumbnails(wrapper);
+                        Assert.True(wrapper.LoadPdf(files.PdfPath));
+                        QueueThumbnails(wrapper);
+                    }
+                }
+            }
+        }
+
+        private static void QueueThumbnails(IPdfWrapper wrapper)
+        {
+            for (var page = 1; page <= wrapper.PageCount; page++)
+            {
+                wrapper.Pages[page].LoadThumbnail(400, 520);
+            }
+        }
+
+        [Fact]
         public void TextStream_IsAvailable()
         {
             using (var files = new TestFiles())

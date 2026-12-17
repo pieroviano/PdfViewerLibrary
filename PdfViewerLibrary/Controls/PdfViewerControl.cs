@@ -408,16 +408,17 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">The e.</param>
         private void PdfDocument_RenderNotifyFinished(object sender, RenderNotifyFinishedArgs e)
         {
-            InvokeFromRenderThread(new EventHandler<RenderNotifyFinishedArgs>(RenderNotifyFinished), this, e);
+            InvokeFromRenderThread(true, new EventHandler<RenderNotifyFinishedArgs>(RenderNotifyFinished), this, e);
         }
 
         /// <summary>
         /// Marshals a native render callback to the UI thread. The callback runs on a native thread and can
         /// arrive after the control was closed; an exception there would terminate the process.
         /// </summary>
+        /// <param name="wait">Whether to wait for the method to run.</param>
         /// <param name="method">The method to invoke.</param>
         /// <param name="args">The arguments.</param>
-        private void InvokeFromRenderThread(Delegate method, params object[] args)
+        private void InvokeFromRenderThread(bool wait, Delegate method, params object[] args)
         {
             if (IsDisposed || !IsHandleCreated)
             {
@@ -426,7 +427,14 @@ namespace PdfViewerLibrary.Controls
 
             try
             {
-                Invoke(method, args);
+                if (wait)
+                {
+                    Invoke(method, args);
+                }
+                else
+                {
+                    BeginInvoke(method, args);
+                }
             }
             catch (ObjectDisposedException)
             {
@@ -794,7 +802,8 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">The e.</param>
         private void pg_RenderThumbnailFinished(object sender, RenderNotifyFinishedArgs e)
         {
-            InvokeFromRenderThread(new EventHandler<RenderNotifyFinishedArgs>(pg_RenderThumbnailFinishedInvoke), this, e);
+            // Posted, not sent: closing the document waits for the thumbnail thread, so it must never wait for the UI.
+            InvokeFromRenderThread(false, new EventHandler<RenderNotifyFinishedArgs>(pg_RenderThumbnailFinishedInvoke), this, e);
         }
 
         /// <summary>

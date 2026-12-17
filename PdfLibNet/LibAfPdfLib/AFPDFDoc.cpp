@@ -80,6 +80,7 @@
 		HDC hDC;
 		AFPDFDoc *pdfDoc;
 		int pageToRender;
+		LONG generation;
 	};
 
 		char *resizeString(const char *str,int currentSize, int newSize)
@@ -608,10 +609,12 @@
 	, m_thumbOut(0)
 	, m_LastOpenedFile(new GString())
 	, m_bCaseSensitive(false)
+	, m_docGeneration(0)
 	{
 		
 		// GMutex m;
 		gInitMutex(&hgMutex);
+		::InitializeCriticalSection(&m_thumbLock);
 
 		//hgMutex = CreateMutex(NULL,FALSE,NULL);
 		// Unnamed: a named event would be shared by every document in every process.
@@ -638,12 +641,15 @@
 	{
 		this->Dispose();
 		gDestroyMutex(&this->hgMutex);
+		::DeleteCriticalSection(&m_thumbLock);
 		CloseHandle(hRenderFinished);
 	}
 	
 	void AFPDFDoc::Dispose()
 	{	
 		m_QueuedThumbs.shutdown();
+		// Let a thumbnail that waits for the page render thread give up, so the thread can exit.
+		::InterlockedIncrement(&m_docGeneration);
 		if(m_renderingThread){
 			DWORD exitcode=0;
 			GetExitCodeThread(m_renderingThread,&exitcode);
@@ -666,6 +672,14 @@
 			CloseHandle(m_exportJpgThread);
 			m_exportJpgThread=0;
 		}
+		bool thumbsStopped=true;
+		if(m_renderThumbs){
+			// The thread renders m_PDFDoc: it must be gone before the document is deleted. A thread still
+			// running after the timeout is blocked in a caller's callback; leak the document rather than crash.
+			thumbsStopped = ::WaitForSingleObject(m_renderThumbs,30000)==WAIT_OBJECT_0;
+			CloseHandle(m_renderThumbs);
+			m_renderThumbs=0;
+		}
 
 		if(m_LastOpenedStream)
 		{
@@ -684,11 +698,10 @@
 			m_splashOut=0;
 		}
 
-		if (m_PDFDoc!=NULL)
+		if (thumbsStopped)
 		{
-			delete m_PDFDoc;
-			m_PDFDoc=0;
-		}	
+			DeleteDocument();
+		}
 
 		delete m_LastOpenedFile;
 		m_Selection.Dispose();
@@ -798,10 +811,7 @@
 			m_LastOpenedStream=0;
 		}
 		//Si ya existia la eliminamos
-		if (m_PDFDoc!=0){
-			delete m_PDFDoc;
-			m_PDFDoc=0;
-		}
+		DeleteDocument();
 
 		//Intentamos abrir el documento sin clave		
 		Object obj;
@@ -899,10 +909,7 @@
 			m_splashOut=0;
 		}
 		//Si ya existia la eliminamos
-		if (m_PDFDoc!=0){
-			delete m_PDFDoc;
-			m_PDFDoc=0;
-		}
+		DeleteDocument();
 		
 		//Establecemos el color del papel
 		/*SplashColor paperColor;
@@ -1290,6 +1297,20 @@
 	}
 
 
+	// Deletes the document while no thumbnail is being rendered from it.
+	void AFPDFDoc::DeleteDocument()
+	{
+		// First invalidate pending thumbnails, so that a thumbnail waiting for hgMutex gives up.
+		::InterlockedIncrement(&m_docGeneration);
+		::EnterCriticalSection(&m_thumbLock);
+		if (m_PDFDoc!=NULL)
+		{
+			delete m_PDFDoc;
+			m_PDFDoc=0;
+		}
+		::LeaveCriticalSection(&m_thumbLock);
+	}
+
 	bool AFPDFDoc::ThumbInQueue(int page)
 	{
 		m_QueuedThumbs.enterlock();
@@ -1345,6 +1366,7 @@
 		}
 		tp->renderDPI = IFZERO(dpi,18);
 		tp->pdfDoc = this;
+		tp->generation = m_docGeneration;
 		if(bThread){
 			if(m_renderThumbs==0){
 				m_renderThumbs = ::CreateThread(NULL,0,(LPTHREAD_START_ROUTINE)AFPDFDoc::RenderingThreadThumb,(LPVOID)&m_QueuedThumbs,CREATE_SUSPENDED,0);
@@ -1429,36 +1451,51 @@
 				renderDPI=IFZERO(renderDPI,18);
 				page=MAX(1,page);
 #define MULTITHREADED
-				if(render && doc->getCatalog() && doc->getCatalog()->isOk()){
+				// xpdf is not thread-safe: the page render thread uses the same document under hgMutex.
+				AFPDFDoc *owner = param->pdfDoc;
+				::EnterCriticalSection(&owner->m_thumbLock);
+				// Skip a thumbnail queued for a document that has since been closed or replaced; stop waiting
+				// for hgMutex as soon as that happens.
+				bool locked = false;
+				while(param->generation == owner->m_docGeneration && !(locked = ::TryEnterCriticalSection(&owner->hgMutex)!=0))
+					::Sleep(5);
+				bool current = locked && param->generation == owner->m_docGeneration && doc == owner->m_PDFDoc;
+				if(current && render && doc->getCatalog() && doc->getCatalog()->isOk() && page <= doc->getNumPages()){
 					Page *p = doc->getCatalog()->getPage(page);
 					if(p && p->isOk()){
-						printf("Display page %i",page);
 						p->display(param->out->getSplash(),renderDPI, renderDPI, 0, gFalse, gTrue, gFalse,doc->getCatalog());
-						printf("Page %i Rendered OK",page);
 						param->out->SetDataPtr(param->out->getSplash()->getBitmap()->getDataPtr());
 							param->out->setDefCTM(param->out->getSplash()->getDefCTM());
 							param->out->setDefICTM(param->out->getSplash()->getDefICTM());
 							param->out->setSize(param->out->getSplash()->getBitmapWidth(),param->out->getSplash()->getBitmapHeight());
 					}
-				}				
+				}
+				if(locked)
+					::LeaveCriticalSection(&owner->hgMutex);
+				::LeaveCriticalSection(&owner->m_thumbLock);
+				// A skipped thumbnail is neither drawn nor reported.
+				if(!current){
+					param->finishNotify=0;
+				}else{
 				
-				int bmWidth = param->out->GetWidth();
-				int bmHeight = param->out->GetHeight();					
+					int bmWidth = param->out->GetWidth();
+					int bmHeight = param->out->GetHeight();					
 
-				PageMemory *bmpMem = new PageMemory(NULL);
-				bmpMem->Create(param->hDC,bmWidth,bmHeight,renderDPI, param->out->getDefCTM(),param->out->getDefICTM());	
+					PageMemory *bmpMem = new PageMemory(NULL);
+					bmpMem->Create(param->hDC,bmWidth,bmHeight,renderDPI, param->out->getDefCTM(),param->out->getDefICTM());	
 
-				//********START DIB
-				bmpMem->SetDimensions(bmWidth,bmHeight,renderDPI);
-				bmpMem->SetDIBits(param->hDC,(void *)param->out->GetDataPtr());
+					//********START DIB
+					bmpMem->SetDimensions(bmWidth,bmHeight,renderDPI);
+					bmpMem->SetDIBits(param->hDC,(void *)param->out->GetDataPtr());
 
-				bmpMem->Draw(param->hDC,0,0,bmWidth,bmHeight,0,0);
+					bmpMem->Draw(param->hDC,0,0,bmWidth,bmHeight,0,0);
 				
-				bmpMem->Dispose();
+					bmpMem->Dispose();
 				
-				delete bmpMem;
-				bmpMem=0;
-				bSuccess=true;
+					delete bmpMem;
+					bmpMem=0;
+				}
+				bSuccess=current;
 			}
 			if(param)
 			{
