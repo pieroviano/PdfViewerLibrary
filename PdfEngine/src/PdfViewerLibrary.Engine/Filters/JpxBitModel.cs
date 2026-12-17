@@ -402,7 +402,9 @@ namespace PdfViewerLibrary.Engine.Filters
                                 continue;
                             }
 
-                            int contextLabel = labels[neighborsSignificance[index]];
+                            // Corrupt data can make a neighbour count exceed the table (JS reads undefined there): use the zero label.
+                            int neighbors = neighborsSignificance[index];
+                            int contextLabel = neighbors < labels.Length ? labels[neighbors] : 0;
                             int decision = decoder.ReadBit(contexts, contextLabel);
                             if (decision != 0)
                             {
@@ -622,7 +624,9 @@ namespace PdfViewerLibrary.Engine.Filters
                                 continue;
                             }
 
-                            int contextLabel = labels[neighborsSignificance[index]];
+                            // Corrupt data can make a neighbour count exceed the table (JS reads undefined there): use the zero label.
+                            int neighbors = neighborsSignificance[index];
+                            int contextLabel = neighbors < labels.Length ? labels[neighbors] : 0;
                             int decision = decoder.ReadBit(contexts, contextLabel);
                             if (decision == 1)
                             {

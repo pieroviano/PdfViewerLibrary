@@ -26,8 +26,8 @@ namespace PdfViewerLibrary.Engine.Core
         /// <summary>Largest JBIG2 bitmap side. PDFium: <c>kJBig2MaxImageSize</c> = 65535.</summary>
         public static int MaxJbig2ImageSize = 65535;
 
-        /// <summary>Deepest nesting of arrays, dictionaries and indirect references followed by the parsers.</summary>
-        public static int MaxNesting = 128;
+        /// <summary>Deepest nesting of arrays and dictionaries in the object parser. PDFium: <c>kParserMaxRecursionDepth</c> = 64.</summary>
+        public static int MaxNesting = 64;
 
         /// <summary>
         /// Largest number of code mappings of the ranges of one CMap: pdf.js MAX_MAP_RANGE (2^24 - 1). A filled map costs about
@@ -38,8 +38,11 @@ namespace PdfViewerLibrary.Engine.Core
         /// <summary>Largest number of entries a single table of a font program (glyphs, CIDs, widths ranges) may have.</summary>
         public static int MaxFontTableEntries = 1 << 20;
 
-        /// <summary>Largest number of CIDs one /W range of a CID font may cover (see FontLoader.ExtractWidths).</summary>
-        public static int MaxWidthsRange = 0x10000;
+        /// <summary>
+        /// Largest CID a /W or /W2 range of a CID font may set (CIDs are 16-bit; see FontLoader.ExtractWidths). Without it
+        /// a range such as <c>[0 2147483647 500]</c> would make the loader create two billion entries.
+        /// </summary>
+        public static int MaxWidthsRange = 0xFFFF;
 
         /// <summary>
         /// Returns <c>count * itemSize</c> when it is a valid allocation size (non-negative and not above

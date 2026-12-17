@@ -142,12 +142,14 @@ namespace PdfEngine.Fuzz
             return 0;
         }
 
+        private static readonly object CrashLock = new object();
+
         private static void SaveCrash(SeedSet seeds, ulong seed, long idx, string outDir, string why)
         {
             FuzzCase c = FuzzRunner.Generate(seeds, seed, idx);
             string ext = c.Kind == SeedKind.BinaryCMap ? ".bcmap" : ".pdf";
             File.WriteAllBytes(Path.Combine(outDir, "crash", idx + "-" + why + ext), c.Data);
-            File.AppendAllText(Path.Combine(outDir, "crash", "log.txt"), idx + "\t" + why + "\t" + c.Kind + "\t" + c.SeedName + "\t" + c.Mutations + Environment.NewLine);
+            lock (CrashLock) File.AppendAllText(Path.Combine(outDir, "crash", "log.txt"), idx + "\t" + why + "\t" + c.Kind + "\t" + c.SeedName + "\t" + c.Mutations + Environment.NewLine);
         }
 
         private static void Summarize(string outDir, long requested, TimeSpan elapsed)
@@ -260,7 +262,18 @@ namespace PdfEngine.Fuzz
                     {
                         Count(ok, sig);
                         var ce = f.Exception as CodecError;
-                        if (ce != null && ce.Inner != null) Count(guarded, FuzzClassifier.Signature(ce.Inner));
+                        if (ce != null && ce.Inner != null)
+                        {
+                            string gsig = "guard-" + FuzzClassifier.Signature(ce.Inner);
+                            Count(guarded, FuzzClassifier.Signature(ce.Inner));
+                            int gn;
+                            saved.TryGetValue(gsig, out gn);
+                            if (gn < 2)
+                            {
+                                saved[gsig] = gn + 1;
+                                SaveFailure(c, new FuzzFailure { Step = f.Step, Exception = ce.Inner }, gsig);
+                            }
+                        }
                         continue;
                     }
                     if (!seen.Add(sig)) continue;
@@ -323,6 +336,8 @@ namespace PdfEngine.Fuzz
             {
                 Console.WriteLine((FuzzClassifier.IsAcceptable(f.Exception) ? "  ok   " : "  BUG  ") + f);
                 if (!FuzzClassifier.IsAcceptable(f.Exception)) Console.WriteLine(f.Exception.StackTrace);
+                var ce = f.Exception as CodecError;
+                if (ce != null) Console.WriteLine("    inner: " + ce.Inner);
             }
             return failures.Any(f => !FuzzClassifier.IsAcceptable(f.Exception)) ? 1 : 0;
         }

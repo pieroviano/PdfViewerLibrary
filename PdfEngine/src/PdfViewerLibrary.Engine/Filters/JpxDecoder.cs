@@ -435,6 +435,10 @@ namespace PdfViewerLibrary.Engine.Filters
             bool reversible = codingStyleParameters.ReversibleTransformation != 0;
             JpxTransform transform = reversible ? (JpxTransform)new JpxReversibleTransform() : new JpxIrreversibleTransform();
 
+            if (decompositionLevelsCount < 0 || component.Resolutions.Count < decompositionLevelsCount + 1 || spqcds == null || spqcds.Count == 0)
+            {
+                throw new JpxException("Tile data is missing");
+            }
             var subbandCoefficients = new JpxSubbandLevel[decompositionLevelsCount + 1];
             int b = 0;
             for (int i = 0; i <= decompositionLevelsCount; i++)
@@ -457,6 +461,7 @@ namespace PdfViewerLibrary.Engine.Filters
                     }
                     else
                     {
+                        if (b >= spqcds.Count) throw new JpxException("Missing quantization parameters");
                         mu = spqcds[b].Mu;
                         epsilon = spqcds[b].Epsilon;
                         b++;

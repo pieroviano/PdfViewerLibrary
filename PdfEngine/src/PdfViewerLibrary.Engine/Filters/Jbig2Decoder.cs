@@ -387,7 +387,8 @@ namespace PdfViewerLibrary.Engine.Filters
                         {
                             int i0 = i + changingTemplateY[k];
                             int j0 = j + changingTemplateX[k];
-                            if (bitmap[i0][j0] != 0)
+                            // A template pixel below the current row is not decoded yet: it reads as 0.
+                            if (i0 < bitmap.Count && bitmap[i0][j0] != 0)
                             {
                                 contextLabel |= changingTemplateBit[k];
                             }
@@ -987,6 +988,10 @@ namespace PdfViewerLibrary.Engine.Filters
             }
 
             int numberOfPatterns = patterns.Count;
+            if (numberOfPatterns == 0 || patterns[0].Count == 0 || patterns[0][0].Length == 0)
+            {
+                throw new Jbig2Error("the halftone region has no patterns");
+            }
             Jbig2Bitmap pattern0 = patterns[0];
             int patternWidth = pattern0[0].Length, patternHeight = pattern0.Count;
             int bitsPerValue = Jbig2Util.Log2(numberOfPatterns);
@@ -1037,7 +1042,8 @@ namespace PdfViewerLibrary.Engine.Filters
                         bit ^= grayScaleBitPlanes[j][mg][ng]; // Gray decoding
                         patternIndex |= bit << j;
                     }
-                    Jbig2Bitmap patternBitmap = patterns[patternIndex];
+                    // PDFium: a gray value past the last pattern selects the last pattern.
+                    Jbig2Bitmap patternBitmap = patterns[Math.Min(patternIndex, numberOfPatterns - 1)];
                     int x = unchecked((int)((long)gridOffsetX + (long)mg * gridVectorY + (long)ng * gridVectorX)) >> 8;
                     int y = unchecked((int)((long)gridOffsetY + (long)mg * gridVectorX - (long)ng * gridVectorY)) >> 8;
                     // Draw patternBitmap at (x, y).

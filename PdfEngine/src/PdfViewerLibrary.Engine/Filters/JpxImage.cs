@@ -479,6 +479,10 @@ namespace PdfViewerLibrary.Engine.Filters
             {
                 throw new JpxException("No SIZ marker found in the codestream");
             }
+            if (context.Tiles == null || context.Tiles.Count == 0)
+            {
+                throw new JpxException("No tiles found in the codestream");
+            }
             Tiles = JpxDecoder.TransformComponents(context);
             Width = ToInt(context.SIZ.Xsiz - context.SIZ.XOsiz);
             Height = ToInt(context.SIZ.Ysiz - context.SIZ.YOsiz);

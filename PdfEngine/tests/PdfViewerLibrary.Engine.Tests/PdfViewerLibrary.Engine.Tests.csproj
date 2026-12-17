@@ -21,6 +21,9 @@
         <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
     </ItemGroup>
     <ItemGroup>
+        <Content Include="Fuzz\Regressions\**\*" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <ItemGroup>
         <ProjectReference Include="..\..\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" />
     </ItemGroup>
 </Project>

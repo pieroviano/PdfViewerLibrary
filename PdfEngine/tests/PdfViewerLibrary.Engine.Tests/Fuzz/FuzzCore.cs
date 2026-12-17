@@ -170,8 +170,9 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
                 else if (op < 50) next = Duplicate(cur, rng, out name);
                 else if (op < 53) next = SwapChunks(cur, rng, out name);
                 else if (op < 78) next = ReplaceNumber(cur, rng, out name);
-                else if (op < 90) next = DeleteKey(cur, rng, out name);
-                else next = ReplaceName(cur, rng, out name);
+                else if (op < 88) next = DeleteKey(cur, rng, out name);
+                else if (op < 95) next = ReplaceName(cur, rng, out name);
+                else next = Nest(cur, rng, out name);
                 if (desc.Length > 0) desc.Append(',');
                 desc.Append(name);
                 cur = next ?? cur;
@@ -278,6 +279,19 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
             Buffer.BlockCopy(c, b, c, a, n);
             Buffer.BlockCopy(tmp, 0, c, b, n);
             return c;
+        }
+
+        // Deeply nested containers and long reference chains: the recursion limits of the parsers.
+        private static byte[] Nest(byte[] d, FuzzRng rng, out string name)
+        {
+            name = "nest";
+            string[] units = { "[", "<<", "<< /K ", "[ << /K ", "/A [ ", "<</Type/Pages/Kids[", "<< /Length ", "1 0 R " };
+            string unit = units[rng.Next(units.Length)];
+            int depth = rng.Chance(30) ? 5000 + rng.Next(60000) : 64 + rng.Next(2000);
+            var sb = new StringBuilder(unit.Length * depth);
+            for (int i = 0; i < depth; i++) sb.Append(unit);
+            byte[] ins = Encoding.ASCII.GetBytes(sb.ToString());
+            return Splice(d, rng.Next(d.Length + 1), 0, ins);
         }
 
         private static bool IsDigit(byte b) { return b >= (byte)'0' && b <= (byte)'9'; }

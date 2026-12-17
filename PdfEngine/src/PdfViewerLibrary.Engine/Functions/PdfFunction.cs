@@ -184,9 +184,12 @@ namespace PdfViewerLibrary.Engine.Functions
 
         internal static double[] GetSampleArray(double[] size, int outputSize, int bps, BaseStream stream)
         {
+            // The spec allows 1, 2, 4, 8, 12, 16, 24 and 32; anything outside 1..32 cannot be read from a 32-bit code buffer.
+            if (bps < 1 || bps > 32) throw new FormatError("Invalid BitsPerSample: " + bps.ToString(CultureInfo.InvariantCulture));
             double lengthD = outputSize;
             foreach (double s in size) lengthD *= s;
-            if (!(lengthD >= 0) || lengthD > 0x10000000)
+            // Each sample is held as a double, so the table is bounded like any other decoded buffer.
+            if (!(lengthD >= 0) || lengthD > 0x10000000 || lengthD * 8 > PdfLimits.MaxDecodedStreamSize)
             {
                 throw new FormatError("Invalid sampled function: sample count " + lengthD.ToString(CultureInfo.InvariantCulture));
             }
