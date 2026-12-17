@@ -9,7 +9,7 @@
 // What is left out (browser only): the re-encoding of the font program into a sanitized OpenType file for the DOM
 // (table rewriting, adjustMapping's cmap/OS/2/post/name table creation, TrueType hint program checks), the system font
 // substitution (systemFontInfo, Hellbox generated fonts, cssFontInfo), exportData/compileFontInfo (worker transfer),
-// the bidi mirroring information of a glyph (isUnicodeVisual) and normalizedUnicode/category.
+// the glyph shape lookup of isUnicodeVisual for fonts with an included ToUnicode map and normalizedUnicode/category.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -57,6 +57,9 @@ namespace PdfViewerLibrary.Engine.Fonts
         public bool IsSpace { get; set; }
         public bool IsInFont { get; set; }
         public bool IsRotated { get; set; }
+
+        /// <summary>Whether a mirrored <see cref="Unicode"/> is the character of the glyph shape (pdf.js isUnicodeVisual).</summary>
+        public bool IsUnicodeVisual { get; set; }
     }
 
     /// <summary>pdf.js getMissingFileGlyphs entry.</summary>
@@ -859,9 +862,27 @@ namespace PdfViewerLibrary.Engine.Fonts
                 IsSpace = isSpace,
                 IsInFont = isInFont,
                 IsRotated = isRotated,
+                IsUnicodeVisual = ComputeIsUnicodeVisual(charcode),
             };
             _glyphCache[charcode] = glyph;
             return glyph;
+        }
+
+        // pdf.js #isUnicodeVisual. Left out: the glyph shapes of a font with an included ToUnicode map
+        // (getMirroredGlyphShapes) and the encoding's Unicode; such a font is treated as having the logical character.
+        private bool ComputeIsUnicodeVisual(int charcode)
+        {
+            string unicode = ToUnicode != null ? ToUnicode.Get(charcode) as string : null;
+            if (string.IsNullOrEmpty(unicode) || !Evaluator.BidiTables.HasMirroredChar(unicode))
+            {
+                return false;
+            }
+            if (!_hasIncludedToUnicodeMap)
+            {
+                // The characters come from the glyph names or the CID ordering.
+                return !(ToUnicode is IdentityToUnicodeMap);
+            }
+            return false;
         }
 
         private static bool IsFalsy(object o)

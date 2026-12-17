@@ -2,10 +2,11 @@
 // 79cabe3657648676ceaeb76d3677fd1abff73e77), Apache-2.0. Copyright Mozilla Foundation.
 // Part of PdfViewerLibrary.Engine, the C# PDF engine.
 //
-// The text state machine, the glyph iteration, the marked content markers and the form XObject recursion follow
-// pdf.js. The grouping of glyphs into text items is the reduced TextRuns of TextRuns.cs.
-// Left out: /ActualText and the structure tree (loadStructActualText, FORMAT_ONLY_ACTUAL_TEXT), the text layer font
-// bookkeeping (textLayerFonts), the intersector, the chunked collection and the worker plumbing.
+// The text state machine, the glyph iteration, /ActualText and /ReversedChars, the marked content markers, the form XObject
+// recursion and the collection of the runs follow pdf.js. The grouping of glyphs into runs (TextRuns.cs) and the layout
+// into text items (TextExtraction.cs) are ports of text_extraction.js.
+// Left out: the structure tree /ActualText (loadStructActualText, structParents/structParent), the text layer font
+// bookkeeping (textLayerFonts, textExtraction.addFont), the intersector, the time slicing and the worker plumbing.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -36,6 +37,7 @@ namespace PdfViewerLibrary.Engine.Evaluator
         private sealed class TextExtractionState
         {
             public TextContent Content;
+            public TextExtraction Extraction;
             public HashSet<string> SeenStyles = new HashSet<string>();
             public double[] ViewBox;
             public TextContentOptions Options;
@@ -50,14 +52,17 @@ namespace PdfViewerLibrary.Engine.Evaluator
             string lang)
         {
             options = options ?? new TextContentOptions();
+            var content = new TextContent { Lang = lang };
             var ext = new TextExtractionState
             {
-                Content = new TextContent { Lang = lang },
+                Content = content,
+                Extraction = new TextExtraction(content),
                 ViewBox = viewBox,
                 Options = options,
                 EnableNormalization = !options.DisableNormalization,
             };
             GetTextContentCore(stream, resources, null, ext, null, string.Empty);
+            ext.Extraction.Send();
             return ext.Content;
         }
 
@@ -101,6 +106,7 @@ namespace PdfViewerLibrary.Engine.Evaluator
                     // Error(s) in the TextContent -- allow text-extraction to continue.
                     PdfLog.Warn("getTextContent - ignoring errors during the extraction: \"" + reason.Message + "\".");
                     walker.CloseContent();
+                    walker.CollectTextContent();
                     return;
                 }
                 throw;
@@ -120,6 +126,21 @@ namespace PdfViewerLibrary.Engine.Evaluator
             private readonly TextRuns _textRuns;
             private readonly TextContent _textContent;
 
+            // The runs and markers not collected yet (the items of the pdf.js textContent chunk).
+            private List<object> _pending = new List<object>();
+            private ActualText _actualText;
+
+            // The xobj is parsed iff it's needed, e.g. if there is a `Do` cmd.
+            private Dict _xobjs;
+            private readonly LocalImageCache<string> _emptyXObjectCache = new LocalImageCache<string>();
+            private readonly LocalGStateCache _emptyGStateCache = new LocalGStateCache();
+
+            // The level of the outermost ReversedChars sequence, if any.
+            private int _reversedCharsLevel;
+
+            // The level of the outermost format-only ActualText, if any: zero when it replaces the whole form.
+            private int? _formatOnlyLevel;
+
             // Keep the emitted begin marker (if any) for each open sequence.
             private readonly List<TextMarkedContent> _markedContentStack = new List<TextMarkedContent>();
             private int? _textMarkedContentLevel;
@@ -138,7 +159,7 @@ namespace PdfViewerLibrary.Engine.Evaluator
                 _seenRefs = seenRefs;
                 _markedContentScope = markedContentScope;
                 _textContent = ext.Content;
-                _textRuns = new TextRuns(item => _textContent.Items.Add(item));
+                _textRuns = new TextRuns(item => _pending.Add(item), ext.Extraction);
             }
 
             private bool EnableMarkedContent
@@ -193,15 +214,22 @@ namespace PdfViewerLibrary.Engine.Evaluator
                 }
             }
 
-            private void HandleSetFont(string fontName, object fontRef, double fontSize)
+            // Returns whether the font changed (pdf.js returns the font promise in that case, which collects the text).
+            private bool HandleSetFont(string fontName, object fontRef, double fontSize)
             {
                 _textState.FontSize = fontSize;
                 TranslatedFont translated = _self.LoadFont(fontName, fontRef, _resources, null, _seenRefs);
+                // loadFont returns the cached promise of an already loaded font.
+                if (translated == _textState.TranslatedFont)
+                {
+                    return false;
+                }
                 _textState.TranslatedFont = translated;
                 _textState.LoadedName = translated.LoadedName;
                 _textState.Font = translated.Font;
                 var font = translated.Font as Font;
                 _textState.FontMatrix = font != null && font.FontMatrix != null ? font.FontMatrix : EvalUtil.FontIdentityMatrix;
+                return true;
             }
 
             // Line-positioning operators replace the text position and start a new spacing measurement, even when the new
@@ -210,6 +238,10 @@ namespace PdfViewerLibrary.Engine.Evaluator
             {
                 _textState.SetTextMatrix(_textState.TextLineMatrix);
                 _textRuns.ResetTracking();
+                if (_actualText != null && _actualText.DrawnRuns != null)
+                {
+                    _actualText.DrawnRuns.ResetTracking();
+                }
             }
 
             private void MoveText(double x, double y)
@@ -256,7 +288,7 @@ namespace PdfViewerLibrary.Engine.Evaluator
                 {
                     // A TJ number moves the cursor without painting a glyph or adding Tc.
                     AdvanceTextMatrix(extraSpacing, vertical);
-                    if (_ext.Options.KeepWhiteSpace)
+                    if (_ext.Options.KeepWhiteSpace && _actualText == null)
                     {
                         // An empty string can be an empty line, e.g. in a multiline field.
                         float[] t = GetCurrentTextTransform(_glyphTransform);
@@ -277,7 +309,10 @@ namespace PdfViewerLibrary.Engine.Evaluator
                 double charSpacing = vertical ? -ts.CharSpacing : ts.CharSpacing;
                 double wordSpacing = vertical ? -ts.WordSpacing : ts.WordSpacing;
                 double charSpacingUnits = ((1000 * charSpacing) / fontSize) * axisSign;
-                bool keepGlyphWhitespace = _ext.Options.KeepWhiteSpace;
+                ActualText actualText = _actualText;
+                string replacement = actualText != null ? actualText.Text : null;
+                TextRuns drawnRuns = actualText != null ? actualText.DrawnRuns : _textRuns;
+                bool keepGlyphWhitespace = _ext.Options.KeepWhiteSpace || actualText != null;
                 double[] rise = null;
                 for (int i = 0, ii = glyphs.Count; i < ii; i++)
                 {
@@ -292,19 +327,25 @@ namespace PdfViewerLibrary.Engine.Evaluator
                     double spacing = charSpacing + (glyph.IsSpace ? wordSpacing : 0) + (i + 1 == ii ? extraSpacing : 0);
                     if (isWhitespace && !keepGlyphWhitespace)
                     {
-                        _textRuns.AddSpace();
+                        if (_formatOnlyLevel == null)
+                        {
+                            _textRuns.AddSpace();
+                        }
                     }
-                    else if (!isInvisibleFormatMark)
+                    else if (actualText != null ? !string.IsNullOrEmpty(replacement) : !isInvisibleFormatMark)
                     {
-                        string unicode = _ext.EnableNormalization
-                            ? TextUtil.NormalizeUnicode(glyph.Unicode)
-                            : glyph.Unicode;
+                        string unicode = null;
+                        if (drawnRuns != null)
+                        {
+                            unicode = _ext.EnableNormalization ? TextUtil.NormalizeUnicode(glyph.Unicode) : glyph.Unicode;
+                        }
+                        // Both collectors copy what they keep from the shared transform.
                         float[] transform = GetCurrentTextTransform(_glyphTransform);
                         double x = transform[4], y = transform[5];
                         double endX = x + ((vertical ? -transform[2] : transform[0]) * advance) / 1000;
                         double endY = y + ((vertical ? -transform[3] : transform[1]) * advance) / 1000;
                         double[] viewBox = _ext.ViewBox;
-                        if (!string.IsNullOrEmpty(unicode) &&
+                        if (!string.IsNullOrEmpty(replacement ?? unicode) &&
                             (viewBox == null ||
                              (Math.Max(x, endX) >= viewBox[0] && Math.Min(x, endX) <= viewBox[2] &&
                               Math.Max(y, endY) >= viewBox[1] && Math.Min(y, endY) <= viewBox[3])))
@@ -319,11 +360,43 @@ namespace PdfViewerLibrary.Engine.Evaluator
                                 transform[0] = -transform[0];
                                 transform[1] = -transform[1];
                             }
-                            _textRuns.AddGlyph(loadedName, transform, rise, unicode, extent, charSpacingUnits, spaceWidth,
-                                vertical);
+                            if (actualText != null)
+                            {
+                                actualText.AddGlyph(ts.LoadedName, transform, rise, extent, charSpacingUnits, spaceWidth,
+                                    vertical, isWhitespace);
+                            }
+                            if (!string.IsNullOrEmpty(unicode))
+                            {
+                                if (actualText != null && isWhitespace)
+                                {
+                                    drawnRuns.AddSpace();
+                                }
+                                else
+                                {
+                                    drawnRuns.AddGlyph(ts.LoadedName, transform, rise, unicode, glyph.IsUnicodeVisual, extent,
+                                        charSpacingUnits, spaceWidth, vertical);
+                                }
+                            }
                         }
                     }
                     AdvanceTextMatrix((advance * fontSize) / 1000 + spacing, vertical);
+                }
+            }
+
+            private void BeginActualText(object replacement, int level)
+            {
+                ActualText result = _ext.Extraction.CreateActualText(replacement, level, _ext.EnableNormalization);
+                if (result == TextExtraction.FormatOnlyActualText)
+                {
+                    // Whitespace replaced by a format mark is not a word separator.
+                    if (_formatOnlyLevel == null)
+                    {
+                        _formatOnlyLevel = level;
+                    }
+                }
+                else
+                {
+                    _actualText = result;
                 }
             }
 
@@ -331,12 +404,27 @@ namespace PdfViewerLibrary.Engine.Evaluator
             {
                 while (_markedContentStack.Count > level)
                 {
+                    int depth = _markedContentStack.Count;
+                    if (_actualText != null && _actualText.Level == depth)
+                    {
+                        _actualText.Emit(_textRuns);
+                        _actualText = null;
+                    }
+                    if (_reversedCharsLevel == depth)
+                    {
+                        _reversedCharsLevel = 0;
+                        _textRuns.RtlOverride = false;
+                    }
+                    if (_formatOnlyLevel == depth)
+                    {
+                        _formatOnlyLevel = null;
+                    }
                     TextMarkedContent marker = _markedContentStack[_markedContentStack.Count - 1];
                     _markedContentStack.RemoveAt(_markedContentStack.Count - 1);
                     if (marker != null)
                     {
                         _textRuns.Flush();
-                        _textContent.Items.Add(new TextMarkedContent { Type = "endMarkedContent" });
+                        _pending.Add(new TextMarkedContent { Type = "endMarkedContent" });
                         if (marker.Tag == "Artifact")
                         {
                             _textRuns.ArtifactDepth--;
@@ -348,15 +436,184 @@ namespace PdfViewerLibrary.Engine.Evaluator
             public void CloseContent()
             {
                 CloseMarkedContent(0);
+                // A form XObject can have a replacement for the entire stream.
+                if (_actualText != null)
+                {
+                    _actualText.Emit(_textRuns);
+                }
                 _textRuns.Flush();
+            }
+
+            public void CollectTextContent()
+            {
+                if (_pending.Count == 0)
+                {
+                    return;
+                }
+                _textRuns.SettlePendingBreak();
+                _ext.Extraction.Collect(_pending);
+                _pending = new List<object>();
+            }
+
+            private bool HandleXObject(List<object> args)
+            {
+                _textRuns.Flush();
+                _xobjs = _xobjs ?? (_resources.Get("XObject") as Dict ?? Dict.Empty);
+
+                var xobjName = args[0] as Name;
+                bool isValidName = xobjName != null;
+                string name = isValidName ? xobjName.Value : null;
+
+                if (isValidName && _emptyXObjectCache.GetByName(name) != null)
+                {
+                    return false;
+                }
+
+                try
+                {
+                    if (!isValidName)
+                    {
+                        throw new FormatError("XObject must be referred to by name.");
+                    }
+
+                    object xobj = _xobjs.GetRaw(name);
+                    var xobjRef = xobj as Ref;
+                    if (xobjRef != null)
+                    {
+                        if (_emptyXObjectCache.GetByRef(xobjRef) != null)
+                        {
+                            return true;
+                        }
+
+                        if (_self._context.GlobalImageCache.GetData(xobjRef, _self._pageIndex) != null)
+                        {
+                            return true;
+                        }
+
+                        xobj = _self.Xref.Fetch(xobjRef);
+                    }
+
+                    var xobjStream = xobj as BaseStream;
+                    if (xobjStream == null)
+                    {
+                        throw new FormatError("XObject should be a stream");
+                    }
+                    Dict dict = xobjStream.Dict;
+
+                    var type = dict.Get("Subtype") as Name;
+                    if (type == null)
+                    {
+                        throw new FormatError("XObject should have a Name subtype");
+                    }
+
+                    if (type.Value != "Form")
+                    {
+                        _emptyXObjectCache.Set(name, RefOf(dict.ObjId), "1");
+                        return true;
+                    }
+
+                    // Use a new `StateManager` to prevent incorrect positioning of textItems *after* the
+                    // Form XObject, since errors in the data can otherwise prevent `restore` operators from
+                    // executing.
+                    var xObjStateManager = new StateManager(_stateManager.State.CloneState());
+
+                    double[] matrix = EvalUtil.LookupMatrix(dict.GetArray("Matrix"), null);
+                    if (matrix != null)
+                    {
+                        xObjStateManager.Transform(EvalUtil.ToBoxedDoubles(matrix));
+                    }
+
+                    var localResources = dict.Get("Resources") as Dict;
+                    // MCIDs are local to a form XObject having /StructParents.
+                    bool hasLocalMcids = PdfNumber.IsInteger(dict.Get("StructParents")) && dict.ObjId != null;
+
+                    // Collect the preceding text before parsing the /Form XObject.
+                CollectTextContent();
+                int chunkCount = _ext.Extraction.ChunkCount;
+                    _self.GetTextContentCore(xobjStream, localResources ?? _resources, xObjStateManager, _ext,
+                        _seenRefs, hasLocalMcids ? "_x" + dict.ObjId : _markedContentScope);
+                    if (_ext.Extraction.ChunkCount == chunkCount)
+                    {
+                        _emptyXObjectCache.Set(name, RefOf(dict.ObjId), "1");
+                    }
+                }
+                catch (MissingDataException)
+                {
+                    throw;
+                }
+                catch (Exception reason)
+                {
+                    if (_self._ignoreErrors)
+                    {
+                        // Error(s) in the XObject -- allow text-extraction to continue.
+                        PdfLog.Warn("getTextContent - ignoring XObject: \"" + reason.Message + "\".");
+                        return true;
+                    }
+                    throw;
+                }
+                return true;
+            }
+
+            private bool HandleSetGState(List<object> args)
+            {
+                var gsName = args[0] as Name;
+                bool isValidName = gsName != null;
+                string name = isValidName ? gsName.Value : null;
+
+                if (isValidName && _emptyGStateCache.GetByName(name) != null)
+                {
+                    return false;
+                }
+
+                try
+                {
+                    if (!isValidName)
+                    {
+                        throw new FormatError("GState must be referred to by name.");
+                    }
+
+                    var extGState = _resources.Get("ExtGState") as Dict;
+                    if (extGState == null)
+                    {
+                        throw new FormatError("ExtGState should be a dictionary.");
+                    }
+
+                    var gState = extGState.Get(name) as Dict;
+                    if (gState == null)
+                    {
+                        throw new FormatError("GState should be a dictionary.");
+                    }
+
+                    var gStateFont = gState.Get("Font") as List<object>;
+                    if (gStateFont == null)
+                    {
+                        _emptyGStateCache.Set(name, gState.ObjId, new List<object>());
+                        return true;
+                    }
+                    _textRuns.Flush();
+
+                    HandleSetFont(null, gStateFont[0], Num(gStateFont[1]));
+                }
+                catch (MissingDataException)
+                {
+                    throw;
+                }
+                catch (Exception reason)
+                {
+                    if (_self._ignoreErrors)
+                    {
+                        // Error(s) in the ExtGState -- allow text-extraction to continue.
+                        PdfLog.Warn("getTextContent - ignoring ExtGState: \"" + reason.Message + "\".");
+                        return true;
+                    }
+                    throw;
+                }
+                return true;
             }
 
             public void Run(BaseStream stream)
             {
                 var preprocessor = new EvaluatorPreprocessor(stream, _self.Xref, _stateManager);
-                Dict xobjs = null;
-                var emptyXObjectCache = new LocalImageCache<string>();
-                var emptyGStateCache = new LocalGStateCache();
                 var showSpacedTextBuffer = new System.Text.StringBuilder();
 
                 while (preprocessor.Read())
@@ -373,7 +630,10 @@ namespace PdfViewerLibrary.Engine.Evaluator
                         case Ops.SetFont:
                         {
                             var fontName = args[0] as Name;
-                            HandleSetFont(fontName != null ? fontName.Value : null, null, Num(args[1]));
+                            if (HandleSetFont(fontName != null ? fontName.Value : null, null, Num(args[1])))
+                            {
+                                CollectTextContent();
+                            }
                             break;
                         }
                         case Ops.SetTextRise:
@@ -481,162 +741,24 @@ namespace PdfViewerLibrary.Engine.Evaluator
                             BuildTextRun(args[args.Count - 1] as string, 0);
                             break;
                         case Ops.PaintXObject:
-                        {
-                            _textRuns.Flush();
-                            xobjs = xobjs ?? (_resources.Get("XObject") as Dict ?? Dict.Empty);
-
-                            var xobjName = args[0] as Name;
-                            bool isValidName = xobjName != null;
-                            string name = isValidName ? xobjName.Value : null;
-
-                            if (isValidName && emptyXObjectCache.GetByName(name) != null)
+                            if (HandleXObject(args))
                             {
-                                break;
-                            }
-
-                            try
-                            {
-                                if (!isValidName)
-                                {
-                                    throw new FormatError("XObject must be referred to by name.");
-                                }
-
-                                object xobj = xobjs.GetRaw(name);
-                                var xobjRef = xobj as Ref;
-                                if (xobjRef != null)
-                                {
-                                    if (emptyXObjectCache.GetByRef(xobjRef) != null)
-                                    {
-                                        break;
-                                    }
-
-                                    if (_self._context.GlobalImageCache.GetData(xobjRef, _self._pageIndex) != null)
-                                    {
-                                        break;
-                                    }
-
-                                    xobj = _self.Xref.Fetch(xobjRef);
-                                }
-
-                                var xobjStream = xobj as BaseStream;
-                                if (xobjStream == null)
-                                {
-                                    throw new FormatError("XObject should be a stream");
-                                }
-                                Dict dict = xobjStream.Dict;
-
-                                var type = dict.Get("Subtype") as Name;
-                                if (type == null)
-                                {
-                                    throw new FormatError("XObject should have a Name subtype");
-                                }
-
-                                if (type.Value != "Form")
-                                {
-                                    emptyXObjectCache.Set(name, RefOf(dict.ObjId), "1");
-                                    break;
-                                }
-
-                                // Use a new `StateManager` to prevent incorrect positioning of textItems *after* the
-                                // Form XObject, since errors in the data can otherwise prevent `restore` operators from
-                                // executing.
-                                var xObjStateManager = new StateManager(_stateManager.State.CloneState());
-
-                                double[] matrix = EvalUtil.LookupMatrix(dict.GetArray("Matrix"), null);
-                                if (matrix != null)
-                                {
-                                    xObjStateManager.Transform(EvalUtil.ToBoxedDoubles(matrix));
-                                }
-
-                                var localResources = dict.Get("Resources") as Dict;
-                                // MCIDs are local to a form XObject having /StructParents.
-                                bool hasLocalMcids = PdfNumber.IsInteger(dict.Get("StructParents")) && dict.ObjId != null;
-
-                                int itemCount = _textContent.Items.Count;
-                                _self.GetTextContentCore(xobjStream, localResources ?? _resources, xObjStateManager, _ext,
-                                    _seenRefs, hasLocalMcids ? "_x" + dict.ObjId : _markedContentScope);
-                                if (_textContent.Items.Count == itemCount)
-                                {
-                                    emptyXObjectCache.Set(name, RefOf(dict.ObjId), "1");
-                                }
-                            }
-                            catch (MissingDataException)
-                            {
-                                throw;
-                            }
-                            catch (Exception reason)
-                            {
-                                if (_self._ignoreErrors)
-                                {
-                                    // Error(s) in the XObject -- allow text-extraction to continue.
-                                    PdfLog.Warn("getTextContent - ignoring XObject: \"" + reason.Message + "\".");
-                                    break;
-                                }
-                                throw;
+                                CollectTextContent();
                             }
                             break;
-                        }
                         case Ops.SetGState:
-                        {
-                            var gsName = args[0] as Name;
-                            bool isValidName = gsName != null;
-                            string name = isValidName ? gsName.Value : null;
-
-                            if (isValidName && emptyGStateCache.GetByName(name) != null)
+                            if (HandleSetGState(args))
                             {
-                                break;
-                            }
-
-                            try
-                            {
-                                if (!isValidName)
-                                {
-                                    throw new FormatError("GState must be referred to by name.");
-                                }
-
-                                var extGState = _resources.Get("ExtGState") as Dict;
-                                if (extGState == null)
-                                {
-                                    throw new FormatError("ExtGState should be a dictionary.");
-                                }
-
-                                var gState = extGState.Get(name) as Dict;
-                                if (gState == null)
-                                {
-                                    throw new FormatError("GState should be a dictionary.");
-                                }
-
-                                var gStateFont = gState.Get("Font") as List<object>;
-                                if (gStateFont == null)
-                                {
-                                    emptyGStateCache.Set(name, gState.ObjId, new List<object>());
-                                    break;
-                                }
-                                _textRuns.Flush();
-
-                                HandleSetFont(null, gStateFont[0], Num(gStateFont[1]));
-                            }
-                            catch (MissingDataException)
-                            {
-                                throw;
-                            }
-                            catch (Exception reason)
-                            {
-                                if (_self._ignoreErrors)
-                                {
-                                    // Error(s) in the ExtGState -- allow text-extraction to continue.
-                                    PdfLog.Warn("getTextContent - ignoring ExtGState: \"" + reason.Message + "\".");
-                                    break;
-                                }
-                                throw;
+                                CollectTextContent();
                             }
                             break;
-                        }
                         case Ops.BeginMarkedContent:
                         case Ops.BeginMarkedContentProps:
                         {
                             bool hasProps = fn == Ops.BeginMarkedContentProps;
-                            Dict props = hasProps ? EvaluatorUtils.GetMarkedContentProps(args[1], _resources) : null;
+                            Dict props = hasProps && (_actualText == null || EnableMarkedContent)
+                                ? EvaluatorUtils.GetMarkedContentProps(args[1], _resources)
+                                : null;
                             object mcid = EnableMarkedContent && props != null ? props.Get("MCID") : null;
                             var tagName = args[0] as Name;
                             string tag = tagName != null ? tagName.Value : null;
@@ -644,6 +766,12 @@ namespace PdfViewerLibrary.Engine.Evaluator
                             bool isArtifact = tag == "Artifact";
                             // The text layer uses markers for structure content and artifacts.
                             bool emitMarkedContent = EnableMarkedContent && (hasMcid || isArtifact);
+                            int level = _markedContentStack.Count + 1;
+                            if (_actualText == null)
+                            {
+                                BeginActualText(props != null ? props.Get("ActualText") : null, level);
+                            }
+                            // A replacement without a marked-content item can share a run.
                             TextMarkedContent marker = null;
                             if (emitMarkedContent)
                             {
@@ -665,9 +793,14 @@ namespace PdfViewerLibrary.Engine.Evaluator
                                         Tag = tag,
                                     }
                                     : new TextMarkedContent { Type = "beginMarkedContent", Tag = tag };
-                                _textContent.Items.Add(marker);
+                                _pending.Add(marker);
                             }
                             _markedContentStack.Add(marker);
+                            if (tag == "ReversedChars" && _reversedCharsLevel == 0)
+                            {
+                                _reversedCharsLevel = level;
+                                _textRuns.RtlOverride = true;
+                            }
                             break;
                         }
                         case Ops.EndMarkedContent:
@@ -677,6 +810,7 @@ namespace PdfViewerLibrary.Engine.Evaluator
                     }
                 }
                 CloseContent();
+                CollectTextContent();
             }
         }
     }
