@@ -242,7 +242,7 @@ The four marked "heuristic" have no precedent in the JBIG2 specification, PDFium
 to stop damaged data that would otherwise loop for minutes. `PdfLimits` is `internal` (no public API growth before the API review).
 
 Behaviour changes to note: images with a side over 131 071, or whose decoded bytes exceed 512 MiB, are now a `FormatError` when the image is built
-(the draw-size check in `CreateImageData` is unchanged and still tested by `ADrawSizeBeyondTheArrayLimit_IsAFormatError`).
+Decoded images between 512 MiB and 2 GiB, which the old `int.MaxValue` ceiling accepted, are now rejected (PDFium: 1 GiB); a JPX resolution level is bounded to 512 MiB of 4-byte coefficients (`CheckedSize`, no uncatchable OutOfMemory on net48). The old `int.MaxValue` row check in `PdfImage` was redundant and is removed. (the draw-size check in `CreateImageData` is unchanged and still tested by `ADrawSizeBeyondTheArrayLimit_IsAFormatError`).
 `Jbig2Stream`, `JpxStream` and `JpegStream` run their decoders inside `CodecGuard` (`Core/CodecGuard.cs`), which turns an unexpected
 internal exception (IndexOutOfRange, NullReference, InvalidCast, Overflow, ...) of these three large ported codecs into the public
 `CodecError : FormatError` (with the original as `InnerException`). The tool reports such cases separately and the regression and smoke tests fail on them; the last round had none, but

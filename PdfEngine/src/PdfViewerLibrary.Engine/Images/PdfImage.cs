@@ -386,8 +386,6 @@ namespace PdfViewerLibrary.Engine.Images
                 _numComps = 1;
             }
 
-            long rowBytes = ((long)width * _numComps * _bpc + 7) >> 3;
-            if (rowBytes * height > int.MaxValue) throw new FormatError("Image too large: " + width + "x" + height);
             PdfLimits.CheckedRaster(width, height, _numComps, _bpc, "the image");
 
             object decodeObj = dict.GetArray("D", "Decode");

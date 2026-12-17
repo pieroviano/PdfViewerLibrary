@@ -6,8 +6,8 @@ using System.Globalization;
 namespace PdfViewerLibrary.Engine.Core
 {
     /// <summary>
-    /// Process-wide limits of the parsing layers. They are fields so an application (or a test) can tighten them;
-    /// the defaults are far above anything a real document needs.
+    /// Process-wide limits of the parsing layers. The class is internal: the tests and the fuzz tool change the fields
+    /// (through InternalsVisibleTo); an application cannot yet. The defaults are far above anything a real document needs.
     /// </summary>
     internal static class PdfLimits
     {

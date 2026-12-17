@@ -156,8 +156,9 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
             try
             {
                 PdfLimits.MaxDecodedStreamSize = 1000;
-                Assert.Throws<FormatError>(() => PdfLimits.CheckedRaster(100, 100, 1, 8, "the image"));
-                Assert.Equal(1000L, PdfLimits.CheckedRaster(100, 10, 1, 8, "the image"));
+                var kit = new PdfViewerLibrary.Engine.Tests.Images.ImageTestKit();
+                Assert.Throws<FormatError>(() => kit.Create(100, 100, new byte[10000], Name.Get("DeviceGray")));
+                Assert.NotNull(kit.Create(100, 10, new byte[1000], Name.Get("DeviceGray")));
             }
             finally
             {
