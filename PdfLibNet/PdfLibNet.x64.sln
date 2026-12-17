@@ -63,6 +63,7 @@ Global
 		{BFAF972E-1561-4437-869D-D71098F7D9A3}.Debug|x64.ActiveCfg = Debug|Any CPU
 		{BFAF972E-1561-4437-869D-D71098F7D9A3}.Debug|x64.Build.0 = Debug|Any CPU
 		{BFAF972E-1561-4437-869D-D71098F7D9A3}.Release|x64.ActiveCfg = Release|Any CPU
+		{BFAF972E-1561-4437-869D-D71098F7D9A3}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

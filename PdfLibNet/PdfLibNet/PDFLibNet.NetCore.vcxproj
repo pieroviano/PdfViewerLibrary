@@ -29,7 +29,7 @@
 		<TargetName>PdfLibNet64.NetCore</TargetName>
 	</PropertyGroup>
 	<PropertyGroup Label="Globals">
-		<TargetFramework>netcoreapp3.1</TargetFramework>
+		<TargetFramework>net6.0</TargetFramework>
 		<ProjectGuid>{4DB564DB-6FE1-4543-89BC-6EE87815C064}</ProjectGuid>
 		<Keyword>ManagedCProj</Keyword>
 		<WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
