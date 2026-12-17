@@ -4,9 +4,29 @@
         <name>PdfViewerLibrary.Tests</name>
     </assembly>
     <members>
+        <member name="T:PdfViewerLibrary.Test.ColorControlsTests">
+            <summary>
+            Functional tests of the color panel, its drop-down form and the color picker.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.ColorControlsTests.TestColorPanel">
+            <summary>
+            Exposes the input handlers the window would otherwise call.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.ColorUtilityTests">
             <summary>
             Tests for <see cref="T:PdfViewerLibrary.ColorControls.Utility.ColorUtility" />.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.DialogTests">
+            <summary>
+            Functional tests of the dialogs: search, password, about, current view and JPEG export.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfViewerFormTests">
+            <summary>
+            Functional tests of the <see cref="T:PdfViewerLibrary.Forms.PdfViewer" /> form, which wraps <see cref="T:PdfViewerLibrary.Controls.PdfViewerControl" />.
             </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.DrawingUtilityTests">
@@ -42,14 +62,40 @@
             Tests of the event argument types raised by the viewer.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.PageViewerTests">
+            <summary>
+            Functional tests of <see cref="T:PdfViewerLibrary.Controls.PageViewer" />: layout, scrolling, zoom, painting and mouse navigation.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PageViewerTests.TestPageViewer">
+            <summary>
+            Exposes the mouse handlers that the window would otherwise call.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.PdfConversionUtilityTests">
             <summary>
             Functional tests of the PDF-to-image and PDF-to-text utilities.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.PdfImagesThumbViewTests">
+            <summary>
+            Tests of <see cref="T:PdfViewerLibrary.Controls.PdfImagesThumbView" />, which lists the images of a page as thumbnails.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.PdfParametersTests">
             <summary>
             Tests of the export and rendering parameter wrappers.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfViewerControlTests">
+            <summary>
+            Functional tests of <see cref="T:PdfViewerLibrary.Controls.PdfViewerControl" />, driven through its public API, its tool strip
+            and its dialogs, hosted in an off-screen form.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfViewerCtrlTests">
+            <summary>
+            Functional tests of the lightweight <see cref="T:PdfViewerLibrary.Controls.PdfViewerCtrl" /> page viewer.
             </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.PdfWrapperDocumentTests">
@@ -110,6 +156,54 @@
             <summary>
             Defines the test method TestRecognize.
             </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.Ui">
+            <summary>
+            Helpers to drive WinForms controls from tests: an STA thread, an off-screen host form,
+            message pumping and automation of modal dialogs.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.Ui.Run(System.Action)">
+            <summary>
+            Runs <paramref name="action" /> on a new STA thread, as WinForms requires, and rethrows its failure.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.Ui.Host(System.Windows.Forms.Control,System.Nullable{System.Drawing.Size})">
+            <summary>
+            Creates and shows an off-screen form hosting <paramref name="control" />.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.Ui.ShowOffScreen(System.Windows.Forms.Form)">
+            <summary>
+            Shows a form off-screen.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.Ui.Pump">
+            <summary>
+            Processes the pending window messages.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.Ui.PumpUntil(System.Func{System.Boolean},System.Nullable{System.TimeSpan})">
+            <summary>
+            Pumps messages until <paramref name="condition" /> holds; fails after the timeout.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.Ui.Find``1(System.Windows.Forms.Control,System.String)">
+            <summary>
+            Finds a child control by name, at any depth.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.Ui.FindItem(System.Windows.Forms.ToolStrip,System.String)">
+            <summary>
+            Finds a tool strip item by name, at any depth.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.Ui.WhenShown``1(System.Action{``0})">
+            <summary>
+            Handles the next modal form of type <typeparamref name="T" /> once it is shown, then
+            closes it if <paramref name="handler" /> left it open. Call before the action that shows it.
+            </summary>
+            <returns>A function telling whether the dialog was seen.</returns>
         </member>
     </members>
 </doc>
