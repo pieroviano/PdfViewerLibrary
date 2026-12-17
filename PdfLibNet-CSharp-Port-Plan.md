@@ -1,123 +1,162 @@
-# Plan: porting PdfLibNet to pure C#
+# Plan: replacing PdfLibNet with a pure C# engine
 
 ## Goal
 
 Today `PdfViewerLibrary` embeds four native C++/CLI builds of `PdfLibNet` (x86/x64 × .NET Framework/.NET Core) as
 resources. At run time it extracts them to `%USERPROFILE%\PdfViewerLibrary\` and loads the one that matches the
-process bitness. This plan replaces that native layer with managed C#. Once that is done, `AssemblyLoader`, the
-`Wrapping.x86`/`Wrapping.x64` adapters and the four-way native build are no longer needed.
+process bitness. This plan replaces that native layer with a managed C# engine, released under Apache-2.0. Once that
+is done, `AssemblyLoader`, the `Wrapping.x86`/`Wrapping.x64` adapters and the four-way native build are no longer
+needed.
 
-## What the native code is
+## Decisions
 
-| Component | Lines | What a port needs |
+| # | Question | Decision | Consequence |
+|---|---|---|---|
+| 1 | Pure C#, or a P/Invoke layer over the native code? | **Pure C#.** | No native code, no C++ toolchain, AnyCPU (x86, x64 and ARM64), and malformed PDFs raise managed exceptions instead of crashing the process. |
+| 2 | License of the new engine | **Apache-2.0.** | **No xpdf code may be translated.** xpdf 3.02, including Splash and pdf2html, is GPL, and a translation is a derived work. The engine is built from permissively licensed sources instead: see *Sources*. |
+| 3 | Target frameworks | **Keep net40 and net45**, along with net6.0/net8.0/net10.0-windows. | The engine is written against the net40 BCL: no `Span<T>`, `System.Memory`, `ValueTuple`, `async`/`await` or `IReadOnlyList<T>` on net40. Speed comes from `unsafe` code and arrays. Modern targets may use faster paths behind `#if`. |
+| 4 | Rendering quality | **Match Splash's output.** | Splash's look (anti-aliasing, stroke adjustment, blend modes, soft masks) is a **behavioural target**, checked against reference images rendered by today's engine. Splash's **code** cannot be used (decision 2). The rasterizer is ported from PDFium's permissive AGG-based renderer instead. |
+
+### Licensing rules for the work
+
+- **Clean room.** Nobody writes engine code while reading xpdf, Splash or pdf2html source. The functional tests
+  and the reference images describe the required behaviour; the code comes only from the permissive sources below.
+  The people who worked on `PdfLibNet/` (including the defect fixes made in 2026) should review results, not write
+  engine code from memory of xpdf.
+- **Attribution.** Keep the license headers of ported files and add a `NOTICE` file for pdf.js (Apache-2.0),
+  PDFium (BSD-3-Clause) and AGG.
+- **Legal review.** Have the clean-room process and the `NOTICE` file reviewed before the first public release.
+
+## Sources
+
+| Area | Port from | License |
 |---|---|---|
-| FreeType | ~156k | **Not needed.** It only draws font glyphs for the Splash renderer. About 3–4k lines of C# that read TrueType/CFF/Type 1 glyph outlines replace it. |
-| xpdf 3.02 core (`XPdfWin/xpdf`) | ~80k | **The real port.** About 60k lines matter; the X11 viewer files (`XPDFViewer`, `XPDFCore`, `XPDFApp`, `XPDFTree`) are dead code on Windows. |
-| LibJpeg | ~35k | **Not needed.** It only writes JPEG exports (`AfPdfLib/jpeg.cpp`, `pdf2html/jpeg.c`), which System.Drawing's encoder can do. xpdf decodes JPEG itself (`DCTStream`). |
-| OpenJpeg | ~15k | **Not needed.** Nothing calls it; xpdf has its own JPEG 2000 decoder (`JPXStream`). |
-| ZLib | ~11k | **Not needed.** It is only used to write PNG files in the HTML export; xpdf has its own Flate decoder. |
-| Splash rasterizer | ~9k | Port it. |
-| AfPdfLib + C++/CLI wrapper | ~11k | Rewrite directly behind the existing `IPdfWrapper` interfaces. |
-| pdf2html | ~5k | Port it, or drop HTML export. |
+| Parser, cross-reference table, object streams, encryption | pdf.js `src/core` (`parser.js`, `xref.js`, `crypto.js`) | Apache-2.0 |
+| Stream decoders: Flate, LZW, ASCII85/Hex, RunLength, CCITT, DCT, JBIG2, JPX | pdf.js (`flate_stream.js`, `ccitt.js`, `jpg.js`, `jbig2.js`, `jpx.js`, ...). Flate can also use `System.IO.Compression.DeflateStream`, which exists on net40. | Apache-2.0 |
+| Fonts: TrueType, CFF, Type 1, CMaps, encodings, glyph outlines | pdf.js (`fonts.js`, `cff_parser.js`, `type1_parser.js`, `cmap.js`, `glyphlist.js`) | Apache-2.0 |
+| Content-stream interpreter, graphics state, colour spaces, functions, shadings, images | pdf.js (`evaluator.js`, `colorspace.js`, `function.js`, `pattern.js`, `image.js`) | Apache-2.0 |
+| Rasterizer: anti-aliased paths, clipping, stroke adjustment, blend modes, soft masks | PDFium `core/fxge` with its bundled AGG 2.3 | BSD-3-Clause / AGG license |
+| Text extraction, word list, search | pdf.js `text_layer` grouping, adapted to match today's word, line and page-break output | Apache-2.0 |
+| PostScript output (`PrintToFile`) | PDFium's PostScript renderer (`core/fxge/win32/cfx_psrenderer`) | BSD-3-Clause |
+| HTML export | Written new on top of the text and image extraction. No permissive equivalent exists. | Apache-2.0 |
+| JPEG/PNG output | `System.Drawing` encoders | BCL |
 
-The work is about **75k lines of C++ to translate**, not 430k. The largest pieces:
+**Check before relying on a source:** the current license of each file actually ported (pdf.js and PDFium
+occasionally vendor third-party code), and that AGG 2.3 as bundled by PDFium is permissive.
 
-- `PSOutputDev.cc` (PostScript output): 6.2k
-- `Stream.cc`: 4.7k
-- `TextOutputDev.cc`: 4.4k
-- `Gfx.cc`: 4.2k
-- `GfxState.cc`: 4.1k
-- `JBIG2Stream.cc`: 3.6k
-- `Splash.cc`: 3.3k
-- `JPXStream.cc`: 3.1k
+PdfPig (Apache-2.0) is a useful cross-check for parsing and fonts. It cannot be referenced as a package, because it
+does not target net40, but its code can be ported under the same attribution rules.
 
-## Decide this first
+## Scope
 
-1. **Is pure C# really the goal?** The stated problem is the embedded, bitness-specific loading. A much cheaper fix
-   exists:
-   - replace the C++/CLI layer with a plain C API called through P/Invoke;
-   - ship the native DLLs under `runtimes/win-x86/native` and `runtimes/win-x64/native`.
+What the engine must provide is fixed by the existing `IPdfWrapper`, `IPdfPage`, `IOutlineItem`, `IPageLink*`,
+`ILinkDest`, `IPdfSearchResult`, `IPdfTextWord`, `IPdfParam` and `IExportHtmlParams` interfaces, and by the
+functional tests in `PdfViewerLibrary.Test`. Capabilities, as `PdfLibNet` exposes them today:
 
-   That removes `Wrapping.*`, `AssemblyLoader` and the four-way build in a few weeks, but keeps native code.
-   The full port is only worth it if you also want what only it gives:
-   - AnyCPU and ARM64 support;
-   - malformed PDFs raising managed exceptions instead of crashing the process;
-   - no C++ toolchain in the build.
-2. **License.** xpdf 3.02 is GPL. A C# translation is a derived work and stays GPL. The package already ships GPL
-   xpdf today, so nothing changes, but a permissive license would need a different base. For example, PdfPig
-   (Apache-2.0) handles parsing and text but has no renderer; check its current state before relying on it.
-3. **net40.** A port must compile without `Span<T>` or `System.Memory`, so it would use `unsafe` code for speed.
-   Dropping net40, or net40 and net45, simplifies the work a lot.
-4. **Rendering quality.** Porting Splash gives the same output as today. Drawing through GDI+ is less code but
-   gives up blend modes, soft masks and pixel-for-pixel results. Recommended: port Splash.
+- loading from a file or stream, passwords, metadata, page sizes, rotation and ISO page names;
+- outline, links, named destinations;
+- text per page, words with font, size, colour and bounds, search (case, whole word, direction, whole document);
+- rendering to a window's device context (HDC), to bitmaps and thumbnails, with zoom, DPI and coordinate
+  conversion, plus asynchronous rendering with completion events;
+- export to text, HTML, JPEG (synchronous and asynchronous with progress and cancel) and PostScript;
+- image extraction;
+- the anti-aliasing and error settings.
 
 ## Phases
 
 Each phase ends with the engine-neutral functional tests passing on the new engine.
 
-### 0. Reference results (about 1 week)
+### 0. Groundwork (about 2 weeks)
 
-- Make the functional tests in `PdfViewerLibrary.Test` (`PdfWrapper*Tests`, `PdfConversionUtilityTests`, the UI
-  tests) run against any engine implementing `IPdfWrapper`.
-- Render a set of real-world PDFs with today's native engine and save the page images and extracted text as
-  expected results.
-- The new engine is accepted when it matches those results within an image tolerance and exactly for text.
+- **Reference results.**
+  - Make the functional tests in `PdfViewerLibrary.Test` (`PdfWrapper*Tests`, `PdfConversionUtilityTests`, the UI
+    tests) run against any engine implementing `IPdfWrapper`.
+  - Build a corpus of real-world PDFs: fonts of every kind, encryption, JBIG2/JPX/CCITT images, shadings,
+    transparency and damaged files.
+  - Record today's engine's page images (at several DPIs, with and without anti-aliasing) and its text output as
+    the expected results.
+- **Acceptance rules.**
+  - Images: a per-pixel tolerance plus a perceptual difference threshold.
+  - Text: exact match, except where today's output is a known defect (the `WordList` enumeration, `ExtractText`).
+- **Project skeleton.** A new `PdfViewerLibrary.Engine` project targeting the same frameworks, strong-named with
+  `PdfViewerLibrary.snk`, with the `NOTICE` file and a small net40 compatibility layer (tuples, read-only views,
+  task helpers).
 
 ### 1. Plug-in point (days)
 
-Add a new managed implementation of `IPdfWrapper` and choose the engine in `PdfWrapperCreator` with a switch, so
-both engines run side by side.
+Add a managed implementation of `IPdfWrapper` and choose the engine in `PdfWrapperCreator` with a switch (an app
+setting or a static property), so both engines run side by side in tests and in the sample apps.
 
-### 2. Parsing (3–4 weeks)
+### 2. Parsing (4–5 weeks)
 
-- Objects, the tokenizer and parser, the cross-reference table and object streams.
-- The stream decoders: Flate with predictors, LZW, ASCII85/Hex, RunLength, CCITT, DCT (JPEG), JBIG2 and JPX
-  (JPEG 2000).
-- Decryption with RC4 and AES-128; the AES and MD5 parts can use .NET's cryptography classes.
-- The document catalog, pages, outline, links, named destinations and metadata.
-- Done when: the document, outline and link tests pass.
+- Objects, the tokenizer and parser, the cross-reference table and streams, object streams, and repair of broken
+  cross-reference tables.
+- The stream decoders listed under *Sources*.
+- Encryption: RC4 and AES-128/256, using .NET's AES and hashing classes.
+- The document catalog, page tree, outline, links, named destinations and metadata.
+- Done when: the document, outline and link tests pass, and the whole corpus parses without exceptions.
 
-### 3. Text (3–4 weeks)
+### 3. Text (4–5 weeks)
 
-- Fonts, character maps and encoding tables.
-- The content-stream interpreter (`Gfx`) and `TextOutputDev`.
-- Text extraction, the word list, search and `ExportText`.
-- Done when: the page and search tests pass, `PdfToTextUtility` works, and the three tests skipped for native
-  defects (`WordList`, `GetBitmap`, `ExtractText`) are re-enabled.
+- Fonts, CMaps, encodings and Unicode mapping.
+- The content-stream interpreter, emitting positioned glyphs.
+- Grouping glyphs into words and lines, tuned to reproduce today's output (`\r\n` line ends, a form feed at the
+  end of each page, physical-layout mode for `ExportText`).
+- Search, the word list and `ExportText`.
+- Done when:
+  - the page and search tests pass;
+  - `PdfToTextUtility` matches the corpus text;
+  - the three tests skipped for native defects (`WordList`, `GetBitmap`, `ExtractText`) are re-enabled against
+    the new engine.
 
-### 4. Rendering (8–12 weeks, the main risk)
+### 4. Rendering (12–16 weeks, the main risk)
 
-- Colour spaces, shadings, functions and images.
-- The Splash port.
-- Glyph outlines for TrueType, CFF and Type 1 fonts (Type 3 fonts go through `Gfx`).
-- Output: draw to a window's device context (HDC), bitmaps, thumbnails, and JPEG export through System.Drawing.
-- Done when: the reference images match and rendering meets a speed target.
+- Port PDFium's AGG-based rasterizer: anti-aliased fills and strokes, dashes, line joins and caps, clipping, and
+  stroke adjustment.
+- Colour spaces, shadings (types 1–7), images with masks and soft masks, blend modes, transparency groups.
+- Glyph rendering from outlines (TrueType, CFF, Type 1; Type 3 through the interpreter), without hinting.
+- Output to a window's device context (HDC) and to bitmaps, thumbnails, zoom/DPI, coordinate conversion, and
+  JPEG export through `System.Drawing`.
+- Asynchronous rendering on a worker thread, with the same `RenderFinished`/`RenderNotifyFinished` events and
+  thread affinity as today, so `PdfViewerControl` keeps working.
+- Done when: the corpus matches the Splash reference images within tolerance, and rendering meets the speed
+  budget set in phase 0 (for example, an A4 page at 150 DPI within 2× of the native engine on net48 x64).
 
-### 5. Exports (3–4 weeks)
+### 5. Exports (4–6 weeks)
 
-PostScript output (`PrintToFile`), the HTML export and image extraction.
+- PostScript output (`PrintToFile`) from PDFium's renderer.
+- A new HTML export reproducing today's file layout (an index file, one file per page, PNG or JPEG images) and the
+  `IExportHtmlParams` options.
+- Image extraction.
 
-### 6. Switch over (1–2 weeks)
+### 6. Switch over (2 weeks)
 
-- Make the managed engine the default.
+- Make the managed engine the default; keep the native one selectable for one release as a fallback.
 - Delete `AssemblyLoader`, the embedded resources, the `X64Detector` branching, `Wrapping/x86`, `Wrapping/x64`,
   `PdfWrapperCreator`'s reflection and the `Net4x.PdfLibNetLibrary` dependency.
-- Retire `PdfLibNet/`; it stays in git history.
+- Retire `PdfLibNet/` (it stays in git history) and change the package license to Apache-2.0.
 - Release a new major version: the `Wrapping.*` types are public, so removing them breaks the API. Optionally
   keep `[Obsolete]` stubs for one release first.
 
 ### 7. Hardening (ongoing)
 
-Feed malformed PDFs to the parser (fuzzing) and tune performance.
+Feed malformed PDFs to the parser (fuzzing), profile and tune the rasterizer, and keep extending the corpus.
 
 ## Estimate and risks
 
-**Rough total:** 5–7 months for one experienced engineer. AI-assisted translation speeds up the writing, but
-checking the results against the reference set takes most of the time. Treat these numbers as estimates, not
-commitments.
+**Rough total:** 8–11 months for one experienced engineer. This is longer than a translation of xpdf would take,
+because pdf.js is JavaScript, its renderer targets a canvas, and the rasterizer comes from a different codebase.
+AI-assisted porting speeds up the writing, but checking results against the reference corpus takes most of the
+time. Treat these numbers as estimates, not commitments.
 
 **Main risks:**
 
-- Rendering speed and exact output.
-- Font edge cases, since glyphs would be drawn without hinting.
-- Background rendering, asynchronous JPEG export and thumbnail queues need a careful threading port.
+- **Matching Splash without its code.** Anti-aliasing, stroke adjustment and font rasterization will differ in
+  small ways. Agree the image tolerance early and review differences visually.
+- **Text grouping.** pdf.js groups text differently from xpdf's `TextOutputDev`. Consumers that parse the text
+  (for example, `PdfToTextUtility` users) may depend on today's exact output.
+- **Speed on net40/net45,** which have none of the modern vectorization APIs.
+- **Threading.** Background rendering, asynchronous JPEG export and thumbnail queues must keep today's events and
+  thread affinity.
+- **Licensing.** Any accidental copying from xpdf would make the engine GPL; the clean-room rules above exist to
+  prevent that.
