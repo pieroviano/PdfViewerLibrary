@@ -315,6 +315,51 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             Assert.Equal(K.White, K.Cell(bmp, 299, 299));
         }
 
+        [Fact]
+        public void TinyStepTilingCostDoesNotDependOnTheTileCount()
+        {
+            // 0.05 pt steps over 300 x 300 pt would be 36 million tiles.
+            var ops = new OpBuilder().Fill("#ff0000").Rect(Ops.Fill, 0, 0, 0.05f, 0.05f);
+            var t = new TilingPatternIR
+            {
+                OperatorList = ops.List,
+                Matrix = new double[] { 1, 0, 0, 1, 0, 0 },
+                Bbox = new double[] { 0, 0, 0.05, 0.05 },
+                XStep = 0.05,
+                YStep = 0.05,
+                PaintType = 1,
+                TilingType = 1,
+            };
+            var list = new OpBuilder().Op(Ops.SetFillColorN, t).Rect(Ops.Fill, 0, 0, 300, 300);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            DibBitmap bmp = K.Render(list, 300, 300);
+            sw.Stop();
+            Assert.True(sw.Elapsed.TotalSeconds < 2, "took " + sw.Elapsed);
+            Assert.Equal(K.Red, K.Cell(bmp, 0, 0));
+            Assert.Equal(K.Red, K.Cell(bmp, 299, 299));
+            Assert.Equal(K.Red, K.Cell(bmp, 299, 0));
+            Assert.Equal(K.Red, K.Cell(bmp, 0, 299));
+        }
+
+        [Fact]
+        public void SolidTilesAtFractionalDeviceStepsLeaveNoSeams()
+        {
+            var ops = new OpBuilder().Fill("#ff0000").Rect(Ops.Fill, 0, 0, 2.5f, 2.5f);
+            var t = new TilingPatternIR
+            {
+                OperatorList = ops.List,
+                Matrix = new double[] { 1, 0, 0, 1, 0, 0 },
+                Bbox = new double[] { 0, 0, 2.5, 2.5 },
+                XStep = 2.5,
+                YStep = 2.5,
+                PaintType = 1,
+                TilingType = 1,
+            };
+            var list = new OpBuilder().Op(Ops.SetFillColorN, t).Rect(Ops.Fill, 0, 0, 30, 30);
+            DibBitmap bmp = K.Render(list, 30, 30);
+            Assert.Equal(30 * 30, K.Histogram(bmp)[K.Red]);
+        }
+
         private sealed class CountingCompositor : ISoftMaskCompositor
         {
             private readonly BasicSoftMaskCompositor _inner = new BasicSoftMaskCompositor();

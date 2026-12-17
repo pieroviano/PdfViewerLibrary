@@ -137,6 +137,39 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             Assert.InRange(K.Channel(p, 8), 100, 156);
         }
 
+        private static int CountBlendedCentrePixels(double scalePerPixel)
+        {
+            // 20 x 20 image of alternating black/white columns, centred at (50,50).
+            var data = new byte[20 * 20 * 3];
+            for (int y = 0; y < 20; y++)
+                for (int x = 0; x < 20; x++)
+                    if (x % 2 == 0) data[(y * 20 + x) * 3] = data[(y * 20 + x) * 3 + 1] = data[(y * 20 + x) * 3 + 2] = 255;
+            var img = new ImageData { Width = 20, Height = 20, Kind = ImageKind.Rgb24Bpp, Data = data };
+            double s = 20 * scalePerPixel;
+            var list = new OpBuilder().Save().Cm(s, 0, 0, s, 50 - s / 2, 50 - s / 2).Op(Ops.PaintInlineImageXObject, img).Restore();
+            DibBitmap bmp = K.Render(list);
+            int blended = 0;
+            for (int y = 45; y < 55; y++)
+                for (int x = 45; x < 55; x++)
+                {
+                    uint p = K.Cell(bmp, x, y);
+                    if (p != K.White && p != K.Black) blended++;
+                }
+            return blended;
+        }
+
+        [Fact]
+        public void ImageIsSmoothedUpToFourThirdsMagnification()
+        {
+            Assert.True(CountBlendedCentrePixels(1.2) > 20);
+        }
+
+        [Fact]
+        public void ImageMagnifiedMoreThanFourThirdsStaysBlocky()
+        {
+            Assert.Equal(0, CountBlendedCentrePixels(1.5));
+        }
+
         [Fact]
         public void MagnifiedImageStaysBlockyUnlessInterpolated()
         {

@@ -204,6 +204,26 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         }
 
         [Fact]
+        public void InvalidDashArrayKeepsThePreviousDashButAppliesThePhase()
+        {
+            var b = new OpBuilder().StrokeColor("#ff0000").Width(4).Op(Ops.SetDash, new object[] { 10.0, 10.0 }, 0.0)
+                .Op(Ops.SetDash, new object[] { 5.0, -1.0 }, 0.0).Line(Ops.Stroke, 10, 50, 90, 50);
+            DibBitmap bmp = K.Render(b);
+            Assert.Equal(K.Red, K.Cell(bmp, 19, 49));
+            Assert.Equal(K.White, K.Cell(bmp, 20, 49));
+            Assert.Equal(K.White, K.Cell(bmp, 29, 49));
+            Assert.Equal(K.Red, K.Cell(bmp, 30, 49));
+            Assert.Equal(40 * 4, K.Histogram(bmp)[K.Red]);
+
+            var shifted = new OpBuilder().StrokeColor("#ff0000").Width(4).Op(Ops.SetDash, new object[] { 10.0, 10.0 }, 0.0)
+                .Op(Ops.SetDash, new object[] { 5.0, double.NaN }, 5.0).Line(Ops.Stroke, 10, 50, 90, 50);
+            DibBitmap bmp2 = K.Render(shifted);
+            Assert.Equal(K.Red, K.Cell(bmp2, 14, 49));
+            Assert.Equal(K.White, K.Cell(bmp2, 15, 49));
+            Assert.Equal(K.Red, K.Cell(bmp2, 25, 49));
+        }
+
+        [Fact]
         public void OddDashArrayIsRepeated()
         {
             // [6] means 6 on, 6 off.

@@ -245,13 +245,13 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         private void SetDash(object dashArray, double phase)
         {
             double[] dash = CanvasUtil.ToDoubles(dashArray) ?? new double[0];
+            if (!double.IsNaN(phase) && !double.IsInfinity(phase)) _current.DashPhase = phase;
             // Canvas setLineDash ignores a list with a negative or non-finite entry and keeps the previous dash.
             foreach (double v in dash)
             {
                 if (v < 0 || double.IsNaN(v) || double.IsInfinity(v)) return;
             }
             _current.Dash = dash;
-            _current.DashPhase = phase;
         }
 
         private void SetGState(object[] a)

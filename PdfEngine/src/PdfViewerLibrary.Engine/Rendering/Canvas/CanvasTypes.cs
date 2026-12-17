@@ -101,7 +101,6 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
     /// <summary>A rendered soft mask group waiting to be applied (pdf.js <c>smaskStack</c> entry).</summary>
     internal sealed class SoftMaskState
     {
-        public DibBitmap Group;
         public string Subtype;
         public uint Backdrop;
         public byte[] TransferMap;
