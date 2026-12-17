@@ -73,16 +73,104 @@ namespace PdfViewerLibrary.Engine.Tests.Evaluator
             return 2.0 * common / total;
         }
 
+        // The files whose first pages have an overlap of 1.000 with the reference text. A regression on any of them fails.
+        private static readonly HashSet<string> ExactFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "alphatrans.pdf",
+            "ArabicCIDTrueType.pdf",
+            "axial_shading_many_inputs.pdf",
+            "bad-PageLabels.pdf",
+            "bitmap-composite-and-xnor-halftone.pdf",
+            "bitmap-composite-or-xor-replace-text.pdf",
+            "blendmode.pdf",
+            "bug1539074.pdf",
+            "bug900822.pdf",
+            "bug_jpx.pdf",
+            "ccitt_EndOfBlock_false.pdf",
+            "cff_bluescale_small_zones.pdf",
+            "cid_cff.pdf",
+            "coons-allflags-withfunction.pdf",
+            "extract_link.pdf",
+            "function_based_shading_cmyk.pdf",
+            "helloworld-bad.pdf",
+            "hello_world_rotated.pdf",
+            "images_1bit_grayscale.pdf",
+            "issue15893_reduced.pdf",
+            "issue16278.pdf",
+            "issue17215.pdf",
+            "issue17679.pdf",
+            "issue17679_2.pdf",
+            "issue18548_reduced.pdf",
+            "issue18816.pdf",
+            "issue19326.pdf",
+            "issue2833.pdf",
+            "issue2948.pdf",
+            "issue3371.pdf",
+            "issue4379.pdf",
+            "issue6231_1.pdf",
+            "issue6296.pdf",
+            "issue8565.pdf",
+            "jbig2_file_header.pdf",
+            "jpx_numcomps.pdf",
+            "jpx_subsampling.pdf",
+            "knockout_smask.pdf",
+            "many_inferred_links.pdf",
+            "mmtype1.pdf",
+            "nested_outline.pdf",
+            "outlines_se.pdf",
+            "outline_goto_action.pdf",
+            "page_with_number_and_link.pdf",
+            "paragraph_and_link.pdf",
+            "pdfjsbad1586.pdf",
+            "perf_codecs_ccitt.pdf",
+            "perf_codecs_jbig2.pdf",
+            "perf_patterns_tiling_colored.pdf",
+            "perf_shadings_axial_radial.pdf",
+            "perf_shadings_function_based.pdf",
+            "perf_shadings_mesh_patches.pdf",
+            "perf_text_cff.pdf",
+            "perf_text_cid_truetype.pdf",
+            "perf_text_standard14.pdf",
+            "perf_text_truetype.pdf",
+            "perf_text_type1.pdf",
+            "perf_text_type3_bitmap.pdf",
+            "perf_text_type3_vector.pdf",
+            "perf_transparency_blend_modes.pdf",
+            "perf_transparency_groups.pdf",
+            "perf_transparency_soft_masks.pdf",
+            "radial_gradients.pdf",
+            "recursiveCompositGlyf.pdf",
+            "rotated.pdf",
+            "rotation.pdf",
+            "scan-bad.pdf",
+            "shading_extend.pdf",
+            "ShowText-ShadingPattern.pdf",
+            "simpletype3font.pdf",
+            "smaskdim.pdf",
+            "standard_fonts.pdf",
+            "tensor-allflags-withfunction.pdf",
+            "tiling-pattern-box.pdf",
+            "tiling_shading_ctm.pdf",
+            "transparent.pdf",
+            "TrueType_without_cmap.pdf",
+            "Type3WordSpacing.pdf",
+            "xref_command_missing.pdf"
+        };
+
+        // The other files of the manifest, with the overlap measured at the time of the port: nonembedded CJK fonts
+        // (perf_text_cjk_nonembedded, SimFang-variant, XiaoBiaoSong), complex_ttf_font and a Type 3 within Type 3
+        // content stream. Their text is not extracted as the reference engine does; exact matching is the text layout
+        // task's job.
+
+        private const double MeanGate = 0.93; // measured 0.942
+        private const double FileFloor = 0.95;
+
         [Fact]
         public void ExtractedTextOverlapsTheReferenceText()
         {
-            string refDir = @"C:\CommonLibrary\_PortCorpus\reference";
-            if (!Directory.Exists(refDir))
-            {
-                _output.WriteLine("reference directory not found; skipped");
-                return;
-            }
+            string refDir = Corpus.ReferenceDir();
             var failures = new List<string>();
+            var regressions = new List<string>();
             double sum = 0;
             int count = 0;
             foreach (CorpusManifest.Entry entry in CorpusManifest.Entries())
@@ -112,10 +200,15 @@ namespace PdfViewerLibrary.Engine.Tests.Evaluator
                     }
                     if (fileCount > 0)
                     {
+                        double mean = fileSum / fileCount;
                         _output.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0,-60} pages {1} overlap {2:F3}",
-                            entry.File, fileCount, fileSum / fileCount));
-                        sum += fileSum / fileCount;
+                            entry.File, fileCount, mean));
+                        sum += mean;
                         count++;
+                        if (ExactFiles.Contains(entry.File) && mean < FileFloor)
+                        {
+                            regressions.Add(string.Format(CultureInfo.InvariantCulture, "{0}: overlap {1:F3} < {2}", entry.File, mean, FileFloor));
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -123,10 +216,13 @@ namespace PdfViewerLibrary.Engine.Tests.Evaluator
                     failures.Add(entry.File + ": " + ex.GetType().Name + " " + ex.Message);
                 }
             }
-            _output.WriteLine(string.Format(CultureInfo.InvariantCulture, "files {0}, mean overlap {1:F3}", count, count == 0 ? 0 : sum / count));
+            double overall = count == 0 ? 0 : sum / count;
+            _output.WriteLine(string.Format(CultureInfo.InvariantCulture, "files {0}, mean overlap {1:F3}", count, overall));
             foreach (string f in failures) _output.WriteLine("FAIL " + f);
             Assert.True(failures.Count == 0, string.Join("\n", failures));
-            Assert.True(count == 0 || sum / count >= 0.5, "mean overlap too low");
+            Assert.True(regressions.Count == 0, string.Join("\n", regressions));
+            Assert.True(count >= 80, "too few corpus files compared: " + count);
+            Assert.True(overall >= MeanGate, "mean overlap too low: " + overall.ToString("F3", CultureInfo.InvariantCulture));
         }
 
         [Fact]

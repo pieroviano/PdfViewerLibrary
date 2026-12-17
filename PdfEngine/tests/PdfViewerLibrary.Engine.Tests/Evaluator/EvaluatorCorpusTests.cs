@@ -61,7 +61,10 @@ namespace PdfViewerLibrary.Engine.Tests.Evaluator
 
         public static PdfFile Open(Entry e)
         {
-            return PdfFile.Open(File.ReadAllBytes(Path.Combine(CorpusDir(), e.File)), e.Password);
+            // The manifest files are the pdf.js test PDFs.
+            string shared = Path.Combine(Corpus.PdfsDir(), e.File);
+            byte[] bytes = File.Exists(shared) ? Corpus.ReadPdf(e.File) : File.ReadAllBytes(Path.Combine(CorpusDir(), e.File));
+            return PdfFile.Open(bytes, e.Password);
         }
     }
 
@@ -106,13 +109,19 @@ namespace PdfViewerLibrary.Engine.Tests.Evaluator
                             Assert.Equal(list.FnArray.Count, list.ArgsArray.Count);
                             pages++;
                             ops += list.FnArray.Count;
-                            int depth = 0;
+                            int depth = 0, marked = 0;
                             foreach (int fn in list.FnArray)
                             {
                                 if (fn == Ops.Save) depth++;
                                 if (fn == Ops.Restore) depth--;
                                 Assert.True(depth >= 0, entry.File + " page " + i + ": restore without save");
+                                if (fn == Ops.BeginMarkedContent || fn == Ops.BeginMarkedContentProps) marked++;
+                                if (fn == Ops.EndMarkedContent) marked--;
+                                Assert.True(marked >= 0, entry.File + " page " + i + ": EMC without BMC/BDC");
                             }
+                            // ClosePendingRestoreOps and the marked content closing guarantee balanced lists.
+                            Assert.True(depth == 0, entry.File + " page " + i + ": unbalanced save/restore " + depth);
+                            Assert.True(marked == 0, entry.File + " page " + i + ": unbalanced marked content " + marked);
                         }
                     }
                     catch (Exception ex)
@@ -129,6 +138,35 @@ namespace PdfViewerLibrary.Engine.Tests.Evaluator
             foreach (var kv in warnings.OrderByDescending(k => k.Value).Take(40)) _output.WriteLine(kv.Value + "x " + kv.Key);
             foreach (string f in failures) _output.WriteLine("FAIL " + f);
             Assert.True(failures.Count == 0, string.Join("\n", failures));
+        }
+
+        [Theory]
+        [MemberData(nameof(PinnedPages))]
+        public void OperatorListOfAStablePageIsPinned(string file, int pageIndex, int count, string firstOps)
+        {
+            Page page = PdfFile.Open(Corpus.ReadPdf(file), null).Catalog.GetPage(pageIndex);
+            OperatorList list = page.GetOperatorList();
+            var names = new List<string>();
+            for (int i = 0; i < Math.Min(8, list.FnArray.Count); i++) names.Add(OpName(list.FnArray[i]));
+            _output.WriteLine(file + " " + pageIndex + " " + list.FnArray.Count + " " + string.Join(",", names));
+            Assert.Equal(count, list.FnArray.Count);
+            Assert.Equal(firstOps, string.Join(",", names));
+        }
+
+        private static string OpName(int fn)
+        {
+            foreach (System.Reflection.FieldInfo f in typeof(Ops).GetFields())
+            {
+                if (f.IsLiteral && f.FieldType == typeof(int) && (int)f.GetRawConstantValue() == fn) return f.Name;
+            }
+            return fn.ToString();
+        }
+
+        public static IEnumerable<object[]> PinnedPages()
+        {
+            yield return new object[] { "tracemonkey.pdf", 0, 401, "BeginText,Dependency,SetFont,MoveText,ShowText,MoveText,ShowText,Dependency" };
+            yield return new object[] { "basicapi.pdf", 0, 235, "SetLineWidth,SetLineCap,SetLineJoin,SetDash,SetStrokeRGBColor,SetFillRGBColor,BeginText,Dependency" };
+            yield return new object[] { "alphatrans.pdf", 0, 153, "SetLineWidth,SetLineCap,SetLineJoin,SetDash,SetStrokeRGBColor,SetFillRGBColor,BeginText,Dependency" };
         }
     }
 }
