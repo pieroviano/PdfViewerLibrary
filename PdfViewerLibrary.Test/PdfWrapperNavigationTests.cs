@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using PdfViewerLibrary.Enums;
 using Xunit;
 
 namespace PdfViewerLibrary.Test
@@ -10,11 +11,12 @@ namespace PdfViewerLibrary.Test
     /// </summary>
     public class PdfWrapperNavigationTests
     {
-        [Fact]
-        public void NextAndPreviousPage_MoveTheCurrentPage()
+        [Theory]
+        [AllEngines]
+        public void NextAndPreviousPage_MoveTheCurrentPage(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 wrapper.NextPage();
                 Assert.Equal(2, wrapper.CurrentPage);
@@ -24,11 +26,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void CurrentPage_CanBeSetDirectly()
+        [Theory]
+        [AllEngines]
+        public void CurrentPage_CanBeSetDirectly(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 wrapper.CurrentPage = 2;
 
@@ -36,11 +39,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void ZoomInAndOut_StepTheZoomAndReturnToTheStart()
+        [Theory]
+        [AllEngines]
+        public void ZoomInAndOut_StepTheZoomAndReturnToTheStart(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var initial = wrapper.Zoom;
 
@@ -52,11 +56,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void ViewSettings_RoundTrip()
+        [Theory]
+        [AllEngines]
+        public void ViewSettings_RoundTrip(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 wrapper.CurrentX = 5;
                 wrapper.CurrentY = 7;
@@ -68,11 +73,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void ZoomAndRenderDpi_AreTheSameSetting()
+        [Theory]
+        [AllEngines]
+        public void ZoomAndRenderDpi_AreTheSameSetting(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 wrapper.Zoom = 150;
                 Assert.Equal(150, wrapper.RenderDpi);

@@ -94,6 +94,10 @@ compared after stripping the subset prefix (`ABCDEF+`).
 | Metadata getters | Heap corruption (process dies) on some documents. | Recorded as `crashedSteps`; no reference for those fields. |
 | Encryption | The engine opens RC4 documents only. AES-128 (V4/R4) fails with `Unsupported version/revision (4/4) of Standard security handler`, AES-256 (R5/R6) with `Incorrect password`, and `LoadPdf` then throws `SecurityException`. | The new engine must open them with the password in the manifest; a load failure in the reference is not a failure of the new engine. |
 | `PageWidth`/`PageHeight` | Ignore `/Rotate`. | See the render rules above. |
+| Metadata strings | UTF-16 strings keep their byte order mark (U+FEFF) in front of the text. | Compare after stripping a leading U+FEFF; the new engine must not return it. |
+| `IPdfWrapper.CreationDate`/`LastModifiedDate` | The time zone offset of the PDF date is ignored (the date and time fields are returned as written). | The managed adapter does the same (`PdfDates`), so the reference still applies. |
+| `IPdfWrapper.GetLinks` | No URI link is returned for the corpus documents (the functional-test PDF is the only one with a URI link). | Compare the non-URI links only; the new engine lists the URI links too. |
+| `IOutlineItem` without an action | Kind -1 (not a `LinkActionKind`) and destination page 1. | The managed adapter returns `ActionUnknown` and page 0. |
 
 Anything else that differs is a candidate regression. Record each accepted difference here with the file, the
 cause and who approved it.

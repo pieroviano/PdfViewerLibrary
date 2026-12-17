@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using PdfViewerLibrary.Enums;
 using Xunit;
 
 namespace PdfViewerLibrary.Test
@@ -22,11 +23,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void LoadPdf_FromFile_ExposesPageCountAndInformationDictionary()
+        [Theory]
+        [AllEngines]
+        public void LoadPdf_FromFile_ExposesPageCountAndInformationDictionary(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(2, wrapper.PageCount);
                 Assert.Equal(TestPdfBuilder.Title, wrapper.Title);
@@ -38,46 +40,50 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void Subject_IsReadEvenAfterTitle()
+        [Theory]
+        [AllEngines]
+        public void Subject_IsReadEvenAfterTitle(PdfEngineKind engine)
         {
             // Regression: Subject used to test the cached title, so reading Title first made Subject null.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(TestPdfBuilder.Title, wrapper.Title);
                 Assert.Equal(TestPdfBuilder.Subject, wrapper.Subject);
             }
         }
 
-        [Fact]
-        public void Author_IsReadBeforeTitle()
+        [Theory]
+        [AllEngines]
+        public void Author_IsReadBeforeTitle(PdfEngineKind engine)
         {
             // Regression: Author tested the title buffer, so reading it before Title returned an empty string.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(TestPdfBuilder.Author, wrapper.Author);
                 Assert.Equal(TestPdfBuilder.Title, wrapper.Title);
             }
         }
 
-        [Fact]
-        public void CreationAndModificationDates_AreParsedFromThePdfDateFormat()
+        [Theory]
+        [AllEngines]
+        public void CreationAndModificationDates_AreParsedFromThePdfDateFormat(PdfEngineKind engine)
         {
             // Regression: both used to throw FormatException, and the modification date read a non-existent key.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(new DateTime(2024, 1, 2, 3, 4, 5), wrapper.CreationDate);
                 Assert.Equal(new DateTime(2024, 6, 7, 8, 9, 10), wrapper.LastModifiedDate);
             }
         }
 
-        [Fact]
-        public void LoadPdf_FromStream_LoadsTheSameDocument()
+        [Theory]
+        [AllEngines]
+        public void LoadPdf_FromStream_LoadsTheSameDocument(PdfEngineKind engine)
         {
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
             {
                 Assert.True(wrapper.LoadPdf(new MemoryStream(TestPdfBuilder.Build())));
 
@@ -86,11 +92,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void LoadPdf_RaisesLoadBeginThenLoadCompleted()
+        [Theory]
+        [AllEngines]
+        public void LoadPdf_RaisesLoadBeginThenLoadCompleted(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
             {
                 var events = new List<string>();
                 wrapper.PdfLoadBegin += (s, e) => events.Add("begin");
@@ -102,11 +109,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void LoadPdf_WithAFileThatIsNotAPdf_Throws()
+        [Theory]
+        [AllEngines]
+        public void LoadPdf_WithAFileThatIsNotAPdf_Throws(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
             {
                 var path = files.PathFor("not-a-pdf.pdf");
                 File.WriteAllText(path, "this is not a pdf");
@@ -115,21 +123,23 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void LoadPdf_WithAMissingFile_ThrowsIOException()
+        [Theory]
+        [AllEngines]
+        public void LoadPdf_WithAMissingFile_ThrowsIOException(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
             {
-                Assert.Throws<IOException>(() => wrapper.LoadPdf(files.PathFor("missing.pdf")));
+                Assert.ThrowsAny<IOException>(() => wrapper.LoadPdf(files.PathFor("missing.pdf")));
             }
         }
 
-        [Fact]
-        public void LoadPdf_StartsOnTheFirstPageWithTheDefaultViewSettings()
+        [Theory]
+        [AllEngines]
+        public void LoadPdf_StartsOnTheFirstPageWithTheDefaultViewSettings(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(1, wrapper.CurrentPage);
                 Assert.Equal(72, wrapper.Zoom);

@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Linq;
+using PdfViewerLibrary.Enums;
 using Xunit;
 
 namespace PdfViewerLibrary.Test
@@ -12,21 +13,23 @@ namespace PdfViewerLibrary.Test
         // Page sizes are reported in tenths of a millimetre: points / 72 * 254.
         private const double TenthsOfMillimetrePerPoint = 254.0 / 72.0;
 
-        [Fact]
-        public void Pages_AreKeyedByOneBasedPageNumber()
+        [Theory]
+        [AllEngines]
+        public void Pages_AreKeyedByOneBasedPageNumber(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(new[] { 1, 2 }, wrapper.Pages.Keys.OrderBy(k => k));
             }
         }
 
-        [Fact]
-        public void PageSizeAndRotation_ComeFromTheMediaBox()
+        [Theory]
+        [AllEngines]
+        public void PageSizeAndRotation_ComeFromTheMediaBox(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var pages = wrapper.Pages;
 
@@ -39,12 +42,13 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void IsoaName_NamesLetterAndIsoPageSizes()
+        [Theory]
+        [AllEngines]
+        public void IsoaName_NamesLetterAndIsoPageSizes(PdfEngineKind engine)
         {
             // Regression: reading the name of a Letter page freed a string literal and crashed the process.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var pages = wrapper.Pages;
 
