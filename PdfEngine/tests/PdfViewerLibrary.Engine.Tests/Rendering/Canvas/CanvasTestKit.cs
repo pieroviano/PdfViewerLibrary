@@ -26,6 +26,11 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
 
         public OpBuilder Cm(double a, double b, double c, double d, double e, double f) { return Op(Ops.Transform, a, b, c, d, e, f); }
 
+        public OpBuilder TextMatrix(double a, double b, double c, double d, double e, double f)
+        {
+            return Op(Ops.SetTextMatrix, new object[] { new object[] { a, b, c, d, e, f } });
+        }
+
         public OpBuilder Save() { return Op(Ops.Save); }
 
         public OpBuilder Restore() { return Op(Ops.Restore); }
