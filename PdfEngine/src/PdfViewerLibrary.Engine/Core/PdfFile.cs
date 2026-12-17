@@ -2,14 +2,14 @@
 // parse, fingerprints, find) and src/core/pdf_manager.js (initDocument, opening steps only) and the recovery
 // retry of src/core/worker.js (commit 79cabe36), Apache-2.0. Copyright Mozilla Foundation.
 //
-// Left out: catalog and page tree (checkFirstPage/checkLastPage, XFA), which belong to the catalog port. Callers
+// The page tree is exposed through <see cref="Catalog"/>; checkFirstPage/checkLastPage and XFA are not ported. Callers
 // that detect an unusable page tree should call <see cref="Recover"/>, the equivalent of pdf.js throwing
 // XRefParseException there and the worker reopening with recoveryMode.
 using System;
 using System.Collections.Generic;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using PdfViewerLibrary.Engine.Document;
 
 namespace PdfViewerLibrary.Engine.Core
 {
@@ -26,6 +26,8 @@ namespace PdfViewerLibrary.Engine.Core
         private bool _startXRefRead;
         private int _startXRef;
         private string[] _fingerprints;
+        private Catalog _catalog;
+        private DocumentInfo _documentInfo;
 
         private PdfFile(BaseStream stream, string password)
         {
@@ -47,6 +49,30 @@ namespace PdfViewerLibrary.Engine.Core
 
         /// <summary>The catalog dictionary (the trailer's /Root).</summary>
         public Dict Root { get { return Xref.Root; } }
+
+        /// <summary>
+        /// The catalog (page tree, outline, destinations, metadata), created on first use over <see cref="Root"/>.
+        /// Like pdf.js, metadata decryption follows the /EncryptMetadata flag of the security handler.
+        /// </summary>
+        public Catalog Catalog
+        {
+            get
+            {
+                if (_catalog == null)
+                {
+                    var factory = Xref.Encrypt as CipherTransformFactory;
+                    bool encryptMetadata = factory == null || factory.EncryptMetadata;
+                    _catalog = new Catalog(Root, Xref, encryptMetadata, null);
+                }
+                return _catalog;
+            }
+        }
+
+        /// <summary>The trailer's /Info dictionary with text strings decoded; empty when absent or invalid.</summary>
+        public DocumentInfo DocumentInfo
+        {
+            get { return _documentInfo ?? (_documentInfo = DocumentInfo.Read(Xref.Trailer)); }
+        }
 
         /// <summary>The header version such as "1.7", or null when the header is absent or invalid.</summary>
         public string Version { get; private set; }
@@ -148,6 +174,8 @@ namespace PdfViewerLibrary.Engine.Core
             Xref.SetStartXRef(StartXRef);
             Xref.Parse(recoveryMode);
             _fingerprints = null;
+            _catalog = null;
+            _documentInfo = null;
         }
 
         // Find the header, get the PDF format version and setup the stream to start from the header.
@@ -289,10 +317,7 @@ namespace PdfViewerLibrary.Engine.Core
                 var head = new byte[FingerprintFirstBytes];
                 byte[] got = Stream.GetByteRange(0, FingerprintFirstBytes);
                 Buffer.BlockCopy(got, 0, head, 0, Math.Min(got.Length, FingerprintFirstBytes));
-                using (MD5 md5 = MD5.Create())
-                {
-                    hashOriginal = md5.ComputeHash(head);
-                }
+                hashOriginal = CryptoHashes.CalculateMD5(head, 0, head.Length);
             }
             return new[] { ToHex(hashOriginal), hashModified != null ? ToHex(hashModified) : null };
         }

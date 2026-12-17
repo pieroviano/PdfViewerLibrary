@@ -23,6 +23,19 @@ namespace PdfViewerLibrary.Engine.Tests
             return Path.Combine(PdfJsDir(), "test", "pdfs");
         }
 
+        /// <summary>Recorded reference outputs of the current engine (env var PDFENGINE_REFERENCE_DIR).</summary>
+        public static string ReferenceDir()
+        {
+            string dir = Environment.GetEnvironmentVariable("PDFENGINE_REFERENCE_DIR");
+            if (string.IsNullOrEmpty(dir)) dir = @"C:\CommonLibrary\_PortCorpus\reference";
+            if (!Directory.Exists(dir))
+            {
+                throw new DirectoryNotFoundException("The reference outputs were not found at \"" + dir +
+                    "\". Set PDFENGINE_REFERENCE_DIR (see PdfEngine/corpus/ACCEPTANCE.md).");
+            }
+            return dir;
+        }
+
         public static string PdfPath(string name)
         {
             string path = Path.Combine(PdfsDir(), name);
