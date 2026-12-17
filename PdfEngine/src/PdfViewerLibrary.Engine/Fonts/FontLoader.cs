@@ -42,6 +42,21 @@ namespace PdfViewerLibrary.Engine.Fonts
 
         /// <summary>The /FontBBox, normalized ([0 0 0 0] when absent).</summary>
         public double[] FontBBox { get; set; }
+
+        /// <summary>
+        /// The operator list of each CharProc by glyph name, filled by the evaluator when the font is first used
+        /// (pdf.js TranslatedFont.loadType3Data). Null until then.
+        /// </summary>
+        public Dictionary<string, Evaluator.OperatorList> CharProcOperatorList { get; set; }
+
+        /// <summary>The union of the glyph bounding boxes of the d1 operators (pdf.js font.glyphBBox), or null.</summary>
+        public double[] GlyphBBox { get; set; }
+
+        /// <summary>True when <see cref="FontBBox"/> was derived from the glyphs (pdf.js font.isCharBBox).</summary>
+        public bool IsCharBBox { get; set; }
+
+        /// <summary>The object ids (images, patterns, fonts) the CharProcs depend on (pdf.js type3Dependencies).</summary>
+        public HashSet<string> Dependencies { get; set; }
     }
 
     /// <summary>pdf.js TranslatedFont, without the worker messaging.</summary>

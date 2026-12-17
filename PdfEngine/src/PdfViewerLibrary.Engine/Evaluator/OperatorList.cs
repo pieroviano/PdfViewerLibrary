@@ -789,11 +789,18 @@ namespace PdfViewerLibrary.Engine.Evaluator
         }
     }
 
+    /// <summary>What a beginGroup argument tells about the isolation of a nested group (added to the contract: pdf.js passes a groupOptions object, not an operator list).</summary>
+    public interface IIsolationInfo
+    {
+        bool NeedsIsolation { get; }
+        bool HasSoftMask { get; }
+    }
+
     /// <summary>
     /// An OperatorList that records whether the group or pattern needs isolation (a non-default blend mode or a soft
     /// mask) and whether it uses a soft mask (pdf.js <c>CheckedOperatorList</c>).
     /// </summary>
-    public sealed class CheckedOperatorList : OperatorList
+    public sealed class CheckedOperatorList : OperatorList, IIsolationInfo
     {
         public CheckedOperatorList()
         {
@@ -817,7 +824,7 @@ namespace PdfViewerLibrary.Engine.Evaluator
             {
                 if (fn == Ops.BeginGroup)
                 {
-                    CheckedOperatorList group = args[0] as CheckedOperatorList;
+                    IIsolationInfo group = args[0] as IIsolationInfo;
                     if (group != null)
                     {
                         NeedsIsolation |= group.NeedsIsolation;
