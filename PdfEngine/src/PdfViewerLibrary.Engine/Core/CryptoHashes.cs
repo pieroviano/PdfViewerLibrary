@@ -168,9 +168,32 @@ namespace PdfViewerLibrary.Engine.Core
             }
             catch (ArgumentException)
             {
-                // Lone surrogates: JavaScript leaves them untouched.
-                return mapped.ToString();
+                // Lone surrogates: JavaScript leaves them untouched and normalizes the rest.
+                return NormalizeAroundLoneSurrogates(mapped.ToString());
             }
+        }
+
+        private static string NormalizeAroundLoneSurrogates(string str)
+        {
+            var result = new StringBuilder(str.Length);
+            int start = 0;
+            for (int i = 0; i < str.Length; i++)
+            {
+                char c = str[i];
+                bool lone = false;
+                if (char.IsHighSurrogate(c))
+                {
+                    if (i + 1 < str.Length && char.IsLowSurrogate(str[i + 1])) { i++; continue; }
+                    lone = true;
+                }
+                else if (char.IsLowSurrogate(c)) lone = true;
+                if (!lone) continue;
+                result.Append(str.Substring(start, i - start).Normalize(NormalizationForm.FormKC));
+                result.Append(c);
+                start = i + 1;
+            }
+            result.Append(str.Substring(start).Normalize(NormalizationForm.FormKC));
+            return result.ToString();
         }
     }
 }

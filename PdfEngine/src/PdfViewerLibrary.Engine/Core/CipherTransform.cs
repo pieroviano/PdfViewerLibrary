@@ -270,6 +270,16 @@ namespace PdfViewerLibrary.Engine.Core
             return unchecked((int)(uint)d);
         }
 
+        // pdf.js: value || fallback. Truthy non-Name values become null (invalid).
+        private static Name FilterNameOrIdentity(object value, Name fallback)
+        {
+            var name = value as Name;
+            if (name != null) return name;
+            bool falsy = value == null || (value is bool && !(bool)value) || (value is string && ((string)value).Length == 0)
+                || (PdfNumber.IsNumber(value) && (PdfNumber.ToDouble(value) == 0 || double.IsNaN(PdfNumber.ToDouble(value))));
+            return falsy ? fallback : null;
+        }
+
         private static bool IsFalsyNumber(object value)
         {
             return value == null || (PdfNumber.IsNumber(value) && PdfNumber.ToDouble(value) == 0);
@@ -502,9 +512,10 @@ namespace PdfViewerLibrary.Engine.Core
                     cfDict.SuppressEncryption = true;
                     cf = cfDict;
                 }
-                stmf = dict.Get("StmF") as Name ?? Name.Get("Identity");
-                strf = dict.Get("StrF") as Name ?? Name.Get("Identity");
-                eff = dict.Get("EFF") as Name ?? stmf;
+                // A present but non-Name value is kept as null so that resolving it throws "Invalid crypt filter name."
+                stmf = FilterNameOrIdentity(dict.Get("StmF"), Name.Get("Identity"));
+                strf = FilterNameOrIdentity(dict.Get("StrF"), Name.Get("Identity"));
+                eff = FilterNameOrIdentity(dict.Get("EFF"), stmf);
             }
             Cf = cf;
             Stmf = stmf;
@@ -518,6 +529,7 @@ namespace PdfViewerLibrary.Engine.Core
             int flags = ToInt32(dict.Get("P"));
             object revisionValue = dict.Get("R");
             int revision = PdfNumber.IsNumber(revisionValue) ? ToInt32(revisionValue) : 0;
+            bool isRevision6 = PdfNumber.IsNumber(revisionValue) && PdfNumber.ToDouble(revisionValue) == 6;
             object encryptMetadataValue = dict.Get("EncryptMetadata");
             bool encryptMetadata = (algorithm == 4 || algorithm == 5)
                 && !(encryptMetadataValue is bool && !(bool)encryptMetadataValue);
@@ -528,7 +540,7 @@ namespace PdfViewerLibrary.Engine.Core
             byte[] passwordBytes = null, rawPasswordBytes = null;
             if (!string.IsNullOrEmpty(password))
             {
-                if (revision == 6)
+                if (isRevision6)
                 {
                     string preppedPassword = CryptoHashes.SaslPrep(password);
                     passwordBytes = Utf8PasswordToBytes(preppedPassword);
@@ -577,7 +589,7 @@ namespace PdfViewerLibrary.Engine.Core
                 {
                     if (Algorithm >= 4 && Primitives.IsName(Stmf, "Identity") && Primitives.IsName(Strf, "Identity"))
                     {
-                        Dict effCF = Cf != null ? Cf.Get(Eff.Value) as Dict : null;
+                        Dict effCF = Cf != null && Eff != null ? Cf.Get(Eff.Value) as Dict : null;
                         object authEvent = effCF != null ? effCF.Get("AuthEvent") : null;
                         if (Primitives.IsName(authEvent, "EFOpen"))
                         {

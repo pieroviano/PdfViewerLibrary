@@ -1,5 +1,6 @@
 // Ported from pdf.js src/core/decrypt_stream.js (commit 79cabe36), Apache-2.0. Copyright Mozilla Foundation.
 using System;
+using System.Collections.Generic;
 
 namespace PdfViewerLibrary.Engine.Core
 {
@@ -19,6 +20,8 @@ namespace PdfViewerLibrary.Engine.Core
             Dict = str.Dict;
             _decrypt = decrypt;
         }
+
+        public override List<BaseStream> GetBaseStreams() { return _stream.GetBaseStreams(); }
 
         public override void ReadBlock()
         {

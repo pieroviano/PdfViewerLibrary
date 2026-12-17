@@ -399,6 +399,19 @@ namespace PdfViewerLibrary.Engine.Tests.Crypto
     public class SaslPrepTests
     {
         [Fact]
+        public void NormalizesWithRuntimeUnicodeVersion()
+        {
+            Assert.Equal("A", CryptoHashes.SaslPrep("\u1D2C"));
+        }
+
+        [Fact]
+        public void NormalizesAroundLoneSurrogates()
+        {
+            Assert.Equal("a\uD800", CryptoHashes.SaslPrep("\u00AA\uD800"));
+            Assert.Equal("\uDC00a\uD800b", CryptoHashes.SaslPrep("\uDC00\u00AA\uD800b"));
+        }
+
+        [Fact]
         public void LeavesAsciiUnchanged()
         {
             Assert.Equal("", CryptoHashes.SaslPrep(""));
