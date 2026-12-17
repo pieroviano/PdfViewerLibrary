@@ -29,6 +29,15 @@ namespace PdfViewerLibrary.Engine.Document
         }
 
         /// <summary>
+        /// Releases the decoded images and shading patterns of this page (pdf.js PDFPageProxy.cleanup): call it when the
+        /// operator list of the page has been consumed. They are decoded again if the operator list is rebuilt.
+        /// </summary>
+        public void CleanupObjects()
+        {
+            EvaluatorContext.Objects.CleanupPage(PageIndex);
+        }
+
+        /// <summary>
         /// The page content as one stream: the /Contents stream, the concatenation of the /Contents streams (separated by
         /// a line feed), or an empty stream.
         /// </summary>

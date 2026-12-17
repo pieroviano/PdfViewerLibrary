@@ -52,6 +52,41 @@ namespace PdfViewerLibrary.Engine.Evaluator
 
         /// <summary>The fonts by loaded name (the name in setFont and in the "Font" entry of setGState).</summary>
         public Dictionary<string, TranslatedFont> Fonts { get; private set; }
+
+        private static void RemoveKeysWithPrefix<T>(Dictionary<string, T> map, string prefix)
+        {
+            var keys = new List<string>();
+            foreach (string key in map.Keys)
+            {
+                if (key.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    keys.Add(key);
+                }
+            }
+            foreach (string key in keys)
+            {
+                map.Remove(key);
+            }
+        }
+
+        /// <summary>
+        /// The page cleanup of pdf.js (PDFPageProxy.cleanup drops the page's objs): removes the images and shading
+        /// patterns that only the operator list of the page refers to ("img_p{page}_n", "pattern_p{page}_n"). The images
+        /// of the global image cache and of Type 3 fonts, which several pages share, and the fonts are kept.
+        /// </summary>
+        public void CleanupPage(int pageIndex)
+        {
+            string suffix = "_p" + pageIndex.ToString(CultureInfo.InvariantCulture) + "_";
+            RemoveKeysWithPrefix(Images, "img" + suffix);
+            RemoveKeysWithPrefix(Patterns, "pattern" + suffix);
+        }
+
+        /// <summary>Removes the page-local images and shading patterns of every page (see <see cref="CleanupPage"/>).</summary>
+        public void Cleanup()
+        {
+            RemoveKeysWithPrefix(Images, "img_p");
+            RemoveKeysWithPrefix(Patterns, "pattern_p");
+        }
     }
 
     /// <summary>The shared state of the pages of one document: the font, colour space and image caches and the objects.</summary>
