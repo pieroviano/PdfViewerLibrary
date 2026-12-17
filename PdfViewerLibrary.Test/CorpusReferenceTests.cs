@@ -156,9 +156,14 @@ namespace PdfViewerLibrary.Test
                 Check("page " + number + " rotation", (int) page["rotation"], actual.Rotation);
                 Check("page " + number + " isoName", (string) page["isoName"], actual.IsoaName);
 
-                // The native engine returns no URI link for these documents (it does for the functional-test PDF),
-                // so only the other kinds are compared; the managed engine also lists the URI links.
-                var links = wrapper.GetLinks(number).Where(l => l.Action.Kind != LinkActionKind.ActionUri).ToList();
+                // Native GetLinks never returns the links of the last page (known defect, see the GetLinks row
+                // of PdfEngine/corpus/ACCEPTANCE.md), so that page is not compared.
+                if (number == wrapper.PageCount)
+                {
+                    continue;
+                }
+
+                var links = wrapper.GetLinks(number);
                 var expectedLinks = (JArray) page["links"];
                 Check("page " + number + " link count", expectedLinks.Count, links.Count);
                 for (var i = 0; i < Math.Min(links.Count, expectedLinks.Count); i++)

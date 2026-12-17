@@ -58,6 +58,63 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
+        public void GetLinks_OfTheLastPage_NativeReturnsNothingAndManagedReturnsTheLinks()
+        {
+            using (var files = new TestFiles())
+            {
+                var path = Path.Combine(files.Directory, "lastpage.pdf");
+                File.WriteAllBytes(path, TestPdfBuilder.BuildActions(linkPageLast: true));
+
+                using (var managed = TestFiles.Open(path, PdfEngineKind.Managed))
+                {
+                    Assert.Equal(3, managed.GetLinks(2).Count);
+                }
+
+                // Known native defect (PdfEngine/corpus/ACCEPTANCE.md): the last page never has links.
+                using (var native = TestFiles.Open(path, PdfEngineKind.Native))
+                {
+                    Assert.Empty(native.GetLinks(2));
+                }
+            }
+        }
+
+        [Theory]
+        [AllEngines]
+        public void GetLinks_GoToRWithANamedDestination_IsStillAGoToRLink(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            {
+                var path = Path.Combine(files.Directory, "named.pdf");
+                File.WriteAllBytes(path, TestPdfBuilder.BuildActions(
+                    goToRAction: "<< /S /GoToR /F (" + TestPdfBuilder.RemoteFile + ") /D (chapter1) >>"));
+                using (var wrapper = TestFiles.Open(path, engine))
+                {
+                    var link = wrapper.GetLinks(1)[0];
+
+                    Assert.Equal(LinkActionKind.ActionGoToR, link.Action.Kind);
+                    // Neither engine exposes the file name or the remote name of a GoToR link through the interfaces.
+                    Assert.Null(PageLinkGoToHelper.GetInstance(link.Action.Item).DestinationName);
+                }
+            }
+        }
+
+        [Theory]
+        [AllEngines]
+        public void GetLinks_JavaScriptAction_IsNotReportedAsAnUri(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            {
+                var path = Path.Combine(files.Directory, "js.pdf");
+                File.WriteAllBytes(path, TestPdfBuilder.BuildActions(
+                    launchAction: "<< /S /JavaScript /JS (app.launchURL\\(\"http://x\"\\)) >>"));
+                using (var wrapper = TestFiles.Open(path, engine))
+                {
+                    Assert.NotEqual(LinkActionKind.ActionUri, wrapper.GetLinks(1)[1].Action.Kind);
+                }
+            }
+        }
+
+        [Fact]
         public void Managed_InvalidMediaBox_FallsBackToLetterSize()
         {
             using (var files = new TestFiles())

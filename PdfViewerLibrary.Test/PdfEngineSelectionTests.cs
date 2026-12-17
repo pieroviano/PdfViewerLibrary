@@ -29,6 +29,8 @@ namespace PdfViewerLibrary.Test
         [InlineData(" Managed ", PdfEngineKind.Managed)]
         [InlineData("7", PdfEngineKind.Native)]
         [InlineData("1", PdfEngineKind.Native)]
+        [InlineData("+1", PdfEngineKind.Native)]
+        [InlineData(" +1", PdfEngineKind.Native)]
         [InlineData("", PdfEngineKind.Native)]
         [InlineData(null, PdfEngineKind.Native)]
         public void ParseEngineSetting_AcceptsTheEngineNamesAndFallsBackToNative(string setting, PdfEngineKind expected)

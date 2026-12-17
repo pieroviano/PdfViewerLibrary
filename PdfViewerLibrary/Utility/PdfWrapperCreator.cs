@@ -44,6 +44,7 @@ namespace PdfViewerLibrary
         public const string EngineSettingName = "PdfViewerLibrary.Engine";
 
         private static PdfEngineKind? _engine;
+        private static PdfEngineKind? _settingEngine;
 
         /// <summary>
         /// Gets or sets the engine used by <see cref="GetPdfWrapper()" />. When it has not been assigned the
@@ -52,7 +53,7 @@ namespace PdfViewerLibrary
         /// </summary>
         public static PdfEngineKind Engine
         {
-            get => _engine ?? ReadEngineSetting();
+            get => _engine ?? (_settingEngine ?? (_settingEngine = ReadEngineSetting())).Value;
             set => _engine = value;
         }
 
@@ -60,16 +61,16 @@ namespace PdfViewerLibrary
         internal static void ResetEngine()
         {
             _engine = null;
+            _settingEngine = null;
         }
 
         internal static PdfEngineKind ParseEngineSetting(string setting)
         {
-            // Numeric strings parse as enum values too; only the names are accepted.
-            if (setting != null && Enum.TryParse(setting.Trim(), true, out PdfEngineKind kind) &&
-                Enum.IsDefined(typeof(PdfEngineKind), kind) &&
-                !char.IsDigit(setting.Trim().FirstOrDefault()))
+            // Only the names are accepted: Enum.TryParse would also take numbers such as "1" or "+1".
+            var name = setting == null ? string.Empty : setting.Trim();
+            if (string.Equals(name, nameof(PdfEngineKind.Managed), StringComparison.OrdinalIgnoreCase))
             {
-                return kind;
+                return PdfEngineKind.Managed;
             }
 
             return PdfEngineKind.Native;

@@ -45,17 +45,17 @@ namespace PdfViewerLibrary.Test
         /// One page with a GoToR link, a Launch link and a URI link without scheme (in that order), and an outline
         /// with one GoToR item.
         /// </summary>
-        public static byte[] BuildActions()
+        public static byte[] BuildActions(bool linkPageLast = false, string goToRAction = null, string launchAction = null)
         {
             var objects = new List<string>
             {
                 "<< /Type /Catalog /Pages 2 0 R /Outlines 6 0 R >>",
-                "<< /Type /Pages /Kids [3 0 R 11 0 R] /Count 2 >>",
+                "<< /Type /Pages /Kids " + (linkPageLast ? "[11 0 R 3 0 R]" : "[3 0 R 11 0 R]") + " /Count 2 >>",
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 10 0 R >> >> /Contents 9 0 R /Annots [4 0 R 5 0 R 8 0 R] >>",
-                "<< /Type /Annot /Subtype /Link /Rect [72 600 300 630] /Border [0 0 0] /A << /S /GoToR /F (" +
-                RemoteFile + ") /D [1 /Fit] >> >>",
-                "<< /Type /Annot /Subtype /Link /Rect [72 550 300 580] /Border [0 0 0] /A << /S /Launch /F (" +
-                LaunchFile + ") >> >>",
+                "<< /Type /Annot /Subtype /Link /Rect [72 600 300 630] /Border [0 0 0] /A " +
+                (goToRAction ?? "<< /S /GoToR /F (" + RemoteFile + ") /D [1 /Fit] >>") + " >>",
+                "<< /Type /Annot /Subtype /Link /Rect [72 550 300 580] /Border [0 0 0] /A " +
+                (launchAction ?? "<< /S /Launch /F (" + LaunchFile + ") >>") + " >>",
                 "<< /Type /Outlines /First 7 0 R /Last 7 0 R /Count 1 >>",
                 "<< /Title (Remote) /Parent 6 0 R /A << /S /GoToR /F (" + RemoteFile + ") /D [1 /Fit] >> >>",
                 "<< /Type /Annot /Subtype /Link /Rect [72 500 300 530] /Border [0 0 0] /A << /S /URI /URI (" +

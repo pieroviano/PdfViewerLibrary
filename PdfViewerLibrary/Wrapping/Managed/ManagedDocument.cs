@@ -132,7 +132,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 return new ManagedLinkTarget(this, LinkActionKind.ActionLaunch, url, null, null);
             }
 
-            if (url != null)
+            if (url != null && (target.ActionType == null || target.ActionType == "URI"))
             {
                 return new ManagedLinkTarget(this, LinkActionKind.ActionUri, url, null, null);
             }
