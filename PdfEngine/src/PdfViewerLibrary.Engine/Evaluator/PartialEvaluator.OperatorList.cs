@@ -207,13 +207,7 @@ namespace PdfViewerLibrary.Engine.Evaluator
                                 EnsureStateFont(state);
                                 continue;
                             }
-                            var chars = args[0] as string;
-                            if (chars == null)
-                            {
-                                PdfLog.Warn("getOperatorList - ignoring showText with an invalid string.");
-                                continue;
-                            }
-                            args = new List<object> { GlyphsToArray(HandleText(chars, state)) };
+                            args = new List<object> { GlyphsToArray(ShowOperandGlyphs(args[0], state)) };
                             break;
                         }
                         case Ops.ShowSpacedText:
@@ -253,9 +247,9 @@ namespace PdfViewerLibrary.Engine.Evaluator
                                 EnsureStateFont(state);
                                 continue;
                             }
-                            var chars = args[0] as string;
+                            object chars = args[0];
                             operatorList.AddOp(Ops.NextLine);
-                            args = new List<object> { GlyphsToArray(HandleText(chars ?? string.Empty, state)) };
+                            args = new List<object> { GlyphsToArray(ShowOperandGlyphs(chars, state)) };
                             fn = Ops.ShowText;
                             break;
                         }
@@ -269,8 +263,8 @@ namespace PdfViewerLibrary.Engine.Evaluator
                             operatorList.AddOp(Ops.NextLine);
                             operatorList.AddOp(Ops.SetWordSpacing, new object[] { args[0] });
                             operatorList.AddOp(Ops.SetCharSpacing, new object[] { args[1] });
-                            var chars = args[2] as string;
-                            args = new List<object> { GlyphsToArray(HandleText(chars ?? string.Empty, state)) };
+                            object chars = args[2];
+                            args = new List<object> { GlyphsToArray(ShowOperandGlyphs(chars, state)) };
                             fn = Ops.ShowText;
                             break;
                         }
@@ -1033,6 +1027,24 @@ namespace PdfViewerLibrary.Engine.Evaluator
             return Math.Floor(x + 0.5);
         }
 
+        // pdf.js passes the operand of a show text operator to Font.charsToGlyphs unchecked: a string gives its glyphs, an
+        // operand without a length (a number, a name, a dictionary) gives no glyphs, and a missing operand or an array
+        // (no charCodeAt) throws, which the caller's error handling deals with.
+        private static List<Glyph> ShowOperandGlyphs(object operand, EvalState state)
+        {
+            var chars = operand as string;
+            if (chars != null)
+            {
+                return HandleText(chars, state);
+            }
+            var list = operand as List<object>;
+            if (operand == null || (list != null && list.Count > 0))
+            {
+                throw new FormatError("getOperatorList - invalid string operand of a show text operator.");
+            }
+            return new List<Glyph>();
+        }
+
         private static void GuessType3FontBBox(OperatorList operatorList, ref double[] charBBoxOverride)
         {
             for (int i = 1, ii = operatorList.Length; i < ii; i++)
@@ -1040,14 +1052,16 @@ namespace PdfViewerLibrary.Engine.Evaluator
                 if (operatorList.FnArray[i] == Ops.ConstructPath)
                 {
                     float[] minMax = operatorList.ArgsArray[i][2] as float[];
-                    if (minMax == null)
-                    {
-                        continue;
-                    }
                     // Override the fontBBox when it's undefined/empty (fixes 19624.pdf).
                     if (charBBoxOverride == null)
                     {
                         charBBoxOverride = EvalUtil.NewBBoxInit();
+                    }
+                    if (minMax == null)
+                    {
+                        // pdf.js spreads the missing minMax of an empty path, which throws: the glyph is then replaced by an
+                        // empty operator list by the caller.
+                        throw new FormatError("Type3 glyph with an empty path has no bounding box.");
                     }
                     EvalUtil.RectBoundingBox(minMax[0], minMax[1], minMax[2], minMax[3], charBBoxOverride);
                 }
