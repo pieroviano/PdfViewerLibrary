@@ -14,7 +14,7 @@ needed.
 |---|---|---|---|
 | 1 | Pure C#, or a P/Invoke layer over the native code? | **Pure C#.** | No native code, no C++ toolchain, AnyCPU (x86, x64 and ARM64), and malformed PDFs raise managed exceptions instead of crashing the process. |
 | 2 | License of the new engine | **Apache-2.0.** | **No xpdf code may be translated.** xpdf 3.02, including Splash and pdf2html, is GPL, and a translation is a derived work. The engine is built from permissively licensed sources instead: see *Sources*. |
-| 3 | Target frameworks | **Keep net40 and net45**, along with net6.0/net8.0/net10.0-windows. | The engine is written against the net40 BCL: no `Span<T>`, `System.Memory`, `ValueTuple`, `async`/`await` or `IReadOnlyList<T>` on net40. Speed comes from `unsafe` code and arrays. Modern targets may use faster paths behind `#if`. |
+| 3 | Target frameworks | **Keep net40 and net45**, along with net6.0/net8.0/net10.0-windows. | The engine is written once against the `Span<T>`/`Memory<T>` API. On net40/net45 those types come from **`Net4x.BaseExtensions`** (Apache-2.0, on nuget.org), and the `Net4x.BaseTypes` shims cover other missing statics. On net6.0+ the BCL types are used. `async`/`await` is still unavailable on net40, so the engine's background work uses threads and events, as `PdfViewerControl` does today. |
 | 4 | Rendering quality | **Match Splash's output.** | Splash's look (anti-aliasing, stroke adjustment, blend modes, soft masks) is a **behavioural target**, checked against reference images rendered by today's engine. Splash's **code** cannot be used (decision 2). The rasterizer is ported from PDFium's permissive AGG-based renderer instead. |
 
 ### Licensing rules for the work
@@ -79,8 +79,19 @@ Each phase ends with the engine-neutral functional tests passing on the new engi
   - Images: a per-pixel tolerance plus a perceptual difference threshold.
   - Text: exact match, except where today's output is a known defect (the `WordList` enumeration, `ExtractText`).
 - **Project skeleton.** A new `PdfViewerLibrary.Engine` project targeting the same frameworks, strong-named with
-  `PdfViewerLibrary.snk`, with the `NOTICE` file and a small net40 compatibility layer (tuples, read-only views,
-  task helpers).
+  `PdfViewerLibrary.snk`, with the `NOTICE` file.
+- **Compatibility layer.** Reference `Net4x.BaseExtensions` for `Span<T>`, `ReadOnlySpan<T>`, `Memory<T>` and
+  `ReadOnlyMemory<T>` on net40/net45, with its version managed in `Directory.NuGet.props` like the other `Net4x.*`
+  packages. Before porting starts, check:
+  - which `Span<T>` members and extension methods the ported code needs (`Slice`, `CopyTo`, `IndexOf`,
+    `SequenceEqual`, `MemoryMarshal`-style casts, `BinaryPrimitives`-style reads) and add what is missing to
+    `Net4x.BaseExtensions` rather than to the engine;
+  - that `stackalloc` into a span and the emulated `ref` returns behave as expected on net40/net45;
+  - the speed of the emulated span against arrays on net48, since it is not a `ref struct` and the JIT does not
+    treat it as an intrinsic. Hot loops in the decoders and the rasterizer may need array or pointer paths
+    behind `#if`.
+  - Covering anything else that is missing (`ValueTuple`, read-only collection interfaces) with
+    `Net4x.BaseTypes`.
 
 ### 1. Plug-in point (days)
 
@@ -155,7 +166,8 @@ time. Treat these numbers as estimates, not commitments.
   small ways. Agree the image tolerance early and review differences visually.
 - **Text grouping.** pdf.js groups text differently from xpdf's `TextOutputDev`. Consumers that parse the text
   (for example, `PdfToTextUtility` users) may depend on today's exact output.
-- **Speed on net40/net45,** which have none of the modern vectorization APIs.
+- **Speed on net40/net45,** which have none of the modern vectorization APIs, and where `Span<T>` is the
+  `Net4x.BaseExtensions` emulation rather than a JIT intrinsic.
 - **Threading.** Background rendering, asynchronous JPEG export and thumbnail queues must keep today's events and
   thread affinity.
 - **Licensing.** Any accidental copying from xpdf would make the engine GPL; the clean-room rules above exist to
