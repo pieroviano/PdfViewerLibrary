@@ -22,6 +22,24 @@ namespace PdfViewerLibrary.Engine.Tests.Text
         }
 
         [Fact]
+        public void DiagonalGlyphs_KeepThePhysicalTextLinear()
+        {
+            List<TextChar> chars = new List<TextChar>();
+            for (int i = 0; i < 5000; i++)
+            {
+                TextChar c = new TextChar("a", 0.1 * i, 10 * i, 0.05, 8, 8);
+                c.Baseline = 10 * i + 7;
+                c.FontName = "Helvetica";
+                chars.Add(c);
+            }
+            TextLayoutOptions o = new TextLayoutOptions();
+            o.PitchOverride = 4;
+            TextPageLayout l = new TextPageLayout(chars, new TextPageGeometry(612, 792, 0), o);
+
+            Assert.True(l.Text.Length < 200 * chars.Count, "length " + l.Text.Length);
+        }
+
+        [Fact]
         public void Words_HaveTheBoundsOfTheReferenceEngine()
         {
             TextPageLayout l = new TextPageLayout(BuilderPage1(), new TextPageGeometry(612, 792, 0));

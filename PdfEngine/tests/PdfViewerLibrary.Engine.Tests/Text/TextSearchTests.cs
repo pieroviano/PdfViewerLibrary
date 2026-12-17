@@ -24,6 +24,16 @@ namespace PdfViewerLibrary.Engine.Tests.Text
         }
 
         [Fact]
+        public void SpaceOnlyQueries_MatchNothingAndDoNotThrow()
+        {
+            TextSearcher s = new TextSearcher(Pages());
+
+            Assert.Equal(0, Find(s, " ", 2, false, false, true, false));
+            Assert.Equal(0, Find(s, "  ", 2, false, false, true, false));
+            Assert.Equal(1, Find(s, "o W", 2, false, false, true, false));
+        }
+
+        [Fact]
         public void SinglePage_FindsTheMatchAndReturnsTheBoundsOfTheWord()
         {
             TextSearcher s = new TextSearcher(Pages());

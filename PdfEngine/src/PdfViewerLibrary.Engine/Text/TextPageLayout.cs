@@ -415,19 +415,27 @@ namespace PdfViewerLibrary.Engine.Text
                 sg.Stripe = stripeLeft.Count - 1;
             }
             int[] shifts = new int[stripeLeft.Count];
+            int[] rawEnd = new int[stripeLeft.Count];
+            double maxRight = x0;
+            int maxLen = 0;
+            for (int k = 0; k < rawEnd.Length; k++) rawEnd[k] = int.MinValue;
+            foreach (Segment sg in all)
+            {
+                rawEnd[sg.Stripe] = Math.Max(rawEnd[sg.Stripe], Col(sg.Left, x0, pitch) + sg.Length);
+                maxRight = Math.Max(maxRight, sg.Right);
+                maxLen = Math.Max(maxLen, sg.Length);
+            }
+            // The push is bounded by the width of the text in columns plus the longest segment and one gap so the output stays linear in the glyph count.
+            int pageCols = (int)Math.Ceiling((maxRight - x0) / pitch) + maxLen + _options.StripeGap;
             int prevEnd = int.MinValue;
             for (int k = 0; k < stripeLeft.Count; k++)
             {
                 int natural = Col(stripeLeft[k], x0, pitch);
                 int shift = 0;
                 if (k > 0 && natural < prevEnd + _options.StripeGap) shift = prevEnd + _options.StripeGap - natural;
+                shift = Math.Max(0, Math.Min(shift, pageCols - natural));
                 shifts[k] = shift;
-                int end = natural + shift;
-                foreach (Segment sg in all)
-                {
-                    if (sg.Stripe == k) end = Math.Max(end, Col(sg.Left, x0, pitch) + shift + sg.Length);
-                }
-                prevEnd = end;
+                prevEnd = Math.Max(natural, rawEnd[k]) + shift;
             }
             return shifts;
         }

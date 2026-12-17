@@ -55,3 +55,15 @@ nonlinear column mapping and column-major blocks in tables (`standard_fonts`), t
   evaluator are available.
 - The pitch rule needs `TextChar.FontAverageWidth`; `TextContentToChars` sets it from the item's base font name (style FontFamily or
   a callback), so the integration path gets the same pitch as the corpus harness for standard fonts.
+
+## Adapter notes (TextContentToChars)
+
+- Vertical text (dir "ttb"): the advance runs along -t[2], -t[3] and the item Height is the advance length. The glyph box
+  is still built from descent to ascent across the perpendicular of the advance, starting at the origin, so it is not
+  centred on the vertical origin; vertical word boxes can be off by about half an em. Approximation, not verified against
+  the corpus.
+- RTL items: pdf.js reverses logical RTL runs to visual order and moves the origin to the left end, so `str` is already
+  in visual order and the adapter places str[0] at the origin along +x.
+- The end-of-line space char has zero extent along the text direction and sits at the end of the last glyph.
+- Stripe pushes (physical layout) are capped at the text width in columns plus the longest segment plus one StripeGap,
+  which keeps the output linear in the glyph count for staircase or diagonal content.

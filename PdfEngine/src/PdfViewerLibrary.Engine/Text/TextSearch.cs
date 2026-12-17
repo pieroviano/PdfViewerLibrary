@@ -189,7 +189,8 @@ namespace PdfViewerLibrary.Engine.Text
                     pos = at + 1;
                     continue;
                 }
-                hits.Add(MakeHit(words, wordStart, pageNumber, at, end));
+                TextSearchHit hit = MakeHit(words, wordStart, pageNumber, at, end);
+                if (hit != null) hits.Add(hit);
                 pos = end;
             }
             return hits;
@@ -220,6 +221,7 @@ namespace PdfViewerLibrary.Engine.Text
                 if (first < 0) first = i;
                 lastWord = i;
             }
+            if (first < 0) return null;
             int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
             for (int i = first; i <= lastWord; i++)
             {

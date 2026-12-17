@@ -175,7 +175,17 @@ namespace PdfViewerLibrary.Engine.Text
         {
             if (chars.Count == 0) return;
             TextChar last = chars[chars.Count - 1];
-            TextChar eol = new TextChar(" ", last.Right, last.Y, 0, last.Height, last.FontSize);
+            // Zero width box at the end of the last glyph along its direction.
+            double ex, ey;
+            switch (last.Rotation)
+            {
+                case 1: ex = last.X; ey = last.Bottom; break;
+                case 2: ex = last.X; ey = last.Y; break;
+                case 3: ex = last.X; ey = last.Y; break;
+                default: ex = last.Right; ey = last.Y; break;
+            }
+            bool along = (last.Rotation & 1) == 0;
+            TextChar eol = new TextChar(" ", ex, ey, along ? 0 : last.Width, along ? last.Height : 0, last.FontSize);
             eol.IsSpace = true;
             eol.Rotation = last.Rotation;
             eol.Baseline = last.Baseline;

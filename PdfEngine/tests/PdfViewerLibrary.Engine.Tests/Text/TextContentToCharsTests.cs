@@ -23,6 +23,43 @@ namespace PdfViewerLibrary.Engine.Tests.Text
         private static readonly double[] Flip = TextContentToChars.UnrotatedViewport(792, 0, 0);
 
         [Fact]
+        public void VerticalItem_AdvancesDownTheGlyphsAndIsRotation1()
+        {
+            TextItem item = new TextItem { Str = "abc", Dir = "ttb", Width = 10, Height = 30, FontName = "f1", Transform = new double[] { 10, 0, 0, 10, 100, 700 } };
+            var chars = TextContentToChars.Convert(Content(item), Flip, (it, st, ch) => 1);
+
+            Assert.Equal(new[] { 1, 1, 1 }, chars.Select(c => c.Rotation).ToArray());
+            Assert.Equal(10.0, chars[0].Height, 6);
+            Assert.True(chars[1].Bottom > chars[0].Bottom);
+            Assert.Equal(10.0, chars[1].Bottom - chars[0].Bottom, 6);
+            Assert.Equal(10.0, chars[2].Bottom - chars[1].Bottom, 6);
+        }
+
+        [Fact]
+        public void RtlItem_StrIsInVisualOrderAndRunsLeftToRightFromTheOrigin()
+        {
+            // pdf.js reverses logical RTL runs to visual order and moves the origin to the left end.
+            TextItem item = new TextItem { Str = "cba", Dir = "rtl", Width = 30, Height = 10, FontName = "f1", Transform = new double[] { 10, 0, 0, 10, 100, 700 } };
+            var chars = TextContentToChars.Convert(Content(item), Flip, (it, st, ch) => 1);
+
+            Assert.Equal(new[] { "c", "b", "a" }, chars.Select(c => c.Unicode).ToArray());
+            Assert.Equal(new[] { 100.0, 110.0, 120.0 }, chars.Select(c => c.X).ToArray(), new DoubleComparer());
+        }
+
+        [Fact]
+        public void EolChar_SitsAtTheEndOfTheLastGlyphAlongItsDirection()
+        {
+            var h = TextContentToChars.Convert(Content(Item("ab", 10, 700, 10, 10, true)), Flip, (it, st, ch) => 1);
+            Assert.Equal(h[1].Right, h[2].X, 6);
+            Assert.Equal(0.0, h[2].Width, 6);
+
+            TextItem v = new TextItem { Str = "ab", Dir = "ttb", Width = 10, Height = 20, FontName = "f1", HasEOL = true, Transform = new double[] { 10, 0, 0, 10, 100, 700 } };
+            var vc = TextContentToChars.Convert(Content(v), Flip, (it, st, ch) => 1);
+            Assert.Equal(vc[1].Bottom, vc[2].Y, 6);
+            Assert.Equal(0.0, vc[2].Height, 6);
+        }
+
+        [Fact]
         public void AnItem_IsSplitInProportionToTheAdvanceCallback()
         {
             TextCharAdvance widths = (item, style, ch) => ch == "i" ? 1 : 3;
