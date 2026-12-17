@@ -61,3 +61,9 @@ sources listed below. No GPL code (xpdf, Splash, poppler) was used.
    src/core/metrics.js (Apache-2.0), which derive from the Adobe Glyph List
    (Copyright 2002-2019 Adobe, BSD 3-Clause) and Adobe's Core 14 AFM files
    (Copyright Adobe Systems Incorporated; freely redistributable).
+
+6. Unicode Character Database data (Evaluator/BidiTables.cs)
+   Bidi classes and mirroring pairs, generated from pdf.js src/core/bidi_tables
+   (Apache-2.0), which derive from the Unicode Character Database.
+   Copyright (c) 1991-2025 Unicode, Inc. Unicode License v3
+   (https://www.unicode.org/license.txt).
