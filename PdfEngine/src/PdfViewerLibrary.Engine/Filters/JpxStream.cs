@@ -34,6 +34,12 @@ namespace PdfViewerLibrary.Engine.Filters
             get { return _bytes ?? (_bytes = _stream.GetBytes(_maybeLength)); }
         }
 
+        // No-op as in pdf.js: ReadBlock always parses the entire image and inserts all of its data into the buffer.
+        protected override byte[] EnsureBuffer(int requested)
+        {
+            return Buffer;
+        }
+
         public override void ReadBlock()
         {
             if (Eof)

@@ -127,7 +127,11 @@ namespace PdfViewerLibrary.Engine.Core
             {
                 encrypt = trailerDict.Get("Encrypt");
             }
-            catch (PdfException ex)
+            catch (MissingDataException)
+            {
+                throw;
+            }
+            catch (Exception ex)
             {
                 PdfLog.Warn("XRef.parse - Invalid \"Encrypt\" reference: \"" + ex.Message + "\".");
             }
@@ -154,7 +158,11 @@ namespace PdfViewerLibrary.Engine.Core
             {
                 root = trailerDict.Get("Root") as Dict;
             }
-            catch (PdfException ex)
+            catch (MissingDataException)
+            {
+                throw;
+            }
+            catch (Exception ex)
             {
                 PdfLog.Warn("XRef.parse - Invalid \"Root\" reference: \"" + ex.Message + "\".");
             }
@@ -168,7 +176,11 @@ namespace PdfViewerLibrary.Engine.Core
                         return;
                     }
                 }
-                catch (PdfException ex)
+                catch (MissingDataException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
                 {
                     PdfLog.Warn("XRef.parse - Invalid \"Pages\" reference: \"" + ex.Message + "\".");
                 }
@@ -881,6 +893,7 @@ namespace PdfViewerLibrary.Engine.Core
                 }
                 throw new XRefEntryException(msg);
             }
+            if (xrefEntry.Offset < 0) throw new XRefEntryException("Bad (uncompressed) XRef entry: " + r);
             double start = xrefEntry.Offset + StartOf(Stream);
             BaseStream stream = Stream.MakeSubStream(start >= int.MaxValue ? int.MaxValue : (int)start);
             var parser = new Parser(new Lexer(stream), this, true);
