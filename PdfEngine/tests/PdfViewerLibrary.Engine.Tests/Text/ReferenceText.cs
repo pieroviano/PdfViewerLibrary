@@ -359,12 +359,18 @@ namespace PdfViewerLibrary.Engine.Tests.Text
                         chars.Add(sp);
                     }
                 }
-                int n = Math.Max(1, w.Text.Length);
-                double step = along / n;
-                for (int i = 0; i < w.Text.Length; i++)
+                List<string> elements = new List<string>();
+                for (int k = 0; k < w.Text.Length; k++)
                 {
-                    string s = w.Text[i].ToString();
-                    if (char.IsHighSurrogate(w.Text[i]) && i + 1 < w.Text.Length) { s += w.Text[i + 1]; i++; }
+                    string e = w.Text[k].ToString();
+                    if (char.IsHighSurrogate(w.Text[k]) && k + 1 < w.Text.Length) { e += w.Text[k + 1]; k++; }
+                    elements.Add(e);
+                }
+                int n = Math.Max(1, elements.Count);
+                double step = along / n;
+                for (int i = 0; i < elements.Count; i++)
+                {
+                    string s = elements[i];
                     double cx, cy, cwid, chei;
                     switch (dir)
                     {

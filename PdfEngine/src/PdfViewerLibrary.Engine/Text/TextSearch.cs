@@ -205,7 +205,14 @@ namespace PdfViewerLibrary.Engine.Text
         private static TextSearchHit MakeHit(IList<TextWord> words, int[] wordStart, int page, int start, int end)
         {
             int first = -1, lastWord = -1;
-            for (int i = 0; i < words.Count; i++)
+            // Binary search for the first word that ends after start (word ends increase with the starts).
+            int lo = 0, hi = words.Count;
+            while (lo < hi)
+            {
+                int mid = (lo + hi) / 2;
+                if (wordStart[mid] + words[mid].Text.Length <= start) lo = mid + 1; else hi = mid;
+            }
+            for (int i = lo; i < words.Count; i++)
             {
                 int ws = wordStart[i], we = ws + words[i].Text.Length;
                 if (we <= start) continue;

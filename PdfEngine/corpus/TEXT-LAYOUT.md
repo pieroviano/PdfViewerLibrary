@@ -8,7 +8,7 @@ Code: `src/PdfViewerLibrary.Engine/Text/`. Everything here is derived from the r
   a gap above 0.15 em, a backward jump above 0.5 em. Evidence: `words-*.json` of `_testpdfbuilder`, `rotation`, `issue2948`.
 - Bounds: x, y, width, height are each truncated to int (133.3 / 61.4 -> 133 / 61). Height is (ascent - descent) times size
   (Helvetica 24 pt -> 22); y is the baseline minus the ascent.
-- The recorded word lists lack the first word of each page and end with an empty word. The new engine returns the first word.
+- The recorded word lists lack the first word of each page and end with an empty word. The new engine returns the first word and no trailing empty word. This is a deliberate behaviour change for `IPdfPage.WordList` consumers (decision for the orchestrator: keep the native quirk or the fix).
 - Words are in row-major reading order, also across three text columns (`perf_text_*`).
 
 ## Rotation
@@ -35,7 +35,7 @@ horizontally) both read as ordinary lines, so the page /Rotate alone does not de
 - A block ends at a baseline gap above 4.2 times the previous row size (evidence: `nested_outline` heading/body in one block
   at 2.2 em, `perf_patterns_tiling_colored` repeated lines in one block, `standard_fonts` 4.7 em starts a block).
 - A block is followed by a blank line; each page ends with `\f`.
-- Dehyphenation (join `word-` + lowercase start) is implemented, default on; the corpus has no case, so it is unverified.
+- Dehyphenation (join `word-` + lowercase start) is implemented but OFF by default (`Dehyphenate = false`): no recorded word list ends in `-`, so the native behaviour is unknown. A reference PDF with a line-end hyphen and a lowercase continuation is needed before changing the default.
 
 ## Search (`TextSearcher`)
 Semantics of `FindText/FindFirst/FindNext/FindPrevious` of `IPdfWrapper`: the page text is the words separated by one space; a
@@ -47,3 +47,11 @@ to the first and lists hits reversed.
 ## Known unmodelled
 Right to left and CJK pages, mixed direction words (`issue2948`), overlapping words from different fonts (`perf_text_cff`),
 nonlinear column mapping and column-major blocks in tables (`standard_fonts`), the pitch outliers above.
+
+## Limits of the evidence
+- The corpus input is rebuilt from the recorded word boxes, with explicit space chars between adjacent recorded words, so word
+  boundaries are given to the layout, not derived. The word-list rate measures ordering and bounds, not word breaking. The gap
+  thresholds `WordBreakGap` (0.15 em) and `WordBackwardGap` (0.5 em) are therefore UNVERIFIED until real glyph positions from the
+  evaluator are available.
+- The pitch rule needs `TextChar.FontAverageWidth`; `TextContentToChars` sets it from the item's base font name (style FontFamily or
+  a callback), so the integration path gets the same pitch as the corpus harness for standard fonts.

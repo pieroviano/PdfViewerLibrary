@@ -31,6 +31,16 @@ namespace PdfViewerLibrary.Engine.Text
         /// </summary>
         public static List<TextChar> Convert(TextContent content, double[] viewport, TextCharAdvance advance)
         {
+            return Convert(content, viewport, advance, null);
+        }
+
+        /// <summary>
+        /// As above; <paramref name="fontName"/> returns the base font name of an item (for example "Helvetica-Bold"), which
+        /// sets <see cref="TextChar.FontName"/> and, for a standard font, <see cref="TextChar.FontAverageWidth"/> (the column
+        /// pitch rule of <see cref="TextPageLayout"/> needs it). Without the callback the style's FontFamily is used.
+        /// </summary>
+        public static List<TextChar> Convert(TextContent content, double[] viewport, TextCharAdvance advance, Func<TextItem, TextStyle, string> fontName)
+        {
             if (content == null) throw new ArgumentNullException("content");
             if (viewport == null || viewport.Length < 6) throw new ArgumentException("viewport");
             if (advance == null) advance = DefaultAdvance;
@@ -38,7 +48,7 @@ namespace PdfViewerLibrary.Engine.Text
             foreach (object o in content.Items)
             {
                 TextItem item = o as TextItem;
-                if (item != null) AddItem(content, item, viewport, advance, chars);
+                if (item != null) AddItem(content, item, viewport, advance, fontName, chars);
             }
             return chars;
         }
@@ -62,13 +72,23 @@ namespace PdfViewerLibrary.Engine.Text
             return 0.52;
         }
 
-        private static void AddItem(TextContent content, TextItem item, double[] v, TextCharAdvance advance, List<TextChar> chars)
+        private static void AddItem(TextContent content, TextItem item, double[] v, TextCharAdvance advance, Func<TextItem, TextStyle, string> fontNameOf, List<TextChar> chars)
         {
             string str = item.Str ?? string.Empty;
             double[] t = item.Transform;
-            if (t == null || t.Length < 6 || str.Length == 0) return;
+            // pdf.js emits a line end as a separate item with an empty str and hasEOL.
+            if (str.Length == 0)
+            {
+                if (item.HasEOL) AddEol(chars);
+                return;
+            }
+            if (t == null || t.Length < 6) return;
             TextStyle style = null;
             if (item.FontName != null) content.Styles.TryGetValue(item.FontName, out style);
+            string baseFont = fontNameOf != null ? fontNameOf(item, style) : null;
+            if (string.IsNullOrEmpty(baseFont) && style != null) baseFont = style.FontFamily;
+            if (string.IsNullOrEmpty(baseFont)) baseFont = item.FontName ?? string.Empty;
+            double avgWidth = TextFontMetrics.AverageWidth(baseFont);
             double ascent = style != null && style.Ascent != 0 ? style.Ascent : 0.8;
             double descent = style != null && style.Descent != 0 ? style.Descent : -0.2;
             bool vertical = item.Dir == "ttb";
@@ -140,22 +160,26 @@ namespace PdfViewerLibrary.Engine.Text
                 int rotation = Math.Abs(dx) >= Math.Abs(dy) ? (dx >= 0 ? 0 : 2) : (dy >= 0 ? 1 : 3);
                 double bx = v[0] * ox + v[2] * oy + v[4], by = v[1] * ox + v[3] * oy + v[5];
                 TextChar ch = new TextChar(glyphs[i], minX, minY, maxX - minX, maxY - minY, fontHeight * scale);
-                ch.FontName = item.FontName ?? string.Empty;
+                ch.FontName = baseFont;
+                ch.FontAverageWidth = avgWidth;
                 ch.Rotation = rotation;
                 ch.Baseline = (rotation & 1) == 0 ? by : bx;
                 ch.IsSpace = TextChar.IsSpaceString(glyphs[i]);
                 chars.Add(ch);
                 offset += w;
             }
-            if (item.HasEOL && chars.Count > 0)
-            {
-                TextChar last = chars[chars.Count - 1];
-                TextChar eol = new TextChar(" ", last.Right, last.Y, 0, last.Height, last.FontSize);
-                eol.IsSpace = true;
-                eol.Rotation = last.Rotation;
-                eol.Baseline = last.Baseline;
-                chars.Add(eol);
-            }
+            if (item.HasEOL) AddEol(chars);
+        }
+
+        private static void AddEol(List<TextChar> chars)
+        {
+            if (chars.Count == 0) return;
+            TextChar last = chars[chars.Count - 1];
+            TextChar eol = new TextChar(" ", last.Right, last.Y, 0, last.Height, last.FontSize);
+            eol.IsSpace = true;
+            eol.Rotation = last.Rotation;
+            eol.Baseline = last.Baseline;
+            chars.Add(eol);
         }
     }
 }

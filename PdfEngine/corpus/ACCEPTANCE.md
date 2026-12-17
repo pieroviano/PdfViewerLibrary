@@ -154,7 +154,9 @@ all the same size):
 Measured by `TextCorpusTests` (net8.0-windows and net48) against the recorded `page-NNN.txt`, `words-NNN.json` and
 `export-text*.txt` of 91 documents. The characters are rebuilt from the recorded words (their boxes are truncated to integers,
 the first word of each page is missing and is put back from the page text, glyph advances are not known), so these rates are a
-lower bound of what exact input gives. Details of the rules and the evidence: `TEXT-LAYOUT.md`.
+lower bound of what exact input gives, and assume the font metric lookup (`TextFontMetrics`, set by `TextContentToChars` from the base
+font name) for the column pitch. Word boundaries are given by the recorded words, so the word list rate measures ordering and bounds,
+not word breaking; the word break gap thresholds are unverified. The tests also require 25 of the 48 non-empty pages to match exactly. Details of the rules and the evidence: `TEXT-LAYOUT.md`.
 
 | Measure | Match | Of |
 | --- | --- | --- |
@@ -178,6 +180,5 @@ Pages that do not match (page text), and why:
 
 The word list also fails on `alphatrans/1`, `blendmode/1`, `perf_text_truetype/1` and `radial_gradients/5` (order of words
 in the invisible 1 pt line and of tied rows), and on the pages above.
-Reading order export fails on the same documents plus `nested_outline`-style cases already fixed; remaining failures are the documents
-whose page text fails, plus `blendmode` and `perf_text_truetype` (block ordering of the invisible line and of three text columns).
-The new engine returns the first word of each page, which the recorded word lists lack; the comparison skips it.
+Reading order export fails on the documents whose page text fails, plus `nested_outline` (reason: see the debug output of `TEXT_DEBUG=nested_outline`; not yet analysed), `blendmode` and `perf_text_truetype` (block ordering of the invisible line and of three text columns).
+Behaviour change for the orchestrator to decide: the new engine returns the first word of each page, which the recorded word lists lack, and does not emit the trailing empty word; the comparison skips the first word. Dehyphenation is off by default (no native evidence).

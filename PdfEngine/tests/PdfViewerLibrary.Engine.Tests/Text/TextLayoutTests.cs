@@ -237,14 +237,22 @@ namespace PdfViewerLibrary.Engine.Tests.Text
         [Fact]
         public void ReadingOrder_JoinsAHyphenatedWord_OnlyBeforeALowerCaseLetter()
         {
+            TextLayoutOptions on = new TextLayoutOptions();
+            on.Dehyphenate = true;
             TextPageLayout joined = new TextPageLayout(TextTestHelper.Concat(
-                TextTestHelper.Run("a hyphen-", 72, 100, 10), TextTestHelper.Run("ated word", 72, 112, 10)));
+                TextTestHelper.Run("a hyphen-", 72, 100, 10), TextTestHelper.Run("ated word", 72, 112, 10)), default(TextPageGeometry), on);
             TextPageLayout kept = new TextPageLayout(TextTestHelper.Concat(
-                TextTestHelper.Run("see Fig-", 72, 100, 10), TextTestHelper.Run("Ure two", 72, 112, 10)));
+                TextTestHelper.Run("see Fig-", 72, 100, 10), TextTestHelper.Run("Ure two", 72, 112, 10)), default(TextPageGeometry), on);
 
             Assert.Equal("a hyphenated word\r\n\r\n\f", joined.ReadingOrderText);
             Assert.Equal("see Fig- Ure two\r\n\r\n\f", kept.ReadingOrderText);
             Assert.Equal("a hyphen-\r\nated word\r\n\f", joined.Text);
+        }
+
+        [Fact]
+        public void Dehyphenation_IsOffByDefault()
+        {
+            Assert.False(new TextLayoutOptions().Dehyphenate);
         }
 
         [Fact]

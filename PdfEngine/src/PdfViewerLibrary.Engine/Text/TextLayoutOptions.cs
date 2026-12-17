@@ -15,7 +15,7 @@ namespace PdfViewerLibrary.Engine.Text
             MaxBlankLines = 4;
             BlockGap = 4.2;
             FontSizeChange = 0.1;
-            Dehyphenate = true;
+            Dehyphenate = false;
             PitchOverride = double.NaN;
             StripeGap = 3;
         }
@@ -57,7 +57,7 @@ namespace PdfViewerLibrary.Engine.Text
         /// <summary>Fixed column pitch in points, or NaN to derive it from the page fonts.</summary>
         public double PitchOverride { get; set; }
 
-        /// <summary>Join a line ending with a hyphen with the next line when that starts with a lower case letter.</summary>
+        /// <summary>Unverified (no hyphenated line end in the corpus), so off by default. Join a line ending with a hyphen with the next line when that starts with a lower case letter.</summary>
         public bool Dehyphenate { get; set; }
     }
 }

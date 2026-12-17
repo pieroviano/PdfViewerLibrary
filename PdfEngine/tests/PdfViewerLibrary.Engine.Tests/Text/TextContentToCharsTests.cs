@@ -44,7 +44,32 @@ namespace PdfViewerLibrary.Engine.Tests.Text
             Assert.Equal(10.0, chars[0].Height, 6);
             Assert.Equal(92.0, chars[0].Baseline, 6);
             Assert.Equal(10.0, chars[0].FontSize, 6);
-            Assert.Equal("f1", chars[0].FontName);
+            Assert.Equal("Helvetica", chars[0].FontName);
+        }
+
+        [Fact]
+        public void AnEmptyItemWithEol_EndsTheWord()
+        {
+            var chars = TextContentToChars.Convert(Content(Item("ab", 10, 700, 10, 10), Item("", 20, 700, 10, 0, true), Item("cd", 20, 700, 10, 10)), Flip);
+
+            Assert.Equal(new[] { "ab", "cd" }, new TextPageLayout(chars).Words.Select(w => w.Text).ToArray());
+        }
+
+        [Fact]
+        public void AStandardFont_GivesTheColumnPitchOfItsWidthTable()
+        {
+            var chars = TextContentToChars.Convert(Content(Item("Hello", 72, 700, 10, 25)), Flip);
+
+            Assert.Equal(0.5428 * 10, new TextPageLayout(chars).Pitch, 3);
+        }
+
+        [Fact]
+        public void TheFontNameCallback_OverridesTheStyleFamily()
+        {
+            var chars = TextContentToChars.Convert(Content(Item("Hello", 72, 700, 10, 25)), Flip, null, (item, style) => "Courier");
+
+            Assert.Equal("Courier", chars[0].FontName);
+            Assert.Equal(0.6 * 10, new TextPageLayout(chars).Pitch, 3);
         }
 
         [Fact]

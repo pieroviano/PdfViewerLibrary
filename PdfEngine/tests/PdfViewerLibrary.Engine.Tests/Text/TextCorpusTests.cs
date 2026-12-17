@@ -12,7 +12,7 @@ namespace PdfViewerLibrary.Engine.Tests.Text
     /// <summary>
     /// Measures the text pipeline against the recorded output of the engine being replaced. The input is rebuilt from the
     /// recorded words (integer bounds, first word of each page missing and put back from the page text), so the match
-    /// rates are a lower bound of what exact input gives; the floors below are the rates recorded in ACCEPTANCE.md.
+    /// rates are a lower bound of what exact input gives; the floors below are the rates recorded in ACCEPTANCE.md (empty pages always match, so non-empty pages are also counted).
     /// Set TEXT_DEBUG=doc/page to see the differences of the pages starting with that name.
     /// </summary>
     public class TextCorpusTests
@@ -135,11 +135,12 @@ namespace PdfViewerLibrary.Engine.Tests.Text
         public void PageText_MatchRate()
         {
             List<PageResult> all = Results();
-            int ok = 0;
+            int ok = 0, nonEmpty = 0, nonEmptyOk = 0;
             List<string> failed = new List<string>();
             string dbg = Environment.GetEnvironmentVariable("TEXT_DEBUG");
             foreach (PageResult r in all)
             {
+                if (r.Page.Text != "\f") { nonEmpty++; if (r.TextOk) nonEmptyOk++; }
                 if (r.TextOk) { ok++; continue; }
                 failed.Add(r.Name);
                 if (dbg != null && r.Name.StartsWith(dbg, StringComparison.Ordinal))
@@ -149,21 +150,26 @@ namespace PdfViewerLibrary.Engine.Tests.Text
                 }
             }
             _out.WriteLine("page text exact: " + ok + "/" + all.Count + "; failed: " + string.Join(", ", failed.ToArray()));
-            Assert.True(ok >= 42, "page text exact matches fell to " + ok + " of " + all.Count);
+            _out.WriteLine("non-empty pages exact: " + nonEmptyOk + "/" + nonEmpty);
+            Assert.True(ok >= 83, "page text exact matches fell to " + ok + " of " + all.Count);
+            Assert.True(nonEmptyOk >= 25, "non-empty page text exact matches fell to " + nonEmptyOk + " of " + nonEmpty);
         }
 
         [Fact]
         public void WordList_MatchRate()
         {
             List<PageResult> all = Results();
-            int ok = 0;
+            int ok = 0, nonEmpty = 0, nonEmptyOk = 0;
             List<string> failed = new List<string>();
             foreach (PageResult r in all)
             {
+                if (r.Page.Text != "\f") { nonEmpty++; if (r.WordsOk) nonEmptyOk++; }
                 if (r.WordsOk) ok++; else failed.Add(r.Name);
             }
             _out.WriteLine("word lists: " + ok + "/" + all.Count + "; failed: " + string.Join(", ", failed.ToArray()));
+            _out.WriteLine("non-empty word lists: " + nonEmptyOk + "/" + nonEmpty);
             Assert.True(ok >= 82, "word lists matching fell to " + ok + " of " + all.Count);
+            Assert.True(nonEmptyOk >= 24, "non-empty word lists matching fell to " + nonEmptyOk + " of " + nonEmpty);
         }
 
         [Fact]
@@ -177,7 +183,7 @@ namespace PdfViewerLibrary.Engine.Tests.Text
             Assert.True(_exportReadOk >= 58, "reading order exports: " + _exportReadOk);
         }
 
-        [Fact]
+        [Fact(Skip = "diagnostic: set TEXT_SCAN")]
         public void ScanPitch()
         {
             string dbg = Environment.GetEnvironmentVariable("TEXT_SCAN");
