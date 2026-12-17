@@ -1,4 +1,4 @@
-// Tests of groups, blend modes, soft masks, tiling patterns and shadings in the page renderer. The shading painter and
+﻿// Tests of groups, blend modes, soft masks, tiling patterns and shadings in the page renderer. The shading painter and
 // soft mask compositor are replaced by test doubles (the real ones are separate ports).
 using System.Collections.Generic;
 using NSubstitute;
@@ -9,6 +9,7 @@ using PdfViewerLibrary.Engine.Rendering.Canvas;
 using PdfViewerLibrary.Engine.Rendering.Dib;
 using PdfViewerLibrary.Engine.Shading;
 using Xunit;
+using GroupOptions = PdfViewerLibrary.Engine.Rendering.Canvas.GroupOptions;
 using K = PdfViewerLibrary.Engine.Tests.Rendering.Canvas.CanvasTestKit;
 
 namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
