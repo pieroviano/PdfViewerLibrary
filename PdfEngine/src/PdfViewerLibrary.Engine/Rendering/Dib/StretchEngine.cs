@@ -192,59 +192,61 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
             return value >= -kMaxImageDimension && value <= kMaxImageDimension;
         }
 
-        /// <summary>CStretchEngine::PixelWeight (the inclusive source range and its weights).</summary>
-        public sealed class PixelWeight
+        /// <summary>
+        /// CStretchEngine::PixelWeight: a read-only view of one destination pixel's inclusive source range and
+        /// its weights, which live in the table's flat arrays starting at WeightOffset.
+        /// </summary>
+        public struct PixelWeight
         {
             public int SrcStart;
             public int SrcEnd;
             public uint[] Weights;
-
-            public PixelWeight(int weightCount)
-            {
-                Weights = new uint[weightCount];
-            }
-
-            public void SetStartEnd(int srcStart, int srcEnd, int weightCount)
-            {
-                if (srcStart < 0 || srcEnd - srcStart >= weightCount)
-                {
-                    throw new InvalidOperationException("Invalid weight range.");
-                }
-                SrcStart = srcStart;
-                SrcEnd = srcEnd;
-            }
-
-            public void SetWeightForPosition(int position, uint weight)
-            {
-                if (position < SrcStart || position > SrcEnd)
-                {
-                    throw new InvalidOperationException("Weight position out of range.");
-                }
-                Weights[position - SrcStart] = weight;
-            }
+            public int WeightOffset;
 
             /// <summary>The number of weights (0 for an empty range).</summary>
             public int Count
             {
                 get { return SrcEnd < SrcStart ? 0 : SrcEnd - SrcStart + 1; }
             }
-
-            public void RemoveLastWeightAndAdjust(uint weightChange)
-            {
-                if (SrcEnd <= SrcStart)
-                {
-                    throw new InvalidOperationException("Cannot remove the only weight.");
-                }
-                --SrcEnd;
-                Weights[SrcEnd - SrcStart] += weightChange;
-            }
         }
 
-        /// <summary>CStretchEngine::WeightTable.</summary>
+        /// <summary>CStretchEngine::WeightTable (flat storage: two ints and weightCount weights per pixel).</summary>
         public sealed class WeightTable
         {
             private int _destMin;
-            private PixelWeight[] _items = new PixelWeight[0];
+            private int _weightCount;
+            private int[] _srcStart = new int[0];
+            private int[] _srcEnd = new int[0];
+            private uint[] _weights = new uint[0];
+
+            private void SetStartEnd(int idx, int srcStart, int srcEnd)
+            {
+                if (srcStart < 0 || srcEnd - srcStart >= _weightCount)
+                {
+                    throw new InvalidOperationException("Invalid weight range.");
+                }
+                _srcStart[idx] = srcStart;
+                _srcEnd[idx] = srcEnd;
+            }
+
+            private void SetWeightForPosition(int idx, int position, uint weight)
+            {
+                if (position < _srcStart[idx] || position > _srcEnd[idx])
+                {
+                    throw new InvalidOperationException("Weight position out of range.");
+                }
+                _weights[idx * _weightCount + position - _srcStart[idx]] = weight;
+            }
+
+            private void RemoveLastWeightAndAdjust(int idx, uint weightChange)
+            {
+                if (_srcEnd[idx] <= _srcStart[idx])
+                {
+                    throw new InvalidOperationException("Cannot remove the only weight.");
+                }
+                --_srcEnd[idx];
+                _weights[idx * _weightCount + _srcEnd[idx] - _srcStart[idx]] += weightChange;
+            }
 
             public bool CalculateWeights(int destLen, int destMin, int destMax, int srcLen, int srcMin, int srcMax,
                                          FxDibResampleOptions options)
@@ -252,7 +254,10 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                 const long kMaxTableBytesAllowed = 512L * 1024 * 1024;
                 bool bilinear = options.InterpolateBilinear;
                 _destMin = 0;
-                _items = new PixelWeight[0];
+                _weightCount = 0;
+                _srcStart = new int[0];
+                _srcEnd = new int[0];
+                _weights = new uint[0];
                 if (destLen == 0)
                 {
                     return true;
@@ -266,25 +271,24 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                 double scale = (double)srcLen / destLen;
                 double baseV = destLen < 0 ? srcLen : 0;
                 int weightCount = (int)Math.Ceiling(Math.Abs(scale)) + 1;
-                // sizeof(PixelWeight) is 12 bytes in PDFium (two ints and the first weight).
-                long itemSizeBytes = 12 + (long)(weightCount > 0 ? weightCount - 1 : 0) * 4;
+                // Per pixel: two ints plus weightCount weights (PDFium's sizeof(PixelWeight) + extra weights).
+                long itemSizeBytes = 8 + (long)weightCount * 4;
                 long destRange = (long)destMax - destMin;
                 long kMaxTableItemsAllowed = kMaxTableBytesAllowed / itemSizeBytes;
                 if (destRange > kMaxTableItemsAllowed)
                 {
                     return false;
                 }
-                _items = new PixelWeight[destRange];
-                for (int i = 0; i < _items.Length; i++)
-                {
-                    _items[i] = new PixelWeight(weightCount);
-                }
+                _weightCount = weightCount;
+                _srcStart = new int[destRange];
+                _srcEnd = new int[destRange];
+                _weights = new uint[destRange * weightCount];
 
                 if (options.NoSmoothing || Math.Abs(scale) < 1.0f)
                 {
                     for (int destPixel = destMin; destPixel < destMax; ++destPixel)
                     {
-                        PixelWeight pw = GetPixelWeight(destPixel);
+                        int idx = destPixel - destMin;
                         double srcPos = destPixel * scale + scale / 2 + baseV;
                         if (bilinear)
                         {
@@ -292,16 +296,16 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                             int srcEnd = (int)Math.Floor(srcPos + 0.5);
                             srcStart = Math.Max(srcStart, srcMin);
                             srcEnd = Math.Min(srcEnd, srcMax - 1);
-                            pw.SetStartEnd(srcStart, srcEnd, weightCount);
-                            if (pw.SrcStart >= pw.SrcEnd)
+                            SetStartEnd(idx, srcStart, srcEnd);
+                            if (_srcStart[idx] >= _srcEnd[idx])
                             {
-                                pw.Weights[0] = FixedPointOne;
+                                _weights[idx * weightCount] = FixedPointOne;
                             }
                             else
                             {
-                                uint secondWeight = FixedFromDouble(srcPos - pw.SrcStart - 0.5f);
-                                pw.SetWeightForPosition(pw.SrcStart, FixedPointOne - secondWeight);
-                                pw.SetWeightForPosition(pw.SrcStart + 1, secondWeight);
+                                uint secondWeight = FixedFromDouble(srcPos - _srcStart[idx] - 0.5f);
+                                SetWeightForPosition(idx, _srcStart[idx], FixedPointOne - secondWeight);
+                                SetWeightForPosition(idx, _srcStart[idx] + 1, secondWeight);
                             }
                         }
                         else
@@ -309,8 +313,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                             int pixelPos = (int)Math.Floor(srcPos);
                             int srcStart = Math.Max(pixelPos, srcMin);
                             int srcEnd = Math.Min(pixelPos, srcMax - 1);
-                            pw.SetStartEnd(srcStart, srcEnd, weightCount);
-                            pw.Weights[0] = FixedPointOne;
+                            SetStartEnd(idx, srcStart, srcEnd);
+                            _weights[idx * weightCount] = FixedPointOne;
                         }
                     }
                     return true;
@@ -318,7 +322,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
 
                 for (int destPixel = destMin; destPixel < destMax; ++destPixel)
                 {
-                    PixelWeight pw = GetPixelWeight(destPixel);
+                    int idx = destPixel - destMin;
                     double srcStart = destPixel * scale + baseV;
                     double srcEnd = srcStart + scale;
                     int startI = (int)Math.Floor(Math.Min(srcStart, srcEnd));
@@ -328,10 +332,10 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                     if (startI > endI)
                     {
                         startI = Math.Min(Math.Max(startI, 0), Math.Max(srcMax - 1, 0));
-                        pw.SetStartEnd(startI, startI, weightCount);
+                        SetStartEnd(idx, startI, startI);
                         continue;
                     }
-                    pw.SetStartEnd(startI, endI, weightCount);
+                    SetStartEnd(idx, startI, endI);
                     uint remaining = FixedPointOne;
                     double roundingError = 0.0;
                     for (int j = startI; j < endI; ++j)
@@ -346,17 +350,17 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                         double areaEnd = Math.Min(destEnd, (double)(destPixel + 1));
                         double weight = Math.Max(0.0, areaEnd - areaStart);
                         uint fixedWeight = FixedFromDouble(weight + roundingError);
-                        pw.SetWeightForPosition(j, fixedWeight);
+                        SetWeightForPosition(idx, j, fixedWeight);
                         remaining = unchecked(remaining - fixedWeight);
                         roundingError = weight - (double)fixedWeight / FixedPointOne;
                     }
                     if (remaining != 0 && remaining <= FixedPointOne)
                     {
-                        pw.SetWeightForPosition(endI, remaining);
+                        SetWeightForPosition(idx, endI, remaining);
                     }
                     else
                     {
-                        pw.RemoveLastWeightAndAdjust(remaining);
+                        RemoveLastWeightAndAdjust(idx, remaining);
                     }
                 }
                 return true;
@@ -364,7 +368,13 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
 
             public PixelWeight GetPixelWeight(int pixel)
             {
-                return _items[pixel - _destMin];
+                int idx = pixel - _destMin;
+                PixelWeight pw;
+                pw.SrcStart = _srcStart[idx];
+                pw.SrcEnd = _srcEnd[idx];
+                pw.Weights = _weights;
+                pw.WeightOffset = idx * _weightCount;
+                return pw;
             }
         }
 
@@ -536,7 +546,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
             return true;
         }
 
-        private bool ContinueStretchHorz()
+        internal bool ContinueStretchHorz()
         {
             if (_destWidth == 0)
             {
@@ -568,7 +578,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                                 {
                                     for (int k = 0; k < n; k++)
                                     {
-                                        destA += pw.Weights[k] * srcRow[so + pw.SrcStart + k];
+                                        destA += pw.Weights[pw.WeightOffset + k] * srcRow[so + pw.SrcStart + k];
                                     }
                                 }
                                 _interBuf[di++] = PixelFromFixed(destA);
@@ -593,7 +603,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                                     for (int k = 0; k < n; k++)
                                     {
                                         uint argb = _srcPalette[srcRow[so + pw.SrcStart + k]];
-                                        uint w = pw.Weights[k];
+                                        uint w = pw.Weights[pw.WeightOffset + k];
                                         if (_destFormat == FxDibFormat.Bgr)
                                         {
                                             destR += w * (byte)(argb >> 16);
@@ -628,7 +638,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                                     for (int k = 0; k < n; k++)
                                     {
                                         int sp = so + (pw.SrcStart + k) * srcBpp;
-                                        uint w = pw.Weights[k];
+                                        uint w = pw.Weights[pw.WeightOffset + k];
                                         destB += w * srcRow[sp];
                                         destG += w * srcRow[sp + 1];
                                         destR += w * srcRow[sp + 2];
@@ -653,7 +663,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                                     for (int k = 0; k < n; k++)
                                     {
                                         int sp = so + (pw.SrcStart + k) * 4;
-                                        uint pixelWeight = pw.Weights[k] * srcRow[sp + 3] / 255;
+                                        uint pixelWeight = pw.Weights[pw.WeightOffset + k] * srcRow[sp + 3] / 255;
                                         destB += pixelWeight * srcRow[sp];
                                         destG += pixelWeight * srcRow[sp + 1];
                                         destR += pixelWeight * srcRow[sp + 2];
@@ -673,7 +683,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
             return false;
         }
 
-        private void StretchVert()
+        internal void StretchVert()
         {
             if (_destHeight == 0)
             {
@@ -710,7 +720,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                 {
                     for (int i = 0; i < n; ++i)
                     {
-                        uint pixelWeight = pw.Weights[i];
+                        uint pixelWeight = pw.Weights[pw.WeightOffset + i];
                         int srcRowOff = (pw.SrcStart - _srcClip.Top + i) * _interPitch;
                         if (i == 0)
                         {

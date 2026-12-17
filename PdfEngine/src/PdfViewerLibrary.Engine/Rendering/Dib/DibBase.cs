@@ -20,7 +20,17 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
             {
                 return null;
             }
-            ulong pitch = (ulong)bitsPerComponent * components * (ulong)widthInPixels;
+            ulong pitch = (ulong)bitsPerComponent * components;
+            // FX_SAFE_UINT32: every intermediate product must fit 32 bits.
+            if (pitch > uint.MaxValue)
+            {
+                return null;
+            }
+            pitch *= (ulong)widthInPixels;
+            if (pitch > uint.MaxValue)
+            {
+                return null;
+            }
             pitch = (pitch + 7) / 8;
             if (pitch > uint.MaxValue)
             {
@@ -36,6 +46,10 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                 return null;
             }
             ulong pitch = (ulong)bitsPerPixel * (ulong)widthInPixels;
+            if (pitch > uint.MaxValue)
+            {
+                return null;
+            }
             pitch = (pitch + 31) / 32;
             pitch *= 4;
             if (pitch > uint.MaxValue)

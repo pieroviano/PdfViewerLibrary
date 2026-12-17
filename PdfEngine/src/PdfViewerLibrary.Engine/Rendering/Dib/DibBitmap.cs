@@ -403,7 +403,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
             }
         }
 
-        private static bool CalculatePitchAndSize(int width, int height, FxDibFormat format, uint pitch,
+        internal static bool CalculatePitchAndSize(int width, int height, FxDibFormat format, uint pitch,
                                                   out uint outPitch, out long size)
         {
             outPitch = 0;

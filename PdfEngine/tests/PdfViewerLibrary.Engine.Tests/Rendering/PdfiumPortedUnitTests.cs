@@ -470,3 +470,177 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
         }
     }
 }
+
+namespace PdfViewerLibrary.Engine.Tests.Rendering
+{
+    // Remaining cases of core/fxcrt/fx_coordinates_unittest.cpp and core/fxge/dib/fx_dib_unittest.cpp.
+    public class CfxFloatRectPdfiumTests
+    {
+        private static readonly float kMinFloat = 1.17549435e-38f;  // numeric_limits<float>::min()
+        private const int kMaxInt = int.MaxValue;
+        private const int kMinInt = int.MinValue;
+        private const float kMinIntAsFloat = -2147483648.0f;
+        private const float kMaxIntAsFloat = 2147483648.0f;
+
+        private static void VerifyFloatRectExact(float left, float bottom, float right, float top, CfxFloatRect rect)
+        {
+            CfxMatrixTests.AssertFloat(left, rect.Left);
+            CfxMatrixTests.AssertFloat(bottom, rect.Bottom);
+            CfxMatrixTests.AssertFloat(right, rect.Right);
+            CfxMatrixTests.AssertFloat(top, rect.Top);
+        }
+
+        [Fact]
+        public void FromFXRect()
+        {
+            FxRect downwards = new FxRect(10, 20, 30, 40);
+            CfxFloatRect rect = new CfxFloatRect(downwards);
+            VerifyFloatRectExact(10.0f, 20.0f, 30.0f, 40.0f, rect);
+        }
+
+        [Fact]
+        public void GetInnerRect()
+        {
+            CfxFloatRect rect = new CfxFloatRect();
+            Assert.Equal(new FxRect(0, 0, 0, 0), rect.GetInnerRect());
+
+            rect = new CfxFloatRect(-1.1f, 3.6f, 4.4f, -5.7f);
+            Assert.Equal(new FxRect(-1, -6, 4, 4), rect.GetInnerRect());
+
+            rect = new CfxFloatRect(kMinFloat, kMinFloat, kMinFloat, kMinFloat);
+            Assert.Equal(new FxRect(0, 0, 1, 1), rect.GetInnerRect());
+
+            rect = new CfxFloatRect(-kMinFloat, -kMinFloat, -kMinFloat, -kMinFloat);
+            Assert.Equal(new FxRect(-1, -1, 0, 0), rect.GetInnerRect());
+
+            rect = new CfxFloatRect(kMinIntAsFloat, kMinIntAsFloat, kMaxIntAsFloat, kMaxIntAsFloat);
+            Assert.Equal(new FxRect(kMinInt, kMinInt, kMaxInt, kMaxInt), rect.GetInnerRect());
+
+            rect = new CfxFloatRect(kMinIntAsFloat - 1.0f, kMinIntAsFloat - 1.0f, kMaxIntAsFloat + 1.0f, kMaxIntAsFloat + 1.0f);
+            Assert.Equal(new FxRect(kMinInt, kMinInt, kMaxInt, kMaxInt), rect.GetInnerRect());
+        }
+
+        [Fact]
+        public void GetOuterRect()
+        {
+            CfxFloatRect rect = new CfxFloatRect();
+            Assert.Equal(new FxRect(0, 0, 0, 0), rect.GetOuterRect());
+
+            rect = new CfxFloatRect(-1.1f, 3.6f, 4.4f, -5.7f);
+            Assert.Equal(new FxRect(-2, -5, 5, 3), rect.GetOuterRect());
+
+            rect = new CfxFloatRect(kMinFloat, kMinFloat, kMinFloat, kMinFloat);
+            Assert.Equal(new FxRect(0, 0, 1, 1), rect.GetOuterRect());
+
+            rect = new CfxFloatRect(-kMinFloat, -kMinFloat, -kMinFloat, -kMinFloat);
+            Assert.Equal(new FxRect(-1, -1, 0, 0), rect.GetOuterRect());
+
+            rect = new CfxFloatRect(kMinIntAsFloat, kMinIntAsFloat, kMaxIntAsFloat, kMaxIntAsFloat);
+            Assert.Equal(new FxRect(kMinInt, kMinInt, kMaxInt, kMaxInt), rect.GetOuterRect());
+
+            rect = new CfxFloatRect(kMinIntAsFloat - 1.0f, kMinIntAsFloat - 1.0f, kMaxIntAsFloat + 1.0f, kMaxIntAsFloat + 1.0f);
+            Assert.Equal(new FxRect(kMinInt, kMinInt, kMaxInt, kMaxInt), rect.GetOuterRect());
+        }
+
+        [Fact]
+        public void Normalize()
+        {
+            CfxFloatRect rect = new CfxFloatRect();
+            rect.Normalize();
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+
+            rect = new CfxFloatRect(-1.0f, -3.0f, 4.5f, 3.2f);
+            rect.Normalize();
+            VerifyFloatRectExact(-1.0f, -3.0f, 4.5f, 3.2f, rect);
+            rect.Scale(-1.0f);
+            rect.Normalize();
+            VerifyFloatRectExact(-4.5f, -3.2f, 1.0f, 3.0f, rect);
+        }
+
+        [Fact]
+        public void Scale()
+        {
+            CfxFloatRect rect = new CfxFloatRect(-1.0f, -3.0f, 4.5f, 3.2f);
+            rect.Scale(1.0f);
+            VerifyFloatRectExact(-1.0f, -3.0f, 4.5f, 3.2f, rect);
+            rect.Scale(0.5f);
+            VerifyFloatRectExact(-0.5f, -1.5f, 2.25f, 1.6f, rect);
+            rect.Scale(2.0f);
+            VerifyFloatRectExact(-1.0f, -3.0f, 4.5f, 3.2f, rect);
+            rect.Scale(-1.0f);
+            VerifyFloatRectExact(1.0f, 3.0f, -4.5f, -3.2f, rect);
+            rect.Scale(0.0f);
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+        }
+
+        [Fact]
+        public void ScaleEmpty()
+        {
+            CfxFloatRect rect = new CfxFloatRect();
+            rect.Scale(1.0f);
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+            rect.Scale(0.5f);
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+            rect.Scale(2.0f);
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+            rect.Scale(0.0f);
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+        }
+
+        [Fact]
+        public void ScaleFromCenterPoint()
+        {
+            CfxFloatRect rect = new CfxFloatRect(-1.0f, -3.0f, 4.5f, 3.2f);
+            rect.ScaleFromCenterPoint(1.0f);
+            VerifyFloatRectExact(-1.0f, -3.0f, 4.5f, 3.2f, rect);
+            rect.ScaleFromCenterPoint(0.5f);
+            VerifyFloatRectExact(0.375f, -1.45f, 3.125f, 1.65f, rect);
+            rect.ScaleFromCenterPoint(2.0f);
+            VerifyFloatRectExact(-1.0f, -3.0f, 4.5f, 3.2f, rect);
+            rect.ScaleFromCenterPoint(-1.0f);
+            VerifyFloatRectExact(4.5f, 3.2f, -1.0f, -3.0f, rect);
+            rect.ScaleFromCenterPoint(0.0f);
+            CfxMatrixTests.AssertFloat(1.75f, rect.Left);
+            Assert.InRange(rect.Bottom, 0.1f - 0.001f, 0.1f + 0.001f);
+            CfxMatrixTests.AssertFloat(1.75f, rect.Right);
+            Assert.InRange(rect.Top, 0.1f - 0.001f, 0.1f + 0.001f);
+        }
+
+        [Fact]
+        public void ScaleFromCenterPointEmpty()
+        {
+            CfxFloatRect rect = new CfxFloatRect();
+            rect.ScaleFromCenterPoint(1.0f);
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+            rect.ScaleFromCenterPoint(0.5f);
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+            rect.ScaleFromCenterPoint(2.0f);
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+            rect.ScaleFromCenterPoint(0.0f);
+            VerifyFloatRectExact(0.0f, 0.0f, 0.0f, 0.0f, rect);
+        }
+    }
+
+    public class FxDibPdfiumTests
+    {
+        // ArgbToBGRAStruct: the channel accessors (FX_BGRA_STRUCT fields) of an ARGB value.
+        [Fact]
+        public void ArgbToBGRAStruct()
+        {
+            Assert.Equal(0xff, FxDib.ArgbB(0xffffffff));
+            Assert.Equal(0xff, FxDib.ArgbG(0xffffffff));
+            Assert.Equal(0xff, FxDib.ArgbR(0xffffffff));
+            Assert.Equal(0xff, FxDib.ArgbA(0xffffffff));
+
+            Assert.Equal(0, FxDib.ArgbB(0xff000000));
+            Assert.Equal(0, FxDib.ArgbG(0xff000000));
+            Assert.Equal(0, FxDib.ArgbR(0xff000000));
+            Assert.Equal(0xff, FxDib.ArgbA(0xff000000));
+
+            Assert.Equal(0xad, FxDib.ArgbB(0xabeebead));
+            Assert.Equal(0xbe, FxDib.ArgbG(0xabeebead));
+            Assert.Equal(0xee, FxDib.ArgbR(0xabeebead));
+            Assert.Equal(0xab, FxDib.ArgbA(0xabeebead));
+        }
+    }
+}
