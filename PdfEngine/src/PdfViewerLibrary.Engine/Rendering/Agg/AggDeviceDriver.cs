@@ -218,6 +218,14 @@ namespace PdfViewerLibrary.Engine.Rendering.Agg
             }
         }
 
+        /// <summary>
+        /// A copy of the current clip (a full-device clip when none is set), for painters that composite through it.
+        /// </summary>
+        public AggClipRgn GetClipRgn()
+        {
+            return _clipRgn != null ? new AggClipRgn(_clipRgn) : new AggClipRgn(PixelWidth, PixelHeight);
+        }
+
         public FxRect GetClipBox()
         {
             return _clipRgn != null ? _clipRgn.Box : new FxRect(0, 0, PixelWidth, PixelHeight);

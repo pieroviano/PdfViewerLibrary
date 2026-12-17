@@ -11,6 +11,12 @@
     <ItemGroup Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'">
         <PackageReference Include="Net4x.BaseExtensions" Version="$(BaseExtensionsVersion)" />
     </ItemGroup>
+    <ItemGroup Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'">
+        <Reference Include="System.Drawing" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(TargetFramework)'!='net40' and '$(TargetFramework)'!='net45'">
+        <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="PdfViewerLibrary.Engine.Tests" Key="$(PdfViewerLibraryPublicKey)" />
     </ItemGroup>
