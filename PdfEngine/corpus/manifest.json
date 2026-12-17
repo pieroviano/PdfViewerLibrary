@@ -1,0 +1,1008 @@
+{
+    "pdfjsCommit":  "79cabe3657648676ceaeb76d3677fd1abff73e77",
+    "pdfjsSourceDir":  "C:\\CommonLibrary\\_PortSources\\pdf.js\\test\\pdfs",
+    "corpusDir":  "C:\\CommonLibrary\\_PortCorpus\\pdfs",
+    "featureNote":  "Features come from a byte scan of the raw file plus manual labels. Objects inside object streams are invisible to the scan, so tags are a lower bound. The encryption flavour is a heuristic (/R, /AESV2, /AESV3).",
+    "functionalTestPdf":  {
+                              "generator":  "PdfViewerLibrary.Test/TestPdfBuilder.cs (TestPdfBuilder.Build())",
+                              "usedBy":  "PdfViewerLibrary.Test/TestFiles.cs writes it as test.pdf; used by the PdfWrapper*Tests, PdfConversionUtilityTests and the control/viewer tests",
+                              "recordedAs":  "_testpdfbuilder.pdf (written by the recorder with --gen-test-pdf and recorded with the corpus)",
+                              "also":  "PdfViewerLibrary.Test/FilesToRecognize/stampeFineGiornata.pdf (TestRecognizePdf)"
+                          },
+    "files":  [
+                  {
+                      "file":  "alphatrans.pdf",
+                      "sha256":  "234c0ab8e9458f4d17133b08d2b66170eeb92be2a80e1508aa5117a2bf568f63",
+                      "size":  16910,
+                      "source":  "test/pdfs/alphatrans.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "dct",
+                                       "shading-2",
+                                       "links",
+                                       "transparency"
+                                   ]
+                  },
+                  {
+                      "file":  "ArabicCIDTrueType.pdf",
+                      "sha256":  "1cad1de912ba29f89a6d8b08bc5b0f84382874ffedab2c8f9e05ef608c265bb1",
+                      "size":  39370,
+                      "source":  "test/pdfs/ArabicCIDTrueType.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype",
+                                       "cid"
+                                   ]
+                  },
+                  {
+                      "file":  "axial_shading_many_inputs.pdf",
+                      "sha256":  "4d86a414969c1c849e6866193c2c41653463d694a02ffc91b0ba663a7d107ee8",
+                      "size":  3336,
+                      "source":  "test/pdfs/axial_shading_many_inputs.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-2"
+                                   ]
+                  },
+                  {
+                      "file":  "bad-PageLabels.pdf",
+                      "sha256":  "eff0ee7d1cf2e1a7ccfb25a8fc4c2bbea0ec23c838b61a199a57dbb732ddeaad",
+                      "size":  798,
+                      "source":  "test/pdfs/bad-PageLabels.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "damaged"
+                                   ]
+                  },
+                  {
+                      "file":  "bitmap-composite-and-xnor-halftone.pdf",
+                      "sha256":  "a88d42b10bd7c860abd3bf16432378d23a9fcf267a7008be047b608e1a332f4e",
+                      "size":  1537,
+                      "source":  "test/pdfs/bitmap-composite-and-xnor-halftone.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "jbig2"
+                                   ]
+                  },
+                  {
+                      "file":  "bitmap-composite-or-xor-replace-text.pdf",
+                      "sha256":  "f4fb077e7e541f01ce21983f7822bd2b43d98f8554bf9cb421a03c7daa6442a5",
+                      "size":  1578,
+                      "source":  "test/pdfs/bitmap-composite-or-xor-replace-text.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "jbig2"
+                                   ]
+                  },
+                  {
+                      "file":  "blendmode.pdf",
+                      "sha256":  "39ce34c2d32738c7c94970fd76559ecb9efd671f5ab99e515a853674e7a824ce",
+                      "size":  50567,
+                      "source":  "test/pdfs/blendmode.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "smask",
+                                       "blend-mode",
+                                       "links"
+                                   ]
+                  },
+                  {
+                      "file":  "bug1539074.pdf",
+                      "sha256":  "1daa1ed8e6d2611c41e4072daf226be9bad3d261b7a36783a4cc560790be5adf",
+                      "size":  6015,
+                      "source":  "test/pdfs/bug1539074.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "type1",
+                                       "objstm",
+                                       "xref-stream"
+                                   ]
+                  },
+                  {
+                      "file":  "bug1782186.pdf",
+                      "sha256":  "4c021f37d739c8231cecab5ddd1a93db692f7ba81026315ae1ca39b9b710e86e",
+                      "size":  5879,
+                      "source":  "test/pdfs/bug1782186.pdf",
+                      "password":  "Hello",
+                      "features":  [
+                                       "encrypted-aes128"
+                                   ]
+                  },
+                  {
+                      "file":  "bug900822.pdf",
+                      "sha256":  "76ff1ee293cd3a447b737f882840af70e50627f3010170fe3c1581090be8fd61",
+                      "size":  166510,
+                      "source":  "test/pdfs/bug900822.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype",
+                                       "cid",
+                                       "encrypted-rc4"
+                                   ]
+                  },
+                  {
+                      "file":  "bug_jpx.pdf",
+                      "sha256":  "4010d808557a72278368c05518367735ed186cbdd04974b8506275f9ac40f999",
+                      "size":  5451,
+                      "source":  "test/pdfs/bug_jpx.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "jpx",
+                                       "objstm",
+                                       "xref-stream",
+                                       "outline"
+                                   ]
+                  },
+                  {
+                      "file":  "ccitt_EndOfBlock_false.pdf",
+                      "sha256":  "f2289b94e7e3f05f9e37754c399d3f525edf9444fb32c3279959cf64b575fe62",
+                      "size":  3256,
+                      "source":  "test/pdfs/ccitt_EndOfBlock_false.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "ccitt"
+                                   ]
+                  },
+                  {
+                      "file":  "cff_bluescale_small_zones.pdf",
+                      "sha256":  "82eb3d45411342f622e5a785280821abdadefaade3a3789f2906bda2b22a5d8f",
+                      "size":  9708,
+                      "source":  "test/pdfs/cff_bluescale_small_zones.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "cff-type1c",
+                                       "cid"
+                                   ]
+                  },
+                  {
+                      "file":  "cid_cff.pdf",
+                      "sha256":  "d894d356411217414fd9040d3d038612e1f4a1598936b2385a76458dd6d64d38",
+                      "size":  19970,
+                      "source":  "test/pdfs/cid_cff.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "cff-type1c",
+                                       "cid"
+                                   ]
+                  },
+                  {
+                      "file":  "complex_ttf_font.pdf",
+                      "sha256":  "4b205d3fd11e7ad2b9b86cc446561909d48dd9e0b38327cfd69d0fdeb6c28e14",
+                      "size":  57178,
+                      "source":  "test/pdfs/complex_ttf_font.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype",
+                                       "cid"
+                                   ]
+                  },
+                  {
+                      "file":  "ContentStreamNoCycleType3insideType3.pdf",
+                      "sha256":  "cffddca28e1b55dba97257a3045bfc83f6daf800dcecbed58697057d493f5dd6",
+                      "size":  2440,
+                      "source":  "test/pdfs/ContentStreamNoCycleType3insideType3.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "type3",
+                                       "outline"
+                                   ]
+                  },
+                  {
+                      "file":  "coons-allflags-withfunction.pdf",
+                      "sha256":  "8651b10026886ec8e4dd8cad4b13b966aed6fe27bbcc34f8fe4931f0b0efe1ff",
+                      "size":  3285,
+                      "source":  "test/pdfs/coons-allflags-withfunction.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-6"
+                                   ]
+                  },
+                  {
+                      "file":  "empty_protected.pdf",
+                      "sha256":  "69556af04215faec7da3e93e823c64f1b74679e52fd10379176f0e0462dd4b6c",
+                      "size":  5605,
+                      "source":  "test/pdfs/empty_protected.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "objstm",
+                                       "xref-stream",
+                                       "outline",
+                                       "encrypted-aes256"
+                                   ]
+                  },
+                  {
+                      "file":  "encrypted-attachment.pdf",
+                      "sha256":  "0f44da5152adf8cafcd7b0057d840310d78e17d033ee5414da0881b6dcd130ab",
+                      "size":  2719,
+                      "source":  "test/pdfs/encrypted-attachment.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "encrypted-aes256"
+                                   ]
+                  },
+                  {
+                      "file":  "extract_link.pdf",
+                      "sha256":  "222f26fe0a53587eba7c1dc6d99cdebc78f80c3316d5502b3e64134c20fc5741",
+                      "size":  10213,
+                      "source":  "test/pdfs/extract_link.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "cid",
+                                       "objstm",
+                                       "xref-stream",
+                                       "outline"
+                                   ]
+                  },
+                  {
+                      "file":  "function_based_shading_cmyk.pdf",
+                      "sha256":  "c624d33b595af80746dd96f6440d335a30b1bee3e484d9b0b2cfb0cd54c62be3",
+                      "size":  3266,
+                      "source":  "test/pdfs/function_based_shading_cmyk.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-1"
+                                   ]
+                  },
+                  {
+                      "file":  "helloworld-bad.pdf",
+                      "sha256":  "c3e22ea5d7e6f5b7218d76abce4284728889df516a93c1b74a82c4fd69aa1639",
+                      "size":  745,
+                      "source":  "test/pdfs/helloworld-bad.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "damaged"
+                                   ]
+                  },
+                  {
+                      "file":  "hello_world_rotated.pdf",
+                      "sha256":  "ab0cb700cd5e5338fd676dfca25becae800acd2be03a4e57856485b8cfd2d28b",
+                      "size":  1324,
+                      "source":  "test/pdfs/hello_world_rotated.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "rotated"
+                                   ]
+                  },
+                  {
+                      "file":  "images_1bit_grayscale.pdf",
+                      "sha256":  "afbed07b9fe25563b2604b81cd7186c91d4356e5428a05322b8b7eae88301e24",
+                      "size":  4573,
+                      "source":  "test/pdfs/images_1bit_grayscale.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "ccitt"
+                                   ]
+                  },
+                  {
+                      "file":  "issue15893_reduced.pdf",
+                      "sha256":  "3c2815853e6fe5c34feb76bb14402cbc46bbd484ecd57b672fc03577d0458ee8",
+                      "size":  1610,
+                      "source":  "test/pdfs/issue15893_reduced.pdf",
+                      "password":  "test",
+                      "features":  [
+                                       "encrypted-rc4"
+                                   ]
+                  },
+                  {
+                      "file":  "issue16278.pdf",
+                      "sha256":  "89da5db038b028242684ed2fa5044e7f0ce6527717cb794fbca043a99bae9146",
+                      "size":  4871,
+                      "source":  "test/pdfs/issue16278.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "objstm",
+                                       "xref-stream",
+                                       "rotated",
+                                       "outline"
+                                   ]
+                  },
+                  {
+                      "file":  "issue17215.pdf",
+                      "sha256":  "9c7e17268760375503c5d03256fdbebf5d902935c453e07237b9a0e742112537",
+                      "size":  16566,
+                      "source":  "test/pdfs/issue17215.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype",
+                                       "blend-mode",
+                                       "outline",
+                                       "encrypted-rc4"
+                                   ]
+                  },
+                  {
+                      "file":  "issue17679.pdf",
+                      "sha256":  "7f1148f82e5e597ce4b0aef7c87c34e45a5f0368f9bc3e23021433fd37968e09",
+                      "size":  2221,
+                      "source":  "test/pdfs/issue17679.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "blend-mode"
+                                   ]
+                  },
+                  {
+                      "file":  "issue17679_2.pdf",
+                      "sha256":  "559d519382cc45caddb3d2baa3ea32fc68f6c32e5fa1f719481243b58c2722a1",
+                      "size":  2221,
+                      "source":  "test/pdfs/issue17679_2.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "blend-mode"
+                                   ]
+                  },
+                  {
+                      "file":  "issue18548_reduced.pdf",
+                      "sha256":  "9c2e99d83bb1d1143874e72c67a6efa832f4b6887ab0d6a85be8de8622ba9a25",
+                      "size":  3271,
+                      "source":  "test/pdfs/issue18548_reduced.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "type1"
+                                   ]
+                  },
+                  {
+                      "file":  "issue18816.pdf",
+                      "sha256":  "f76a4ede23d09190dd10a68ac1336dff3df1ebc4a0b2d531b4a29451e0bdb03f",
+                      "size":  3472,
+                      "source":  "test/pdfs/issue18816.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-2",
+                                       "shading-3",
+                                       "shading-6",
+                                       "shading-7"
+                                   ]
+                  },
+                  {
+                      "file":  "issue19326.pdf",
+                      "sha256":  "fd41067a652c07786412d9fe40e275c2eddf30493e3083edcde297900f9748ed",
+                      "size":  37546,
+                      "source":  "test/pdfs/issue19326.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "jpx",
+                                       "runlength",
+                                       "smask"
+                                   ]
+                  },
+                  {
+                      "file":  "issue21579.pdf",
+                      "sha256":  "3b3d1db2aa4797e63d6dc7e48dc4f327c468144b93f80301771940230651da2e",
+                      "size":  1394,
+                      "source":  "test/pdfs/issue21579.pdf",
+                      "password":  "pässwört",
+                      "features":  [
+                                       "encrypted-aes256"
+                                   ]
+                  },
+                  {
+                      "file":  "issue2833.pdf",
+                      "sha256":  "a085386355d927d4a1211368e7e1cbd3972af8a0d7a75039e680a578c055cf3a",
+                      "size":  5615,
+                      "source":  "test/pdfs/issue2833.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "type1"
+                                   ]
+                  },
+                  {
+                      "file":  "issue2948.pdf",
+                      "sha256":  "ca52f1602d984cb7a0db562ea1217d879cde4fef402a9564152cab15f6546d5b",
+                      "size":  23038,
+                      "source":  "test/pdfs/issue2948.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-4",
+                                       "truetype"
+                                   ]
+                  },
+                  {
+                      "file":  "issue3371.pdf",
+                      "sha256":  "0c3fb45d9b61ea762b4b3298c8c47e5375e83d151d356d87d740bcb85d953473",
+                      "size":  12323,
+                      "source":  "test/pdfs/issue3371.pdf",
+                      "password":  "ELXRTQWS",
+                      "features":  [
+                                       "jbig2",
+                                       "jpx",
+                                       "objstm",
+                                       "xref-stream",
+                                       "encrypted-aes128"
+                                   ]
+                  },
+                  {
+                      "file":  "issue4379.pdf",
+                      "sha256":  "6a6c99d02d3e45bdf9ad0418a17e777e07003673b00d60ec872faca1382faca6",
+                      "size":  4264,
+                      "source":  "test/pdfs/issue4379.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "ccitt"
+                                   ]
+                  },
+                  {
+                      "file":  "issue6010_1.pdf",
+                      "sha256":  "d7fd95e016b7d43bc9eed1041b0cdd6ee00e3dd902e50d0307b0a428782c543c",
+                      "size":  1116,
+                      "source":  "test/pdfs/issue6010_1.pdf",
+                      "password":  "abc",
+                      "features":  [
+                                       "encrypted-aes256"
+                                   ]
+                  },
+                  {
+                      "file":  "issue6010_2.pdf",
+                      "sha256":  "53008dd89a45e313112ad6c6f17ade3e5c8f33f3106028a4e5b61f570b270ce9",
+                      "size":  1116,
+                      "source":  "test/pdfs/issue6010_2.pdf",
+                      "password":  "æøå",
+                      "features":  [
+                                       "encrypted-aes256"
+                                   ]
+                  },
+                  {
+                      "file":  "issue6231_1.pdf",
+                      "sha256":  "3f724f976fd3e83acbd3eee73f115b3611e1e3bb94a2c2c749d2702de1605e79",
+                      "size":  23748,
+                      "source":  "test/pdfs/issue6231_1.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-5",
+                                       "type1"
+                                   ]
+                  },
+                  {
+                      "file":  "issue6296.pdf",
+                      "sha256":  "ccd042e65c0ec22c87114702e4f318f45787a2bc44089056508babcc11803d44",
+                      "size":  2971,
+                      "source":  "test/pdfs/issue6296.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-3"
+                                   ]
+                  },
+                  {
+                      "file":  "issue8565.pdf",
+                      "sha256":  "bc1121943f81c9c1d445c80cbb332e2800d56a9b7e97532be1d0b6656f634599",
+                      "size":  2238,
+                      "source":  "test/pdfs/issue8565.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-3",
+                                       "smask"
+                                   ]
+                  },
+                  {
+                      "file":  "jbig2_file_header.pdf",
+                      "sha256":  "5edb6045fc86ee5fa8e837685a35a57014764d1f72518e136e5e8f13fcf92c8d",
+                      "size":  774,
+                      "source":  "test/pdfs/jbig2_file_header.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "jbig2"
+                                   ]
+                  },
+                  {
+                      "file":  "jpx_numcomps.pdf",
+                      "sha256":  "fa0e65f443c750bc899fe1601b72e817b8160ceff5ad1db95247ddacd4cb15d4",
+                      "size":  10895,
+                      "source":  "test/pdfs/jpx_numcomps.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "jpx"
+                                   ]
+                  },
+                  {
+                      "file":  "jpx_subsampling.pdf",
+                      "sha256":  "01f92ae453f8f6d2e8c61574054c1ca3160e3481a3f9c8cc365aa1ff7cd3e1f3",
+                      "size":  5146,
+                      "source":  "test/pdfs/jpx_subsampling.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "jpx"
+                                   ]
+                  },
+                  {
+                      "file":  "knockout_smask.pdf",
+                      "sha256":  "8c33ad7d984a62355e1c5643b50855ea82538756bc8303256a791177d186f540",
+                      "size":  1153,
+                      "source":  "test/pdfs/knockout_smask.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "smask",
+                                       "transparency"
+                                   ]
+                  },
+                  {
+                      "file":  "many_inferred_links.pdf",
+                      "sha256":  "23bcf7dee9fddfe76a15ebf704a515a01fcd0454e90e4950a46df2f98bd7dbff",
+                      "size":  2108,
+                      "source":  "test/pdfs/many_inferred_links.pdf",
+                      "password":  null,
+                      "features":  [
+
+                                   ]
+                  },
+                  {
+                      "file":  "mmtype1.pdf",
+                      "sha256":  "6e08f0e3f64ed302f00572e2c4e391614df98cc9fa9d5e40538d495aa1a2063c",
+                      "size":  8044,
+                      "source":  "test/pdfs/mmtype1.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "cff-type1c"
+                                   ]
+                  },
+                  {
+                      "file":  "nested_outline.pdf",
+                      "sha256":  "1283aa2173bc57def82323ea2601a4e08ada5beb2466873aec8aa04ddd74c013",
+                      "size":  5929,
+                      "source":  "test/pdfs/nested_outline.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "outline"
+                                   ]
+                  },
+                  {
+                      "file":  "outlines_se.pdf",
+                      "sha256":  "11d268780724faf63110612a4625923420d2f60075c07d5365d2c9197d1c04cd",
+                      "size":  30444,
+                      "source":  "test/pdfs/outlines_se.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "cff-type1c",
+                                       "cid",
+                                       "objstm",
+                                       "xref-stream",
+                                       "outline"
+                                   ]
+                  },
+                  {
+                      "file":  "outline_goto_action.pdf",
+                      "sha256":  "7b653d3e95ca550509abcfd3887754d2ec0c68da330ec03a95c77bdb47479ecc",
+                      "size":  1061,
+                      "source":  "test/pdfs/outline_goto_action.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "outline"
+                                   ]
+                  },
+                  {
+                      "file":  "page_with_number_and_link.pdf",
+                      "sha256":  "f80ff0fe5fd0b0388f6496e243f44e2d5b9b3c5208dd35bae6a32dd1487dc14d",
+                      "size":  71816,
+                      "source":  "test/pdfs/page_with_number_and_link.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype",
+                                       "cid",
+                                       "objstm",
+                                       "xref-stream",
+                                       "outline"
+                                   ]
+                  },
+                  {
+                      "file":  "paragraph_and_link.pdf",
+                      "sha256":  "9cf19511a545dd8f5958a590595747c8a150beff2ef8b52e324e21483ffe2562",
+                      "size":  45232,
+                      "source":  "test/pdfs/paragraph_and_link.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "objstm",
+                                       "xref-stream"
+                                   ]
+                  },
+                  {
+                      "file":  "pdfjsbad1586.pdf",
+                      "sha256":  "4625f06d2a8796cb76999b5d450cf41bbb41b00ffe0196a9954b20bfa7d916fe",
+                      "size":  7911,
+                      "source":  "test/pdfs/pdfjsbad1586.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype",
+                                       "damaged"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_codecs_ccitt.pdf",
+                      "sha256":  "8b262e6df39f1d66151830911b1371ccdb98cedc53b50589a209143293c98221",
+                      "size":  38113,
+                      "source":  "test/pdfs/perf_codecs_ccitt.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "ccitt"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_codecs_jbig2.pdf",
+                      "sha256":  "c7cdfb036282939f6a5461d67c34c895910856266c598f118cc41c9b7ca1d82e",
+                      "size":  9909,
+                      "source":  "test/pdfs/perf_codecs_jbig2.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "jbig2"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_patterns_tiling_colored.pdf",
+                      "sha256":  "690037199cf0f78d265c17f1dc040dd7c491fc6a9e12df151e04acc38d0deca1",
+                      "size":  97747,
+                      "source":  "test/pdfs/perf_patterns_tiling_colored.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_shadings_axial_radial.pdf",
+                      "sha256":  "3c6dfd684e8f2c98602ee87f335714de52c02bf1b3a8f74f61e7a7be49a952b8",
+                      "size":  117516,
+                      "source":  "test/pdfs/perf_shadings_axial_radial.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-2",
+                                       "shading-3",
+                                       "truetype"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_shadings_function_based.pdf",
+                      "sha256":  "ef4beb382db9cc668718128b2707fc18d8c0a02a3e174781a301f6983eb9dbde",
+                      "size":  12298,
+                      "source":  "test/pdfs/perf_shadings_function_based.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-1"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_shadings_mesh_patches.pdf",
+                      "sha256":  "9de0b276f305ef92c36cf4e7f4baae321ddc4c3d439e7ff2caaeb7e8ef5aca96",
+                      "size":  23546,
+                      "source":  "test/pdfs/perf_shadings_mesh_patches.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-6",
+                                       "shading-7"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_shadings_mesh_triangles.pdf",
+                      "sha256":  "46740050617c40f82d0d3a575ec1114700f43f3091f7d29bd44a747349f490fa",
+                      "size":  97112,
+                      "source":  "test/pdfs/perf_shadings_mesh_triangles.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-4",
+                                       "shading-5"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_text_cff.pdf",
+                      "sha256":  "c55939533089e93915aedf79f3dfa630c369dc2a881a5ec192557e05786c3c30",
+                      "size":  63801,
+                      "source":  "test/pdfs/perf_text_cff.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "cff-type1c"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_text_cid_truetype.pdf",
+                      "sha256":  "3cde3809d45249e086b2ad4b7efd950c9e59658024b7d0d68df2d8b0f413340f",
+                      "size":  192207,
+                      "source":  "test/pdfs/perf_text_cid_truetype.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype",
+                                       "cid"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_text_cjk_nonembedded.pdf",
+                      "sha256":  "347456be3aceb9131bceaec25ef8eef9565c32335bdc1f50f22d53b9aeaa2775",
+                      "size":  7521,
+                      "source":  "test/pdfs/perf_text_cjk_nonembedded.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "cid",
+                                       "cjk"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_text_standard14.pdf",
+                      "sha256":  "c0123f5260c3b20b08af34969b1b3304348df97d75824b687b28f53a4a1bfc94",
+                      "size":  5846,
+                      "source":  "test/pdfs/perf_text_standard14.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "standard14"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_text_truetype.pdf",
+                      "sha256":  "e572cbdc98fc8b8851b580ffaf32ca79b9f988f1794c37bd1e7cbced447303ee",
+                      "size":  183387,
+                      "source":  "test/pdfs/perf_text_truetype.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_text_type1.pdf",
+                      "sha256":  "38d1dc69c92cba06044147822bd13a37109f73a8b8d46394b88b5192a4d6659d",
+                      "size":  29003,
+                      "source":  "test/pdfs/perf_text_type1.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "type1"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_text_type3_bitmap.pdf",
+                      "sha256":  "a7bf301f67b6c70a3764eba2f49d6a035c8e91d80ce7700700721063ad5dfbe8",
+                      "size":  30131,
+                      "source":  "test/pdfs/perf_text_type3_bitmap.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "type3"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_text_type3_vector.pdf",
+                      "sha256":  "2ed808d7c9a39c51717be6734afb35f5ce20d7d23b9456ddd1a48ddcca7e739a",
+                      "size":  63511,
+                      "source":  "test/pdfs/perf_text_type3_vector.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "type3"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_transparency_blend_modes.pdf",
+                      "sha256":  "6acc9ef1309d383a5deb2dbccab560b0855d0b53234d1f38853796ba0d603ccc",
+                      "size":  274190,
+                      "source":  "test/pdfs/perf_transparency_blend_modes.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "dct",
+                                       "blend-mode"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_transparency_groups.pdf",
+                      "sha256":  "6c0b6eebbefb4efc687630767221f151048cd36355bd9a4f020f92be25441d37",
+                      "size":  3263,
+                      "source":  "test/pdfs/perf_transparency_groups.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "transparency"
+                                   ]
+                  },
+                  {
+                      "file":  "perf_transparency_soft_masks.pdf",
+                      "sha256":  "3cc075990d51da1f0ee7dc2b6e9621c8ae71586ff7cdd3664c6731e8e641f9a8",
+                      "size":  134357,
+                      "source":  "test/pdfs/perf_transparency_soft_masks.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "dct",
+                                       "shading-3",
+                                       "truetype",
+                                       "smask"
+                                   ]
+                  },
+                  {
+                      "file":  "radial_gradients.pdf",
+                      "sha256":  "4ff43a6591900d190a5c48dace581028a47f4d9bc8a2ae151e8d5805ead7ddc0",
+                      "size":  11851,
+                      "source":  "test/pdfs/radial_gradients.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-3"
+                                   ]
+                  },
+                  {
+                      "file":  "recursiveCompositGlyf.pdf",
+                      "sha256":  "ac0d0af644681f2ccb8c89d5fa0541f1aaeca071eb9772ccba0bd7175877701d",
+                      "size":  1938,
+                      "source":  "test/pdfs/recursiveCompositGlyf.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype"
+                                   ]
+                  },
+                  {
+                      "file":  "rotated.pdf",
+                      "sha256":  "08c31db1ebd2345d1dcdcd3ee2baffe47845db76e9911a823ad9ed8638b5a294",
+                      "size":  12963,
+                      "source":  "test/pdfs/rotated.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype",
+                                       "outline"
+                                   ]
+                  },
+                  {
+                      "file":  "rotation.pdf",
+                      "sha256":  "5087c2afe763d145537d652bb3bc6c321ace3a267b2679ae2c178add3ba7f1d9",
+                      "size":  6605,
+                      "source":  "test/pdfs/rotation.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "rotated"
+                                   ]
+                  },
+                  {
+                      "file":  "saslprep-r6.pdf",
+                      "sha256":  "e570bea23d5e1b8a796ffc3701920f04fc114543b4b25e8f03bd913ca47f1da9",
+                      "size":  1312,
+                      "source":  "test/pdfs/saslprep-r6.pdf",
+                      "password":  "SªSL­prep",
+                      "features":  [
+                                       "encrypted-aes256"
+                                   ]
+                  },
+                  {
+                      "file":  "scan-bad.pdf",
+                      "sha256":  "d40f31f182cf254ab134826d379875acacb1f7b48bf1a57bce2e30b38d16628e",
+                      "size":  29832,
+                      "source":  "test/pdfs/scan-bad.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "dct",
+                                       "damaged"
+                                   ]
+                  },
+                  {
+                      "file":  "shading_extend.pdf",
+                      "sha256":  "f71e22d120201b289e5fad9609060bb06611db387921e946878aef35db079774",
+                      "size":  9514,
+                      "source":  "test/pdfs/shading_extend.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-2",
+                                       "links"
+                                   ]
+                  },
+                  {
+                      "file":  "ShowText-ShadingPattern.pdf",
+                      "sha256":  "13ac785e8445fbf01d5a8200e0e899daa204cdbe723b02f38f8af61ac48707bb",
+                      "size":  4671,
+                      "source":  "test/pdfs/ShowText-ShadingPattern.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-2",
+                                       "cff-type1c"
+                                   ]
+                  },
+                  {
+                      "file":  "SimFang-variant.pdf",
+                      "sha256":  "e6c6e3fb472f06a3d812bef23afc026e90b33497408122b61d577e0f7df49418",
+                      "size":  4108,
+                      "source":  "test/pdfs/SimFang-variant.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "lzw",
+                                       "type3",
+                                       "cjk"
+                                   ]
+                  },
+                  {
+                      "file":  "simpletype3font.pdf",
+                      "sha256":  "a5697cbc51c19816944658b91e3a41f86e98ae63fbd1007798994b073385aef1",
+                      "size":  1624,
+                      "source":  "test/pdfs/simpletype3font.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "type3"
+                                   ]
+                  },
+                  {
+                      "file":  "smaskdim.pdf",
+                      "sha256":  "e03b8359f8b64e1a18a795aa9376bc98d98dca89a828ec20c49a4ac2f36a3d82",
+                      "size":  29745,
+                      "source":  "test/pdfs/smaskdim.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "objstm",
+                                       "xref-stream",
+                                       "smask"
+                                   ]
+                  },
+                  {
+                      "file":  "standard_fonts.pdf",
+                      "sha256":  "4d48fc12e619a823bf70b3a4d8e9d916a85683ecb176d138af66a57351bd21f9",
+                      "size":  94800,
+                      "source":  "test/pdfs/standard_fonts.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "dct",
+                                       "links",
+                                       "standard14"
+                                   ]
+                  },
+                  {
+                      "file":  "tensor-allflags-withfunction.pdf",
+                      "sha256":  "d0167f51046dc315aeb6be6c48ae874c776f532cbc1b8f4d64efd6ad1215f480",
+                      "size":  3381,
+                      "source":  "test/pdfs/tensor-allflags-withfunction.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-7"
+                                   ]
+                  },
+                  {
+                      "file":  "tiling-pattern-box.pdf",
+                      "sha256":  "b67ae1bd9c8064f4ddc94b10c9c80fb2aeac668694a2cb4c2cd840712ba7190b",
+                      "size":  59948,
+                      "source":  "test/pdfs/tiling-pattern-box.pdf",
+                      "password":  null,
+                      "features":  [
+
+                                   ]
+                  },
+                  {
+                      "file":  "tiling_shading_ctm.pdf",
+                      "sha256":  "996c37e2267d6faf769a56c5ad4ac0d129e590bf89109086ec1b67625acb5923",
+                      "size":  1511,
+                      "source":  "test/pdfs/tiling_shading_ctm.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "shading-1"
+                                   ]
+                  },
+                  {
+                      "file":  "transparent.pdf",
+                      "sha256":  "5cc2708008e30acdf87f1a7fcebc1edf6b8497beeb29d94c56bc63c9b2742bba",
+                      "size":  56597,
+                      "source":  "test/pdfs/transparent.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "smask",
+                                       "transparency"
+                                   ]
+                  },
+                  {
+                      "file":  "TrueType_without_cmap.pdf",
+                      "sha256":  "3e111eef52ce9c0d0b1da043290df4b49a5670c89891fcb3db6962edb12e35aa",
+                      "size":  3989,
+                      "source":  "test/pdfs/TrueType_without_cmap.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "truetype"
+                                   ]
+                  },
+                  {
+                      "file":  "Type3WordSpacing.pdf",
+                      "sha256":  "8ac40dc49d40af8b5a50b442ced56b8db962c961a779a0284cd3a6207adc0bb7",
+                      "size":  2693,
+                      "source":  "test/pdfs/Type3WordSpacing.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "type3"
+                                   ]
+                  },
+                  {
+                      "file":  "XiaoBiaoSong.pdf",
+                      "sha256":  "1ea20b84d94b90fa1ccb08bdd2e79e710071e0593fde6d547ab1cd4a3ebc0f88",
+                      "size":  5652,
+                      "source":  "test/pdfs/XiaoBiaoSong.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "lzw",
+                                       "cjk"
+                                   ]
+                  },
+                  {
+                      "file":  "xref_command_missing.pdf",
+                      "sha256":  "88d3905774607b3f529e369db122b2d14051417993c9a704472c91c6702ccff6",
+                      "size":  631,
+                      "source":  "test/pdfs/xref_command_missing.pdf",
+                      "password":  null,
+                      "features":  [
+                                       "damaged"
+                                   ]
+                  }
+              ]
+}
