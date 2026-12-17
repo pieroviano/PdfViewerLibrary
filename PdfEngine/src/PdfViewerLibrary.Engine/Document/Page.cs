@@ -51,6 +51,9 @@ namespace PdfViewerLibrary.Engine.Document
 
         public IXRef Xref { get { return _catalog.Xref; } }
 
+        /// <summary>The catalog of the document this page belongs to.</summary>
+        public Catalog Catalog { get { return _catalog; } }
+
         // Inheritable lookup: with several values, dictionaries (e.g. /Resources) are merged.
         private object GetInheritableProperty(string key, bool getArray = false)
         {

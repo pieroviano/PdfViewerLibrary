@@ -14,7 +14,7 @@ using PdfViewerLibrary.Engine.Rendering.Dib;
 namespace PdfViewerLibrary.Engine.Rendering.Canvas
 {
     /// <summary>Renders an operator list to a bitmap.</summary>
-    public static class PageRenderer
+    public static class OperatorListRenderer
     {
         /// <summary>
         /// Renders <paramref name="operatorList"/> for a page with the given view box (the crop box), /Rotate and

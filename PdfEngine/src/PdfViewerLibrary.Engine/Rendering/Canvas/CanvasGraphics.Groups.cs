@@ -143,7 +143,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             double[] groupMatrix = group.Matrix != null && group.Matrix.Length >= 6 ? group.Matrix : CanvasUtil.Identity;
             double[] clipMatrix = CanvasUtil.Mul(_ctm, groupMatrix);
             bool simple = (!group.NeedsIsolation || (!group.Isolated && !group.HasSoftMask)) && !group.Knockout
-                && !group.IsGray && group.Smask == null && parent.FillAlpha == 1 && parent.BlendMode == BlendMode.Normal
+                && !group.IsGray && group.SMask == null && parent.FillAlpha == 1 && parent.BlendMode == BlendMode.Normal
                 && parent.ActiveSMask == null;
             GroupFrame frame = new GroupFrame
             {
@@ -156,7 +156,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             };
             if (simple)
             {
-                if (group.BBox != null && group.BBox.Length >= 4) ClipRect(group.BBox, clipMatrix);
+                if (group.BBox != null && group.BBox.Length >= 4) ClipRect(CanvasUtil.ToDoubles(group.BBox), clipMatrix);
                 _groupStack.Add(frame);
                 return;
             }
@@ -164,7 +164,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             frame.Layer = RentLayer();
             _bmp = frame.Layer;
             _drv = new AggDeviceDriver(frame.Layer);
-            if (group.BBox != null && group.BBox.Length >= 4) ClipRect(group.BBox, clipMatrix);
+            if (group.BBox != null && group.BBox.Length >= 4) ClipRect(CanvasUtil.ToDoubles(group.BBox), clipMatrix);
             // The transparency group inherits all of the current graphics state except the blend mode, soft mask and
             // alpha constants.
             _current.BlendMode = BlendMode.Normal;
@@ -195,9 +195,9 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             _elementDepth = frame.ElementDepth;
             Restore();
             GroupOptions group = frame.Options;
-            if (group.Smask != null)
+            if (group.SMask != null)
             {
-                SoftMaskGroupInfo info = group.Smask;
+                SoftMaskOptions info = group.SMask;
                 // Every input of the mask is known here: build it now and give the full-size layer back to the pool.
                 SoftMaskState state = new SoftMaskState
                 {
