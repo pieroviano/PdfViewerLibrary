@@ -474,6 +474,7 @@ namespace PdfViewerLibrary.Engine.Functions
 
             var fns = new List<PdfFunction>();
             if (ancestors.Contains(dict)) throw new FormatError("Circular stitched function");
+            if (ancestors.Count >= PdfLimits.MaxNesting) throw new FormatError("Stitched functions are nested too deeply");
             ancestors.Add(dict);
             try
             {

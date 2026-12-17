@@ -558,8 +558,14 @@ namespace PdfViewerLibrary.Engine.Filters
                 symbolCodeLength = Math.Max(symbolCodeLength, 1); // 6.5.8.2.3
             }
 
+            int emptyClasses = 0, countAtClassStart = -1;
             while (newSymbols.Count < numberOfNewSymbols)
             {
+                // Height classes without a symbol make no progress; damaged data would repeat them forever.
+                int countNow = newSymbols.Count + (huffman ? symbolWidths.Count : 0);
+                emptyClasses = countNow == countAtClassStart ? emptyClasses + 1 : 0;
+                countAtClassStart = countNow;
+                if (emptyClasses > 4096) throw new Jbig2Error("too many empty height classes");
                 long? deltaHeight = huffman
                     ? huffmanTables.TableDeltaHeight.Decode(huffmanInput)
                     : DecodeInteger(contextCache, "IADH", decoder); // 6.5.6
@@ -931,6 +937,8 @@ namespace PdfViewerLibrary.Engine.Filters
         public static List<Jbig2Bitmap> DecodePatternDictionary(bool mmr, int patternWidth, int patternHeight,
             long maxPatternIndex, int template, DecodingContext decodingContext)
         {
+            // PDFium: kJBig2MaxPatternIndex = 65535.
+            if (maxPatternIndex < 0 || maxPatternIndex > 65535) throw new Jbig2Error("too many patterns: " + maxPatternIndex);
             var at = new List<Jbig2Point>();
             if (!mmr)
             {
@@ -943,6 +951,7 @@ namespace PdfViewerLibrary.Engine.Filters
                 }
             }
             long collectiveWidth = (maxPatternIndex + 1) * patternWidth;
+            Jbig2Util.CheckBitmapSize(collectiveWidth, patternHeight);
             Jbig2Bitmap collectiveBitmap = DecodeBitmap(
                 mmr,
                 Jbig2Util.Dim(collectiveWidth),

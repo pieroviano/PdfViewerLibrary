@@ -874,6 +874,10 @@ namespace PdfViewerLibrary.Engine.Filters
 
         private static void PrepareComponents(JpegFrame frame)
         {
+            if ((long)frame.SamplesPerLine * frame.ScanLines > PdfViewerLibrary.Engine.Core.PdfLimits.MaxImagePixels)
+            {
+                throw new JpegError("image dimensions are too large");
+            }
             int maxH = frame.MaxH, maxV = frame.MaxV;
             int mcusPerLine = maxH > 0 ? (int)Math.Ceiling(frame.SamplesPerLine / 8.0 / maxH) : 0;
             int mcusPerColumn = maxV > 0 ? (int)Math.Ceiling(frame.ScanLines / 8.0 / maxV) : 0;
