@@ -406,7 +406,32 @@ namespace PdfViewerLibrary.Wrapping.x86
         /// <returns>System.Int32.</returns>
         public int ExportHtml(string fileName, int firstPage, int lastPage, IExportHtmlParams @params)
         {
-            return _item.ExportHtml(fileName, firstPage, lastPage, ((PdfLibNetLibrary.ExportHtmlParams) @params));
+            return _item.ExportHtml(fileName, firstPage, lastPage, UnwrapExportHtmlParams(@params));
+        }
+
+        private static PdfLibNetLibrary.ExportHtmlParams UnwrapExportHtmlParams(IExportHtmlParams @params)
+        {
+            switch (@params)
+            {
+                case ExportHtmlParams wrapper:
+                    return wrapper.Item;
+                case null:
+                    throw new ArgumentNullException(nameof(@params));
+                default:
+                    // Copy any other implementation into the native parameter type.
+                    return new PdfLibNetLibrary.ExportHtmlParams
+                    {
+                        ImageExtension = @params.ImageExtension,
+                        EncodeName = @params.EncodeName,
+                        OutputHiddenText = @params.OutputHiddenText,
+                        IgnoreImages = @params.IgnoreImages,
+                        HtmlLinks = @params.HtmlLinks,
+                        ComplexMode = @params.ComplexMode,
+                        NoFrames = @params.NoFrames,
+                        Zoom = @params.Zoom,
+                        JpegQuality = @params.JpegQuality
+                    };
+            }
         }
 
         /// <summary>

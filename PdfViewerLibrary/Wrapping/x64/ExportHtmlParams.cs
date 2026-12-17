@@ -25,16 +25,16 @@ namespace PdfViewerLibrary.Wrapping.x64
         /// </summary>
         public ExportHtmlParams()
         {
-            Item = new ExportHtmlParams();
+            Item = new PdfLibNetLibrary.ExportHtmlParams();
         }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ExportHtmlParams" /> class.
         /// </summary>
         /// <param name="item">The item.</param>
-        public ExportHtmlParams(ExportHtmlParams item)
+        public ExportHtmlParams(PdfLibNetLibrary.ExportHtmlParams item)
         {
-            Item = item;
+            Item = item ?? throw new System.ArgumentNullException(nameof(item));
         }
 
 
@@ -42,7 +42,7 @@ namespace PdfViewerLibrary.Wrapping.x64
         /// Gets the item.
         /// </summary>
         /// <value>The item.</value>
-        public ExportHtmlParams Item { get; }
+        public PdfLibNetLibrary.ExportHtmlParams Item { get; }
 
         /// <summary>
         /// Gets or sets the image extension.

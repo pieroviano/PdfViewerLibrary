@@ -1968,6 +1968,7 @@ namespace PdfViewerLibrary.Controls
                         e.Exact,
                         e.Up,
                         true,
+                        e.WholeDoc,
                         e.WholeWord);
                 }
 

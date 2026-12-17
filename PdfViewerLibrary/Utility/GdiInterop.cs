@@ -100,7 +100,7 @@ namespace PdfViewerLibrary
             IntPtr oldpen;
             oldpen = SelectObject(gdipen);
             MoveTo(p1.X, p1.Y);
-            LineTo(p2.X, p2.X);
+            LineTo(p2.X, p2.Y);
             SelectObject(oldpen);
             PublicDeleteObject(gdipen);
         }
