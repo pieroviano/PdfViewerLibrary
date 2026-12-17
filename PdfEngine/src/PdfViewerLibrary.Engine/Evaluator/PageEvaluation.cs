@@ -107,5 +107,33 @@ namespace PdfViewerLibrary.Engine.Document
             opList.Flush();
             return opList;
         }
+
+        /// <summary>
+        /// The text of the page as positioned text items (pdf.js Page.extractTextContent / getTextContent). Glyphs outside
+        /// <see cref="View"/> are left out.
+        /// </summary>
+        public TextContent GetTextContent(TextContentOptions options = null)
+        {
+            BaseStream contentStream = GetContentStream();
+            Dict resources = GetMergedResources(contentStream.Dict);
+            options = options ?? new TextContentOptions();
+            if (options.PageObjId == null)
+            {
+                options = new TextContentOptions
+                {
+                    IncludeMarkedContent = options.IncludeMarkedContent,
+                    DisableNormalization = options.DisableNormalization,
+                    KeepWhiteSpace = options.KeepWhiteSpace,
+                    PageObjId = "p" + (Ref != null ? Ref.ToString() : PageIndex.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                };
+            }
+            string lang = _catalog.CatalogDict.Get("Lang") as string;
+            if (lang != null)
+            {
+                lang = PdfStringUtils.StringToPdfString(lang);
+            }
+            var evaluator = new PartialEvaluator(EvaluatorContext, PageIndex);
+            return evaluator.GetTextContent(contentStream, resources, options, View, lang);
+        }
     }
 }
