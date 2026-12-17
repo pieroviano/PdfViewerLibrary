@@ -2,6 +2,7 @@
 // pdf.js corpus through the engine's PdfFile/Catalog, parsed, compiled to CFF and re-parsed.
 using System.Collections.Generic;
 using System.Linq;
+using NSubstitute;
 using PdfViewerLibrary.Engine.Fonts;
 using Xunit;
 
@@ -74,6 +75,76 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
             Assert.Equal("parenleftbig1", font.Charstrings[mapping[0] - 1].GlyphName);
         }
 
+        private static ICharCodeMap StubCMap()
+        {
+            ICharCodeMap cmap = Substitute.For<ICharCodeMap>();
+            cmap.CharCodeOf(Arg.Any<int>()).Returns(ci => ci.Arg<int>() + 100);
+            return cmap;
+        }
+
+        [Fact]
+        public void CompositeCffGlyphMappingInvertsTheCidToGidMap()
+        {
+            CorpusFont f = Pick("cid_cff.pdf", "C0_0");
+            FontProperties p = f.NewProperties();
+            p.Composite = true;
+            p.CMap = StubCMap();
+            var font = new CFFFont(f.NewStream(), p);
+            Assert.True(font.Cff.IsCIDFont);
+            int count = font.GetCharset().Count;
+
+            // Without a CIDToGIDMap: charCode (cid + 100) -> glyph id.
+            Dictionary<int, int> plain = font.GetGlyphMapping();
+            Assert.Equal(count, plain.Count);
+            Assert.Equal(2, plain[102]);
+
+            // CIDToGIDMap is code -> gid; it is inverted, so charCode 102 (glyph 2) is replaced by code 7.
+            p.CidToGidMap = new Dictionary<int, int> { { 7, 102 } };
+            Dictionary<int, int> mapped = font.GetGlyphMapping();
+            Assert.Equal(count, mapped.Count);
+            Assert.False(mapped.ContainsKey(102));
+            Assert.Equal(2, mapped[7]);
+            Assert.Equal(3, mapped[103]);
+
+            // The last code for a duplicated value wins.
+            p.CidToGidMap = new Dictionary<int, int> { { 7, 102 }, { 9, 102 } };
+            mapped = font.GetGlyphMapping();
+            Assert.Equal(2, mapped[9]);
+            Assert.False(mapped.ContainsKey(7));
+        }
+
+        [Fact]
+        public void SimpleCffGlyphMappingUsesTheBuiltInEncodingAndTheLastNotdefAsFallback()
+        {
+            CorpusFont f = Pick("issue5070.pdf", "F1");
+            FontProperties p = f.NewProperties();
+            var font = new CFFFont(f.NewStream(), p);
+            List<string> names = font.Cff.Charset.GetGlyphNames();
+            Dictionary<int, int> mapping = font.GetGlyphMapping();
+            Assert.NotEmpty(mapping);
+            foreach (KeyValuePair<int, int> kv in mapping) Assert.InRange(kv.Value, 0, names.Count - 1);
+            // A duplicate .notdef name at the end becomes the fallback for codes that map to glyph 0.
+            int last = font.Cff.Charset.Charset.Count - 1;
+            List<int> zeroCodes = mapping.Where(kv => kv.Value == 0).Select(kv => kv.Key).ToList();
+            font.Cff.Charset.Charset[last] = ".notdef";
+            Dictionary<int, int> patched = font.GetGlyphMapping();
+            foreach (int code in zeroCodes) Assert.Equal(last, patched[code]);
+        }
+
+        [Fact]
+        public void Type1GlyphMappingForCompositeFontsAddsOneToTheGlyphId()
+        {
+            CorpusFont f = Pick("issue845r.pdf", "T1_0");
+            FontProperties p = f.NewProperties();
+            p.Composite = true;
+            p.CMap = StubCMap();
+            var font = new Type1Font("TestFont", f.NewStream(), p);
+            Dictionary<int, int> mapping = font.GetGlyphMapping(p);
+            Assert.Equal(font.Charstrings.Count, mapping.Count);
+            Assert.Equal(1, mapping[100]);
+            Assert.Equal(font.Charstrings.Count, mapping[100 + font.Charstrings.Count - 1]);
+        }
+
         [Fact]
         public void Type1FontWithSeacAccentsIsConverted()
         {
@@ -86,7 +157,13 @@ namespace PdfViewerLibrary.Engine.Tests.Fonts
             Assert.Equal(new[] { ".notdef", ".notdef", "space", "exclam", "quotedbl", "numbersign" }, font.GetCharset().Take(6).ToArray());
             Assert.Equal(260, font.Charstrings[1].Width);
             Assert.Equal(58, font.Seacs.Count);
-            AssertCompiledReparses(font.Data, new CFFParser(font.Data, new FontProperties(), true).Parse(false));
+            CFF again = new CFFParser(font.Data, new FontProperties(), true).Parse(false);
+            Assert.Equal(font.Charstrings.Count + 1, again.CharStrings.Count);
+            Assert.Equal(new byte[] { 0x8b, 0x0e }, again.CharStrings.Get(0));
+            for (int i = 0; i < font.Charstrings.Count; i++)
+            {
+                Assert.Equal(font.Charstrings[i].Charstring, again.CharStrings.Get(i + 1));
+            }
         }
 
         [Fact]

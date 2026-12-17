@@ -79,7 +79,7 @@ namespace PdfViewerLibrary.Engine.Fonts
                 if (properties.CidToGidMap != null && properties.CidToGidMap.Count > 0)
                 {
                     invCidToGidMap = new Dictionary<int, int>();
-                    foreach (KeyValuePair<int, int> kv in properties.CidToGidMap) invCidToGidMap[kv.Key] = kv.Value;
+                    foreach (KeyValuePair<int, int> kv in properties.CidToGidMap) invCidToGidMap[kv.Value] = kv.Key;
                 }
 
                 var charCodeToGlyphId = new Dictionary<int, int>();

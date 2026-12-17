@@ -181,7 +181,10 @@ namespace PdfViewerLibrary.Engine.Fonts
             string n = nibbles.ToString();
             for (int i = 0; i < n.Length; i += 2)
             {
-                output.Add(Convert.ToByte(n.Substring(i, 2), 16));
+                int b;
+                // JS parseInt semantics: a non-hex pair (from Infinity/NaN) yields 0.
+                if (!int.TryParse(n.Substring(i, 2), System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out b)) b = 0;
+                output.Add((byte)b);
             }
             return output.ToArray();
         }
