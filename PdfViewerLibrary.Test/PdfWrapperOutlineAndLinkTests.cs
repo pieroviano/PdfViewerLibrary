@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Linq;
 using PdfViewerLibrary.Enums;
 using Xunit;
@@ -47,7 +47,7 @@ namespace PdfViewerLibrary.Test
 
         [Theory]
         [AllEngines]
-        public void Outline_DoActionDoesNotReportAnError(PdfEngineKind engine)
+        public void Outline_DoActionDoesNotReportAnErrorOrMoveThePage(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
             using (var wrapper = TestFiles.Open(files.PdfPath, engine))
@@ -55,6 +55,8 @@ namespace PdfViewerLibrary.Test
                 // OutlineItem.DoAction returns -1 when the native action throws.
                 Assert.NotEqual(-1, wrapper.Outline[0].DoAction());
                 Assert.NotEqual(-1, wrapper.Outline[1].DoAction());
+                // The action only reports; it does not navigate.
+                Assert.Equal(1, wrapper.CurrentPage);
             }
         }
 

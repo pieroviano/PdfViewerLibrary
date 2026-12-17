@@ -13,7 +13,16 @@ namespace PdfViewerLibrary
         /// <returns>IExportHtmlParams.</returns>
         public static IExportHtmlParams GetInstance()
         {
-            if (PdfWrapperCreator.Engine == Enums.PdfEngineKind.Managed)
+            return GetInstance(PdfWrapperCreator.Engine);
+        }
+
+        /// <summary>
+        /// Gets the instance of the given engine; use it with a wrapper obtained for that engine.
+        /// </summary>
+        /// <param name="engine">The engine.</param>
+        public static IExportHtmlParams GetInstance(Enums.PdfEngineKind engine)
+        {
+            if (engine == Enums.PdfEngineKind.Managed)
             {
                 return new Wrapping.Managed.ExportHtmlParams();
             }

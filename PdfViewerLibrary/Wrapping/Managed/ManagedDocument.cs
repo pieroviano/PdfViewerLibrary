@@ -120,7 +120,18 @@ namespace PdfViewerLibrary.Wrapping.Managed
         /// <summary>Builds the link target of an outline item or link annotation.</summary>
         public ManagedLinkTarget CreateTarget(LinkTarget target)
         {
-            var url = target.Url ?? target.UnsafeUrl;
+            // The raw string of the file, as the native engine returns it, not the normalized URL.
+            var url = target.UnsafeUrl ?? target.Url;
+            if (url != null && target.ActionType == "GoToR")
+            {
+                return new ManagedLinkTarget(this, LinkActionKind.ActionGoToR, url, null, null);
+            }
+
+            if (url != null && target.ActionType == "Launch")
+            {
+                return new ManagedLinkTarget(this, LinkActionKind.ActionLaunch, url, null, null);
+            }
+
             if (url != null)
             {
                 return new ManagedLinkTarget(this, LinkActionKind.ActionUri, url, null, null);
@@ -152,7 +163,17 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 return links;
             }
 
-            foreach (var link in Catalog.GetPage(pageNumber - 1).GetLinks())
+            List<LinkAnnotation> pageLinks;
+            try
+            {
+                pageLinks = Catalog.GetPage(pageNumber - 1).GetLinks();
+            }
+            catch (Exception ex) when (IsRecoverable(ex))
+            {
+                return links;
+            }
+
+            foreach (var link in pageLinks)
             {
                 var rect = link.Rect;
                 var bounds = new Rectangle((int) rect[0], (int) rect[1], (int) (rect[2] - rect[0]),

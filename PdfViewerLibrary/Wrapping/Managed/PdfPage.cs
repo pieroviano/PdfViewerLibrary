@@ -34,9 +34,13 @@ namespace PdfViewerLibrary.Wrapping.Managed
             remove { }
         }
 
-        internal double WidthPoints => Page.View[2] - Page.View[0];
+        // A page that cannot be read (broken page tree) reports the engine's default letter size and no rotation.
+        private const double FallbackWidthPoints = 612;
+        private const double FallbackHeightPoints = 792;
 
-        internal double HeightPoints => Page.View[3] - Page.View[1];
+        internal double WidthPoints => Guard(page => page.View[2] - page.View[0], FallbackWidthPoints);
+
+        internal double HeightPoints => Guard(page => page.View[3] - page.View[1], FallbackHeightPoints);
 
         /// <summary>Width in tenths of a millimetre; the page rotation is not applied.</summary>
         public double Width => WidthPoints * TenthsOfMillimetrePerPoint;
@@ -44,7 +48,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
         /// <summary>Height in tenths of a millimetre; the page rotation is not applied.</summary>
         public double Height => HeightPoints * TenthsOfMillimetrePerPoint;
 
-        public int Rotation => Page.Rotate;
+        public int Rotation => Guard(page => page.Rotate, 0);
 
         public string IsoaName => PaperSizes.GetName(WidthPoints, HeightPoints);
 
@@ -98,6 +102,18 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
         public void Dispose()
         {
+        }
+
+        private T Guard<T>(Func<PdfViewerLibrary.Engine.Document.Page, T> read, T fallback)
+        {
+            try
+            {
+                return read(Page);
+            }
+            catch (Exception ex) when (ManagedDocument.IsRecoverable(ex))
+            {
+                return fallback;
+            }
         }
 
         private PdfViewerLibrary.Engine.Document.Page Page =>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PdfViewerLibrary.Enums;
@@ -41,7 +41,7 @@ namespace PdfViewerLibrary.Test
 
         [Theory]
         [AllEngines]
-        public void ZoomInAndOut_StepTheZoomAndReturnToTheStart(PdfEngineKind engine)
+        public void ZoomInAndOut_ScaleTheZoomByFourThirds(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
             using (var wrapper = TestFiles.Open(files.PdfPath, engine))
@@ -49,10 +49,13 @@ namespace PdfViewerLibrary.Test
                 var initial = wrapper.Zoom;
 
                 wrapper.ZoomIn();
-                Assert.True(wrapper.Zoom > initial);
+                Assert.Equal(96, wrapper.Zoom, 3);
 
                 wrapper.ZoomOut();
-                Assert.Equal(initial, wrapper.Zoom);
+                Assert.Equal(initial, wrapper.Zoom, 3);
+
+                wrapper.ZoomOut();
+                Assert.Equal(54, wrapper.Zoom, 3);
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Security;
 using PdfViewerLibrary.Enums;
@@ -28,6 +28,7 @@ namespace PdfViewerLibrary.Test
         [InlineData("Native", PdfEngineKind.Native)]
         [InlineData(" Managed ", PdfEngineKind.Managed)]
         [InlineData("7", PdfEngineKind.Native)]
+        [InlineData("1", PdfEngineKind.Native)]
         [InlineData("", PdfEngineKind.Native)]
         [InlineData(null, PdfEngineKind.Native)]
         public void ParseEngineSetting_AcceptsTheEngineNamesAndFallsBackToNative(string setting, PdfEngineKind expected)

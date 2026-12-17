@@ -1,0 +1,88 @@
+﻿using System.IO;
+using PdfViewerLibrary.Enums;
+using Xunit;
+
+namespace PdfViewerLibrary.Test
+{
+    /// <summary>Link kinds of remote and launch actions, and raw URI strings.</summary>
+    public class PdfWrapperActionTests
+    {
+        private static IPdfWrapper OpenActions(string directory, PdfEngineKind engine)
+        {
+            var path = Path.Combine(directory, "actions.pdf");
+            File.WriteAllBytes(path, TestPdfBuilder.BuildActions());
+            return TestFiles.Open(path, engine);
+        }
+
+        [Theory]
+        [AllEngines]
+        public void GetLinks_ReportsGoToRLaunchAndUriActionsWithTheirKind(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = OpenActions(files.Directory, engine))
+            {
+                var links = wrapper.GetLinks(1);
+
+                Assert.Equal(3, links.Count);
+                Assert.Equal(LinkActionKind.ActionGoToR, links[0].Action.Kind);
+                Assert.Equal(LinkActionKind.ActionLaunch, links[1].Action.Kind);
+                Assert.Equal(LinkActionKind.ActionUri, links[2].Action.Kind);
+            }
+        }
+
+        [Theory]
+        [AllEngines]
+        public void Outline_ReportsAGoToRItemWithItsKind(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = OpenActions(files.Directory, engine))
+            {
+                var item = Assert.Single(wrapper.Outline);
+
+                Assert.Equal("Remote", item.Title);
+                Assert.Equal(LinkActionKind.ActionGoToR, item.GetKind());
+            }
+        }
+
+        [Theory]
+        [AllEngines]
+        public void GetLinks_ReturnsTheRawUriStringOfTheFile(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = OpenActions(files.Directory, engine))
+            {
+                var uri = PageLinkUriHelper.GetInstance(wrapper.GetLinks(1)[2].Action.Item);
+
+                Assert.Equal(TestPdfBuilder.SchemeLessUri, uri.Url);
+            }
+        }
+
+        [Fact]
+        public void Managed_InvalidMediaBox_FallsBackToLetterSize()
+        {
+            using (var files = new TestFiles())
+            {
+                // Same length, so the cross-reference offsets stay valid.
+                var text = System.Text.Encoding.ASCII.GetString(TestPdfBuilder.BuildActions())
+                    .Replace("/MediaBox [0 0 612 792]", "/MediaBox [0 0 abc 792]");
+                var path = Path.Combine(files.Directory, "badbox.pdf");
+                File.WriteAllBytes(path, System.Text.Encoding.ASCII.GetBytes(text));
+                using (var wrapper = TestFiles.Open(path, PdfEngineKind.Managed))
+                {
+                    Assert.Equal(612 * 254.0 / 72, wrapper.Pages[1].Width, 3);
+                    Assert.Equal(792 * 254.0 / 72, wrapper.Pages[1].Height, 3);
+                    Assert.Equal(0, wrapper.Pages[1].Rotation);
+                }
+            }
+        }
+
+        [Fact]
+        public void ParamHelpers_FollowTheRequestedEngine()
+        {
+            Assert.IsType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance(PdfEngineKind.Managed));
+            Assert.IsType<Wrapping.Managed.ExportHtmlParams>(ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Managed));
+            Assert.IsNotType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance(PdfEngineKind.Native));
+            Assert.IsNotType<Wrapping.Managed.ExportHtmlParams>(ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Native));
+        }
+    }
+}

@@ -20,9 +20,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
     {
         private const string NotSupported = "Not yet supported by the managed engine";
         private const double DefaultZoom = 72;
-        private const double ZoomStep = 10;
-        private const double MinimumZoom = 10;
-        private const double MaximumZoom = 1000;
+        // Measured on the native engine: each step scales the zoom by 4/3 or 3/4, without limits.
+        private const double ZoomFactor = 4.0 / 3.0;
 
         private ManagedDocument _document;
         private DocumentInfo _info;
@@ -182,12 +181,12 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
         public void ZoomIn()
         {
-            _zoom = Math.Min(MaximumZoom, _zoom + ZoomStep);
+            _zoom *= ZoomFactor;
         }
 
         public void ZoomOut()
         {
-            _zoom = Math.Max(MinimumZoom, _zoom - ZoomStep);
+            _zoom /= ZoomFactor;
         }
 
         public void Dispose()

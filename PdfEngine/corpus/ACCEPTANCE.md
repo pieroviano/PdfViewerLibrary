@@ -96,7 +96,8 @@ compared after stripping the subset prefix (`ABCDEF+`).
 | `PageWidth`/`PageHeight` | Ignore `/Rotate`. | See the render rules above. |
 | Metadata strings | UTF-16 strings keep their byte order mark (U+FEFF) in front of the text. | Compare after stripping a leading U+FEFF; the new engine must not return it. |
 | `IPdfWrapper.CreationDate`/`LastModifiedDate` | The time zone offset of the PDF date is ignored (the date and time fields are returned as written). | The managed adapter does the same (`PdfDates`), so the reference still applies. |
-| `IPdfWrapper.GetLinks` | No URI link is returned for the corpus documents (the functional-test PDF is the only one with a URI link). | Compare the non-URI links only; the new engine lists the URI links too. |
+| `IPdfWrapper.GetLinks` | No URI link is returned for `alphatrans`, `blendmode`, `shading_extend` and `standard_fonts` (the links are tcpdf links with a rect of about 16x1 pt; the cause was not investigated). The functional-test PDF is the only document where native returns URI links; its URI links are compared by the functional tests. Pending approval by the orchestrator. | Compare the non-URI links only for these files; the new engine lists the URI links too. |
+| `IPdfWrapper.GetLinks` (single page) | Observed: a one-page document built by `TestPdfBuilder.BuildActions` returned no links at all; the same document with a second page returned them. Cause not investigated. | The functional action tests use a two-page document. |
 | `IOutlineItem` without an action | Kind -1 (not a `LinkActionKind`) and destination page 1. | The managed adapter returns `ActionUnknown` and page 0. |
 
 Anything else that differs is a candidate regression. Record each accepted difference here with the file, the

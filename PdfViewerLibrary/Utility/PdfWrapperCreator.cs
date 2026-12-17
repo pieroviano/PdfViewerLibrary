@@ -1,5 +1,6 @@
 using System;
 using System.Configuration;
+using System.Linq;
 using System.Reflection;
 using PDFLibNet64;
 using PdfViewerLibrary.Enums;
@@ -63,9 +64,15 @@ namespace PdfViewerLibrary
 
         internal static PdfEngineKind ParseEngineSetting(string setting)
         {
-            return Enum.TryParse(setting, true, out PdfEngineKind kind) && Enum.IsDefined(typeof(PdfEngineKind), kind)
-                ? kind
-                : PdfEngineKind.Native;
+            // Numeric strings parse as enum values too; only the names are accepted.
+            if (setting != null && Enum.TryParse(setting.Trim(), true, out PdfEngineKind kind) &&
+                Enum.IsDefined(typeof(PdfEngineKind), kind) &&
+                !char.IsDigit(setting.Trim().FirstOrDefault()))
+            {
+                return kind;
+            }
+
+            return PdfEngineKind.Native;
         }
 
         private static PdfEngineKind ReadEngineSetting()
