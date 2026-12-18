@@ -130,7 +130,8 @@ namespace PdfViewerLibrary.Forms
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void frmCurrentView_Resize(object sender, EventArgs e)
         {
-            if (!_yesNo)
+            // Autoscaling resizes the form inside InitializeComponent, before the scale and factor are known.
+            if (!_yesNo && _scale > 0 && Factor > 0)
             {
                 var newWidth = Width - 2 * pictureBox.Left;
                 var realWidth = (int) (pictureBox.Width / _scale);

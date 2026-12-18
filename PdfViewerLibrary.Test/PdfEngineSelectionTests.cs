@@ -7,14 +7,13 @@ using Xunit;
 namespace PdfViewerLibrary.Test
 {
     /// <summary>
-    /// Engine selection (<see cref="PdfWrapperCreator.Engine" /> and the application setting), password handling
-    /// on every engine, and the members the managed engine does not support yet.
+    /// Engine creation, password handling, and the members the managed engine does not support yet.
     /// </summary>
     public class PdfEngineSelectionTests
     {
 
         [Fact]
-        public void GetPdfWrapper_FollowsTheAssignedEngine()
+        public void GetPdfWrapperAndHelpers_ReturnTheManagedEngine()
         {
             using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
@@ -23,20 +22,6 @@ namespace PdfViewerLibrary.Test
 
             Assert.IsType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance());
             Assert.IsType<Wrapping.Managed.ExportHtmlParams>(ExportHtmlParamsHelper.GetInstance());
-
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
-            {
-                Assert.IsNotType<Wrapping.Managed.PdfWrapper>(wrapper);
-            }
-        }
-
-        [Fact]
-        public void GetPdfWrapper_WithAnEngine_IgnoresTheAssignedEngine()
-        {
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
-            {
-                Assert.IsType<Wrapping.Managed.PdfWrapper>(wrapper);
-            }
         }
 
         [Fact]

@@ -113,7 +113,7 @@ namespace PdfViewerLibrary.Test
                     .Replace("/MediaBox [0 0 612 792]", "/MediaBox [0 0 abc 792]");
                 var path = Path.Combine(files.Directory, "badbox.pdf");
                 File.WriteAllBytes(path, System.Text.Encoding.ASCII.GetBytes(text));
-                using (var wrapper = TestFiles.Open(files.PdfPath))
+                using (var wrapper = TestFiles.Open(path))
                 {
                     Assert.Equal(612 * 254.0 / 72, wrapper.Pages[1].Width, 3);
                     Assert.Equal(792 * 254.0 / 72, wrapper.Pages[1].Height, 3);

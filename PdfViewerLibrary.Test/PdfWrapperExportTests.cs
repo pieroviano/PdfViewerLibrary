@@ -127,7 +127,7 @@ namespace PdfViewerLibrary.Test
             {
                 var path = files.PathFor("image.pdf");
                 File.WriteAllBytes(path, TestPdfBuilder.BuildWithImage(3));
-                using (var wrapper = TestFiles.Open(files.PdfPath))
+                using (var wrapper = TestFiles.Open(path))
                 {
                     var parameters = ExportHtmlParamsHelper.GetInstance();
                     parameters.ComplexMode = false;
@@ -163,7 +163,7 @@ namespace PdfViewerLibrary.Test
             {
                 var path = files.PathFor("image.pdf");
                 File.WriteAllBytes(path, TestPdfBuilder.BuildWithImage(3));
-                using (var wrapper = TestFiles.Open(files.PdfPath))
+                using (var wrapper = TestFiles.Open(path))
                 {
                     var page = wrapper.Pages[1];
 

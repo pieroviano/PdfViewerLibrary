@@ -173,8 +173,7 @@
         </member>
         <member name="T:PdfViewerLibrary.Test.PdfEngineSelectionTests">
             <summary>
-            Engine selection (<see cref="!:PdfWrapperCreator.Engine" /> and the application setting), password handling
-            on every engine, and the members the managed engine does not support yet.
+            Engine creation, password handling, and the members the managed engine does not support yet.
             </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.PdfImagesThumbViewTests">
