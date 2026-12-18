@@ -124,7 +124,7 @@ namespace PdfViewerLibrary.Test
                 Assert.Same(widget.Widget, hit.Widget);
             }
 
-            Assert.Equal(widgets.Count, 8);
+            Assert.Equal(8, widgets.Count);
         }
 
         [Fact]

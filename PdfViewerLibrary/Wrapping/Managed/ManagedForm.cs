@@ -86,8 +86,15 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     return null;
                 }
 
-                var name = _document.Catalog.GetPage(page - 1).PageDict.Get("Tabs") as Name;
-                return name == null ? null : name.Value;
+                try
+                {
+                    var name = _document.Catalog.GetPage(page - 1).PageDict.Get("Tabs") as Name;
+                    return name == null ? null : name.Value;
+                }
+                catch (Exception ex) when (ManagedDocument.IsRecoverable(ex))
+                {
+                    return null;
+                }
             }, null);
         }
 

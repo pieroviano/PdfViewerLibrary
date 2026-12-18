@@ -51,6 +51,7 @@ namespace PdfViewerLibrary.Controls
             _editor.NavigateRequested += Editor_NavigateRequested;
             viewer.MouseDown += Viewer_MouseDown;
             viewer.MouseClick += Viewer_MouseClick;
+            viewer.MouseDoubleClick += Viewer_MouseDoubleClick;
             viewer.MouseMove += Viewer_MouseMove;
             viewer.MouseLeave += Viewer_MouseLeave;
             viewer.KeyDown += Viewer_KeyDown;
@@ -97,6 +98,7 @@ namespace PdfViewerLibrary.Controls
             _disposed = true;
             _viewer.MouseDown -= Viewer_MouseDown;
             _viewer.MouseClick -= Viewer_MouseClick;
+            _viewer.MouseDoubleClick -= Viewer_MouseDoubleClick;
             _viewer.MouseMove -= Viewer_MouseMove;
             _viewer.MouseLeave -= Viewer_MouseLeave;
             _viewer.KeyDown -= Viewer_KeyDown;
@@ -248,6 +250,7 @@ namespace PdfViewerLibrary.Controls
                 return;
             }
 
+            _cacheGeneration = -1;
             _viewer.Invalidate();
             if (!focusLost && _viewer.IsHandleCreated)
             {
@@ -287,6 +290,22 @@ namespace PdfViewerLibrary.Controls
 
             // The hand tool pans the page on a drag: only a click that stayed in place is a click on a field.
             if (Math.Abs(e.X - _downPoint.X) <= 4 && Math.Abs(e.Y - _downPoint.Y) <= 4)
+            {
+                HandleWidgetClick(_downWidget);
+            }
+        }
+
+        // The second click of a quick double click raises MouseDoubleClick instead of MouseClick: toggles and push buttons count it.
+        private void Viewer_MouseDoubleClick(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left || !_downRecorded)
+            {
+                return;
+            }
+
+            _downRecorded = false;
+            if (Math.Abs(e.X - _downPoint.X) <= 4 && Math.Abs(e.Y - _downPoint.Y) <= 4
+                && _downWidget != null && (_downWidget.IsToggle || _downWidget.IsPushButton))
             {
                 HandleWidgetClick(_downWidget);
             }
@@ -431,6 +450,7 @@ namespace PdfViewerLibrary.Controls
             try
             {
                 _owner.Form.ActivateWidget(widget.Widget);
+                _cacheGeneration = -1;
             }
             catch (ArgumentException)
             {
@@ -444,9 +464,7 @@ namespace PdfViewerLibrary.Controls
 
         private void Viewer_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
         {
-            int page;
-            FormWidgetInfo target;
-            if (e.KeyCode == Keys.Tab && !_editor.IsOpen && Ready && TryFindTarget(e.Shift, out page, out target))
+            if (e.KeyCode == Keys.Tab && !_editor.IsOpen && Ready && (_focus != null || Widgets().Any(w => w.IsInteractive)))
             {
                 e.IsInputKey = true;
             }

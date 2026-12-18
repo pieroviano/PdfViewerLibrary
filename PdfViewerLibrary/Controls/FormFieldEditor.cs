@@ -370,7 +370,7 @@ namespace PdfViewerLibrary.Controls
                 var combo = control as ComboBox;
                 if (combo != null)
                 {
-                    var value = ComboValue(combo, field);
+                    var value = ComboValue(combo, field, _initial);
                     if (value != _initial)
                     {
                         field.Value = value;
@@ -398,7 +398,7 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
-        private static string ComboValue(ComboBox combo, IPdfFormField field)
+        private static string ComboValue(ComboBox combo, IPdfFormField field, string initial)
         {
             var option = combo.SelectedItem as PdfFormOption;
             if (option != null && (combo.DropDownStyle == ComboBoxStyle.DropDownList || combo.Text == option.DisplayText))
@@ -408,7 +408,8 @@ namespace PdfViewerLibrary.Controls
 
             if (combo.DropDownStyle == ComboBoxStyle.DropDownList)
             {
-                return string.Empty;
+                // Nothing selected: the current value is not one of the options, keep it.
+                return initial;
             }
 
             // An editable combo box: typed text that is the display text of an option stands for that option.

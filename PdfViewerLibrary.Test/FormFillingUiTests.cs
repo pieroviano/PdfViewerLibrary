@@ -582,6 +582,22 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
+        public void ClickingAField_OfAScrolledPage_KeepsTheScrollPosition_AndTheEditorInView()
+        {
+            WithForm(TestPdfBuilder.BuildForm(), s =>
+            {
+                var point = s.Centre("list");
+                var before = s.Page.ScrollPosition;
+                Click(s.Page, point);
+                Ui.Pump();
+
+                Assert.Equal(before, s.Page.ScrollPosition);
+                Assert.True(s.Editor.IsOpen);
+                Assert.True(s.Page.ViewBounds.Contains(s.Editor.EditControl.Bounds), s.Editor.EditControl.Bounds + " is not in " + s.Page.ViewBounds);
+            });
+        }
+
+        [Fact]
         public void Tab_ContinuesOnTheNextPage_AndScrollsTheWidgetIntoView()
         {
             WithForm(TwoPages(), s =>

@@ -20,7 +20,6 @@ namespace PdfViewerLibrary.Controls
         /// <value><c>true</c> if form filling is enabled; otherwise, <c>false</c>.</value>
         [Category("Behavior")]
         [DefaultValue(true)]
-        [Description("Lets the user fill in the form fields on the page.")]
         public bool FormFillingEnabled
         {
             get => _formFillingEnabled;
@@ -41,7 +40,6 @@ namespace PdfViewerLibrary.Controls
         /// <value><c>true</c> to highlight the form fields; otherwise, <c>false</c>.</value>
         [Category("Appearance")]
         [DefaultValue(false)]
-        [Description("Marks the fillable form fields on the page.")]
         public bool HighlightFormFields
         {
             get => _highlightFormFields;
