@@ -49,10 +49,13 @@ namespace PdfViewerLibrary.Engine.Tests.Jpx
             new object[] { "jpx_smaskindata.pdf", 1, 2, 1, 4, 1, "0,0,2,1,4012006032", 4012006032u },
             new object[] { "jpx_smaskindata.pdf", 2, 2, 1, 4, 1, "0,0,2,1,624523381", 624523381u },
             new object[] { "jpx_smaskindata.pdf", 3, 2, 1, 4, 1, "0,0,2,1,1200661682", 1200661682u },
-            new object[] { "jpx_subsampling.pdf", 0, 32, 32, 3, 1, "0,0,32,32,2758104805", 2758104805u },
-            new object[] { "jpx_subsampling.pdf", 1, 32, 32, 3, 1, "1,1,32,32,2758104805", 2758104805u },
-            new object[] { "jpx_subsampling.pdf", 2, 32, 32, 1, 1, "0,0,16,16,1731412677", 1731412677u },
-            new object[] { "jpx_subsampling.pdf", 3, 32, 32, 2, 1, "0,0,32,32,4154064077", 4154064077u },
+            // Subsampled components (XRsiz/YRsiz > 1) are replicated to the full tile size (the OpenJPEG behaviour of
+            // pdf.js HEAD); the JavaScript decoder of pdf.js 3.11 leaves them at their own size. Image 3 (two
+            // subsampled components) therefore equals the two-component images of jpx_numcomps.pdf.
+            new object[] { "jpx_subsampling.pdf", 0, 32, 32, 3, 1, "0,0,32,32,1928794725", 1928794725u },
+            new object[] { "jpx_subsampling.pdf", 1, 32, 32, 3, 1, "1,1,32,32,2893345081", 2893345081u },
+            new object[] { "jpx_subsampling.pdf", 2, 32, 32, 1, 1, "0,0,32,32,757914053", 757914053u },
+            new object[] { "jpx_subsampling.pdf", 3, 32, 32, 2, 1, "0,0,32,32,1087860721", 1087860721u },
             new object[] { "perf_codecs_jpx.pdf", 0, 1800, 2330, 3, 1, "0,0,1800,2330,2662981627", 2662981627u },
             new object[] { "red_stamp.pdf", 0, 100, 100, 3, 1, "0,0,100,100,2180256693", 2180256693u },
         };
@@ -115,7 +118,7 @@ namespace PdfViewerLibrary.Engine.Tests.Jpx
             // The stream layout: interleaved samples, tiles placed in the image.
             var stream = new JpxStream(new Stream(data), 0, null);
             byte[] decoded = stream.GetBytes();
-            // A single tile is returned as is, even when subsampled components make it smaller than the image.
+            // A single tile is returned as is.
             Assert.Equal(tileCount == 1 ? image.Tiles[0].Items.Length : width * height * components, decoded.Length);
             Assert.Equal(wholeChecksum, JpxCorpus.Fnv(decoded));
         }

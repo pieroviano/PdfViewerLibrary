@@ -22,7 +22,8 @@ namespace PdfViewerLibrary.Engine.Tests.Images
             yield return Row("alphatrans.pdf", "I1", 170, 170, ImageKind.Rgb24Bpp, 86700, 0x813150dd);
             // JPX
             yield return Row("jp2k-resetprob.pdf", "Im0", 40, 27, ImageKind.Rgb24Bpp, 3240, 0x3ea0dddb);
-            yield return Row("jpx_subsampling.pdf", "C", 32, 32, ImageKind.Rgb24Bpp, 3072, 0x349adcc5);
+            // Gray image with subsampled component, replicated to full size.
+            yield return Row("jpx_subsampling.pdf", "C", 32, 32, ImageKind.Rgb24Bpp, 3072, 0xe18721c5);
             yield return Row("jpx_numcomps.pdf", "B", 32, 32, ImageKind.Rgba32Bpp, 4096, 0x3c52a8dd);
             yield return Row("jpx_smaskindata.pdf", "Im8", 2, 1, ImageKind.Rgba32Bpp, 8, 0x4790a4b2);
             // JBIG2 and CCITT

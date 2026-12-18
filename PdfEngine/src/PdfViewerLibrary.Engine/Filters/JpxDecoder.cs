@@ -519,6 +519,50 @@ namespace PdfViewerLibrary.Engine.Filters
             }
         }
 
+        // Components with XRsiz/YRsiz > 1 (or other sizes than component 0) are replicated onto the tile's reference
+        // grid so that every component has the same size before the samples are interleaved. The JavaScript decoder of
+        // pdf.js 3.11 does not do this; the OpenJPEG decoder of pdf.js HEAD returns every component at full size.
+        private static void ResampleSubsampledComponents(JpxTileInfo tile, List<JpxComponent> components,
+            JpxTransformedTile[] transformedTiles)
+        {
+            int gridWidth = tile.Tx1 - tile.Tx0, gridHeight = tile.Ty1 - tile.Ty0;
+            bool needed = false;
+            for (int c = 0; c < transformedTiles.Length && !needed; c++)
+            {
+                needed = components[c].XRsiz != 1 || components[c].YRsiz != 1 ||
+                    transformedTiles[c].Width != transformedTiles[0].Width ||
+                    transformedTiles[c].Height != transformedTiles[0].Height;
+            }
+            if (!needed || gridWidth <= 0 || gridHeight <= 0) return;
+            PdfViewerLibrary.Engine.Core.PdfLimits.CheckedSize((long)gridWidth * gridHeight, 4, "a JPX component");
+            for (int c = 0; c < transformedTiles.Length; c++)
+            {
+                JpxTransformedTile t = transformedTiles[c];
+                int xr = components[c].XRsiz, yr = components[c].YRsiz;
+                if (xr == 1 && yr == 1 && t.Width == gridWidth && t.Height == gridHeight) continue;
+                var cols = new int[gridWidth];
+                for (int x = 0; x < gridWidth; x++)
+                {
+                    cols[x] = Math.Max(0, Math.Min(t.Width - 1, (tile.Tx0 + x) / xr - t.Left));
+                }
+                var items = new float[gridWidth * gridHeight];
+                for (int y = 0; y < gridHeight; y++)
+                {
+                    int srcRow = Math.Max(0, Math.Min(t.Height - 1, (tile.Ty0 + y) / yr - t.Top)) * t.Width;
+                    int dst = y * gridWidth;
+                    for (int x = 0; x < gridWidth; x++)
+                    {
+                        int si = srcRow + cols[x];
+                        items[dst + x] = si < t.Items.Length ? t.Items[si] : 0;
+                    }
+                }
+                transformedTiles[c] = new JpxTransformedTile
+                {
+                    Left = tile.Tx0, Top = tile.Ty0, Width = gridWidth, Height = gridHeight, Items = items,
+                };
+            }
+        }
+
         public static List<JpxTile> TransformComponents(JpxContext context)
         {
             JpxSiz siz = context.SIZ;
@@ -533,6 +577,7 @@ namespace PdfViewerLibrary.Engine.Filters
                 {
                     transformedTiles[c] = TransformTile(context, tile, c);
                 }
+                ResampleSubsampledComponents(tile, components, transformedTiles);
                 JpxTransformedTile tile0 = transformedTiles[0];
                 long outLength = (long)tile0.Items.Length * componentsCount;
                 if (outLength > int.MaxValue)

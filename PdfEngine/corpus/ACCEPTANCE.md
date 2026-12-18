@@ -236,9 +236,77 @@ p10 0.668). 61 of 92 files have at least one failing image variant; most failure
 
 ### Not done / known gaps
 
-- Shading-pattern fills do not call `IPatternShadingPainter.PaintShading(paintBackground)` and the canvas has its own tiling
-  painter (not `Rendering/Paint/TilingPatternPainter`); `needsIsolation` fallbacks are not wired.
+- (Fixed by the graphics fidelity task below: shading-pattern fills, tiling painter, single-tile path.)
 - No hinting; no horizontal compression of substitute glyphs to the PDF widths.
+### Graphics fidelity (task graphics-fidelity), 2026-12-18
+
+Method: `ReferenceCompare render` of every listed file against the recorded reference, then the pdf.js behaviour and the PDF
+specification decide who is right. The recorded reference (today's native engine) is wrong or unsupported for most of the worst
+files, so their SSIM stays low on purpose; the managed result is the correct one and is pinned by tests instead.
+
+Pass rates (image checks, same 92 files; before = run at the start of the task, after = this task):
+
+| Check | Before (pass/fail) | After (pass/fail) |
+|---|---|---|
+| image 72 dpi AA | 49/76 | 49/76 |
+| image 150 dpi AA | 53/72 | 54/71 |
+| image 150 dpi no AA | 57/68 | 58/67 |
+| all checks | 625/334 | 627/332 |
+
+SSIM (72 dpi AA / 150 dpi AA), before -> after, of the files that changed:
+
+| File | Before | After | Verdict |
+|---|---|---|---|
+| `jpx_subsampling.pdf` | 0.359 / 0.428 | 0.488 / 0.586 | fixed (see below); the rest is red edge pixels of the reference |
+| `perf_patterns_tiling_colored.pdf` | 0.929 / 0.923 | 0.940 / 0.945 | better (single-tile path, painter) |
+| `tiling-pattern-box.pdf` | 0.968 / 0.978 | 0.968 / 0.995 | better |
+| `knockout_smask.pdf` | 0.882 / 0.894 | 0.809 / 0.829 | lower on purpose: the reference ignores the soft mask and the knockout |
+| `perf_transparency_groups.pdf` | 0.980 / 0.987 | 0.975 / 0.983 | lower on purpose: knockout groups (`/K true`) now knock out; the reference accumulates alpha |
+
+Fixes:
+
+- **Knockout groups** (pdf.js `#beginKnockoutElement`/`#endKnockoutElement`/`#compositeKnockoutSurface`): each element of a knockout
+  group is drawn on its own layer, its shape (layer alpha / element alpha) is cut out of the group layer and the element is
+  composited into the hole. Nested ordinary groups, tiling cells and soft-mask groups reset the level. Left out: non-isolated
+  knockout groups (drawn as isolated, as before for non-isolated blending groups).
+- **JPX subsampling** (`Filters/JpxDecoder.cs`): components with XRsiz/YRsiz > 1 were interleaved at their own (smaller) size, so
+  chroma was shifted and the gray image of `jpx_subsampling.pdf` came out 16 x 16. They are now replicated onto the tile's reference grid
+  (what the OpenJPEG decoder of pdf.js HEAD returns; the engine's decoder is the JavaScript one of pdf.js 3.11). Expected checksums of
+  `JpxCorpusTests`/`ImageCorpusTests` for the subsampled images were updated (image 3 now equals the two-component images of
+  `jpx_numcomps.pdf`, which confirms the layout).
+- **Wiring left out of the pipeline integration**: the canvas now paints tiling patterns with `Rendering/Paint/TilingPatternPainter`
+  (its own copy of the cell/fold/sampling code was removed); shading-pattern fills call
+  `IPatternShadingPainter.PaintShading(..., paintBackground: true)` (mesh /Background; `sh` does not); the pdf.js
+  `canSkipPatternCanvas`/`drawPattern` path draws a fill that lies within one tile as exact vectors through the clip (only when
+  `needsIsolation` is false, alpha is 1, blend mode normal and no soft mask; the isolated case uses the repeating tile bitmap).
+
+Reference defects (not copied; pinned by tests or documented):
+
+- `tiling_shading_ctm.pdf` (SSIM 0.01): the function is `{ 720 mul sin ... }`; PostScript `sin` takes degrees, so each 100 x 100 cell shows
+  2 x 2 smooth periods, which is what the managed engine draws (same in the cell, the form with `/Matrix` and the CTM `sh`). The
+  reference draws a fine checkerboard (the function evaluated at a coarse sample grid). Not a CTM or cell-size bug in the engine.
+- `issue19326.pdf` (0.05): reference is solid black (the JPX image with an `/SMask` failed to decode); managed draws the "JPX" text.
+- `perf_shadings_function_based.pdf`, `function_based_shading_cmyk.pdf`: the reference does not support type 1 shadings (blank page).
+- `perf_transparency_soft_masks.pdf`: the reference ignores `/SMask` in the ExtGState (images drawn unmasked); managed applies them.
+- `knockout_smask.pdf`: reference ignores soft mask and knockout. Managed overlap = blue at 50 % over the backdrop (spec), pinned by
+  `GraphicsFidelityCorpusTests`.
+- `recursiveCompositGlyf.pdf` (0.55): the glyph is a self-referencing composite; the reference fills the whole page red, managed draws a row of small
+  rectangles and terminates (the pdf.js test only requires no hang/crash). No change to the outline code was needed.
+- `jpx_numcomps.pdf` (0.78): the 2-component image without colour space, the 4-component DeviceN image and the gray image with
+  `/SMaskInData` render differently in the reference (white, cropped, grid); the managed output is the plausible one for each.
+- `issue16278.pdf`: confirmed reference oddity. The recorded `document.json` says rawWidth/rawHeight 609.6 x 1246.9 for a 172.8 x 353.46 pt
+  page with /Rotate 90, and the render is Letter landscape (1650 x 1275 at 150 dpi): the native engine sizes neither as the page nor as
+  the raw size. Not copied; the 3 size mismatches stay.
+
+Not done (still below tolerance, no engine defect found):
+
+- 1-bit and heavily downscaled images (`perf_codecs_ccitt`, `perf_codecs_jbig2`, `images_1bit_grayscale`, `perf_text_type3_bitmap`,
+  `bitmap-composite-*`): the reference places and averages image edges with sub-pixel accuracy (grey fringe on both sides of a block),
+  the managed stretch snaps the destination rectangle to whole pixels like PDFium; a constant shift does not help (tried -0.75..0 px).
+  Needs a sub-pixel (transform) image path.
+- Text drawn with shading patterns in `perf_shadings_axial_radial.pdf` (two rows missing): belongs to the glyph drawing task.
+- `perf_transparency_blend_modes.pdf`, `blendmode.pdf`, `alphatrans.pdf`: not investigated.
+
 ## Hardening (fuzzing of the parsing layers), 2026-12-17
 
 **Harness.** `tests/PdfViewerLibrary.Engine.Tests/Fuzz/` (shared with the console tool `tools/Fuzz`, net8.0-windows and net48).
