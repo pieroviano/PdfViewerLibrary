@@ -6,8 +6,9 @@
 //
 // Left out: the subclasses' own data (link actions, popups, markup replies, text content, rich text), generated
 // appearances (a later phase adds them for widgets), the annotation storage and JS sandbox, the separate canvas of
-// annotations (hasOwnCanvas is always false, so the separate-canvas branches of getOperatorList are not ported),
-// the structure tree, and editing/saving.
+// annotations (the separate annotation canvas, hasOwnCanvas, which pdf.js uses for NoRotate and button/read-only widgets,
+// is not ported: without an annotation canvas map pdf.js draws those inline too; NoRotate/NoZoom positioning belongs to
+// the annotation layer and is not ported), the structure tree, and editing/saving.
 //
 // Extension points for field annotations: the constructor is protected, <see cref="IsViewable"/>,
 // <see cref="IsPrintable"/>, <see cref="MustBeViewed"/>, <see cref="MustBePrinted"/> and <see cref="GetOperatorList"/> are
@@ -49,6 +50,7 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             AnnotationName = dict.Get("NM") as string;
             ModificationDate = dict.Get("M") as string;
             SetFlags(dict.Get("F"));
+            if (subtype == "Popup") InheritPopupFlags(dict);
             Rect = DocumentUtils.LookupNormalRect(dict.GetArray("Rect"), new double[] { 0, 0, 0, 0 });
             Color = GetRgbColor(dict.GetArray("C"), new byte[3]);
             SetBorderStyle(dict);
@@ -144,12 +146,12 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
         // pdf.js: !!(quadPoints !== null && (flags === 0 || _isViewable(flags))).
         public bool Viewable
         {
-            get { return !HasInvalidQuadPoints && (Flags == 0 || IsViewable(Flags)); }
+            get { return !HasInvalidQuadPoints && (!_flagsNonZero || IsViewable(Flags)); }
         }
 
         public bool Printable
         {
-            get { return !HasInvalidQuadPoints && Flags != 0 && IsPrintable(Flags); }
+            get { return !HasInvalidQuadPoints && _flagsNonZero && IsPrintable(Flags); }
         }
 
         private bool IsWidget { get { return Subtype == "Widget"; } }
@@ -215,7 +217,16 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
 
             var initialState = new EvalState();
             initialState.Ctm = EvalUtil.Transform(transform, matrix);
-            evaluator.GetOperatorList(appearance, resources, opList, initialState, null, null);
+            // pdf.js reset(): the cached annotation's stream must be readable again for the next evaluation.
+            appearance.Reset();
+            try
+            {
+                evaluator.GetOperatorList(appearance, resources, opList, initialState, null, null);
+            }
+            finally
+            {
+                appearance.Reset();
+            }
             opList.AddOp(Ops.EndAnnotation);
             if (OptionalContent != null)
             {
@@ -270,12 +281,35 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             return s != null ? PdfStringUtils.StringToPdfString(s) : string.Empty;
         }
 
+        // True when the original /F number is non-zero (it may still truncate to 0 in the 32-bit Flags).
+        private bool _flagsNonZero;
+
+        // A non-viewable Popup inherits the flags of its parent when the parent is viewable (pdf.js PopupAnnotation).
+        private void InheritPopupFlags(Dict dict)
+        {
+            var parent = dict.Get("Parent") as Dict;
+            if (parent == null) return;
+            var rt = parent.Get("RT") as Name;
+            if (rt != null && rt.Value == "Group")
+            {
+                parent = parent.Get("IRT") as Dict;
+                if (parent == null) return;
+            }
+            if (Viewable) return;
+            object parentFlags = parent.Get("F");
+            int parentBits = PdfNumber.IsInteger(parentFlags) && PdfNumber.ToDouble(parentFlags) > 0
+                ? unchecked((int)(long)PdfNumber.ToDouble(parentFlags)) : 0;
+            if (!IsViewable(parentBits)) return;
+            SetFlags(parentFlags);
+        }
+
         private void SetFlags(object flags)
         {
             int value = 0;
             if (PdfNumber.IsInteger(flags) && PdfNumber.ToDouble(flags) > 0)
             {
                 value = unchecked((int)(long)PdfNumber.ToDouble(flags));
+                _flagsNonZero = true;
             }
             Flags = value;
             if ((Flags & AnnotationFlag.Invisible) != 0 && _knownSubtype)

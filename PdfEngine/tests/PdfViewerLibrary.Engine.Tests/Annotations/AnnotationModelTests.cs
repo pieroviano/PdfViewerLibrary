@@ -33,6 +33,36 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
             return Make(new FakeXRef(), kv);
         }
 
+        [Fact]
+        public void NonViewablePopupInheritsFlagsFromViewableParent()
+        {
+            var xref = new FakeXRef();
+            Dict parent = xref.D("Type", N("Annot"), "Subtype", N("Text"), "Rect", L(0, 0, 10, 10), "F", 4);
+            Annotation popup = Make(xref, "Subtype", N("Popup"), "F", 32, "Parent", parent);
+            Assert.Equal(4, popup.Flags);
+            Assert.True(popup.Viewable);
+            Assert.True(popup.Printable);
+        }
+
+        [Fact]
+        public void PopupKeepsItsFlagsWhenParentIsNotViewable()
+        {
+            var xref = new FakeXRef();
+            Dict parent = xref.D("Type", N("Annot"), "Subtype", N("Text"), "Rect", L(0, 0, 10, 10), "F", 32);
+            Annotation popup = Make(xref, "Subtype", N("Popup"), "F", 32, "Parent", parent);
+            Assert.Equal(32, popup.Flags);
+            Assert.False(popup.Viewable);
+        }
+
+        [Fact]
+        public void FlagsAbove32BitsAreNotTreatedAsAbsent()
+        {
+            Annotation a = Make("F", 4294967296.0);
+            Assert.Equal(0, a.Flags);
+            Assert.True(a.Viewable);
+            Assert.False(a.Printable);
+        }
+
         // ---- AnnotationFactory ----
 
         [Fact]

@@ -412,12 +412,8 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
             Assert.Equal(ids, BeginIds(page.GetOperatorList(RenderingIntent.Any, true)));
         }
 
-        [Fact]
-        public void HtmlExportKeepsAnnotationText()
+        private static int HtmlBackgroundDarkPixels(byte[] pdf)
         {
-            byte[] pdf = AnnotationTestPdf.Build("", "", new[] { "/Subtype /Widget /Rect [0 0 100 20] /AP << /N 10 0 R >>" },
-                AnnotationTestPdf.Form("/BBox [0 0 100 20] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>",
-                    "BT /F1 12 Tf 2 5 Td (FieldText) Tj ET"));
             string dir = Path.Combine(Path.GetTempPath(), "AnnotHtml_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             try
@@ -435,12 +431,49 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
                         }
                     }
                 }
-                Assert.True(dark > 20, "the widget text is part of the background image");
+                return dark;
             }
             finally
             {
                 Directory.Delete(dir, true);
             }
+        }
+
+        [Fact]
+        public void HtmlExportKeepsAnnotationText()
+        {
+            string form = AnnotationTestPdf.Form("/BBox [0 0 100 20] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>",
+                "BT /F1 12 Tf 2 5 Td (FieldText) Tj ET");
+            byte[] with = AnnotationTestPdf.Build("", "", new[] { "/Subtype /Widget /Rect [0 0 100 20] /AP << /N 10 0 R >>" }, form);
+            byte[] without = AnnotationTestPdf.Build("", "", new string[0], form);
+            Assert.Equal(0, HtmlBackgroundDarkPixels(without));
+            Assert.True(HtmlBackgroundDarkPixels(with) > 20, "the widget text is part of the background image");
+        }
+
+        [Fact]
+        public void EvaluatingTheSamePageTwiceGivesTheSameAnnotationOperators()
+        {
+            Page page = PdfFile.Open(File.ReadAllBytes(Path.Combine(Corpus.PdfsDir(), "annotation-stamp.pdf"))).Catalog.GetPage(0);
+            OperatorList first = page.GetOperatorList(RenderingIntent.Display, true);
+            OperatorList second = page.GetOperatorList(RenderingIntent.Display, true);
+            Assert.Equal(first.Length, second.Length);
+            for (int i = 0; i < first.Length; i++) Assert.Equal(first.FnArray[i], second.FnArray[i]);
+            int begin = first.FnArray.IndexOf(Ops.BeginAnnotation);
+            int end = second.FnArray.IndexOf(Ops.EndAnnotation);
+            Assert.True(begin >= 0 && end - begin > 1, "the appearance operators are present");
+            int beginSecond = second.FnArray.IndexOf(Ops.BeginAnnotation);
+            Assert.Equal(begin, beginSecond);
+        }
+
+        [Fact]
+        public void RenderingTheSamePageTwiceDrawsTheAnnotationBothTimes()
+        {
+            Page page = PageOf(AnnotationTestPdf.Build("", "", new[] { "/Subtype /Stamp /Rect [10 10 30 30] /AP << /N 10 0 R >>" }, RedForm));
+            byte[] a = PageRenderer.Render(page, new PageRenderOptions { Dpi = 72, DrawAnnotations = true }, null).ToBgraBytes();
+            byte[] b = PageRenderer.Render(page, new PageRenderOptions { Dpi = 72, DrawAnnotations = true }, null).ToBgraBytes();
+            Assert.Equal(a, b);
+            byte[] off = PageRenderer.Render(page, new PageRenderOptions { Dpi = 72, DrawAnnotations = false }, null).ToBgraBytes();
+            Assert.NotEqual(off, b);
         }
     }
 }
