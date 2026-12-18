@@ -91,11 +91,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void PointUserToDev_FlipsTheVerticalAxisAtTheDefaultZoom()
+        [Theory]
+        [RenderingEngines]
+        public void PointUserToDev_FlipsTheVerticalAxisAtTheDefaultZoom(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 // The user-to-device transform is set up by rendering the page.
                 Assert.True(wrapper.RenderPage(IntPtr.Zero));
@@ -106,11 +107,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void PointDevToUser_IsTheInverseOfPointUserToDev()
+        [Theory]
+        [RenderingEngines]
+        public void PointDevToUser_IsTheInverseOfPointUserToDev(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.True(wrapper.RenderPage(IntPtr.Zero));
                 var user = new PointF(100, 500);
@@ -122,11 +124,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void FitToWidthAndHeight_ShrinkTheZoomToTheWindow()
+        [Theory]
+        [RenderingEngines]
+        public void FitToWidthAndHeight_ShrinkTheZoomToTheWindow(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             using (var form = new Form { Width = 400, Height = 300 })
             {
                 wrapper.FitToWidth(form.Handle);
@@ -140,11 +143,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void RenderPage_Succeeds_WithAndWithoutAWindow()
+        [Theory]
+        [RenderingEngines]
+        public void RenderPage_Succeeds_WithAndWithoutAWindow(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             using (var form = new Form())
             {
                 Assert.True(wrapper.RenderPage(IntPtr.Zero));
@@ -157,11 +161,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void DrawPageHdc_PaintsThePageText()
+        [Theory]
+        [RenderingEngines]
+        public void DrawPageHdc_PaintsThePageText(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             using (var bitmap = new Bitmap(TestPdfBuilder.Page1Width, TestPdfBuilder.Page1Height))
             {
                 Assert.True(wrapper.RenderPage(IntPtr.Zero));

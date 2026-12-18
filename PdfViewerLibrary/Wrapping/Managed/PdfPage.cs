@@ -2,13 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
 using PdfViewerLibrary.Args;
+using PdfViewerLibrary.Engine.Text;
 
 namespace PdfViewerLibrary.Wrapping.Managed
 {
     /// <summary>
-    /// A page of the managed engine. Size, rotation and paper name are available; text, images and
-    /// rendering are not supported yet.
+    /// A page of the managed engine: size, rotation, paper name, text, words, rendering and thumbnails.
+    /// Extracting embedded images (<see cref="GetImage" />) is not supported.
     /// </summary>
     public class PdfPage : IPdfPage
     {
@@ -19,6 +23,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
         private readonly ManagedDocument _document;
         private readonly int _pageNumber;
+        private readonly Dictionary<Size, Bitmap> _thumbnails = new Dictionary<Size, Bitmap>();
+        private readonly HashSet<Size> _pendingThumbnails = new HashSet<Size>();
         private PdfViewerLibrary.Engine.Document.Page _page;
 
         internal PdfPage(ManagedDocument document, int pageNumber)
@@ -27,12 +33,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
             _pageNumber = pageNumber;
         }
 
-        /// <summary>Raised when a thumbnail has been rendered; never raised yet.</summary>
-        public event EventHandler<RenderNotifyFinishedArgs> RenderThumbnailFinished
-        {
-            add { }
-            remove { }
-        }
+        /// <summary>Raised, from a worker thread, when a thumbnail requested by <see cref="LoadThumbnail" /> is ready.</summary>
+        public event EventHandler<RenderNotifyFinishedArgs> RenderThumbnailFinished;
 
         // A page that cannot be read (broken page tree) reports the engine's default letter size and no rotation.
         private const double FallbackWidthPoints = 612;
@@ -52,37 +54,49 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
         public string IsoaName => PaperSizes.GetName(WidthPoints, HeightPoints);
 
-        public string Text => throw new NotSupportedException(NotSupported);
+        /// <summary>The page text in physical layout: each line ended by CR LF, the page by a form feed.</summary>
+        public string Text => ToCrLf(Extract().Text);
 
-        public StreamWriter TextStream => throw new NotSupportedException(NotSupported);
+        /// <summary>A writer over a memory stream that already holds <see cref="Text" /> (UTF-8), positioned at its end.</summary>
+        public StreamWriter TextStream
+        {
+            get
+            {
+                var writer = new StreamWriter(new MemoryStream(), new UTF8Encoding(false));
+                writer.Write(Text);
+                writer.Flush();
+                return writer;
+            }
+        }
 
-        public IEnumerable<IPdfTextWord> WordList => throw new NotSupportedException(NotSupported);
+        public IEnumerable<IPdfTextWord> WordList =>
+            Extract().Words.Select(word => (IPdfTextWord) new ManagedTextWord(word)).ToList();
 
-        public int ImagesCount => throw new NotSupportedException(NotSupported);
+        public int ImagesCount => _document.Pages.CountImages(_pageNumber);
 
         public string ExtractText(Rectangle rect)
         {
-            throw new NotSupportedException(NotSupported);
+            return ManagedPages.TextInRectangle(Extract(), rect);
         }
 
         public Bitmap GetBitmap(double dpi)
         {
-            throw new NotSupportedException(NotSupported);
+            return GetBitmap(dpi, true);
         }
 
         public Bitmap GetBitmap(double dpi, bool antialias)
         {
-            throw new NotSupportedException(NotSupported);
+            return _document.Pages.Render(_pageNumber, dpi, antialias);
         }
 
         public Bitmap GetBitmap(int width, int height)
         {
-            throw new NotSupportedException(NotSupported);
+            return GetBitmap(width, height, true);
         }
 
         public Bitmap GetBitmap(int width, int height, bool antialias)
         {
-            throw new NotSupportedException(NotSupported);
+            return ManagedPages.Fit(_document.Pages.Render(_pageNumber, DpiForWidth(width), antialias), width, height);
         }
 
         public Image GetImage(int index)
@@ -92,16 +106,95 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
         public bool HasText(int x, int y)
         {
-            throw new NotSupportedException(NotSupported);
+            var point = new Point(x, y);
+            return Extract().Words.Any(word => !string.IsNullOrEmpty(word.Text)
+                && new Rectangle(word.BoundsX, word.BoundsY, word.BoundsWidth, word.BoundsHeight).Contains(point));
         }
 
+        /// <summary>
+        /// Returns the thumbnail when it was already rendered, otherwise a blank bitmap of the requested size; the
+        /// page is then rendered on a worker thread and <see cref="RenderThumbnailFinished" /> is raised.
+        /// </summary>
         public Bitmap LoadThumbnail(int width, int height)
         {
-            throw new NotSupportedException(NotSupported);
+            var size = new Size(Math.Max(1, width), Math.Max(1, height));
+            lock (_thumbnails)
+            {
+                Bitmap ready;
+                if (_thumbnails.TryGetValue(size, out ready))
+                {
+                    return ready;
+                }
+
+                if (_pendingThumbnails.Add(size))
+                {
+                    ThreadPool.QueueUserWorkItem(state => RenderThumbnail(size));
+                }
+            }
+
+            var blank = new Bitmap(size.Width, size.Height);
+            using (var graphics = Graphics.FromImage(blank))
+            {
+                graphics.Clear(Color.White);
+            }
+
+            return blank;
         }
 
         public void Dispose()
         {
+        }
+
+        private void RenderThumbnail(Size size)
+        {
+            var success = false;
+            try
+            {
+                if (!_document.Pages.Closed)
+                {
+                    var bitmap = ManagedPages.Fit(_document.Pages.Render(_pageNumber, DpiForWidth(size.Width), true), size.Width, size.Height);
+                    lock (_thumbnails)
+                    {
+                        _thumbnails[size] = bitmap;
+                    }
+
+                    success = true;
+                }
+            }
+            catch (Exception)
+            {
+                // The notification below reports the failure.
+            }
+            finally
+            {
+                lock (_thumbnails)
+                {
+                    _pendingThumbnails.Remove(size);
+                }
+            }
+
+            if (!_document.Pages.Closed)
+            {
+                RenderThumbnailFinished?.Invoke(this, new RenderNotifyFinishedArgs(_pageNumber, success));
+            }
+        }
+
+        // The size of the displayed page (rotation applied) decides the resolution that gives the requested width.
+        private double DpiForWidth(int width)
+        {
+            var rotated = Rotation % 180 != 0;
+            var points = rotated ? HeightPoints : WidthPoints;
+            return points <= 0 ? 72 : Math.Max(width, 1) * 72.0 / points;
+        }
+
+        private PageText Extract()
+        {
+            return _document.Pages.GetText(_pageNumber);
+        }
+
+        private static string ToCrLf(string text)
+        {
+            return text == null ? string.Empty : text.Replace("\r\n", "\n").Replace("\n", "\r\n");
         }
 
         private T Guard<T>(Func<PdfViewerLibrary.Engine.Document.Page, T> read, T fallback)
@@ -117,6 +210,43 @@ namespace PdfViewerLibrary.Wrapping.Managed
         }
 
         private PdfViewerLibrary.Engine.Document.Page Page =>
-            _page ?? (_page = _document.Catalog.GetPage(_pageNumber - 1));
+            _page ?? (_page = _document.Pages.GetPage(_pageNumber));
+    }
+
+    /// <summary>A word of a managed page.</summary>
+    internal sealed class ManagedTextWord : IPdfTextWord
+    {
+        private readonly TextWord _word;
+
+        public ManagedTextWord(TextWord word)
+        {
+            _word = word;
+        }
+
+        public string Word => _word.Text;
+
+        public Color ForeColor => Color.FromArgb(255, (_word.Color >> 16) & 0xFF, (_word.Color >> 8) & 0xFF, _word.Color & 0xFF);
+
+        public Rectangle Bounds => new Rectangle(_word.BoundsX, _word.BoundsY, _word.BoundsWidth, _word.BoundsHeight);
+
+        public double FontSize => _word.FontSize;
+
+        public string FontName => _word.FontName;
+
+        public int Length => _word.Length;
+    }
+
+    /// <summary>A hit of a text search.</summary>
+    internal sealed class ManagedSearchResult : IPdfSearchResult
+    {
+        public ManagedSearchResult(TextSearchHit hit)
+        {
+            Page = hit.Page;
+            Position = new Rectangle(hit.X, hit.Y, hit.Width, hit.Height);
+        }
+
+        public long Page { get; }
+
+        public Rectangle Position { get; }
     }
 }

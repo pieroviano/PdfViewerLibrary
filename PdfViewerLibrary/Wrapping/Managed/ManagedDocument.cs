@@ -18,7 +18,11 @@ namespace PdfViewerLibrary.Wrapping.Managed
             File = file;
             Catalog = file.Catalog;
             PageCount = Catalog.NumPages;
+            Pages = new ManagedPages(this);
         }
+
+        /// <summary>Rendering and text of the pages.</summary>
+        public ManagedPages Pages { get; }
 
         public PdfFile File { get; }
 

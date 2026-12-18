@@ -232,38 +232,11 @@ namespace PdfViewerLibrary.Test
                 var page = wrapper.Pages[1];
                 var calls = new Action[]
                 {
-                    () => wrapper.RenderPage(IntPtr.Zero),
-                    () => wrapper.RenderPage(IntPtr.Zero, true),
-                    () => wrapper.RenderPage(IntPtr.Zero, true, false),
-                    () => wrapper.RenderPageThread(IntPtr.Zero, true),
-                    () => wrapper.DrawPageHdc(IntPtr.Zero),
-                    () => wrapper.FitToWidth(IntPtr.Zero),
-                    () => wrapper.FitToHeight(IntPtr.Zero),
-                    () => wrapper.PointUserToDev(new System.Drawing.PointF(1, 1)),
-                    () => wrapper.PointDevToUser(new System.Drawing.PointF(1, 1)),
-                    () => wrapper.FindText("a", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, false, true),
-                    () => wrapper.FindFirst("a", PdfSearchOrder.PdfSearchFromBegin, false, false),
-                    () => wrapper.FindNext("a"),
-                    () => wrapper.FindPrevious("a"),
-                    () => wrapper.ExportText(files.PathFor("a.txt"), 1, 1, false, false),
-                    () => wrapper.ExportJpg(files.PathFor("a.jpg"), 50),
                     () => wrapper.ExportHtml(files.PathFor("a.html"), 1, 1, null),
                     () => wrapper.PrintToFile(files.PathFor("a.ps"), 1, 1),
                     () => wrapper.PerfomLinkAction(IntPtr.Zero),
-                    () => { var unused = page.Text; },
-                    () => { var unused = page.TextStream; },
-                    () => { var unused = page.WordList; },
-                    () => { var unused = page.ImagesCount; },
-                    () => page.ExtractText(new System.Drawing.Rectangle(0, 0, 10, 10)),
-                    () => page.GetBitmap(72),
-                    () => page.GetBitmap(72, true),
-                    () => page.GetBitmap(10, 10),
-                    () => page.GetBitmap(10, 10, true),
-                    () => page.GetImage(0),
-                    () => page.HasText(1, 1),
-                    () => page.LoadThumbnail(10, 10)
+                    () => page.GetImage(0)
                 };
-
                 foreach (var call in calls)
                 {
                     var exception = Assert.Throws<NotSupportedException>(call);
