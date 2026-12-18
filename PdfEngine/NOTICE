@@ -74,3 +74,9 @@ sources listed below. No GPL code (xpdf, Splash, poppler) was used.
    "Original code copyright 2014 Foxit Software Inc. http://www.foxitsoftware.com"
    Copyright 2014 The PDFium Authors. Used under the PDFium BSD 3-Clause License
    quoted in item 2. They draw the fonts that a PDF does not embed, as PDFium does.
+7. FreeType 2.4.3 (FreeType/*), ported to C#
+   Portions of this software are copyright (c) 2010 The FreeType Project
+   (www.freetype.org). All rights reserved.
+   FreeType is dual-licensed; this port uses it under the FreeType License (FTL),
+   https://gitlab.freedesktop.org/freetype/freetype/-/blob/VER-2-4-3/docs/FTL.TXT
+   Source: upstream tag VER-2-4-3, commit a5a32c15c594d57b9a512e3b50721caedb5697bc.
