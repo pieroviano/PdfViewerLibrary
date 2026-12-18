@@ -1,3 +1,4 @@
+#if !ENGINE_NO_GDI
 // Compares the ported decoder with the System.Drawing (GDI+) decoder on JPEGs encoded by System.Drawing.
 using System;
 using System.Drawing;
@@ -134,3 +135,4 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
         }
     }
 }
+#endif

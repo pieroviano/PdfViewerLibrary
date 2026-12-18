@@ -56,19 +56,27 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             Assert.Contains("<div style=\"position:absolute;top:47;left:47\"><nobr><span class=\"ft0\">Red: stroke=1, fill=1.</span></nobr></div>", page);
             Assert.Contains(".ft0{vertical-align:top;font-size:18px;font-family:Helvetica;color:#000000;letter-spacing:", page);
 
+#if ENGINE_NO_GDI
+            using (var image = new RefImage(Path.Combine(_dir, "out001.png")))
+            {
+                Assert.InRange(image.Width, 892, 893);
+                Assert.InRange(image.Height, 1262, 1263);
+            }
+#else
             using (var image = System.Drawing.Image.FromFile(Path.Combine(_dir, "out001.png")))
             {
                 Assert.Equal(System.Drawing.Imaging.ImageFormat.Png.Guid, image.RawFormat.Guid);
                 Assert.InRange(image.Width, 892, 893);
                 Assert.InRange(image.Height, 1262, 1263);
             }
+#endif
         }
 
         [Fact]
         public void ComplexMode_TheBackgroundHasNoText()
         {
             Export("alphatrans.pdf", 1, 1, new HtmlExportOptions { Zoom = 1 });
-            using (var image = new System.Drawing.Bitmap(Path.Combine(_dir, "out001.png")))
+            using (var image = new RefImage(Path.Combine(_dir, "out001.png")))
             {
                 // The first line of text is at about y 31..42 pt, x 31..140 pt: nothing but the page paper (white) is there.
                 for (int y = 31; y < 42; y++)
@@ -131,11 +139,17 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             Assert.Contains("<a name=1></a><img src=\"out-1_1.jpg\"><br>", body);
             Assert.Contains("Red: stroke=1, fill=1.", body);
             Assert.Contains("<hr>", body);
+#if ENGINE_NO_GDI
+            byte[] jpeg = File.ReadAllBytes(Path.Combine(_dir, "out-1_1.jpg"));
+            Assert.Equal(new byte[] { 0xFF, 0xD8 }, new[] { jpeg[0], jpeg[1] });
+            Assert.Equal(170, RefImage.FromJpeg(jpeg).Width);
+#else
             using (var image = System.Drawing.Image.FromFile(Path.Combine(_dir, "out-1_1.jpg")))
             {
                 Assert.Equal(System.Drawing.Imaging.ImageFormat.Jpeg.Guid, image.RawFormat.Guid);
                 Assert.Equal(170, image.Width);
             }
+#endif
         }
 
         [Fact]

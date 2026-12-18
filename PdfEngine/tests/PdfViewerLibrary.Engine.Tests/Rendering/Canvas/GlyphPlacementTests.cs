@@ -1,7 +1,6 @@
 // Original tests of where glyphs land on the pixel grid (GlyphPlacement) and a regression gate on corpus text pages.
 using System;
 using System.Collections.Generic;
-using Bitmap = System.Drawing.Bitmap;
 
 using System.IO;
 using PdfViewerLibrary.Engine.Core;
@@ -190,7 +189,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             var options = new PageRenderOptions { Dpi = dpi, AntiAlias = !variant.EndsWith("noaa", StringComparison.Ordinal) };
             DibBitmap bmp = PageRenderer.Render(PdfFile.Open(Corpus.ReadPdf(pdf), null), 0, options, null);
             byte[] ours = bmp.ToBgraBytes();
-            using (var reference = new Bitmap(refPng))
+            using (var reference = new RefImage(refPng))
             {
                 Assert.Equal(reference.Width, bmp.Width);
                 Assert.Equal(reference.Height, bmp.Height);
@@ -199,7 +198,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
                 {
                     for (int x = 0; x < bmp.Width; x++)
                     {
-                        System.Drawing.Color c = reference.GetPixel(x, y);
+                        RefColor c = reference.GetPixel(x, y);
                         int i = (y * bmp.Width + x) * 4;
                         int a = ours[i + 3];
                         int r = (ours[i + 2] * a + 255 * (255 - a)) / 255;

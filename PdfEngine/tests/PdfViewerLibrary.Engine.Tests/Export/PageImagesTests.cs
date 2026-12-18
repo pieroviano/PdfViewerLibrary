@@ -1,5 +1,7 @@
 using System.Drawing;
+#if !ENGINE_NO_GDI
 using System.Drawing.Imaging;
+#endif
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Export;
 using Xunit;
@@ -37,6 +39,7 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             Assert.Equal(new Size(1361, 702), images.GetSize(4));
         }
 
+#if !ENGINE_NO_GDI
         [Fact]
         public void GetImage_ReturnsRgbBitmapsAndNullPastTheEnd()
         {
@@ -64,6 +67,51 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             {
                 Assert.Equal(new Size(800, 520), bitmap.Size);
                 Assert.Equal(PixelFormat.Format24bppRgb, bitmap.PixelFormat);
+            }
+        }
+#endif
+
+        [Fact]
+        public void GetImageData_ReturnsRgbPixelsAndNullPastTheEnd()
+        {
+            PageImageList images = Load("alphatrans.pdf");
+            RawImageData image = images.GetImageData(0);
+            Assert.Equal(170, image.Width);
+            Assert.Equal(170, image.Height);
+            Assert.Equal(RawImageFormat.Rgb24, image.Format);
+            Assert.Equal(170 * 3, image.Stride);
+            Assert.Equal(image.Stride * image.Height, image.Data.Length);
+            Assert.Null(images.GetImageData(1));
+            Assert.Null(images.GetImageData(-1));
+        }
+
+        [Fact]
+        public void GetImageData_ReturnsStencilMasksAsGray()
+        {
+            PageImageList images = Load("perf_images_stencil_masks.pdf");
+            Assert.True(images.Count > 0);
+            Assert.Equal(RawImageFormat.Gray8, images.GetImageData(0).Format);
+            RawImageData color = Load("perf_images_masks.pdf").GetImageData(0);
+            Assert.Equal(800, color.Width);
+            Assert.Equal(520, color.Height);
+            Assert.Equal(RawImageFormat.Rgb24, color.Format);
+        }
+
+        [Fact]
+        public void GetImageData_AgreesWithTheSizeAndEncodesToPng()
+        {
+            PageImageList images = Load("alphatrans.pdf");
+            RawImageData image = images.GetImageData(0);
+            Assert.Equal(images.GetSize(0), new Size(image.Width, image.Height));
+            byte[] png = image.ToPng();
+            using (RefImage back = RefImage.FromPng(png))
+            {
+                Assert.Equal(170, back.Width);
+                RefColor c = back.GetPixel(10, 20);
+                int o = 20 * image.Stride + 10 * 3;
+                Assert.Equal(image.Data[o], c.R);
+                Assert.Equal(image.Data[o + 1], c.G);
+                Assert.Equal(image.Data[o + 2], c.B);
             }
         }
 

@@ -193,11 +193,13 @@ namespace PdfViewerLibrary.Engine.Rendering
             }
         }
 
+#if !ENGINE_NO_GDI
         /// <summary>As <see cref="Render(PdfFile,int,PageRenderOptions)"/>, as a 32 bpp ARGB System.Drawing bitmap (the caller disposes it).</summary>
         public static Bitmap RenderToBitmap(PdfFile file, int pageIndex, PageRenderOptions options)
         {
             return OperatorListRenderer.ToBitmap(Render(file, pageIndex, options, null));
         }
+#endif
 
         /// <summary>The size in pixels of the render of a page.</summary>
         public static Size GetPixelSize(Page page, PageRenderOptions options)

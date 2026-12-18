@@ -16,7 +16,6 @@ using PdfViewerLibrary.Engine.Rendering.Dib;
 using PdfViewerLibrary.Engine.Tests.FreeType;
 using PdfViewerLibrary.Engine.Tests.Fonts;
 using Xunit;
-using Bitmap = System.Drawing.Bitmap;
 using FtRenderMode = PdfViewerLibrary.Engine.FreeType.Raster.FtRenderMode;
 using K = PdfViewerLibrary.Engine.Tests.Rendering.Canvas.CanvasTestKit;
 using T = PdfViewerLibrary.Engine.Tests.Fonts.FontTestData;
@@ -422,7 +421,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             var options = new PageRenderOptions { Dpi = dpi, AntiAlias = !variant.EndsWith("noaa", StringComparison.Ordinal) };
             DibBitmap bmp = PageRenderer.Render(PdfFile.Open(Corpus.ReadPdf(pdf), null), 0, options, null);
             byte[] ours = bmp.ToBgraBytes();
-            using (var reference = new Bitmap(refPng))
+            using (var reference = new RefImage(refPng))
             {
                 Assert.Equal(reference.Width, bmp.Width);
                 Assert.Equal(reference.Height, bmp.Height);
@@ -430,7 +429,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
                 for (int y = 0; y < bmp.Height; y++)
                     for (int x = 0; x < bmp.Width; x++)
                     {
-                        System.Drawing.Color c = reference.GetPixel(x, y);
+                        RefColor c = reference.GetPixel(x, y);
                         int i = (y * bmp.Width + x) * 4, a = ours[i + 3];
                         sum += Math.Abs((ours[i + 2] * a + 255 * (255 - a)) / 255 - c.R) + Math.Abs((ours[i + 1] * a + 255 * (255 - a)) / 255 - c.G)
                             + Math.Abs((ours[i] * a + 255 * (255 - a)) / 255 - c.B);
