@@ -271,6 +271,10 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         /// <summary>The object number of a field or widget.</summary>
         public int NumberOf(FormField f) { return f.Num; }
 
+        /// <summary>
+        /// Builds the PDF. The builder is left as it was, so it can be built again: the bytes are identical for the same
+        /// builder state, except with AES encryption (AES-128, AES-256), which uses a random IV for every string and stream.
+        /// </summary>
         public byte[] Build()
         {
             int startNum = _nextNum;
