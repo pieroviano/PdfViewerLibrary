@@ -88,6 +88,103 @@ namespace PdfViewerLibrary.Engine.Fonts
                 || (c >= 0xFF00 && c <= 0xFFEF) || (c >= 0x1100 && c <= 0x11FF) || (c >= 0x20000 && c <= 0x2FFFF);
         }
 
+        private static readonly Dictionary<string, SubstituteFont> PathCache = new Dictionary<string, SubstituteFont>(StringComparer.Ordinal);
+        private static Dictionary<string, string> _unixFonts;
+
+        private static readonly string[] CjkFallbacks =
+        {
+            "wqy-microhei.ttc", "wqy-zenhei.ttc", "DroidSansFallbackFull.ttf", "DroidSansFallback.ttf", "NotoSansCJK-Regular.ttc",
+            "NotoSansCJKsc-Regular.otf", "NotoSansSC-Regular.otf", "PingFang.ttc", "Hiragino Sans GB.ttc", "STHeiti Light.ttc",
+            "Arial Unicode.ttf",
+        };
+
+        private static readonly string[] HangulFallbacks =
+        {
+            "AppleSDGothicNeo.ttc", "NanumGothic.ttf", "UnDotum.ttf", "NotoSansCJK-Regular.ttc", "NotoSansCJKkr-Regular.otf",
+            "DroidSansFallbackFull.ttf", "Arial Unicode.ttf",
+        };
+
+        /// <summary>The names of the files that stand in on Linux and macOS for a Windows font file (the first found is used).</summary>
+        internal static string[] UnixFallbackNames(string windowsFile)
+        {
+            switch ((windowsFile ?? string.Empty).ToLowerInvariant())
+            {
+                case "arial.ttf": return new[] { "Arial.ttf", "LiberationSans-Regular.ttf", "Arimo-Regular.ttf" };
+                case "arialbd.ttf": return new[] { "Arial Bold.ttf", "LiberationSans-Bold.ttf", "Arimo-Bold.ttf" };
+                case "ariali.ttf": return new[] { "Arial Italic.ttf", "LiberationSans-Italic.ttf", "Arimo-Italic.ttf" };
+                case "arialbi.ttf": return new[] { "Arial Bold Italic.ttf", "LiberationSans-BoldItalic.ttf", "Arimo-BoldItalic.ttf" };
+                case "times.ttf": return new[] { "Times New Roman.ttf", "LiberationSerif-Regular.ttf", "Tinos-Regular.ttf" };
+                case "timesbd.ttf": return new[] { "Times New Roman Bold.ttf", "LiberationSerif-Bold.ttf", "Tinos-Bold.ttf" };
+                case "timesi.ttf": return new[] { "Times New Roman Italic.ttf", "LiberationSerif-Italic.ttf", "Tinos-Italic.ttf" };
+                case "timesbi.ttf": return new[] { "Times New Roman Bold Italic.ttf", "LiberationSerif-BoldItalic.ttf", "Tinos-BoldItalic.ttf" };
+                case "cour.ttf": return new[] { "Courier New.ttf", "LiberationMono-Regular.ttf", "Cousine-Regular.ttf" };
+                case "courbd.ttf": return new[] { "Courier New Bold.ttf", "LiberationMono-Bold.ttf", "Cousine-Bold.ttf" };
+                case "couri.ttf": return new[] { "Courier New Italic.ttf", "LiberationMono-Italic.ttf", "Cousine-Italic.ttf" };
+                case "courbi.ttf": return new[] { "Courier New Bold Italic.ttf", "LiberationMono-BoldItalic.ttf", "Cousine-BoldItalic.ttf" };
+                case "malgun.ttf": return HangulFallbacks;
+                case "simsun.ttc":
+                case "msgothic.ttc":
+                case "msyh.ttc":
+                case "mingliub.ttc":
+                    return CjkFallbacks;
+                default: return new string[0];
+            }
+        }
+
+        private static string[] UnixFontRoots()
+        {
+            string home = Environment.GetEnvironmentVariable("HOME");
+            List<string> roots = new List<string>
+            {
+                "/usr/share/fonts", "/usr/local/share/fonts", "/System/Library/Fonts", "/Library/Fonts",
+            };
+            if (!string.IsNullOrEmpty(home))
+            {
+                roots.Add(Path.Combine(home, ".local/share/fonts"));
+                roots.Add(Path.Combine(home, ".fonts"));
+                roots.Add(Path.Combine(home, "Library/Fonts"));
+            }
+            return roots.ToArray();
+        }
+
+        /// <summary>The installed file (searched by file name, case-insensitive, in the font directories of Linux and macOS) that stands in for the Windows font file.</summary>
+        private static string FindUnixFont(string windowsFile)
+        {
+            Dictionary<string, string> index = _unixFonts;
+            if (index == null)
+            {
+                index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string root in UnixFontRoots()) IndexFonts(root, index, 0);
+                _unixFonts = index;
+            }
+            string found;
+            if (index.TryGetValue(windowsFile, out found)) return found;
+            foreach (string name in UnixFallbackNames(windowsFile))
+            {
+                if (index.TryGetValue(name, out found)) return found;
+            }
+            return null;
+        }
+
+        private static void IndexFonts(string directory, Dictionary<string, string> index, int depth)
+        {
+            if (depth > 8) return;
+            try
+            {
+                if (!Directory.Exists(directory)) return;
+                foreach (string file in Directory.GetFiles(directory))
+                {
+                    string name = Path.GetFileName(file);
+                    if (!index.ContainsKey(name)) index[name] = file;
+                }
+                foreach (string sub in Directory.GetDirectories(directory)) IndexFonts(sub, index, depth + 1);
+            }
+            catch (Exception ex)
+            {
+                if (!(ex is IOException || ex is UnauthorizedAccessException)) throw;
+            }
+        }
+
         private static SubstituteFont LoadSystem(string file)
         {
             string key = "sys:" + file;
@@ -99,7 +196,13 @@ namespace PdfViewerLibrary.Engine.Fonts
                 {
                     string dir = Environment.GetEnvironmentVariable("windir");
                     string path = string.IsNullOrEmpty(dir) ? null : Path.Combine(Path.Combine(dir, "Fonts"), file);
-                    result = path != null && File.Exists(path) ? new SubstituteFont(FirstFace(File.ReadAllBytes(path))) : null;
+                    if (path == null || !File.Exists(path)) path = Environment.OSVersion.Platform == PlatformID.Unix ? FindUnixFont(file) : null;
+                    if (path == null) result = null;
+                    else if (!PathCache.TryGetValue(path, out result))
+                    {
+                        result = new SubstituteFont(FirstFace(File.ReadAllBytes(path)));
+                        PathCache[path] = result;
+                    }
                 }
                 catch (Exception ex)
                 {
