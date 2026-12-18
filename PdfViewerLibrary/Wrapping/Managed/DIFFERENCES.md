@@ -66,15 +66,15 @@ that of pdf.js (commit `79cabe36`, ported and checked against recorded pdf.js ou
 
 ### Limits (by design)
 
-- No JavaScript: calculation, format, validation and keystroke scripts do not run; `/AA` field actions and `/CO` are
-  ignored (pdf.js runs them in its scripting sandbox). Values are stored as given.
+- No JavaScript: calculation, format, validation and keystroke scripts do not run; the JavaScript triggers of `/AA` (K, F, V, C and the other JavaScript actions) and `/CO` are
+  ignored; a ResetForm/SubmitForm action in a widget's `/A` or `/AA` `/D`, `/U` is carried out (pdf.js runs them in its scripting sandbox). Values are stored as given.
 - No XFA: only the AcroForm is used. For an XFA-only document `HasXfa` is `true` and there are no fields; in a hybrid
   document the values are the AcroForm's (an XFA datasets value is read only where pdf.js uses it to display a field).
 - No signing and no signature verification; signature fields are listed and drawn. Any save appends to the file, so
   readers report existing signatures as "modified after signing".
 - No form creation, no rich text values (`/RV`, the plain value is used), no editing of other annotations.
 - `Required` is reported, not enforced. A `/P` that forbids filling in forms makes the fields read-only for the API
-  (`IsReadOnly`) but does not stop `Save` (as pdf.js, which does not block either); `Reset` also resets read-only fields.
+  (`IsReadOnly`) but does not stop `Save` (as pdf.js, which does not block either); `Reset` also resets fields with the ReadOnly flag (as PDF 32000-1 12.7.5.3 and pdf.js), but does nothing when `/P` forbids filling in forms.
 - `SubmitForm` only raises `SubmitRequested`; the `/Next` chain, other action types, ImportData, `/CharSet` and the
   coordinate and format details of submitting are not handled. Push button destinations and URLs are not followed.
 - `GetWidgets(page)` is in `/Annots` order. The viewer applies the page's `/Tabs` (R, C) order for the Tab key; `S` keeps

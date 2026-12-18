@@ -35,7 +35,7 @@ managed `IPdfWrapper`; `IPdfWrapper` itself is unchanged) and through `PdfViewer
   file (through a temporary file) or write a new file or stream. An encrypted document stays encrypted with its own key.
   After saving, the document is reloaded from the saved bytes and `IsModified` is `false`.
 - **Flatten** (`PdfFormSaveOptions.Flatten`) burns the appearances into the page content and removes the fields.
-  Signature fields keep their field and signature unless `IncludeSignatures` is set.
+  Signature fields keep their field and signature unless `IncludeSignatures` is set. Like every save, a flattened save reloads the document from the written file, so afterwards it has no fillable fields (in the viewer the flattened file becomes the current one).
 
 ### Reading and filling from code
 
@@ -87,6 +87,9 @@ the viewer. The form raises its events on the calling thread, outside its intern
 ### In the viewer
 
 ```csharp
+using PdfViewerLibrary.Controls;
+using System.Windows.Forms;
+
 var viewer = new PdfViewerControl { HighlightFormFields = true };   // FormFillingEnabled is true by default
 viewer.PromptToSaveOnClose = true;                                  // default: ask before the host form closes
 viewer.PromptToSaveOnLoad = true;                                   // default false: ask before LoadPdf(file) replaces it
@@ -113,8 +116,8 @@ viewer.SaveFormAs(@"C:\forms\flat.pdf", new PdfFormSaveOptions { Flatten = true 
 
 ### Limits
 
-- **No JavaScript:** calculation, format, validation and keystroke scripts do not run; `/AA` field actions and `/CO` are
-  ignored, and values are stored exactly as given. Rich text values (`/RV`) are not supported: the plain value is used.
+- **No JavaScript:** calculation, format, validation and keystroke scripts do not run; the JavaScript triggers of `/AA` (K, F, V, C and the other JavaScript actions) and `/CO` are
+  ignored (a ResetForm/SubmitForm action in a widget's `/A` or `/AA` `/D`, `/U` is carried out), and values are stored exactly as given. Rich text values (`/RV`) are not supported: the plain value is used.
 - **No XFA:** an XFA-only document has no AcroForm fields to fill (`HasXfa` is `true`). In a hybrid document the values
   come from the AcroForm, and only the AcroForm is saved.
 - **No signing, no signature verification and no form creation:** fields cannot be added or removed (other than by

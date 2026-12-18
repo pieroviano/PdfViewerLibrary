@@ -101,7 +101,6 @@ namespace PdfViewerLibrary
         /// <param name="fileName">The target file; written through a temporary file, so a failure leaves it untouched.</param>
         /// <param name="options">The options, or <c>null</c> for the defaults.</param>
         /// <exception cref="InvalidOperationException">No document is loaded.</exception>
-        /// <exception cref="NotSupportedException">Flattening was requested and is not available.</exception>
         void Save(string fileName, PdfFormSaveOptions options);
 
         /// <summary>
@@ -112,7 +111,6 @@ namespace PdfViewerLibrary
         /// <param name="options">The options, or <c>null</c> for the defaults.</param>
         /// <exception cref="ArgumentNullException"><paramref name="stream" /> is <c>null</c>.</exception>
         /// <exception cref="InvalidOperationException">No document is loaded.</exception>
-        /// <exception cref="NotSupportedException">Flattening was requested and is not available.</exception>
         void Save(Stream stream, PdfFormSaveOptions options);
 
         /// <summary>
