@@ -8,12 +8,10 @@ namespace PdfViewerLibrary.Test
     {
         public static void Enter()
         {
-            PdfWrapperCreator.Engine = PdfEngineKind.Managed;
         }
 
         public static void Leave()
         {
-            PdfWrapperCreator.ResetEngine();
             Quiesce();
         }
 

@@ -94,7 +94,7 @@ namespace PdfViewerLibrary.Test
                 }
 
                 compared++;
-                using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(PdfEngineKind.Managed))
+                using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
                 {
                     var password = CorpusReference.FindManifestPassword(file);
                     wrapper.UserPassword = password;

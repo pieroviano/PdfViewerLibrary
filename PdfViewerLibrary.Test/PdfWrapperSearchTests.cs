@@ -9,12 +9,11 @@ namespace PdfViewerLibrary.Test
     /// </summary>
     public class PdfWrapperSearchTests
     {
-        [Theory]
-        [RenderingEngines]
-        public void FindText_InTheWholeDocument_FindsEveryOccurrenceIgnoringCase(PdfEngineKind engine)
+        [Fact]
+        public void FindText_InTheWholeDocument_FindsEveryOccurrenceIgnoringCase()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var found = wrapper.FindText("alpha", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true);
 
@@ -23,12 +22,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void SearchResults_PositionMatchesTheBoundsOfTheFoundWord(PdfEngineKind engine)
+        [Fact]
+        public void SearchResults_PositionMatchesTheBoundsOfTheFoundWord()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.FindText("Alpha", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true);
                 var alpha = wrapper.Pages[1].WordList.Single(w => w.Word == "Alpha");
@@ -37,47 +35,43 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void FindText_CaseSensitive_DoesNotMatchADifferentCase(PdfEngineKind engine)
+        [Fact]
+        public void FindText_CaseSensitive_DoesNotMatchADifferentCase()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(0, wrapper.FindText("alpha", 1, PdfSearchOrder.PdfSearchFromBegin, true, false, true, true));
                 Assert.Equal(2, wrapper.FindText("Alpha", 1, PdfSearchOrder.PdfSearchFromBegin, true, false, true, true));
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void FindText_WholeWord_DoesNotMatchAPrefix(PdfEngineKind engine)
+        [Fact]
+        public void FindText_WholeWord_DoesNotMatchAPrefix()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(0, wrapper.FindText("Alph", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true, true));
                 Assert.Equal(2, wrapper.FindText("Alpha", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true, true));
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void FindText_NotWholeWord_MatchesAPrefix(PdfEngineKind engine)
+        [Fact]
+        public void FindText_NotWholeWord_MatchesAPrefix()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(2, wrapper.FindText("Alph", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true, false));
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void FindText_StopOnFirstPageResults_StopsAfterThePageWithAMatch(PdfEngineKind engine)
+        [Fact]
+        public void FindText_StopOnFirstPageResults_StopsAfterThePageWithAMatch()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var found = wrapper.FindText("alpha", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true, false, true);
 
@@ -85,24 +79,22 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void FindText_ForMissingText_FindsNothing(PdfEngineKind engine)
+        [Fact]
+        public void FindText_ForMissingText_FindsNothing()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(0, wrapper.FindText("zzzz", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true));
                 Assert.Empty(wrapper.SearchResults);
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void FindFirstNextPrevious_ReportWhetherTheTextWasFound(PdfEngineKind engine)
+        [Fact]
+        public void FindFirstNextPrevious_ReportWhetherTheTextWasFound()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(1, wrapper.FindFirst("Alpha", PdfSearchOrder.PdfSearchFromBegin, false, false));
                 Assert.Equal(1, wrapper.FindNext("Alpha"));
@@ -111,12 +103,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void SearchCaseSensitive_RoundTrips(PdfEngineKind engine)
+        [Fact]
+        public void SearchCaseSensitive_RoundTrips()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.False(wrapper.SearchCaseSensitive);
 
@@ -126,13 +117,12 @@ namespace PdfViewerLibrary.Test
             }
         }
     
-        [Theory]
-        [RenderingEngines]
-        public void FindFirstNextPrevious_NavigateOneHitAtATimeWithoutWrapping(PdfEngineKind engine)
+        [Fact]
+        public void FindFirstNextPrevious_NavigateOneHitAtATimeWithoutWrapping()
         {
-            // Observed on the native engine: SearchResults holds the current hit only and the current page stays.
+            // Observed on the native files.PdfPath: SearchResults holds the current hit only and the current page stays.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(1, wrapper.FindFirst("Alpha", PdfSearchOrder.PdfSearchFromBegin, false, false));
                 Assert.Equal(new long[] { 1 }, wrapper.SearchResults.Select(r => r.Page));
@@ -153,12 +143,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void FindFirst_FromCurrent_StartsAtTheCurrentPage(PdfEngineKind engine)
+        [Fact]
+        public void FindFirst_FromCurrent_StartsAtTheCurrentPage()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.CurrentPage = 2;
 
@@ -171,12 +160,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void FindText_Backward_ListsTheHitsFromTheLastOne(PdfEngineKind engine)
+        [Fact]
+        public void FindText_Backward_ListsTheHitsFromTheLastOne()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(2, wrapper.FindText("Alpha", 2, PdfSearchOrder.PdfSearchFromCurrent, false, true, true, true));
                 Assert.Equal(new long[] { 2, 1 }, wrapper.SearchResults.Select(r => r.Page));

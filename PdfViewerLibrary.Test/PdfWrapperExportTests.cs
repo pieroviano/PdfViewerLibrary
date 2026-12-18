@@ -18,12 +18,11 @@ namespace PdfViewerLibrary.Test
     {
         private static readonly TimeSpan ExportTimeout = TimeSpan.FromSeconds(60);
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportText_WritesTheTextOfEveryPageInOrder(PdfEngineKind engine)
+        [Fact]
+        public void ExportText_WritesTheTextOfEveryPageInOrder()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var output = files.PathFor("out.txt");
 
@@ -40,12 +39,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportText_ForASinglePage_ExcludesTheOtherPages(PdfEngineKind engine)
+        [Fact]
+        public void ExportText_ForASinglePage_ExcludesTheOtherPages()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var output = files.PathFor("page2.txt");
 
@@ -57,15 +55,14 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportHtml_WithTheDefaultParameters_WritesOnePagePerFileAndAnIndex(PdfEngineKind engine)
+        [Fact]
+        public void ExportHtml_WithTheDefaultParameters_WritesOnePagePerFileAndAnIndex()
         {
             // Regression: creating the parameters recursed until the stack overflowed and killed the process.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
-                var parameters = ExportHtmlParamsHelper.GetInstance(engine);
+                var parameters = ExportHtmlParamsHelper.GetInstance();
                 parameters.ImageExtension = "png";
                 parameters.JpegQuality = 60;
                 parameters.ComplexMode = true;
@@ -84,14 +81,13 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportHtml_InSimpleMode_WritesTheTextOfAllPagesInOneFile(PdfEngineKind engine)
+        [Fact]
+        public void ExportHtml_InSimpleMode_WritesTheTextOfAllPagesInOneFile()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
-                var parameters = ExportHtmlParamsHelper.GetInstance(engine);
+                var parameters = ExportHtmlParamsHelper.GetInstance();
                 parameters.ComplexMode = false;
 
                 Assert.Equal(0, wrapper.ExportHtml(files.PathFor("simple.html"), 1, 2, parameters));
@@ -109,9 +105,9 @@ namespace PdfViewerLibrary.Test
         public void ExportHtml_WithoutFrames_WritesASingleFile_OnTheManagedEngine()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
-                var parameters = ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Managed);
+                var parameters = ExportHtmlParamsHelper.GetInstance();
                 parameters.ComplexMode = true;
                 parameters.NoFrames = true;
 
@@ -131,9 +127,9 @@ namespace PdfViewerLibrary.Test
             {
                 var path = files.PathFor("image.pdf");
                 File.WriteAllBytes(path, TestPdfBuilder.BuildWithImage(3));
-                using (var wrapper = TestFiles.Open(path, PdfEngineKind.Managed))
+                using (var wrapper = TestFiles.Open(files.PdfPath))
                 {
-                    var parameters = ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Managed);
+                    var parameters = ExportHtmlParamsHelper.GetInstance();
                     parameters.ComplexMode = false;
                     parameters.ImageExtension = "png";
 
@@ -151,24 +147,23 @@ namespace PdfViewerLibrary.Test
         public void ExportHtml_WithAnUnknownEncoding_Fails_OnTheManagedEngine()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
-                var parameters = ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Managed);
+                var parameters = ExportHtmlParamsHelper.GetInstance();
                 parameters.EncodeName = "no-such-encoding";
 
                 Assert.Equal(-1, wrapper.ExportHtml(files.PathFor("x.html"), 1, 1, parameters));
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ImagesCountAndGetImage_FollowTheDrawingOperations(PdfEngineKind engine)
+        [Fact]
+        public void ImagesCountAndGetImage_FollowTheDrawingOperations()
         {
             using (var files = new TestFiles())
             {
                 var path = files.PathFor("image.pdf");
                 File.WriteAllBytes(path, TestPdfBuilder.BuildWithImage(3));
-                using (var wrapper = TestFiles.Open(path, engine))
+                using (var wrapper = TestFiles.Open(files.PdfPath))
                 {
                     var page = wrapper.Pages[1];
 
@@ -217,12 +212,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportJpg_WritesAJpegAndReportsProgressForEveryPage(PdfEngineKind engine)
+        [Fact]
+        public void ExportJpg_WritesAJpegAndReportsProgressForEveryPage()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             using (var finished = new ManualResetEventSlim())
             {
                 var progress = new List<string>();
@@ -246,12 +240,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportJpg_WithQualityOnly_ExportsTheDocument(PdfEngineKind engine)
+        [Fact]
+        public void ExportJpg_WithQualityOnly_ExportsTheDocument()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             using (var finished = new ManualResetEventSlim())
             {
                 wrapper.ExportJpgProgress += (s, e) => e.ReturnValue = true;
@@ -265,12 +258,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportJpg_WithPageRangeAndDpi_ExportsTheDocument(PdfEngineKind engine)
+        [Fact]
+        public void ExportJpg_WithPageRangeAndDpi_ExportsTheDocument()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             using (var finished = new ManualResetEventSlim())
             {
                 wrapper.ExportJpgProgress += (s, e) => e.ReturnValue = true;
@@ -284,12 +276,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void CancelJpgExport_WhenNothingIsRunning_DoesNothing(PdfEngineKind engine)
+        [Fact]
+        public void CancelJpgExport_WhenNothingIsRunning_DoesNothing()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.CancelJpgExport();
 
@@ -297,12 +288,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void PrintToFile_WritesPostScript(PdfEngineKind engine)
+        [Fact]
+        public void PrintToFile_WritesPostScript()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var output = files.PathFor("out.ps");
 
@@ -316,12 +306,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void PrintToFile_ForASinglePage_WritesOnlyThatPage(PdfEngineKind engine)
+        [Fact]
+        public void PrintToFile_ForASinglePage_WritesOnlyThatPage()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var output = files.PathFor("one.ps");
 
@@ -331,12 +320,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void PrintToFile_WithAReversedRange_WritesADocumentWithoutPages(PdfEngineKind engine)
+        [Fact]
+        public void PrintToFile_WithAReversedRange_WritesADocumentWithoutPages()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var output = files.PathFor("empty.ps");
 
@@ -352,7 +340,7 @@ namespace PdfViewerLibrary.Test
         public void PerfomLinkAction_WithAnUnknownHandle_DoesNothing_OnTheManagedEngine()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.CurrentPage = 1;
 
@@ -366,7 +354,7 @@ namespace PdfViewerLibrary.Test
         public void PerfomLinkAction_WithAGoToHandle_MovesToThePage_OnTheManagedEngine()
         {
             using (var files = new TestFiles())
-            using (var wrapper = (Wrapping.Managed.PdfWrapper)TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = (Wrapping.Managed.PdfWrapper)TestFiles.Open(files.PdfPath))
             {
                 wrapper.CurrentPage = 1;
                 var link = wrapper.GetLinks(1).Select(l => l.Action).First(a => a.Kind == LinkActionKind.ActionGoTo);
@@ -398,13 +386,12 @@ namespace PdfViewerLibrary.Test
             }
         }
     
-        [Theory]
-        [RenderingEngines]
-        public void ExportJpg_ReplacesThePageNumberPlaceholderInTheFileName(PdfEngineKind engine)
+        [Fact]
+        public void ExportJpg_ReplacesThePageNumberPlaceholderInTheFileName()
         {
             // The export dialog names its files "name-page%d.jpg".
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             using (var finished = new ManualResetEventSlim())
             {
                 wrapper.ExportJpgProgress += (s, e) => e.ReturnValue = true;
@@ -418,12 +405,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportJpg_PadsThePageNumberWhenAskedTo(PdfEngineKind engine)
+        [Fact]
+        public void ExportJpg_PadsThePageNumberWhenAskedTo()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             using (var finished = new ManualResetEventSlim())
             {
                 wrapper.ExportJpgFinished += (s, e) => finished.Set();
@@ -435,12 +421,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportJpg_DoesNotStopWhenTheProgressHandlerLeavesTheReturnValueFalse(PdfEngineKind engine)
+        [Fact]
+        public void ExportJpg_DoesNotStopWhenTheProgressHandlerLeavesTheReturnValueFalse()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             using (var finished = new ManualResetEventSlim())
             {
                 var progress = 0;
@@ -455,12 +440,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ExportText_ToAnUnwritableTarget_ReturnsTwo(PdfEngineKind engine)
+        [Fact]
+        public void ExportText_ToAnUnwritableTarget_ReturnsTwo()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(2, wrapper.ExportText(files.PathFor(@"missing\dir\x.txt"), 1, 2, false, false));
             }
@@ -471,7 +455,7 @@ namespace PdfViewerLibrary.Test
         public void ExportText_RawOrder_Managed_PinsTheCurrentOutput()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var output = files.PathFor("raw.txt");
 

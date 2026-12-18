@@ -25,37 +25,6 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
-        public void ExportHtmlParams_PropertiesRoundTripToTheNativeParameters()
-        {
-            var parameters = ExportHtmlParamsHelper.GetInstance();
-
-            parameters.ImageExtension = "jpg";
-            parameters.EncodeName = "Latin1";
-            parameters.Zoom = 2.0;
-            parameters.JpegQuality = 33;
-            parameters.ComplexMode = false;
-            parameters.HtmlLinks = false;
-            parameters.NoFrames = true;
-            parameters.IgnoreImages = true;
-            parameters.OutputHiddenText = true;
-
-            Assert.Equal("jpg", parameters.ImageExtension);
-            Assert.Equal("Latin1", parameters.EncodeName);
-            Assert.Equal(2.0, parameters.Zoom);
-            Assert.Equal(33, parameters.JpegQuality);
-            Assert.False(parameters.ComplexMode);
-            Assert.False(parameters.HtmlLinks);
-            Assert.True(parameters.NoFrames);
-            Assert.True(parameters.IgnoreImages);
-            Assert.True(parameters.OutputHiddenText);
-            var native = X64Detector.Is64BitProcess
-                ? ((Wrapping.x64.ExportHtmlParams)parameters).Item
-                : ((Wrapping.x86.ExportHtmlParams)parameters).Item;
-            Assert.Equal("jpg", native.ImageExtension);
-            Assert.Equal(33, native.JpegQuality);
-        }
-
-        [Fact]
         public void ExportHtmlParams_WrapsAnExistingNativeInstance()
         {
             var native = new PdfLibNetLibrary.ExportHtmlParams { JpegQuality = 12 };

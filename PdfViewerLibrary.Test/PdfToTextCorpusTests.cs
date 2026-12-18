@@ -58,7 +58,7 @@ namespace PdfViewerLibrary.Test
                     continue;
                 }
 
-                using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(PdfEngineKind.Managed))
+                using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
                 {
                     var password = FindPassword(file);
                     wrapper.UserPassword = password;
@@ -116,17 +116,8 @@ namespace PdfViewerLibrary.Test
             var path = Path.Combine(CorpusReference.PdfsDir, file);
             var expected = string.Join("\n",
                 ReferencePages(file).Select(f => Convert(File.ReadAllText(f, Encoding.UTF8))));
-            var previous = PdfWrapperCreator.Engine;
-            try
-            {
-                PdfWrapperCreator.Engine = PdfEngineKind.Managed;
-                var actual = PdfToTextUtility.CreateInstance().RecognizeFile(path, 120000);
-                Assert.Equal(expected, actual);
-            }
-            finally
-            {
-                PdfWrapperCreator.Engine = previous;
-            }
+            var actual = PdfToTextUtility.CreateInstance().RecognizeFile(path, 120000);
+            Assert.Equal(expected, actual);
         }
     }
 }

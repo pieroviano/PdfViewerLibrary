@@ -2,7 +2,6 @@ using System.Drawing;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using PdfViewerLibrary.Enums;
 using Xunit;
 
 namespace PdfViewerLibrary.Test
@@ -13,23 +12,10 @@ namespace PdfViewerLibrary.Test
     public class PdfWrapperDocumentTests
     {
         [Fact]
-        public void GetPdfWrapper_ReturnsTheWrapperMatchingTheProcessBitness()
-        {
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
-            {
-                var expected = X64Detector.Is64BitProcess
-                    ? typeof(Wrapping.x64.PdfWrapper)
-                    : typeof(Wrapping.x86.PdfWrapper);
-                Assert.IsType(expected, wrapper);
-            }
-        }
-
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_FromFile_ExposesPageCountAndInformationDictionary(PdfEngineKind engine)
+        public void LoadPdf_FromFile_ExposesPageCountAndInformationDictionary()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(2, wrapper.PageCount);
                 Assert.Equal(TestPdfBuilder.Title, wrapper.Title);
@@ -41,50 +27,46 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void Subject_IsReadEvenAfterTitle(PdfEngineKind engine)
+        [Fact]
+        public void Subject_IsReadEvenAfterTitle()
         {
             // Regression: Subject used to test the cached title, so reading Title first made Subject null.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(TestPdfBuilder.Title, wrapper.Title);
                 Assert.Equal(TestPdfBuilder.Subject, wrapper.Subject);
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void Author_IsReadBeforeTitle(PdfEngineKind engine)
+        [Fact]
+        public void Author_IsReadBeforeTitle()
         {
             // Regression: Author tested the title buffer, so reading it before Title returned an empty string.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(TestPdfBuilder.Author, wrapper.Author);
                 Assert.Equal(TestPdfBuilder.Title, wrapper.Title);
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void CreationAndModificationDates_AreParsedFromThePdfDateFormat(PdfEngineKind engine)
+        [Fact]
+        public void CreationAndModificationDates_AreParsedFromThePdfDateFormat()
         {
             // Regression: both used to throw FormatException, and the modification date read a non-existent key.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(new DateTime(2024, 1, 2, 3, 4, 5), wrapper.CreationDate);
                 Assert.Equal(new DateTime(2024, 6, 7, 8, 9, 10), wrapper.LastModifiedDate);
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_FromStream_LoadsTheSameDocument(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_FromStream_LoadsTheSameDocument()
         {
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 Assert.True(wrapper.LoadPdf(new MemoryStream(TestPdfBuilder.Build())));
 
@@ -93,12 +75,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_RaisesLoadBeginThenLoadCompleted(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_RaisesLoadBeginThenLoadCompleted()
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 var events = new List<string>();
                 wrapper.PdfLoadBegin += (s, e) => events.Add("begin");
@@ -110,12 +91,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_WithAFileThatIsNotAPdf_Throws(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_WithAFileThatIsNotAPdf_Throws()
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 var path = files.PathFor("not-a-pdf.pdf");
                 File.WriteAllText(path, "this is not a pdf");
@@ -124,23 +104,21 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_WithAMissingFile_ThrowsIOException(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_WithAMissingFile_ThrowsIOException()
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 Assert.ThrowsAny<IOException>(() => wrapper.LoadPdf(files.PathFor("missing.pdf")));
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_StartsOnTheFirstPageWithTheDefaultViewSettings(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_StartsOnTheFirstPageWithTheDefaultViewSettings()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(1, wrapper.CurrentPage);
                 Assert.Equal(72, wrapper.Zoom);
@@ -182,13 +160,12 @@ namespace PdfViewerLibrary.Test
             }
         }
     
-        [Theory]
-        [RenderingEngines]
-        public void PageSize_IsTruncatedAtAFractionalZoom(PdfEngineKind engine)
+        [Fact]
+        public void PageSize_IsTruncatedAtAFractionalZoom()
         {
-            // 792 pt at 100.5 dpi is 1105.5 pixels: the native engine reports 1105.
+            // 792 pt at 100.5 dpi is 1105.5 pixels: the native files.PdfPath reports 1105.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.Zoom = 100.5;
                 Assert.True(wrapper.RenderPage(IntPtr.Zero));
@@ -203,22 +180,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void DrawPageHdc_PaintsTheRenderedPageSize(PdfEngineKind engine)
-        {
-            // Both sizes have a fractional part above .5 at these zooms; page 2 is turned by 90 degrees.
-            // The native engine paints the rounded size, the managed engine the truncated one (DIFFERENCES.md).
-            var native = engine == PdfEngineKind.Native;
-            AssertPaintedExtent(engine, 1, 100.07, native ? 851 : 850, native ? 1101 : 1100);
-            AssertPaintedExtent(engine, 2, 100.02, native ? 1170 : 1169, native ? 827 : 826);
-        }
-
-        private static void AssertPaintedExtent(PdfEngineKind engine, int page, double zoom, int expectedWidth, int expectedHeight)
+        private static void AssertPaintedExtent(int page, double zoom, int expectedWidth, int expectedHeight)
         {
             var magenta = Color.FromArgb(255, 0, 255);
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.Zoom = zoom;
                 wrapper.CurrentPage = page;

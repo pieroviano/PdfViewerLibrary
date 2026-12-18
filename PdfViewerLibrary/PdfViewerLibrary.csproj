@@ -180,13 +180,6 @@
             <DependentUpon>Resources.resx</DependentUpon>
             <DesignTime>True</DesignTime>
         </Compile>
-        <EmbeddedResource Include="..\PdfLibNet\Bin_Win32\PdfLibNet32.NetCore.dll" Link="PDFLibNet32.NetCore.dll" />
-        <EmbeddedResource Include="..\PdfLibNet\NetCoreBin_Win32\ijwhost.dll" Link="ijwhost32.dll" />
-        <EmbeddedResource Include="..\PdfLibNet\Bin_x64\PdfLibNet64.NetCore.dll" Link="PDFLibNet64.NetCore.dll" />
-        <EmbeddedResource Include="..\PdfLibNet\NetCoreBin_x64\ijwhost.dll" Link="ijwhost64.dll" />
-        <EmbeddedResource Include="..\PdfLibNet\Bin_Win32\PdfLibNet32.dll" Link="PDFLibNet32.dll" />
-        <EmbeddedResource Include="..\PdfLibNet\Bin_x64\PDFLibNet64.dll" Link="PDFLibNet64.dll" />
-        <EmbeddedResource Include="..\PdfLibNet\Bin_x64\PdfLibNetLibrary.dll" Link="PdfLibNetLibrary.dll" />
         <None Include="Properties\Settings.settings">
             <Generator>SettingsSingleFileGenerator</Generator>
             <LastGenOutput>Settings.Designer.cs</LastGenOutput>

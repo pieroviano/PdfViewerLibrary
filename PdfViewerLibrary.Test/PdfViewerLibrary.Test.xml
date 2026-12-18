@@ -97,7 +97,7 @@
         <member name="M:PdfViewerLibrary.Test.ManagedStressTests.ThumbnailsDuringReload_AreSafeAndStopAfterDispose">
             <summary>The managed counterpart of the native thumbnails-during-reload regression.</summary>
         </member>
-        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.Thumbnail_IsCachedAndOwnedByThePage(PdfViewerLibrary.Enums.PdfEngineKind)">
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.Thumbnail_IsCachedAndOwnedByThePage">
             <summary>The page owns its cached thumbnail, as the native engine does: repeated loads return the same bitmap.</summary>
         </member>
         <member name="M:PdfViewerLibrary.Test.ManagedStressTests.ReloadWhileRenderingAndExporting_DoesNotFail">
@@ -107,7 +107,7 @@
             <summary>Many viewers one after the other, some closed while their renders are still running.</summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.ManagedEngineScope">
-            <summary>Selects the managed engine for the duration of a test; the controls create their wrapper through <see cref="P:PdfViewerLibrary.PdfWrapperCreator.Engine" />.</summary>
+            <summary>Selects the managed engine for the duration of a test; the controls create their wrapper through <see cref="!:PdfWrapperCreator.Engine" />.</summary>
         </member>
         <member name="M:PdfViewerLibrary.Test.ManagedEngineScope.Quiesce">
             <summary>
@@ -173,7 +173,7 @@
         </member>
         <member name="T:PdfViewerLibrary.Test.PdfEngineSelectionTests">
             <summary>
-            Engine selection (<see cref="P:PdfViewerLibrary.PdfWrapperCreator.Engine" /> and the application setting), password handling
+            Engine selection (<see cref="!:PdfWrapperCreator.Engine" /> and the application setting), password handling
             on every engine, and the members the managed engine does not support yet.
             </summary>
         </member>
@@ -243,47 +243,10 @@
             Functional tests of text search through the native wrapper. "Alpha" appears once on each page.
             </summary>
         </member>
-        <member name="T:PdfViewerLibrary.Test.BenchmarkFactAttribute">
-            <summary>A fact that only runs when the environment variable <c>PDFVIEWER_BENCHMARK</c> is set to 1.</summary>
-        </member>
-        <member name="M:PdfViewerLibrary.Test.BenchmarkFactAttribute.#ctor">
-            <summary>Skips the test unless the benchmark was asked for.</summary>
-        </member>
-        <member name="T:PdfViewerLibrary.Test.RenderBenchmark">
-            <summary>
-            Renders page 1 of a set of corpus files at 150 dpi on both engines and prints the median times. Run with
-            <c>PDFVIEWER_BENCHMARK=1 dotnet test --filter Category=Benchmark</c>. The corpus folder is the pdf.js test PDFs
-            (override with <c>PDFVIEWER_BENCHMARK_DIR</c>); the table also goes to <c>PDFVIEWER_BENCHMARK_OUT</c> when set.
-            </summary>
-        </member>
-        <member name="M:PdfViewerLibrary.Test.RenderBenchmark.#ctor(Xunit.Abstractions.ITestOutputHelper)">
-            <summary>Creates the test.</summary>
-        </member>
-        <member name="M:PdfViewerLibrary.Test.RenderBenchmark.RenderPageAt150Dpi_ManagedVersusNative">
-            <summary>Measures both engines.</summary>
-        </member>
         <member name="T:PdfViewerLibrary.Test.StringUtilityExtensionTests">
             <summary>
             Tests for <see cref="T:PdfViewerLibrary.StringUtilityExtension" />. Used on extracted page text by PdfViewerControl.
             </summary>
-        </member>
-        <member name="T:PdfViewerLibrary.Test.TestEngines">
-            <summary>
-            The engines the functional tests run against. When the managed engine learns a capability, add it to the
-            matching list below (or to <see cref="F:PdfViewerLibrary.Test.TestEngines.All" />) and the theories pick it up.
-            </summary>
-        </member>
-        <member name="F:PdfViewerLibrary.Test.TestEngines.All">
-            <summary>Engines that implement loading, metadata, page sizes, outline, links and navigation state.</summary>
-        </member>
-        <member name="F:PdfViewerLibrary.Test.TestEngines.Rendering">
-            <summary>Engines that can render, extract text, search and export text and JPEG.</summary>
-        </member>
-        <member name="T:PdfViewerLibrary.Test.AllEnginesAttribute">
-            <summary>Runs a theory once per engine of <see cref="F:PdfViewerLibrary.Test.TestEngines.All" />.</summary>
-        </member>
-        <member name="T:PdfViewerLibrary.Test.RenderingEnginesAttribute">
-            <summary>Runs a theory once per engine of <see cref="F:PdfViewerLibrary.Test.TestEngines.Rendering" />.</summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.TestFiles">
             <summary>

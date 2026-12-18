@@ -13,23 +13,21 @@ namespace PdfViewerLibrary.Test
         // Page sizes are reported in tenths of a millimetre: points / 72 * 254.
         private const double TenthsOfMillimetrePerPoint = 254.0 / 72.0;
 
-        [Theory]
-        [AllEngines]
-        public void Pages_AreKeyedByOneBasedPageNumber(PdfEngineKind engine)
+        [Fact]
+        public void Pages_AreKeyedByOneBasedPageNumber()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(new[] { 1, 2 }, wrapper.Pages.Keys.OrderBy(k => k));
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void PageSizeAndRotation_ComeFromTheMediaBox(PdfEngineKind engine)
+        [Fact]
+        public void PageSizeAndRotation_ComeFromTheMediaBox()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var pages = wrapper.Pages;
 
@@ -42,13 +40,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void IsoaName_NamesLetterAndIsoPageSizes(PdfEngineKind engine)
+        [Fact]
+        public void IsoaName_NamesLetterAndIsoPageSizes()
         {
             // Regression: reading the name of a Letter page freed a string literal and crashed the process.
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var pages = wrapper.Pages;
 
@@ -57,12 +54,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void Text_ReturnsEachLineOfThePageEndedByAFormFeed(PdfEngineKind engine)
+        [Fact]
+        public void Text_ReturnsEachLineOfThePageEndedByAFormFeed()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var pages = wrapper.Pages;
 
@@ -71,23 +67,21 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void ImagesCount_IsZeroForATextOnlyPage(PdfEngineKind engine)
+        [Fact]
+        public void ImagesCount_IsZeroForATextOnlyPage()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(0, wrapper.Pages[1].ImagesCount);
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void HasText_IsTrueOverAWordAndFalseOnEmptyArea(PdfEngineKind engine)
+        [Fact]
+        public void HasText_IsTrueOverAWordAndFalseOnEmptyArea()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var page = wrapper.Pages[1];
 
@@ -96,12 +90,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void WordList_DescribesWordsWithFontColourAndLayout(PdfEngineKind engine)
+        [Fact]
+        public void WordList_DescribesWordsWithFontColourAndLayout()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var words = wrapper.Pages[1].WordList.Where(w => !string.IsNullOrEmpty(w.Word)).ToList();
 
@@ -156,7 +149,7 @@ namespace PdfViewerLibrary.Test
         public void ManagedWordList_ContainsExactlyTheWordsOfThePage()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var words = wrapper.Pages[1].WordList.Select(w => w.Word);
 
@@ -168,7 +161,7 @@ namespace PdfViewerLibrary.Test
         public void ManagedGetBitmap_RendersThePageAtTheRequestedResolution()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 using (var bitmap = wrapper.Pages[1].GetBitmap(72.0))
                 {
@@ -187,7 +180,7 @@ namespace PdfViewerLibrary.Test
         public void ManagedExtractText_ReturnsTheTextInsideTheRectangle()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var page = wrapper.Pages[1];
 
@@ -200,7 +193,7 @@ namespace PdfViewerLibrary.Test
         public void ManagedThumbnail_IsRenderedInTheBackgroundAndThenReturned()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             using (var finished = new System.Threading.ManualResetEventSlim())
             {
                 var page = wrapper.Pages[1];
@@ -220,28 +213,26 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void LoadThumbnail_ReturnsABitmapOfTheRequestedSize(PdfEngineKind engine)
+        [Fact]
+        public void LoadThumbnail_ReturnsABitmapOfTheRequestedSize()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             using (var thumbnail = wrapper.Pages[1].LoadThumbnail(50, 60))
             {
                 Assert.Equal(new Size(50, 60), thumbnail.Size);
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void DisposeAndReload_WhileThumbnailsRender_DoNotCrash(PdfEngineKind engine)
+        [Fact]
+        public void DisposeAndReload_WhileThumbnailsRender_DoNotCrash()
         {
             // Regression: the document was deleted while the thumbnail thread was still rendering from it.
             using (var files = new TestFiles())
             {
                 for (var i = 0; i < 10; i++)
                 {
-                    using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+                    using (var wrapper = TestFiles.Open(files.PdfPath))
                     {
                         QueueThumbnails(wrapper);
                         Assert.True(wrapper.LoadPdf(files.PdfPath));
@@ -259,12 +250,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [RenderingEngines]
-        public void TextStream_IsAvailable(PdfEngineKind engine)
+        [Fact]
+        public void TextStream_IsAvailable()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.NotNull(wrapper.Pages[1].TextStream);
             }

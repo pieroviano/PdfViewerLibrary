@@ -58,7 +58,7 @@ namespace PdfViewerLibrary.Test
             {
                 for (var i = 0; i < 25; i++)
                 {
-                    using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+                    using (var wrapper = TestFiles.Open(files.PdfPath))
                     using (var finished = new CountdownEvent(1))
                     {
                         wrapper.RenderFinished += (s, e) => finished.Signal();
@@ -87,7 +87,7 @@ namespace PdfViewerLibrary.Test
             {
                 for (var i = 0; i < 30; i++)
                 {
-                    var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed);
+                    var wrapper = TestFiles.Open(files.PdfPath);
                     wrapper.Zoom = 150;
                     for (var k = 0; k < 4; k++)
                     {
@@ -115,7 +115,7 @@ namespace PdfViewerLibrary.Test
         public void ManyRenderRequests_AreCoalescedAndEndNotBusy()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 var finished = 0;
                 wrapper.RenderFinished += (s, e) => Interlocked.Increment(ref finished);
@@ -143,7 +143,7 @@ namespace PdfViewerLibrary.Test
                 var late = 0;
                 for (var i = 0; i < 20; i++)
                 {
-                    var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed);
+                    var wrapper = TestFiles.Open(files.PdfPath);
                     var pages = wrapper.Pages.Values.ToList();
                     var disposed = false;
                     foreach (var page in pages)
@@ -175,12 +175,11 @@ namespace PdfViewerLibrary.Test
         }
 
         /// <summary>The page owns its cached thumbnail, as the native engine does: repeated loads return the same bitmap.</summary>
-        [Theory]
-        [RenderingEngines]
-        public void Thumbnail_IsCachedAndOwnedByThePage(PdfEngineKind engine)
+        [Fact]
+        public void Thumbnail_IsCachedAndOwnedByThePage()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             using (var finished = new ManualResetEventSlim())
             {
                 var page = wrapper.Pages[1];
@@ -201,7 +200,7 @@ namespace PdfViewerLibrary.Test
         {
             using (var watch = new UnhandledWatch())
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.ExportJpgProgress += (s, e) => e.ReturnValue = true;
                 for (var i = 0; i < 15; i++)
@@ -223,46 +222,36 @@ namespace PdfViewerLibrary.Test
         [Fact]
         public void ManyViewers_OneAfterTheOther()
         {
-            var previous = PdfWrapperCreator.Engine;
-            PdfWrapperCreator.Engine = PdfEngineKind.Managed;
-            try
+            using (var watch = new UnhandledWatch())
             {
-                using (var watch = new UnhandledWatch())
+                Ui.Run(() =>
                 {
-                    Ui.Run(() =>
+                    using (var files = new TestFiles())
                     {
-                        using (var files = new TestFiles())
+                        for (var i = 0; i < 25; i++)
                         {
-                            for (var i = 0; i < 25; i++)
+                            var viewer = new PdfViewerControl();
+                            var form = Ui.Host(viewer);
+                            viewer.OpenVisible = false;
+                            var result = false;
+                            viewer.LoadPdf(files.PdfPath, true, ref result);
+                            Assert.True(result);
+                            Ui.Pump();
+                            Ui.FindItem(viewer.ToolStrip, "toolStripButton1").PerformClick();
+                            if (i % 2 == 0)
                             {
-                                var viewer = new PdfViewerControl();
-                                var form = Ui.Host(viewer);
-                                viewer.OpenVisible = false;
-                                var result = false;
-                                viewer.LoadPdf(files.PdfPath, true, ref result);
-                                Assert.True(result);
-                                Ui.Pump();
-                                Ui.FindItem(viewer.ToolStrip, "toolStripButton1").PerformClick();
-                                if (i % 2 == 0)
-                                {
-                                    Ui.Pump();
-                                }
-
-                                // Every other viewer is closed while its render is still running.
-                                form.Close();
                                 Ui.Pump();
                             }
-                        }
-                    });
 
-                    Thread.Sleep(300);
-                    watch.AssertNone();
-                }
-            }
-            finally
-            {
-                PdfWrapperCreator.Engine = previous;
-                PdfWrapperCreator.ResetEngine();
+                            // Every other viewer is closed while its render is still running.
+                            form.Close();
+                            Ui.Pump();
+                        }
+                    }
+                });
+
+                Thread.Sleep(300);
+                watch.AssertNone();
             }
         }
 

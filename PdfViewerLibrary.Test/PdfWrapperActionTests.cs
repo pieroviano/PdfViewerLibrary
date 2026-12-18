@@ -7,19 +7,18 @@ namespace PdfViewerLibrary.Test
     /// <summary>Link kinds of remote and launch actions, and raw URI strings.</summary>
     public class PdfWrapperActionTests
     {
-        private static IPdfWrapper OpenActions(string directory, PdfEngineKind engine)
+        private static IPdfWrapper OpenActions(string directory)
         {
             var path = Path.Combine(directory, "actions.pdf");
             File.WriteAllBytes(path, TestPdfBuilder.BuildActions());
-            return TestFiles.Open(path, engine);
+            return TestFiles.Open(path);
         }
 
-        [Theory]
-        [AllEngines]
-        public void GetLinks_ReportsGoToRLaunchAndUriActionsWithTheirKind(PdfEngineKind engine)
+        [Fact]
+        public void GetLinks_ReportsGoToRLaunchAndUriActionsWithTheirKind()
         {
             using (var files = new TestFiles())
-            using (var wrapper = OpenActions(files.Directory, engine))
+            using (var wrapper = OpenActions(files.Directory))
             {
                 var links = wrapper.GetLinks(1);
 
@@ -30,12 +29,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void Outline_ReportsAGoToRItemWithItsKind(PdfEngineKind engine)
+        [Fact]
+        public void Outline_ReportsAGoToRItemWithItsKind()
         {
             using (var files = new TestFiles())
-            using (var wrapper = OpenActions(files.Directory, engine))
+            using (var wrapper = OpenActions(files.Directory))
             {
                 var item = Assert.Single(wrapper.Outline);
 
@@ -44,12 +42,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void GetLinks_ReturnsTheRawUriStringOfTheFile(PdfEngineKind engine)
+        [Fact]
+        public void GetLinks_ReturnsTheRawUriStringOfTheFile()
         {
             using (var files = new TestFiles())
-            using (var wrapper = OpenActions(files.Directory, engine))
+            using (var wrapper = OpenActions(files.Directory))
             {
                 var uri = PageLinkUriHelper.GetInstance(wrapper.GetLinks(1)[2].Action.Item);
 
@@ -65,29 +62,22 @@ namespace PdfViewerLibrary.Test
                 var path = Path.Combine(files.Directory, "lastpage.pdf");
                 File.WriteAllBytes(path, TestPdfBuilder.BuildActions(linkPageLast: true));
 
-                using (var managed = TestFiles.Open(path, PdfEngineKind.Managed))
+                using (var managed = TestFiles.Open(path))
                 {
                     Assert.Equal(3, managed.GetLinks(2).Count);
-                }
-
-                // Known native defect (PdfEngine/corpus/ACCEPTANCE.md): the last page never has links.
-                using (var native = TestFiles.Open(path, PdfEngineKind.Native))
-                {
-                    Assert.Empty(native.GetLinks(2));
                 }
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void GetLinks_GoToRWithANamedDestination_IsStillAGoToRLink(PdfEngineKind engine)
+        [Fact]
+        public void GetLinks_GoToRWithANamedDestination_IsStillAGoToRLink()
         {
             using (var files = new TestFiles())
             {
                 var path = Path.Combine(files.Directory, "named.pdf");
                 File.WriteAllBytes(path, TestPdfBuilder.BuildActions(
                     goToRAction: "<< /S /GoToR /F (" + TestPdfBuilder.RemoteFile + ") /D (chapter1) >>"));
-                using (var wrapper = TestFiles.Open(path, engine))
+                using (var wrapper = TestFiles.Open(path))
                 {
                     var link = wrapper.GetLinks(1)[0];
 
@@ -98,16 +88,15 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void GetLinks_JavaScriptAction_IsReportedAsUnknown(PdfEngineKind engine)
+        [Fact]
+        public void GetLinks_JavaScriptAction_IsReportedAsUnknown()
         {
             using (var files = new TestFiles())
             {
                 var path = Path.Combine(files.Directory, "js.pdf");
                 File.WriteAllBytes(path, TestPdfBuilder.BuildActions(
                     launchAction: "<< /S /JavaScript /JS (app.launchURL\\(\"http://x\"\\)) >>"));
-                using (var wrapper = TestFiles.Open(path, engine))
+                using (var wrapper = TestFiles.Open(path))
                 {
                     Assert.Equal(LinkActionKind.ActionUnknown, wrapper.GetLinks(1)[1].Action.Kind);
                 }
@@ -124,7 +113,7 @@ namespace PdfViewerLibrary.Test
                     .Replace("/MediaBox [0 0 612 792]", "/MediaBox [0 0 abc 792]");
                 var path = Path.Combine(files.Directory, "badbox.pdf");
                 File.WriteAllBytes(path, System.Text.Encoding.ASCII.GetBytes(text));
-                using (var wrapper = TestFiles.Open(path, PdfEngineKind.Managed))
+                using (var wrapper = TestFiles.Open(files.PdfPath))
                 {
                     Assert.Equal(612 * 254.0 / 72, wrapper.Pages[1].Width, 3);
                     Assert.Equal(792 * 254.0 / 72, wrapper.Pages[1].Height, 3);
@@ -134,29 +123,10 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
-        public void ExportHtmlParams_DefaultsAreTheSameOnBothEngines()
-        {
-            var managed = ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Managed);
-            var native = ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Native);
-
-            Assert.Equal(native.ImageExtension, managed.ImageExtension);
-            Assert.Equal(native.EncodeName, managed.EncodeName);
-            Assert.Equal(native.OutputHiddenText, managed.OutputHiddenText);
-            Assert.Equal(native.IgnoreImages, managed.IgnoreImages);
-            Assert.Equal(native.HtmlLinks, managed.HtmlLinks);
-            Assert.Equal(native.ComplexMode, managed.ComplexMode);
-            Assert.Equal(native.NoFrames, managed.NoFrames);
-            Assert.Equal(native.Zoom, managed.Zoom);
-            Assert.Equal(native.JpegQuality, managed.JpegQuality);
-        }
-
-        [Fact]
         public void ParamHelpers_FollowTheRequestedEngine()
         {
-            Assert.IsType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance(PdfEngineKind.Managed));
-            Assert.IsType<Wrapping.Managed.ExportHtmlParams>(ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Managed));
-            Assert.IsNotType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance(PdfEngineKind.Native));
-            Assert.IsNotType<Wrapping.Managed.ExportHtmlParams>(ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Native));
+            Assert.IsType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance());
+            Assert.IsType<Wrapping.Managed.ExportHtmlParams>(ExportHtmlParamsHelper.GetInstance());
         }
     }
 }

@@ -14,70 +14,36 @@ namespace PdfViewerLibrary.Test
     {
 
         [Fact]
-        public void Engine_IsNativeUnlessAssigned()
-        {
-            PdfWrapperCreator.ResetEngine();
-
-            Assert.Equal(PdfEngineKind.Native, PdfWrapperCreator.Engine);
-        }
-
-        [Theory]
-        [InlineData("Managed", PdfEngineKind.Managed)]
-        [InlineData("managed", PdfEngineKind.Managed)]
-        [InlineData("Native", PdfEngineKind.Native)]
-        [InlineData(" Managed ", PdfEngineKind.Managed)]
-        [InlineData("7", PdfEngineKind.Native)]
-        [InlineData("1", PdfEngineKind.Native)]
-        [InlineData("+1", PdfEngineKind.Native)]
-        [InlineData(" +1", PdfEngineKind.Native)]
-        [InlineData("", PdfEngineKind.Native)]
-        [InlineData(null, PdfEngineKind.Native)]
-        public void ParseEngineSetting_AcceptsTheEngineNamesAndFallsBackToNative(string setting, PdfEngineKind expected)
-        {
-            Assert.Equal(expected, PdfWrapperCreator.ParseEngineSetting(setting));
-        }
-
-        [Fact]
         public void GetPdfWrapper_FollowsTheAssignedEngine()
         {
-            try
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
-                PdfWrapperCreator.Engine = PdfEngineKind.Managed;
-                using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
-                {
-                    Assert.IsType<Wrapping.Managed.PdfWrapper>(wrapper);
-                }
-
-                Assert.IsType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance());
-                Assert.IsType<Wrapping.Managed.ExportHtmlParams>(ExportHtmlParamsHelper.GetInstance());
-
-                PdfWrapperCreator.Engine = PdfEngineKind.Native;
-                using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
-                {
-                    Assert.IsNotType<Wrapping.Managed.PdfWrapper>(wrapper);
-                }
+                Assert.IsType<Wrapping.Managed.PdfWrapper>(wrapper);
             }
-            finally
+
+            Assert.IsType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance());
+            Assert.IsType<Wrapping.Managed.ExportHtmlParams>(ExportHtmlParamsHelper.GetInstance());
+
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
-                PdfWrapperCreator.ResetEngine();
+                Assert.IsNotType<Wrapping.Managed.PdfWrapper>(wrapper);
             }
         }
 
         [Fact]
         public void GetPdfWrapper_WithAnEngine_IgnoresTheAssignedEngine()
         {
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(PdfEngineKind.Managed))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 Assert.IsType<Wrapping.Managed.PdfWrapper>(wrapper);
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_OfAnEncryptedDocument_NeedsAPassword(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_OfAnEncryptedDocument_NeedsAPassword()
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 var path = WriteEncrypted(files);
 
@@ -85,12 +51,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_WithTheUserPassword_OpensTheDocument(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_WithTheUserPassword_OpensTheDocument()
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 wrapper.UserPassword = EncryptedPdfBuilder.UserPassword;
 
@@ -101,12 +66,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_WithTheOwnerPassword_OpensTheDocument(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_WithTheOwnerPassword_OpensTheDocument()
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 wrapper.OwnerPassword = EncryptedPdfBuilder.OwnerPassword;
 
@@ -116,12 +80,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_WithAWrongPassword_ThrowsSecurityException(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_WithAWrongPassword_ThrowsSecurityException()
         {
             using (var files = new TestFiles())
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 wrapper.UserPassword = "wrong";
                 wrapper.OwnerPassword = "also wrong";
@@ -130,11 +93,10 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Theory]
-        [AllEngines]
-        public void LoadPdf_FromAStream_WithAPassword_OpensTheDocument(PdfEngineKind engine)
+        [Fact]
+        public void LoadPdf_FromAStream_WithAPassword_OpensTheDocument()
         {
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 wrapper.UserPassword = EncryptedPdfBuilder.UserPassword;
 
@@ -147,7 +109,7 @@ namespace PdfViewerLibrary.Test
         [Fact]
         public void ManagedWrapper_BeforeLoading_IsEmpty()
         {
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(PdfEngineKind.Managed))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 Assert.Equal(0, wrapper.PageCount);
                 Assert.Equal(0, wrapper.CurrentPage);
@@ -164,7 +126,7 @@ namespace PdfViewerLibrary.Test
         public void ManagedWrapper_ClampsTheCurrentPageToTheDocument()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.CurrentPage = 99;
                 Assert.Equal(2, wrapper.CurrentPage);
@@ -181,7 +143,7 @@ namespace PdfViewerLibrary.Test
         public void ManagedWrapper_PageSizeFollowsTheZoomAndTheCurrentPage()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.Zoom = 150;
                 Assert.Equal(1275, wrapper.PageWidth);
@@ -198,7 +160,7 @@ namespace PdfViewerLibrary.Test
         public void ManagedWrapper_LoadPdfFromAStream_ClosesTheStream()
         {
             var stream = new MemoryStream(TestPdfBuilder.Build());
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(PdfEngineKind.Managed))
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
             {
                 Assert.True(wrapper.LoadPdf(stream));
 
@@ -210,7 +172,7 @@ namespace PdfViewerLibrary.Test
         public void ManagedWrapper_LoadPdfAgain_ReplacesTheDocumentAndGoesBackToTheFirstPage()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 wrapper.CurrentPage = 2;
                 wrapper.UserPassword = EncryptedPdfBuilder.UserPassword;
@@ -226,7 +188,7 @@ namespace PdfViewerLibrary.Test
         public void ManagedWrapper_ExportMembers_AreImplemented()
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath))
             {
                 Assert.Equal(0, wrapper.PerfomLinkAction(IntPtr.Zero));
                 Assert.Equal(0, wrapper.PrintToFile(files.PathFor("a.ps"), 1, 1));
