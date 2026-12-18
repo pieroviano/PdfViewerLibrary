@@ -178,7 +178,7 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
-        private bool _formRefreshPending;
+        private int _formRefreshPending;
 
         // Coalesces the refresh: a Reset raises one event per field but the page is rendered once.
         private void Form_FieldChanged(object sender, PdfFormFieldChangedArgs e)
@@ -188,12 +188,11 @@ namespace PdfViewerLibrary.Controls
                 return;
             }
 
-            if (_formRefreshPending)
+            if (System.Threading.Interlocked.CompareExchange(ref _formRefreshPending, 1, 0) != 0)
             {
                 return;
             }
 
-            _formRefreshPending = true;
             try
             {
                 BeginInvoke(new Action(RefreshAfterFormChange));
@@ -201,13 +200,13 @@ namespace PdfViewerLibrary.Controls
             catch (InvalidOperationException)
             {
                 // The handle went away meanwhile.
-                _formRefreshPending = false;
+                System.Threading.Interlocked.Exchange(ref _formRefreshPending, 0);
             }
         }
 
         private void RefreshAfterFormChange()
         {
-            _formRefreshPending = false;
+            System.Threading.Interlocked.Exchange(ref _formRefreshPending, 0);
             var document = PdfDocument;
             if (document == null || IsDisposed)
             {

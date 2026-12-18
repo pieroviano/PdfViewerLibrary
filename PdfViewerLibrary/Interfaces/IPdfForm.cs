@@ -95,6 +95,7 @@ namespace PdfViewerLibrary
         /// changes are appended; an encrypted document stays encrypted with its own key. The file can be the one that is
         /// loaded. Afterwards the document is reloaded from the saved bytes (the current page is kept), so later changes
         /// and saves build on the new revision and <see cref="IsModified" /> is <c>false</c>.
+        /// The output is written before the reload: if the reload fails, the exception is thrown although the target was written.
         /// </summary>
         /// <param name="fileName">The target file; written through a temporary file, so a failure leaves it untouched.</param>
         /// <param name="options">The options, or <c>null</c> for the defaults.</param>

@@ -89,9 +89,15 @@ namespace PdfViewerLibrary.Engine.Forms
             var action = widget.Get("A") as Dict;
             if (action == null)
             {
-                if (widget.Has("Dest")) return new FormAction();
-                var aa = widget.Get("AA") as Dict;
-                if (aa != null) action = (aa.Has("D") ? aa.Get("D") : aa.Has("U") ? aa.Get("U") : null) as Dict;
+                if (widget.Has("Dest"))
+                {
+                    action = widget.Get("Dest") as Dict;
+                }
+                else
+                {
+                    var aa = widget.Get("AA") as Dict;
+                    if (aa != null) action = (aa.Has("D") ? aa.Get("D") : aa.Has("U") ? aa.Get("U") : null) as Dict;
+                }
             }
             return action == null ? new FormAction() : Parse(action);
         }

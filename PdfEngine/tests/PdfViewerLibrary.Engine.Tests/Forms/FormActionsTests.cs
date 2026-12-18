@@ -49,6 +49,16 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         }
 
         [Fact]
+        public void AnActionDictionaryInDestIsUsedAsTheAction()
+        {
+            var b = new FormPdfBuilder();
+            FormField push = b.PushButton("push")
+                .With("Dest", new PDict().Set("S", Name.Get("ResetForm")))
+                .With("AA", new PDict().Set("U", new PDict().Set("S", Name.Get("SubmitForm"))));
+            Assert.Equal(FormActionKind.ResetForm, Action(b, push).Kind);
+        }
+
+        [Fact]
         public void ResetFormWithoutFieldsAppliesToEverything()
         {
             var b = new FormPdfBuilder();
