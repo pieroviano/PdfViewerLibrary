@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\BaseExtensions.props" />
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <AssemblyName>PdfViewerLibrary.Gtk</AssemblyName>
+        <RootNamespace>PdfViewerLibrary</RootNamespace>
+        <PackageId>Net4x.PdfViewerLibrary.Gtk</PackageId>
+        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+        <IncludeSymbols>true</IncludeSymbols>
+        <AssemblyTitle>PdfViewerLibrary.Gtk</AssemblyTitle>
+        <Company>Piero Viano</Company>
+        <Product>PdfViewerLibrary.Gtk</Product>
+        <Description>Cross-platform (GTK 4) PDF viewer: the PdfViewerLibrary sources compiled against the Gtk.Windows.Forms compatibility layer.</Description>
+        <Copyright>Copyright (c) Piero Viano. All rights reserved.</Copyright>
+        <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+        <DebugSymbols>true</DebugSymbols>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <LangVersion>latest</LangVersion>
+        <Nullable>disable</Nullable>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <DefineConstants>$(DefineConstants);GTK</DefineConstants>
+    </PropertyGroup>
+    <!-- Gtk.Windows.Forms.Base injects a global using for System.Windows.Forms; the shared sources carry their own usings. -->
+    <ItemGroup>
+        <Using Remove="System.Windows.Forms" />
+    </ItemGroup>
+    <!-- Shared sources of PdfViewerLibrary, minus the Win32-only pieces. -->
+    <ItemGroup>
+        <Compile Include="..\PdfViewerLibrary\**\*.cs"
+                 Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**;..\PdfViewerLibrary\Wrapping\x86\**;..\PdfViewerLibrary\Wrapping\x64\**;..\PdfViewerLibrary\UserActivityMonitor\**;..\PdfViewerLibrary\Utility\GdiInterop.cs;..\PdfViewerLibrary\Utility\RawPrinterHelper.cs"
+                 Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\PdfViewerLibrary\**\*.resx"
+                          Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**"
+                          Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Gtk.Windows.Forms.Base" Version="$(GtkWindowsFormsVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Gtk.Drawing" Version="$(GtkWindowsFormsVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.InputBoxLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\PdfEngine\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" PrivateAssets="All" />
+    </ItemGroup>
+</Project>

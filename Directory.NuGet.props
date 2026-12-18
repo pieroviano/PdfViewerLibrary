@@ -10,6 +10,7 @@
         <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'==''">$(USERPROFILE)\.nuget\packages\</NuGetPackageRoot>
         <ConfigurationLibraryVersion>2.5.0</ConfigurationLibraryVersion>
         <InputBoxLibraryVersion>2.0.0</InputBoxLibraryVersion>
+        <GtkWindowsFormsVersion>1.4.2464</GtkWindowsFormsVersion>
         <ObfuscarVersion>2.2.37</ObfuscarVersion>
         <PdfLibNetVersion>2.1.0</PdfLibNetVersion>
         <PdfViewerLibraryVersion>3.0.0</PdfViewerLibraryVersion>
