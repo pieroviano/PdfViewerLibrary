@@ -10,6 +10,7 @@ namespace PdfViewerLibrary.Engine.Export
     public static class PngEncoder
     {
         private static readonly byte[] Signature = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+        private const int ChunkSize = 256 * 1024;
         private static uint[] _crcTable;
 
         /// <summary>
@@ -45,9 +46,14 @@ namespace PdfViewerLibrary.Engine.Export
             MemoryStream zlib = new MemoryStream(rowBytes * height / 4 + 16);
             zlib.WriteByte(0x78);
             zlib.WriteByte(0x9C);
+            // DeflateStream output depends on how the input is chunked (zlib-ng on net9 and later), so the rows are collected
+            // in a large buffer: the bytes then match a single write of the whole filtered image.
+            byte[] chunk = new byte[ChunkSize];
             byte[] line = new byte[rowBytes + 1];
+            int filled = 0;
             Adler adler = new Adler();
             using (DeflateStream deflate = new DeflateStream(zlib, CompressionMode.Compress, true))
+            {
             for (int y = 0; y < height; y++)
             {
                 int src = y * stride;
@@ -81,11 +87,29 @@ namespace PdfViewerLibrary.Engine.Export
                 }
                 line[0] = (byte)best;
                 Buffer.BlockCopy(candidates[best], 0, line, 1, rowBytes);
-                deflate.Write(line, 0, line.Length);
-                adler.Update(line);
+                int offset = 0;
+                while (offset < line.Length)
+                {
+                    int n = Math.Min(chunk.Length - filled, line.Length - offset);
+                    Buffer.BlockCopy(line, offset, chunk, filled, n);
+                    filled += n;
+                    offset += n;
+                    if (filled == chunk.Length)
+                    {
+                        deflate.Write(chunk, 0, filled);
+                        adler.Update(chunk, filled);
+                        filled = 0;
+                    }
+                }
                 byte[] swap = prev;
                 prev = cur;
                 cur = swap;
+            }
+                if (filled > 0)
+                {
+                    deflate.Write(chunk, 0, filled);
+                    adler.Update(chunk, filled);
+                }
             }
 
             uint sum = adler.Value;
@@ -139,14 +163,14 @@ namespace PdfViewerLibrary.Engine.Export
             private int _pending;
             private bool _started;
 
-            public void Update(byte[] data)
+            public void Update(byte[] data, int count)
             {
                 if (!_started)
                 {
                     _a = 1;
                     _started = true;
                 }
-                for (int i = 0; i < data.Length; i++)
+                for (int i = 0; i < count; i++)
                 {
                     _a += data[i];
                     _b += _a;

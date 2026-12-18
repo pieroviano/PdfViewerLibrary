@@ -321,5 +321,20 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             Assert.Equal(JpegEncoder.Encode(src, 12, 10, 36, 3, false, 70), image.ToJpeg(70));
             Assert.Throws<ArgumentException>(() => new RawImageData(12, 10, 36, RawImageFormat.Rgb24, new byte[10]));
         }
+
+#if NET9_0_OR_GREATER
+        // The bytes of the encoder before the rows were streamed, on the zlib-ng DeflateStream: a change in the chunking of the
+        // compressor input (it changes the output) or in the filter choice is caught here.
+        [Theory]
+        [InlineData(RawImageFormat.Gray8, 300, 400, 1, "0D31C235618F449B08A19F52B1E7DE58D23D0B5F62B4A089FD77066BD896573D")]
+        [InlineData(RawImageFormat.Rgb24, 1000, 700, 3, "063C30AFF731D894BA8B7D9728AA0403D82652B76EA69A27A6A474FC70F033D1")]
+        public void PngEncoder_SmoothImage_PinnedBytes(RawImageFormat format, int w, int h, int bpp, string sha256)
+        {
+            byte[] px = new byte[w * h * bpp];
+            for (int i = 0; i < px.Length; i++) px[i] = (byte)((i / 7) % 256);
+            byte[] png = PngEncoder.Encode(px, w, h, w * bpp, format);
+            Assert.Equal(sha256, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(png)));
+        }
+#endif
     }
 }
