@@ -35,6 +35,7 @@ namespace PdfViewerLibrary.Controls
         private FormWidgetInfo _widget;
         private string _initial;
         private bool _closing;
+        private readonly List<KeyValuePair<Control, Font>> _pending = new List<KeyValuePair<Control, Font>>();
 
         public FormFieldEditor(Control host)
         {
@@ -132,6 +133,7 @@ namespace PdfViewerLibrary.Controls
         public void Dispose()
         {
             Cancel();
+            DisposePending();
         }
 
         // ---- creation ----
@@ -326,19 +328,20 @@ namespace PdfViewerLibrary.Controls
             return result;
         }
 
-        // The control may be inside one of its own events: dispose it afterwards.
+        // The control may be inside one of its own events: dispose it afterwards. A pair still pending when the host goes
+        // away is disposed by Dispose.
         private void Release(Control control, Font font)
         {
-            Action dispose = () =>
+            lock (_pending)
             {
-                control.Dispose();
-                font?.Dispose();
-            };
+                _pending.Add(new KeyValuePair<Control, Font>(control, font));
+            }
+
             if (_host.IsHandleCreated && !_host.IsDisposed)
             {
                 try
                 {
-                    _host.BeginInvoke(dispose);
+                    _host.BeginInvoke(new Action(DisposePending));
                     return;
                 }
                 catch (InvalidOperationException)
@@ -347,7 +350,32 @@ namespace PdfViewerLibrary.Controls
                 }
             }
 
-            dispose();
+            DisposePending();
+        }
+
+        private void DisposePending()
+        {
+            KeyValuePair<Control, Font>[] items;
+            lock (_pending)
+            {
+                items = _pending.ToArray();
+                _pending.Clear();
+            }
+
+            foreach (var item in items)
+            {
+                item.Key.Dispose();
+                if (item.Value != null)
+                {
+                    item.Value.Dispose();
+                }
+            }
+        }
+
+        /// <summary>The number of controls waiting to be disposed, for tests.</summary>
+        internal int PendingCount
+        {
+            get { lock (_pending) { return _pending.Count; } }
         }
 
         private FormEditResult Apply(Control control)

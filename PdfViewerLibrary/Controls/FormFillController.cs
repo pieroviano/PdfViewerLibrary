@@ -251,6 +251,7 @@ namespace PdfViewerLibrary.Controls
             }
 
             _cacheGeneration = -1;
+            ResetCursor();
             _viewer.Invalidate();
             if (!focusLost && _viewer.IsHandleCreated)
             {
@@ -344,7 +345,7 @@ namespace PdfViewerLibrary.Controls
 
         private void Viewer_MouseLeave(object sender, EventArgs e)
         {
-            SetTip(null);
+            ResetCursor();
         }
 
         /// <summary>
@@ -464,7 +465,10 @@ namespace PdfViewerLibrary.Controls
 
         private void Viewer_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
         {
-            if (e.KeyCode == Keys.Tab && !_editor.IsOpen && Ready && (_focus != null || Widgets().Any(w => w.IsInteractive)))
+            // Tab is ours only while there is a widget to move to: at either end of the order it leaves the control.
+            int page;
+            FormWidgetInfo target;
+            if (e.KeyCode == Keys.Tab && !_editor.IsOpen && Ready && TryFindTarget(e.Shift, out page, out target))
             {
                 e.IsInputKey = true;
             }

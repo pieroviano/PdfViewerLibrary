@@ -370,7 +370,7 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
-        public void SaveFailures_AreReported_AndKeepTheDocumentAndItsChanges()
+        public void SaveFormAs_Failures_ShowNothing_RecordTheError_AndKeepTheDocumentAndItsChanges()
         {
             Run((viewer, form, interaction, files) =>
             {
@@ -380,7 +380,7 @@ namespace PdfViewerLibrary.Test
 
                 var missingFolder = Path.Combine(files.Directory, "nofolder", "x.pdf");
                 Assert.False(viewer.SaveFormAs(missingFolder, null));
-                Assert.IsAssignableFrom<IOException>(interaction.Errors[0]);
+                Assert.IsAssignableFrom<IOException>(viewer.LastFormSaveError);
 
                 var readOnly = WriteForm(files, "readonly.pdf");
                 File.SetAttributes(readOnly, FileAttributes.ReadOnly);
@@ -393,16 +393,63 @@ namespace PdfViewerLibrary.Test
                     File.SetAttributes(readOnly, FileAttributes.Normal);
                 }
 
-                Assert.Equal(2, interaction.Errors.Count);
-                Assert.IsAssignableFrom<Exception>(interaction.Errors[1]);
+                Assert.NotNull(viewer.LastFormSaveError);
+                Assert.Empty(interaction.Errors);
                 Assert.True(viewer.Form.IsModified);
                 Assert.Equal(Changed, viewer.Form.GetField("text").Value);
                 Assert.True(Item(viewer, "tsbSave").Enabled);
                 Assert.Equal(path, viewer.PdfFullPath);
 
-                // The document can still be saved afterwards.
+                // The document can still be saved afterwards, and the error is cleared.
                 Assert.True(viewer.SaveForm());
+                Assert.Null(viewer.LastFormSaveError);
                 Assert.Equal(Changed, Reopen(path).GetField("text").Value);
+            });
+        }
+
+        [Fact]
+        public void SaveForm_Failure_IsReportedThroughTheInteraction_AndKeepsTheChanges()
+        {
+            Run((viewer, form, interaction, files) =>
+            {
+                var path = WriteForm(files, "form.pdf");
+                Load(viewer, path);
+                viewer.Form.GetField("text").Value = Changed;
+
+                File.SetAttributes(path, FileAttributes.ReadOnly);
+                try
+                {
+                    Assert.False(viewer.SaveForm());
+                }
+                finally
+                {
+                    File.SetAttributes(path, FileAttributes.Normal);
+                }
+
+                Assert.Single(interaction.Errors);
+                Assert.True(viewer.Form.IsModified);
+                Assert.Equal(Changed, viewer.Form.GetField("text").Value);
+            });
+        }
+
+        [Fact]
+        public void SavingThroughThePublicApi_UpdatesTheSaveButtonAndRaisesFormModifiedChanged()
+        {
+            Run((viewer, form, interaction, files) =>
+            {
+                var path = WriteForm(files, "form.pdf");
+                Load(viewer, path);
+                var raised = 0;
+                viewer.FormModifiedChanged += (s, e) => raised++;
+                viewer.Form.GetField("text").Value = Changed;
+                Assert.Equal(1, raised);
+                Assert.True(Item(viewer, "tsbSave").Enabled);
+
+                viewer.Form.Save(path, new PdfFormSaveOptions());
+
+                Assert.False(viewer.IsFormModified);
+                Assert.False(Item(viewer, "tsbSave").Enabled);
+                Assert.Equal(2, raised);
             });
         }
 
@@ -591,6 +638,124 @@ namespace PdfViewerLibrary.Test
                 viewer.LoadPdf(ref result, other);
                 Assert.True(result);
                 Assert.Equal(3, interaction.Confirms);
+            });
+        }
+
+        [Fact]
+        public void PromptToSaveOnLoad_AppliesToEveryPublicLoad()
+        {
+            Run((viewer, form, interaction, files) =>
+            {
+                var path = WriteForm(files, "form.pdf");
+                var other = WriteForm(files, "other.pdf");
+                Load(viewer, path);
+                viewer.PromptToSaveOnLoad = true;
+                interaction.Confirm = DialogResult.Cancel;
+                var document = viewer.PdfDocument;
+                var asks = 0;
+
+                Action<Action> cancelled = load =>
+                {
+                    viewer.Form.GetField("text").Value = Changed;
+                    load();
+                    asks++;
+                    Assert.Equal(asks, interaction.Confirms);
+                    Assert.Same(document, viewer.PdfDocument);
+                    Assert.True(viewer.Form.IsModified);
+                    Assert.Equal(Changed, viewer.Form.GetField("text").Value);
+                };
+
+                var result = true;
+                cancelled(() => viewer.LoadPdf(other, true, ref result));
+                Assert.False(result);
+                cancelled(() => viewer.OpenPdf(other));
+                using (var stream = new MemoryStream(TestPdfBuilder.BuildForm()))
+                {
+                    cancelled(() => viewer.OpenPdf(stream, "memory.pdf"));
+                    cancelled(() => Assert.False(viewer.LoadStream(stream)));
+                }
+
+                // No: the changes are discarded and the load goes ahead, asking once.
+                interaction.Confirm = DialogResult.No;
+                viewer.OpenPdf(other);
+                Assert.Equal(asks + 1, interaction.Confirms);
+                Assert.NotSame(document, viewer.PdfDocument);
+                Assert.False(viewer.Form.IsModified);
+                Settle(viewer);
+            });
+        }
+
+        [Fact]
+        public void AFailedLoad_AfterTheOldDocumentWasDisposed_ClearsTheSaveState()
+        {
+            Run((viewer, form, interaction, files) =>
+            {
+                var path = WriteForm(files, "form.pdf");
+                Load(viewer, path);
+                Settle(viewer);
+                viewer.Form.GetField("text").Value = Changed;
+                Assert.True(Item(viewer, "tsbSave").Enabled);
+                var raised = 0;
+                viewer.FormModifiedChanged += (s, e) => raised++;
+
+                try
+                {
+                    viewer.LoadStream(new MemoryStream(new byte[] { 1, 2, 3, 4 }));
+                }
+                catch (Exception)
+                {
+                    // The failure itself is not the subject.
+                }
+
+                Assert.False(viewer.IsFormModified);
+                Assert.False(Item(viewer, "tsbSave").Enabled);
+                Assert.Equal(1, raised);
+            });
+        }
+
+        [Fact]
+        public void Reset_UpdatesTheSaveState_AndUndoingAChangeIsNotAModification()
+        {
+            Run((viewer, form, interaction, files) =>
+            {
+                var path = WriteForm(files, "form.pdf");
+                Load(viewer, path);
+                var field = viewer.Form.GetField("text");
+                field.Value = Changed;
+                Assert.True(Item(viewer, "tsbSave").Enabled);
+
+                // The field has no default value: Reset empties it, which differs from the file.
+                viewer.Form.Reset(new[] { "text" }, false);
+                Assert.Equal(string.Empty, field.Value);
+                Assert.True(viewer.IsFormModified);
+                Assert.True(Item(viewer, "tsbSave").Enabled);
+
+                // A value equal to the one in the file is not a modification, however it was reached.
+                field.Value = TestPdfBuilder.FormTextValue;
+                Assert.False(Item(viewer, "tsbSave").Enabled);
+                field.Value = Changed;
+                field.Value = TestPdfBuilder.FormTextValue;
+                Assert.False(viewer.IsFormModified);
+            });
+        }
+
+        [Fact]
+        public void DisposingTheControl_DetachesItFromTheHostingForm()
+        {
+            Run((viewer, form, interaction, files) =>
+            {
+                var path = WriteForm(files, "form.pdf");
+                Load(viewer, path);
+                Settle(viewer);
+                viewer.Form.GetField("text").Value = Changed;
+                viewer.PromptToSaveOnClose = true;
+                interaction.Confirm = DialogResult.Cancel;
+                var asks = interaction.Confirms;
+
+                viewer.Dispose();
+                form.Close();
+
+                Assert.Equal(asks, interaction.Confirms);
             });
         }
 

@@ -588,14 +588,111 @@ namespace PdfViewerLibrary.Test
         {
             WithForm(TestPdfBuilder.BuildForm(), s =>
             {
+                // Zoom in so that the page is larger than the view, then scroll the list box into view.
+                var zoomIn = (ToolStripButton) Ui.FindItem(s.Viewer.ToolStrip, "toolStripButton1");
+                for (var i = 0; i < 3; i++)
+                {
+                    zoomIn.PerformClick();
+                    Settle(s.Viewer);
+                }
+
+                s.Paint();
                 var point = s.Centre("list");
+                s.Paint();
+                point = s.Centre("list");
                 var before = s.Page.ScrollPosition;
+                Assert.NotEqual(Point.Empty, before);
+
                 Click(s.Page, point);
                 Ui.Pump();
 
                 Assert.Equal(before, s.Page.ScrollPosition);
                 Assert.True(s.Editor.IsOpen);
+                Assert.Equal("list", s.Editor.Widget.Field.FullName);
                 Assert.True(s.Page.ViewBounds.Contains(s.Editor.EditControl.Bounds), s.Editor.EditControl.Bounds + " is not in " + s.Page.ViewBounds);
+            });
+        }
+
+        [Fact]
+        public void Tab_LeavesTheControl_AtEitherEndOfTheTabOrder()
+        {
+            WithForm(TestPdfBuilder.BuildForm(), s =>
+            {
+                Func<bool, bool> isInputKey = shift =>
+                {
+                    var args = new PreviewKeyDownEventArgs(shift ? Keys.Tab | Keys.Shift : Keys.Tab);
+                    Raise(s.Page, "OnPreviewKeyDown", args);
+                    return args.IsInputKey;
+                };
+
+                // Nothing focused: Tab goes to the first widget, Shift+Tab to the last one.
+                Assert.True(isInputKey(false));
+                Assert.True(isInputKey(true));
+
+                // On the last widget Tab leaves the control; Shift+Tab still moves back.
+                for (var i = 0; i < 20 && s.Fill.MoveFocus(false); i++)
+                {
+                }
+
+                s.Editor.Cancel();
+                Assert.NotNull(s.Fill.FocusedWidget);
+                Assert.False(isInputKey(false));
+                Assert.True(isInputKey(true));
+
+                // On the first widget Shift+Tab leaves it.
+                for (var i = 0; i < 20 && s.Fill.MoveFocus(true); i++)
+                {
+                }
+
+                s.Editor.Cancel();
+                Assert.False(isInputKey(true));
+                Assert.True(isInputKey(false));
+            });
+        }
+
+        [Fact]
+        public void TheCursor_IsResetWhenThePointerLeaves_AndWhenTheEditorCloses()
+        {
+            WithForm(TestPdfBuilder.BuildForm(), s =>
+            {
+                var point = s.Centre("text");
+                Move(s.Page, point);
+                Assert.Same(Cursors.IBeam, s.Page.Cursor);
+                Raise(s.Page, "OnMouseLeave", EventArgs.Empty);
+                Assert.Same(Cursors.Default, s.Page.Cursor);
+                Assert.Null(s.Fill.TipText);
+
+                Move(s.Page, point);
+                Click(s.Page, point);
+                Ui.Pump();
+                Assert.True(s.Editor.IsOpen);
+                s.Editor.Cancel();
+                Assert.Same(Cursors.Default, s.Page.Cursor);
+            });
+        }
+
+        [Fact]
+        public void TheClosedEditor_IsDisposedLater_AndByDisposeWhenTheHostIsGone()
+        {
+            WithForm(TestPdfBuilder.BuildForm(), s =>
+            {
+                s.ClickField("text");
+                var box = s.Editor.EditControl;
+                s.Editor.Cancel();
+                Assert.Equal(1, s.Editor.PendingCount);
+                Assert.False(box.IsDisposed);
+                Ui.Pump();
+                Assert.Equal(0, s.Editor.PendingCount);
+                Assert.True(box.IsDisposed);
+
+                // Disposing the editor right after a close does not wait for the message loop.
+                s.ClickField("text");
+                var second = s.Editor.EditControl;
+                s.Editor.Cancel();
+                Assert.Equal(1, s.Editor.PendingCount);
+                s.Editor.Dispose();
+                Assert.Equal(0, s.Editor.PendingCount);
+                Assert.True(second.IsDisposed);
             });
         }
 

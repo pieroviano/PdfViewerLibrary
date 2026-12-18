@@ -46,6 +46,37 @@
             stream is encrypted with the key of its object, the /Encrypt dictionary is the last object.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.CorpusTheoryAttribute">
+            <summary>
+            A <c>Theory</c> that is skipped, with a message, when the pdf.js corpus (PDFENGINE_PDFJS_DIR, or the
+            PdfEngine/external/pdf.js submodule) or PdfEngine/corpus/forms.json is not available.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.CorpusTheoryAttribute.#ctor">
+            <summary>Initializes a new instance of the <see cref="T:PdfViewerLibrary.Test.CorpusTheoryAttribute" /> class.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormCorpus">
+            <summary>Where the form corpus of the engine is.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormCorpus.Largest">
+            <summary>The name of the corpus form with the most fields.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormCorpusUiTests">
+            <summary>
+            Opens real corpus forms in a <see cref="T:PdfViewerLibrary.Controls.PdfViewerControl" />, off-screen, and drives them: enumerating fields,
+            hit-testing every widget, editing a text and a choice field through the editor, the Tab order, the rendering
+            before and after a change, and a save followed by a reload.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormCorpusUiTests.#ctor(Xunit.Abstractions.ITestOutputHelper)">
+            <summary>Initializes a new instance of the <see cref="T:PdfViewerLibrary.Test.FormCorpusUiTests" /> class.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormCorpusUiTests.Files">
+            <summary>The corpus files that are opened; <c>*</c> is the form with the most fields in forms.json.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormCorpusUiTests.CorpusForm_CanBeExploredEditedSavedAndReloaded(System.String)">
+            <summary>Opens a corpus form and checks fields, hit testing, editing, Tab, rendering, saving and reloading.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.FormFillingUiTests">
             <summary>
             Filling a form on the page of a <see cref="T:PdfViewerLibrary.Controls.PdfViewerControl" />, off-screen: the mouse and keyboard events are
