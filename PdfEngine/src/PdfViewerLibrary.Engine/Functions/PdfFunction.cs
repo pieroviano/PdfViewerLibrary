@@ -40,7 +40,20 @@ namespace PdfViewerLibrary.Engine.Functions
 
         public void Invoke(double[] src, int srcOffset, double[] dest, int destOffset)
         {
-            _evaluator(src, srcOffset, dest, destOffset);
+            if (destOffset >= 0 && (long)destOffset + NumOutputs <= dest.Length)
+            {
+                _evaluator(src, srcOffset, dest, destOffset);
+                return;
+            }
+            // A function with more outputs than the caller's buffer holds (a damaged tint transform): like a typed array
+            // in pdf.js, the writes past the end are dropped.
+            var scratch = new double[Math.Max(0, NumOutputs)];
+            _evaluator(src, srcOffset, scratch, 0);
+            for (int i = 0; i < scratch.Length; i++)
+            {
+                long d = (long)destOffset + i;
+                if (d >= 0 && d < dest.Length) dest[d] = scratch[i];
+            }
         }
 
         /// <summary>Convenience: evaluates on <paramref name="inputs"/> and returns a new output array.</summary>
@@ -171,9 +184,12 @@ namespace PdfViewerLibrary.Engine.Functions
 
         internal static double[] GetSampleArray(double[] size, int outputSize, int bps, BaseStream stream)
         {
+            // The spec allows 1, 2, 4, 8, 12, 16, 24 and 32; anything outside 1..32 cannot be read from a 32-bit code buffer.
+            if (bps < 1 || bps > 32) throw new FormatError("Invalid BitsPerSample: " + bps.ToString(CultureInfo.InvariantCulture));
             double lengthD = outputSize;
             foreach (double s in size) lengthD *= s;
-            if (!(lengthD >= 0) || lengthD > 0x10000000)
+            // Each sample is held as a double, so the table is bounded like any other decoded buffer.
+            if (!(lengthD >= 0) || lengthD > 0x10000000 || lengthD * 8 > PdfLimits.MaxDecodedStreamSize)
             {
                 throw new FormatError("Invalid sampled function: sample count " + lengthD.ToString(CultureInfo.InvariantCulture));
             }
@@ -458,6 +474,7 @@ namespace PdfViewerLibrary.Engine.Functions
 
             var fns = new List<PdfFunction>();
             if (ancestors.Contains(dict)) throw new FormatError("Circular stitched function");
+            if (ancestors.Count >= PdfLimits.MaxNesting) throw new FormatError("Stitched functions are nested too deeply");
             ancestors.Add(dict);
             try
             {

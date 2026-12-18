@@ -74,7 +74,24 @@ namespace PdfViewerLibrary.Engine.Core
             }
         }
 
+        private int _depth;
+
         public object GetObj(ICipherTransform cipherTransform = null)
+        {
+            // Arrays and dictionaries nest through this method: bound the recursion (PDFium: kParserMaxRecursionDepth = 64).
+            if (_depth >= PdfLimits.MaxNesting) throw new FormatError("Objects are nested too deeply.");
+            _depth++;
+            try
+            {
+                return GetObjCore(cipherTransform);
+            }
+            finally
+            {
+                _depth--;
+            }
+        }
+
+        private object GetObjCore(ICipherTransform cipherTransform)
         {
             object buf1 = Buf1;
             Shift();

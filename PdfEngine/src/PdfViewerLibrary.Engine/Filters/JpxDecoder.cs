@@ -435,6 +435,10 @@ namespace PdfViewerLibrary.Engine.Filters
             bool reversible = codingStyleParameters.ReversibleTransformation != 0;
             JpxTransform transform = reversible ? (JpxTransform)new JpxReversibleTransform() : new JpxIrreversibleTransform();
 
+            if (decompositionLevelsCount < 0 || component.Resolutions.Count < decompositionLevelsCount + 1 || spqcds == null || spqcds.Count == 0)
+            {
+                throw new JpxException("Tile data is missing");
+            }
             var subbandCoefficients = new JpxSubbandLevel[decompositionLevelsCount + 1];
             int b = 0;
             for (int i = 0; i <= decompositionLevelsCount; i++)
@@ -444,6 +448,9 @@ namespace PdfViewerLibrary.Engine.Filters
                 int width = resolution.Trx1 - resolution.Trx0;
                 int height = resolution.Try1 - resolution.Try0;
                 // Allocate space for the whole sublevel.
+                if (width < 0 || height < 0) throw new JpxException("Invalid resolution size");
+                // 4 bytes per coefficient; stays within the array limit of every target.
+                PdfViewerLibrary.Engine.Core.PdfLimits.CheckedSize((long)width * height, 4, "a JPX resolution level");
                 var coefficients = new float[width * height];
 
                 for (int j = 0; j < resolution.Subbands.Count; j++)
@@ -457,6 +464,7 @@ namespace PdfViewerLibrary.Engine.Filters
                     }
                     else
                     {
+                        if (b >= spqcds.Count) throw new JpxException("Missing quantization parameters");
                         mu = spqcds[b].Mu;
                         epsilon = spqcds[b].Epsilon;
                         b++;

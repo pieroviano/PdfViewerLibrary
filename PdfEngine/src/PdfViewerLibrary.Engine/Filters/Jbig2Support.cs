@@ -180,6 +180,9 @@ namespace PdfViewerLibrary.Engine.Filters
             return k;
         }
 
+        /// <summary>PDFium: kJBig2MaxExportSymbols and kJBig2MaxNewSymbols.</summary>
+        public const long MaxSymbols = 1 << 20;
+
         /// <summary>Converts a decoded size to an int; JavaScript would fail allocating a negative or huge array.</summary>
         public static int Dim(long value)
         {
@@ -193,7 +196,9 @@ namespace PdfViewerLibrary.Engine.Filters
         /// <summary>Rejects bitmaps of more than 2^29 pixels (one byte each); a damaged or hostile header would exhaust memory.</summary>
         public static void CheckBitmapSize(long width, long height)
         {
-            if (width > 0 && height > 0 && width * height > (1L << 29))
+            // PDFium: kJBig2MaxImageSize per side; one byte per pixel here, so also bound the area.
+            if (width > PdfLimits.MaxJbig2ImageSize || height > PdfLimits.MaxJbig2ImageSize
+                || (width > 0 && height > 0 && width * height > Math.Min(1L << 29, (long)PdfLimits.MaxDecodedStreamSize)))
             {
                 throw new Jbig2Error("bitmap too large: " + width + "x" + height);
             }
@@ -781,6 +786,8 @@ namespace PdfViewerLibrary.Engine.Filters
                 prefixLength = reader.ReadBits(prefixSizeBits);
                 rangeLength = reader.ReadBits(rangeSizeBits);
                 lines.Add(new HuffmanLine(currentRangeLow, prefixLength, rangeLength, 0));
+                // A table line covers at least one value; the range is 32 bits wide, so damaged data can ask for billions.
+                if (lines.Count > 65536) throw new Jbig2Error("too many lines in the Huffman table");
                 currentRangeLow += 1 << rangeLength;
             }
             while (currentRangeLow < highestValue);

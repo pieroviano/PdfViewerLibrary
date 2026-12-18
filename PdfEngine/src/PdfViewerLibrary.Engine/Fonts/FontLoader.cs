@@ -1167,6 +1167,8 @@ namespace PdfViewerLibrary.Engine.Fonts
             var simpleWidths = isCIDFont ? null : dict.Get("Widths") as List<object>;
             bool hasSimpleWidths = simpleWidths != null;
             var glyphsWidths = new Dictionary<int, double>();
+            // Total number of entries the /W and /W2 ranges may create; each range is also limited to the 16-bit CID space.
+            long rangeBudget = PdfLimits.MaxFontTableEntries;
 
             if (hasSimpleWidths)
             {
@@ -1223,7 +1225,13 @@ namespace PdfViewerLibrary.Engine.Fonts
                             object width = ++i < ii ? Fetch(widths[i]) : null;
                             if (!PdfNumber.IsNumber(width)) continue;
                             double w = PdfNumber.ToDouble(width);
-                            for (long j = start; j <= codeEnd; j++) glyphsWidths[(int)j] = w;
+                            long lo = Math.Max(start, 0), hi = Math.Min(codeEnd, PdfLimits.MaxWidthsRange);
+                            if (hi >= lo && (rangeBudget -= hi - lo + 1) < 0)
+                            {
+                                PdfLog.Warn("ExtractWidths - too many /W entries, ignoring the rest.");
+                                break; // Invalid /W data.
+                            }
+                            for (long j = lo; j <= hi; j++) glyphsWidths[(int)j] = w;
                         }
                         else
                         {
@@ -1272,7 +1280,13 @@ namespace PdfViewerLibrary.Engine.Fonts
                                 };
                                 if (!vmetric.All(PdfNumber.IsNumber)) continue;
                                 double[] values = vmetric.Select(PdfNumber.ToDouble).ToArray();
-                                for (long j = start; j <= codeEnd; j++) glyphsVMetrics[(int)j] = values;
+                                long lo = Math.Max(start, 0), hi = Math.Min(codeEnd, PdfLimits.MaxWidthsRange);
+                                if (hi >= lo && (rangeBudget -= hi - lo + 1) < 0)
+                                {
+                                    PdfLog.Warn("ExtractWidths - too many /W2 entries, ignoring the rest.");
+                                    break; // Invalid /W2 data.
+                                }
+                                for (long j = lo; j <= hi; j++) glyphsVMetrics[(int)j] = values;
                             }
                             else
                             {

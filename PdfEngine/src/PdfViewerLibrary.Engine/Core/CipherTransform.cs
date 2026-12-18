@@ -495,7 +495,8 @@ namespace PdfViewerLibrary.Engine.Core
             }
             if (!PdfNumber.IsInteger(keyLengthValue)) throw new FormatError("invalid key length");
             int keyLength = PdfNumber.ToInt(keyLengthValue);
-            if (keyLength < 40 || keyLength % 8 != 0) throw new FormatError("invalid key length");
+            // PDFium rejects keys longer than 32 bytes; the MD5 key derivation loops over the key length.
+            if (keyLength < 40 || keyLength > 256 || keyLength % 8 != 0) throw new FormatError("invalid key length");
 
             Dict cf = null;
             Name stmf = Name.Get("Identity");

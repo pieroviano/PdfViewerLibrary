@@ -57,6 +57,30 @@ namespace PdfViewerLibrary.Engine.Tests.Jpx
             new object[] { "red_stamp.pdf", 0, 100, 100, 3, 1, "0,0,100,100,2180256693", 2180256693u },
         };
 
+        // The arithmetic decoder of JPX is not limited when it reads past the end of the data: truncated code-blocks
+        // (a cut-off codestream) still decode, as in pdf.js.
+        [Fact]
+        public void ATruncatedCodestream_StillDecodes()
+        {
+            byte[] data = JpxCorpus.ExtractJpx("issue5567.pdf", 0);
+            int decoded = 0;
+            foreach (int percent in new[] { 95, 85, 75, 60, 40 })
+            {
+                var cut = new byte[data.Length * percent / 100];
+                Array.Copy(data, cut, cut.Length);
+                try
+                {
+                    var image = new JpxImage();
+                    image.Parse(cut);
+                    Assert.Equal(1500, image.Width);
+                    decoded++;
+                }
+                catch (JpxException)
+                {
+                }
+            }
+            Assert.True(decoded > 0, "no truncated codestream decoded");
+        }
         [Theory]
         [MemberData(nameof(Images))]
         public void DecodesLikePdfJs(string pdf, int index, int width, int height, int components, int tileCount,

@@ -75,6 +75,11 @@ namespace PdfViewerLibrary.Engine.Filters
 
         public override void ReadBlock()
         {
+            CodecGuard.Run("DCT", ReadBlockCore);
+        }
+
+        private void ReadBlockCore()
+        {
             if (Eof) return;
             int[] decodeTransform = null;
             int colorTransform = -1;

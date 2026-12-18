@@ -13,7 +13,8 @@ namespace PdfViewerLibrary.Engine.Fonts
     {
         // Heuristic to avoid hanging on CMap data with ridiculously large ranges, such as 0xFFFFFFFF.
         // The entry limit applies across all ranges, including overlapping ones.
-        private const long MaxMapRange = (1 << 24) - 1; // 0xFFFFFF
+        // pdf.js MAX_MAP_RANGE (2^24 - 1 by default, see PdfLimits.MaxCMapEntries).
+        private static long MaxMapRange { get { return PdfLimits.MaxCMapEntries; } }
 
         private readonly CharCodeMap _map = new CharCodeMap();
         private long _mappedEntries;
@@ -40,7 +41,7 @@ namespace PdfViewerLibrary.Engine.Fonts
         {
             if (n < 1 || n > CodespaceRanges.Length)
             {
-                throw new ArgumentOutOfRangeException("n", "Invalid codespace range length.");
+                throw new FormatError("Invalid codespace range length.");
             }
             CodespaceRanges[n - 1].Add(low);
             CodespaceRanges[n - 1].Add(high);

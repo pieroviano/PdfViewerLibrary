@@ -38,7 +38,17 @@ namespace PdfViewerLibrary.Engine.Filters
 
         public ArithmeticDecoder Decoder
         {
-            get { return _decoder ?? (_decoder = new ArithmeticDecoder(Data, Start, End)); }
+            get { return _decoder ?? (_decoder = new ArithmeticDecoder(Data, Start, End) { LimitOverrun = true }); }
+        }
+
+        // Pixels decoded after the arithmetic data ran out; they are all garbage, so only so many are tolerated.
+        private long _pixelsAfterEnd;
+
+        public void CheckRowBudget(int width)
+        {
+            if (_decoder == null || !_decoder.IsExhausted) return;
+            _pixelsAfterEnd += width + 1;
+            if (_pixelsAfterEnd > (1L << 22)) throw new Jbig2Error("the arithmetic-coded data ended unexpectedly");
         }
 
         public ContextCache ContextCache
@@ -233,6 +243,7 @@ namespace PdfViewerLibrary.Engine.Filters
 
             for (int i = 0; i < height; i++)
             {
+                decodingContext.CheckRowBudget(width);
                 byte[] row = new byte[width];
                 bitmap.Add(row);
                 byte[] row1 = i < 1 ? row : bitmap[i - 1];
@@ -357,6 +368,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int contextLabel = 0;
             for (int i = 0; i < height; i++)
             {
+                decodingContext.CheckRowBudget(width);
                 if (prediction)
                 {
                     int sltp = decoder.ReadBit(contexts, pseudoPixelContext);
@@ -387,7 +399,8 @@ namespace PdfViewerLibrary.Engine.Filters
                         {
                             int i0 = i + changingTemplateY[k];
                             int j0 = j + changingTemplateX[k];
-                            if (bitmap[i0][j0] != 0)
+                            // A template pixel below the current row is not decoded yet: it reads as 0.
+                            if (i0 < bitmap.Count && bitmap[i0][j0] != 0)
                             {
                                 contextLabel |= changingTemplateBit[k];
                             }
@@ -404,7 +417,8 @@ namespace PdfViewerLibrary.Engine.Filters
                             if (j0 >= 0 && j0 < width)
                             {
                                 int i0 = i + templateY[k];
-                                if (i0 >= 0)
+                                // Rows not decoded yet read as 0 (PDFium: pixels outside the bitmap are 0).
+                                if (i0 >= 0 && i0 < bitmap.Count)
                                 {
                                     if (bitmap[i0][j0] != 0)
                                     {
@@ -451,6 +465,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int ltp = 0;
             for (int i = 0; i < height; i++)
             {
+                decodingContext.CheckRowBudget(width);
                 if (prediction)
                 {
                     int sltp = decoder.ReadBit(contexts, pseudoPixelContext);
@@ -543,8 +558,14 @@ namespace PdfViewerLibrary.Engine.Filters
                 symbolCodeLength = Math.Max(symbolCodeLength, 1); // 6.5.8.2.3
             }
 
+            int emptyClasses = 0, countAtClassStart = -1;
             while (newSymbols.Count < numberOfNewSymbols)
             {
+                // Height classes without a symbol make no progress; damaged data would repeat them forever.
+                int countNow = newSymbols.Count + (huffman ? symbolWidths.Count : 0);
+                emptyClasses = countNow == countAtClassStart ? emptyClasses + 1 : 0;
+                countAtClassStart = countNow;
+                if (emptyClasses > 4096) throw new Jbig2Error("too many empty height classes");
                 long? deltaHeight = huffman
                     ? huffmanTables.TableDeltaHeight.Decode(huffmanInput)
                     : DecodeInteger(contextCache, "IADH", decoder); // 6.5.6
@@ -600,6 +621,10 @@ namespace PdfViewerLibrary.Engine.Filters
                             int symbolId = DecodeIAID(contextCache, decoder, symbolCodeLength);
                             long rdx = DecodeInteger(contextCache, "IARDX", decoder).GetValueOrDefault(); // 6.4.11.3
                             long rdy = DecodeInteger(contextCache, "IARDY", decoder).GetValueOrDefault(); // 6.4.11.4
+                            if (symbolId < 0 || symbolId - symbols.Count >= newSymbols.Count)
+                            {
+                                throw new Jbig2Error("invalid symbol id");
+                            }
                             Jbig2Bitmap symbol = symbolId < symbols.Count
                                 ? symbols[symbolId]
                                 : newSymbols[symbolId - symbols.Count];
@@ -714,6 +739,8 @@ namespace PdfViewerLibrary.Engine.Filters
                 {
                     throw new Jbig2Error("invalid export flags");
                 }
+                // Flags past the symbol count are never used; do not allocate them.
+                run = Math.Min(run, totalSymbolsLength - flags.Count);
                 while (run-- > 0)
                 {
                     flags.Add(currentFlag);
@@ -723,7 +750,7 @@ namespace PdfViewerLibrary.Engine.Filters
             int n;
             for (n = 0; n < symbols.Count; n++)
             {
-                if (flags[n])
+                if (n < flags.Count && flags[n])
                 {
                     exportedSymbols.Add(symbols[n]);
                 }
@@ -916,6 +943,8 @@ namespace PdfViewerLibrary.Engine.Filters
         public static List<Jbig2Bitmap> DecodePatternDictionary(bool mmr, int patternWidth, int patternHeight,
             long maxPatternIndex, int template, DecodingContext decodingContext)
         {
+            // PDFium: kJBig2MaxPatternIndex = 65535.
+            if (maxPatternIndex < 0 || maxPatternIndex > 65535) throw new Jbig2Error("too many patterns: " + maxPatternIndex);
             var at = new List<Jbig2Point>();
             if (!mmr)
             {
@@ -928,6 +957,7 @@ namespace PdfViewerLibrary.Engine.Filters
                 }
             }
             long collectiveWidth = (maxPatternIndex + 1) * patternWidth;
+            Jbig2Util.CheckBitmapSize(collectiveWidth, patternHeight);
             Jbig2Bitmap collectiveBitmap = DecodeBitmap(
                 mmr,
                 Jbig2Util.Dim(collectiveWidth),
@@ -986,6 +1016,10 @@ namespace PdfViewerLibrary.Engine.Filters
             }
 
             int numberOfPatterns = patterns.Count;
+            if (numberOfPatterns == 0 || patterns[0].Count == 0 || patterns[0][0].Length == 0)
+            {
+                throw new Jbig2Error("the halftone region has no patterns");
+            }
             Jbig2Bitmap pattern0 = patterns[0];
             int patternWidth = pattern0[0].Length, patternHeight = pattern0.Count;
             int bitsPerValue = Jbig2Util.Log2(numberOfPatterns);
@@ -1036,7 +1070,8 @@ namespace PdfViewerLibrary.Engine.Filters
                         bit ^= grayScaleBitPlanes[j][mg][ng]; // Gray decoding
                         patternIndex |= bit << j;
                     }
-                    Jbig2Bitmap patternBitmap = patterns[patternIndex];
+                    // PDFium: a gray value past the last pattern selects the last pattern.
+                    Jbig2Bitmap patternBitmap = patterns[Math.Min(patternIndex, numberOfPatterns - 1)];
                     int x = unchecked((int)((long)gridOffsetX + (long)mg * gridVectorY + (long)ng * gridVectorX)) >> 8;
                     int y = unchecked((int)((long)gridOffsetY + (long)mg * gridVectorX - (long)ng * gridVectorY)) >> 8;
                     // Draw patternBitmap at (x, y).

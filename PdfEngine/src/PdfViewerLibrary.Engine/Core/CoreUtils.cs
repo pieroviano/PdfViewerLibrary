@@ -18,6 +18,7 @@ namespace PdfViewerLibrary.Engine.Core
     public class FormatError : PdfException
     {
         public FormatError(string message) : base(message) { }
+        public FormatError(string message, Exception inner) : base(message, inner) { }
     }
 
     /// <summary>Requested data is not (yet) available (pdf.js <c>MissingDataException</c>).</summary>

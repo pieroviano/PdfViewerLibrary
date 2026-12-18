@@ -276,6 +276,14 @@ namespace PdfViewerLibrary.Engine.Filters
                                     JpxTiles.CalculateComponentDimensions(component, siz);
                                     components.Add(component);
                                 }
+                                if (componentsCount < 1) throw new JpxException("Invalid component count");
+                                long imageWidth = siz.Xsiz - siz.XOsiz, imageHeight = siz.Ysiz - siz.YOsiz;
+                                if (imageWidth <= 0 || imageHeight <= 0 || imageWidth > PdfLimits.MaxImageDimension
+                                    || imageHeight > PdfLimits.MaxImageDimension
+                                    || imageWidth * imageHeight * Math.Max(1, componentsCount) > PdfLimits.MaxDecodedStreamSize)
+                                {
+                                    throw new JpxException("Invalid image size");
+                                }
                                 context.SIZ = siz;
                                 context.Components = components;
                                 JpxTiles.CalculateTileGrids(context, components);
@@ -470,6 +478,10 @@ namespace PdfViewerLibrary.Engine.Filters
             if (context.SIZ == null)
             {
                 throw new JpxException("No SIZ marker found in the codestream");
+            }
+            if (context.Tiles == null || context.Tiles.Count == 0)
+            {
+                throw new JpxException("No tiles found in the codestream");
             }
             Tiles = JpxDecoder.TransformComponents(context);
             Width = ToInt(context.SIZ.Xsiz - context.SIZ.XOsiz);
