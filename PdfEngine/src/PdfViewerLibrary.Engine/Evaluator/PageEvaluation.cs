@@ -133,6 +133,8 @@ namespace PdfViewerLibrary.Engine.Document
                     IncludeMarkedContent = options.IncludeMarkedContent,
                     DisableNormalization = options.DisableNormalization,
                     KeepWhiteSpace = options.KeepWhiteSpace,
+                    GlyphUnicode = options.GlyphUnicode,
+                    GlyphItems = options.GlyphItems,
                     PageObjId = "p" + (Ref != null ? Ref.ToString() : PageIndex.ToString(System.Globalization.CultureInfo.InvariantCulture)),
                 };
             }

@@ -55,7 +55,17 @@ namespace PdfViewerLibrary.Engine.Text
             TextContent content;
             try
             {
-                content = page.GetTextContent();
+                // The layout works on single glyphs with their own positions (the pdf.js items merge runs and hide gaps).
+                List<TextItem> glyphItems = new List<TextItem>();
+                TextContent full = page.GetTextContent(new TextContentOptions
+                {
+                    DisableNormalization = true,
+                    GlyphUnicode = NativeUnicode.Map,
+                    GlyphItems = glyphItems,
+                });
+                content = new TextContent { Lang = full.Lang };
+                foreach (KeyValuePair<string, TextStyle> kv in full.Styles) content.Styles[kv.Key] = kv.Value;
+                foreach (TextItem gi in glyphItems) content.Items.Add(gi);
             }
             catch (Exception ex)
             {

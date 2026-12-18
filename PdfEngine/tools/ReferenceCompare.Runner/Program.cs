@@ -41,6 +41,8 @@ Exit code: 0 when nothing failed, 1 on failures, 2 on usage errors.";
         {
             if (args.Length > 0 && args[0] == "render") return RenderOne(args);
             if (args.Length > 0 && args[0] == "shiftscan") return ShiftScan(args);
+            if (args.Length > 0 && args[0] == "textdump") return TextDump(args);
+            if (args.Length > 0 && args[0] == "textitems") return TextItems(args);
             string mode = "run";
             int i = 0;
             if (args.Length > 0 && !args[0].StartsWith("--", StringComparison.Ordinal)) { mode = args[0]; i = 1; }
@@ -118,6 +120,65 @@ Exit code: 0 when nothing failed, 1 on failures, 2 on usage errors.";
                         for (int i = 0; i < img.Rgb.Length; i++) sum += Math.Abs(img.Rgb[i] - reference.Rgb[i]);
                         Console.WriteLine("dx {0,5} dy {1,5}: mean abs diff {2:F4}", dx, dy, sum / img.Rgb.Length);
                     }
+            }
+            return 0;
+        }
+
+        // textdump <pdfsDir> <outDir> [filter]: writes our page text, words and exports per document (debugging aid).
+        static int TextDump(string[] a)
+        {
+            string filter = a.Length > 3 ? a[3] : null;
+            foreach (string pdf in Directory.GetFiles(a[1], "*.pdf"))
+            {
+                string name = Path.GetFileNameWithoutExtension(pdf);
+                if (filter != null && name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                string dir = Path.Combine(a[2], name);
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    using (var engine = new ManagedEngine())
+                    {
+                        string pw = name.StartsWith("issue", StringComparison.Ordinal) ? null : null;
+                        engine.Load(File.ReadAllBytes(pdf), pw);
+                        int n = engine.GetPageCount();
+                        for (int p = 1; p <= n && p <= 10; p++)
+                        {
+                            File.WriteAllText(Path.Combine(dir, "page-" + p.ToString("000") + ".txt"), engine.GetPageText(p));
+                            File.WriteAllText(Path.Combine(dir, "chars-" + p.ToString("000") + ".txt"), engine.DumpChars(p));
+                            var sb = new System.Text.StringBuilder();
+                            foreach (var w in engine.GetWords(p))
+                                sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}|{1}|{2}|{3}|{4}|{5}|{6}", w.Text, w.X, w.Y, w.Width, w.Height, w.FontName, w.FontSize));
+                            File.WriteAllText(Path.Combine(dir, "words-" + p.ToString("000") + ".txt"), sb.ToString());
+                        }
+                        File.WriteAllText(Path.Combine(dir, "export-text.txt"), engine.GetExportText(false));
+                        File.WriteAllText(Path.Combine(dir, "export-text-physlayout.txt"), engine.GetExportText(true));
+                    }
+                }
+                catch (Exception ex) { File.WriteAllText(Path.Combine(dir, "error.txt"), ex.ToString()); }
+            }
+            return 0;
+        }
+
+        // textitems <pdf> <page> [password]: lists the raw text items of the evaluator (debugging aid).
+        static int TextItems(string[] a)
+        {
+            var file = PdfViewerLibrary.Engine.Core.PdfFile.Open(File.ReadAllBytes(a[1]), a.Length > 3 ? a[3] : null);
+            var page = file.Catalog.GetPage(int.Parse(a[2], CultureInfo.InvariantCulture) - 1);
+            var content = page.GetTextContent(new PdfViewerLibrary.Engine.Evaluator.TextContentOptions { DisableNormalization = true });
+            foreach (object o in content.Items)
+            {
+                var it = o as PdfViewerLibrary.Engine.Evaluator.TextItem;
+                if (it == null) continue;
+                var cps = new System.Text.StringBuilder();
+                foreach (char c in it.Str) cps.Append(((int)c).ToString("X4")).Append(' ');
+                Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "[{0}] {1} dir={2} w={3:F2} h={4:F2} t={5} eol={6}\n    {7}", it.FontName, it.Str, it.Dir, it.Width, it.Height, string.Join(",", Array.ConvertAll(it.Transform, x => x.ToString("F2", CultureInfo.InvariantCulture))), it.HasEOL, cps));
+            }
+            foreach (var kv in page.Objects.Fonts)
+            {
+                var f = kv.Value.Font as PdfViewerLibrary.Engine.Fonts.Font;
+                if (f == null) { Console.WriteLine("FONT " + kv.Key + " (error/none)"); continue; }
+                Console.WriteLine(string.Format("FONT {0}: name={1} type={2} sub={3} composite={4} type3={5} symbolic={6} baseEnc={7} diffs={8} toUni={9} missing={10} std={11} cidEnc={12}",
+                    kv.Key, f.Name, f.Type, f.Subtype, f.Composite, f.IsType3Font, f.IsSymbolicFont, f.BaseEncodingName, f.Differences == null ? 0 : f.Differences.Count, f.ToUnicode != null, f.MissingFile, f.StandardFontName, f.CidEncoding));
             }
             return 0;
         }

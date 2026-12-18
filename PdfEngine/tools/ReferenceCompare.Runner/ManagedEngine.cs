@@ -50,6 +50,19 @@ namespace PdfEngine.ReferenceCompare.Runner
             return new PixelImage(bmp.Width, bmp.Height, rgb);
         }
 
+        public string DumpChars(int page)
+        {
+            var sb = new System.Text.StringBuilder();
+            var layout = _text.GetPage(page - 1).Layout;
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "pitch={0}", layout.Pitch));
+            foreach (TextChar c in layout.Chars)
+                sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}|{1:F2}|{2:F2}|{3:F2}|{4:F2}|{5:F2}|{6}|{7:F4}|{8}|{9:F2}", c.Unicode, c.X, c.Y, c.Width, c.Height, c.FontSize, c.FontName, c.FontAverageWidth, c.Rotation, c.Baseline));
+            sb.AppendLine("WORDS");
+            foreach (TextWord w in layout.Words)
+                sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}|{1:F3}|{2:F3}|{3:F3}|{4:F3}|{5}", w.Text, w.X, w.Y, w.Width, w.Height, w.Baseline));
+            return sb.ToString();
+        }
+
         public string GetPageText(int page)
         {
             Require();

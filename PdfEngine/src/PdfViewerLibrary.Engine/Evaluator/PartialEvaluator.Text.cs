@@ -25,6 +25,18 @@ namespace PdfViewerLibrary.Engine.Evaluator
         /// <summary>Keep the ligature and presentation form characters as they are (the reverse of enableNormalization).</summary>
         public bool DisableNormalization { get; set; }
 
+        /// <summary>
+        /// Optional: maps a glyph of a font to the text to report (null or empty drops the glyph from the text but keeps
+        /// its advance). Not a pdf.js option; used by the text layout to follow the reference output (see Text/NativeUnicode).
+        /// </summary>
+        public Func<TranslatedFont, Glyph, string> GlyphUnicode { get; set; }
+
+        /// <summary>
+        /// Optional: receives one single-glyph <see cref="TextItem"/> per painted glyph (after <see cref="GlyphUnicode"/>), with
+        /// the glyph's own transform, advance and font; whitespace glyphs included. Not a pdf.js option.
+        /// </summary>
+        public List<TextItem> GlyphItems { get; set; }
+
         /// <summary>Keep the whitespace glyphs and the empty strings (keepWhiteSpace).</summary>
         public bool KeepWhiteSpace { get; set; }
 
@@ -318,10 +330,24 @@ namespace PdfViewerLibrary.Engine.Evaluator
                 for (int i = 0, ii = glyphs.Count; i < ii; i++)
                 {
                     Glyph glyph = glyphs[i];
+                    if (_ext.Options.GlyphUnicode != null)
+                    {
+                        string mapped = _ext.Options.GlyphUnicode(ts.TranslatedFont, glyph);
+                        if (!ReferenceEquals(mapped, glyph.Unicode))
+                        {
+                            Glyph copy = CloneGlyph(glyph);
+                            copy.Unicode = mapped ?? string.Empty;
+                            glyph = copy;
+                        }
+                    }
                     CharUnicodeCategory category = Unicode.GetCharUnicodeCategory(glyph.Unicode ?? string.Empty);
                     bool isWhitespace = category.IsWhitespace;
                     bool isInvisibleFormatMark = category.IsInvisibleFormatMark;
                     double advance = (vertical ? -glyph.VMetric[0] : glyph.Width) * unitScale;
+                    if (_ext.Options.GlyphItems != null && !isInvisibleFormatMark && !string.IsNullOrEmpty(glyph.Unicode))
+                    {
+                        RecordGlyph(ts, glyph.Unicode, advance, vertical, axisSign);
+                    }
                     // The generated glyph has a positive extent even if W2 moves the cursor back up the column. Keep the
                     // signed advance for positioning.
                     double extent = vertical ? Math.Abs(advance) : advance * axisSign;
@@ -382,6 +408,40 @@ namespace PdfViewerLibrary.Engine.Evaluator
                     }
                     AdvanceTextMatrix((advance * fontSize) / 1000 + spacing, vertical);
                 }
+            }
+
+            // Adds the single-glyph item of GlyphItems: the glyph origin (with the text rise), its advance along the writing axis.
+            private void RecordGlyph(TextState ts, string unicode, double advance, bool vertical, int axisSign)
+            {
+                float[] t = GetCurrentTextTransform(_glyphTransform);
+                double[] rise = GetTextRiseOffset(t);
+                double ox = t[4] + rise[0], oy = t[5] + rise[1];
+                double ex = (vertical ? -t[2] : t[0]) * advance / 1000, ey = (vertical ? -t[3] : t[1]) * advance / 1000;
+                double length = Math.Sqrt(ex * ex + ey * ey);
+                double[] vb = _ext.ViewBox;
+                double endX = ox + ex, endY = oy + ey;
+                if (vb != null && !(Math.Max(ox, endX) >= vb[0] && Math.Min(ox, endX) <= vb[2] && Math.Max(oy, endY) >= vb[1] && Math.Min(oy, endY) <= vb[3])) return;
+                EnsureTextStyle();
+                var item = new TextItem
+                {
+                    Str = unicode,
+                    Dir = vertical ? "ttb" : "ltr",
+                    Width = vertical ? 0 : length,
+                    Height = vertical ? length : 0,
+                    Transform = new double[] { t[0] * axisSign, t[1] * axisSign, t[2], t[3], ox, oy },
+                    FontName = ts.LoadedName,
+                };
+                _ext.Options.GlyphItems.Add(item);
+            }
+
+            private static Glyph CloneGlyph(Glyph g)
+            {
+                return new Glyph
+                {
+                    OriginalCharCode = g.OriginalCharCode, FontChar = g.FontChar, GlyphId = g.GlyphId, Unicode = g.Unicode,
+                    Accent = g.Accent, Width = g.Width, VMetric = g.VMetric, OperatorListId = g.OperatorListId, IsSpace = g.IsSpace,
+                    IsInFont = g.IsInFont, IsRotated = g.IsRotated, IsUnicodeVisual = g.IsUnicodeVisual,
+                };
             }
 
             private void BeginActualText(object replacement, int level)

@@ -18,6 +18,7 @@ namespace PdfViewerLibrary.Engine.Text
         private readonly List<TextRow> _rows;
         private readonly List<List<int>> _blocks;
         private readonly double _pitch;
+        private readonly List<TextChar> _chars;
         private string _physText;
         private string _readingText;
 
@@ -50,6 +51,7 @@ namespace PdfViewerLibrary.Engine.Text
                     if (c != null) list.Add(c);
                 }
             }
+            _chars = list;
             List<TextWord> built = BuildWords(list, _options);
             // Text is read along its own direction: the frame is the page turned so that the main direction of the
             // text of the page runs left to right (a page with /Rotate 90 whose text is displayed upright and one whose
@@ -65,6 +67,9 @@ namespace PdfViewerLibrary.Engine.Text
                 foreach (int r in block) _words.AddRange(_rows[r].Words);
             }
         }
+
+        /// <summary>The characters the layout was built from, in content order.</summary>
+        public IList<TextChar> Chars { get { return _chars; } }
 
         /// <summary>The words in reading order.</summary>
         public IList<TextWord> Words { get { return _words; } }
