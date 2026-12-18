@@ -284,6 +284,35 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                 _srcEnd = new int[destRange];
                 _weights = new uint[destRange * weightCount];
 
+                if (options.ReferenceMapping)
+                {
+                    long absLen = Math.Abs((long)destLen);
+                    for (int destPixel = destMin; destPixel < destMax; ++destPixel)
+                    {
+                        int idx = destPixel - destMin;
+                        long dp = destLen < 0 ? absLen - 1 - destPixel : destPixel;
+                        long a = dp * srcLen / absLen;
+                        long b = (dp + 1) * srcLen / absLen;
+                        if (b <= a)
+                        {
+                            b = a + 1;
+                        }
+                        a = Math.Min(Math.Max(a, srcMin), Math.Max(srcMax - 1, srcMin));
+                        b = Math.Min(Math.Max(b, a + 1), Math.Max(srcMax, a + 1));
+                        int n = (int)(b - a);
+                        SetStartEnd(idx, (int)a, (int)(b - 1));
+                        uint each = FixedPointOne / (uint)n;
+                        uint rest = FixedPointOne;
+                        for (int j = 0; j < n - 1; j++)
+                        {
+                            _weights[idx * weightCount + j] = each;
+                            rest -= each;
+                        }
+                        _weights[idx * weightCount + n - 1] = rest;
+                    }
+                    return true;
+                }
+
                 if (options.NoSmoothing || Math.Abs(scale) < 1.0f)
                 {
                     for (int destPixel = destMin; destPixel < destMax; ++destPixel)
@@ -468,6 +497,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
             {
                 _resampleOptions = options;
             }
+            _resampleOptions.ReferenceMapping = options.ReferenceMapping;
             double scaleX = (float)_srcWidth / _destWidth;
             double scaleY = (float)_srcHeight / _destHeight;
             double baseX = _destWidth > 0 ? 0.0f : _destWidth;

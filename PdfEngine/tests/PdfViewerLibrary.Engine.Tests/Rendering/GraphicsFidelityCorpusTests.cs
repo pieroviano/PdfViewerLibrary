@@ -89,6 +89,38 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
             Assert.True(n < bmp.Width * bmp.Height * 0.9, "non-white " + n);
         }
 
+        [Fact]
+        public void RecursiveCompositeGlyf_ClipsTheRedFillToElevenGlyphBoxes()
+        {
+            // Every code maps to glyph 2, a composite that includes itself (FreeType: Invalid_Composite, so the hinted
+            // loader fails and the outline fallback draws the box of glyph 1 at the recursion limit). "hello world" is
+            // set at 70 pt in clip mode (7 Tr) from (50, 400): 11 boxes 17 x 24 pt (500 x 700 of 2048 units), pitch 42 pt, then a page-wide red fill.
+            // The reference (native engine) ignores the clip and fills the whole page red (known native defect, see
+            // ACCEPTANCE.md); PDFium would clip everything away.
+            DibBitmap bmp = Render("recursiveCompositGlyf.pdf");
+            for (int i = 0; i < 11; i++)
+            {
+                int x0 = 50 + 42 * i;
+                Assert.Equal(K.Red, K.Cell(bmp, x0 + 8, 412));
+                Assert.Equal(K.White, K.Cell(bmp, x0 + 30, 412));
+                Assert.Equal(K.White, K.Cell(bmp, x0 + 8, 426));
+                Assert.Equal(K.White, K.Cell(bmp, x0 + 8, 398));
+            }
+            Assert.Equal(K.White, K.Cell(bmp, 10, 10));
+            Assert.Equal(K.White, K.Cell(bmp, 600, 780));
+            int n = bmp.Width * bmp.Height - CountNot(bmp, K.Red);
+            Assert.InRange(n, 11 * 16 * 23, 11 * 18 * 25);
+        }
+
+        private static int CountNot(DibBitmap bmp, uint color)
+        {
+            int n = 0;
+            for (int y = 0; y < bmp.Height; y++)
+                for (int x = 0; x < bmp.Width; x++)
+                    if (K.Cell(bmp, x, y) != color) n++;
+            return n;
+        }
+
         private static int CountNonWhite(DibBitmap bmp)
         {
             int n = 0;

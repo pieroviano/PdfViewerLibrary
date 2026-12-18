@@ -1,4 +1,7 @@
 // Ported from pdf.js src/core/jbig2.js (v3.11.174, commit ce871674), Apache-2.0. Copyright Mozilla Foundation.
+// Beyond pdf.js: the composition operators AND, XNOR and REPLACE, the halftone combination operator and HSKIP follow PDFium
+// (core/fxcodec/jbig2/jbig2_image.cpp ComposeTo, jbig2_htrd_proc.cpp), commit f9f6f9502c49545b9dc5b08d4a7f2a954d2f9ad2, BSD-3-Clause,
+// Copyright The PDFium Authors.
 // The bitmap decoding procedures: generic, refinement, symbol dictionary, text, pattern dictionary, halftone.
 using System;
 using System.Collections.Generic;
@@ -917,25 +920,11 @@ namespace PdfViewerLibrary.Engine.Filters
         private static void CombineRow(byte[] row, byte[] symbolRow, long offset, long from, long to,
             int combinationOperator)
         {
-            if (combinationOperator != 0 && combinationOperator != 2)
-            {
-                throw new Jbig2Error("operator " + combinationOperator + " is not supported");
-            }
             long lo = Math.Max(from, -offset);
             long hi = Math.Min(Math.Min(to, row.Length - offset), symbolRow.Length);
-            if (combinationOperator == 0) // OR
+            for (long s = lo; s < hi; s++)
             {
-                for (long s = lo; s < hi; s++)
-                {
-                    row[offset + s] |= symbolRow[s];
-                }
-            }
-            else // XOR
-            {
-                for (long s = lo; s < hi; s++)
-                {
-                    row[offset + s] ^= symbolRow[s];
-                }
+                row[offset + s] = Jbig2Util.Combine(row[offset + s], symbolRow[s], combinationOperator);
             }
         }
 
@@ -991,14 +980,6 @@ namespace PdfViewerLibrary.Engine.Filters
         {
             Jbig2Util.CheckBitmapSize(regionWidth, regionHeight);
             Jbig2Util.CheckBitmapSize(gridWidth, gridHeight);
-            if (enableSkip)
-            {
-                throw new Jbig2Error("skip is not supported");
-            }
-            if (combinationOperator != 0)
-            {
-                throw new Jbig2Error("operator \"" + combinationOperator + "\" is not supported in halftone region");
-            }
 
             // Prepare bitmap.
             var regionBitmap = new Jbig2Bitmap();
@@ -1036,6 +1017,27 @@ namespace PdfViewerLibrary.Engine.Filters
             }
             int gridW = Jbig2Util.Dim(gridWidth);
             int gridH = Jbig2Util.Dim(gridHeight);
+            // 6.6.5.1 Computing HSKIP (PDFium CJBig2_HTRDProc::DecodeArith): grid cells whose pattern lies outside the region.
+            byte[][] skip = null;
+            if (enableSkip && !mmr)
+            {
+                skip = new byte[gridH][];
+                for (int mg = 0; mg < gridH; mg++)
+                {
+                    skip[mg] = new byte[gridW];
+                    long rowX = (long)gridOffsetX + (long)mg * gridVectorY;
+                    long rowY = (long)gridOffsetY + (long)mg * gridVectorX;
+                    for (int ng = 0; ng < gridW; ng++)
+                    {
+                        long sx = (rowX + (long)ng * gridVectorX) >> 8;
+                        long sy = (rowY - (long)ng * gridVectorY) >> 8;
+                        if (sx + patternWidth <= 0 || sx >= regionWidth || sy + patternHeight <= 0 || sy >= regionHeight)
+                        {
+                            skip[mg][ng] = 1;
+                        }
+                    }
+                }
+            }
             // Annex C. Gray-scale Image Decoding Procedure.
             var grayScaleBitPlanes = new Jbig2Bitmap[bitsPerValue];
             Reader mmrInput = null;
@@ -1054,7 +1056,7 @@ namespace PdfViewerLibrary.Engine.Filters
                 }
                 else
                 {
-                    bitmap = DecodeBitmap(false, gridW, gridH, template, false, null, at, decodingContext);
+                    bitmap = DecodeBitmap(false, gridW, gridH, template, false, skip, at, decodingContext);
                 }
                 grayScaleBitPlanes[i] = bitmap;
             }
@@ -1084,7 +1086,7 @@ namespace PdfViewerLibrary.Engine.Filters
                             byte[] patternRow = patternBitmap[i];
                             for (int j = 0; j < patternWidth; j++)
                             {
-                                regionRow[x + j] |= patternRow[j];
+                                regionRow[x + j] = Jbig2Util.Combine(regionRow[x + j], patternRow[j], combinationOperator);
                             }
                         }
                     }
@@ -1104,7 +1106,7 @@ namespace PdfViewerLibrary.Engine.Filters
                                 long regionX = (long)x + j;
                                 if (regionX >= 0 && regionX < regionWidth)
                                 {
-                                    regionRow[(int)regionX] |= patternRow[j];
+                                    regionRow[(int)regionX] = Jbig2Util.Combine(regionRow[(int)regionX], patternRow[j], combinationOperator);
                                 }
                             }
                         }

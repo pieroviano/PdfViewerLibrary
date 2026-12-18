@@ -407,6 +407,23 @@ namespace PdfViewerLibrary.Engine.Rendering
             return rect;
         }
 
+        /// <summary>
+        /// [ceil(left) - 1, floor(right) + 1) by [ceil(top) - 1, floor(bottom) + 1): the extent the replaced engine
+        /// gives an upright image (an edge on an integer coordinate is extended by one pixel).
+        /// </summary>
+        public FxRect GetReferenceRect()
+        {
+            FxRect rect = new FxRect();
+            // Edges within Eps of an integer count as on it (the matrix is float32).
+            const double Eps = 5e-5;
+            rect.Left = CfxMath.SaturatedInt(Math.Ceiling((double)Left - Eps) - 1);
+            rect.Right = CfxMath.SaturatedInt(Math.Floor((double)Right + Eps) + 1);
+            rect.Top = CfxMath.SaturatedInt(Math.Ceiling((double)Bottom - Eps) - 1);
+            rect.Bottom = CfxMath.SaturatedInt(Math.Floor((double)Top + Eps) + 1);
+            rect.Normalize();
+            return rect;
+        }
+
         public FxRect GetClosestRect()
         {
             FxRect rect = new FxRect();
