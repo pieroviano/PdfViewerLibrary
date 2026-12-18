@@ -28,11 +28,26 @@ namespace PdfViewerLibrary.Engine.Export
             if ((long)width * bpp > int.MaxValue / 2 || ((long)width * bpp + 1) * height > int.MaxValue) throw new ArgumentOutOfRangeException("width", "The image is too large.");
             int rowBytes = width * bpp;
             byte colorType = format == RawImageFormat.Gray8 ? (byte)0 : format == RawImageFormat.Rgb24 ? (byte)2 : (byte)6;
-            byte[] raw = new byte[(rowBytes + 1) * height];
             byte[] prev = new byte[rowBytes];
             byte[] cur = new byte[rowBytes];
             byte[][] candidates = new byte[5][];
             for (int i = 0; i < 5; i++) candidates[i] = new byte[rowBytes];
+            MemoryStream output = new MemoryStream(rowBytes * height / 4 + 128);
+            output.Write(Signature, 0, Signature.Length);
+            byte[] ihdr = new byte[13];
+            WriteBigEndian(ihdr, 0, (uint)width);
+            WriteBigEndian(ihdr, 4, (uint)height);
+            ihdr[8] = 8;
+            ihdr[9] = colorType;
+            WriteChunk(output, "IHDR", ihdr, ihdr.Length);
+
+            // The filtered rows go straight into the compressor: only one row is kept, not the whole filtered image.
+            MemoryStream zlib = new MemoryStream(rowBytes * height / 4 + 16);
+            zlib.WriteByte(0x78);
+            zlib.WriteByte(0x9C);
+            byte[] line = new byte[rowBytes + 1];
+            Adler adler = new Adler();
+            using (DeflateStream deflate = new DeflateStream(zlib, CompressionMode.Compress, true))
             for (int y = 0; y < height; y++)
             {
                 int src = y * stride;
@@ -64,23 +79,21 @@ namespace PdfViewerLibrary.Engine.Export
                         best = f;
                     }
                 }
-                int dst = y * (rowBytes + 1);
-                raw[dst] = (byte)best;
-                Buffer.BlockCopy(candidates[best], 0, raw, dst + 1, rowBytes);
+                line[0] = (byte)best;
+                Buffer.BlockCopy(candidates[best], 0, line, 1, rowBytes);
+                deflate.Write(line, 0, line.Length);
+                adler.Update(line);
                 byte[] swap = prev;
                 prev = cur;
                 cur = swap;
             }
 
-            MemoryStream output = new MemoryStream(raw.Length / 2 + 128);
-            output.Write(Signature, 0, Signature.Length);
-            byte[] ihdr = new byte[13];
-            WriteBigEndian(ihdr, 0, (uint)width);
-            WriteBigEndian(ihdr, 4, (uint)height);
-            ihdr[8] = 8;
-            ihdr[9] = colorType;
-            WriteChunk(output, "IHDR", ihdr, ihdr.Length);
-            byte[] idat = Zlib(raw);
+            uint sum = adler.Value;
+            zlib.WriteByte((byte)(sum >> 24));
+            zlib.WriteByte((byte)(sum >> 16));
+            zlib.WriteByte((byte)(sum >> 8));
+            zlib.WriteByte((byte)sum);
+            byte[] idat = zlib.ToArray();
             WriteChunk(output, "IDAT", idat, idat.Length);
             WriteChunk(output, "IEND", new byte[0], 0);
             return output.ToArray();
@@ -120,21 +133,36 @@ namespace PdfViewerLibrary.Engine.Export
             return pb <= pc ? b : c;
         }
 
-        private static byte[] Zlib(byte[] data)
+        private struct Adler
         {
-            MemoryStream output = new MemoryStream(data.Length / 2 + 16);
-            output.WriteByte(0x78);
-            output.WriteByte(0x9C);
-            using (DeflateStream deflate = new DeflateStream(output, CompressionMode.Compress, true))
+            private uint _a, _b;
+            private int _pending;
+            private bool _started;
+
+            public void Update(byte[] data)
             {
-                deflate.Write(data, 0, data.Length);
+                if (!_started)
+                {
+                    _a = 1;
+                    _started = true;
+                }
+                for (int i = 0; i < data.Length; i++)
+                {
+                    _a += data[i];
+                    _b += _a;
+                    if (++_pending == 5552)
+                    {
+                        _a %= 65521;
+                        _b %= 65521;
+                        _pending = 0;
+                    }
+                }
             }
-            uint adler = PsEncoders.Adler32(data);
-            output.WriteByte((byte)(adler >> 24));
-            output.WriteByte((byte)(adler >> 16));
-            output.WriteByte((byte)(adler >> 8));
-            output.WriteByte((byte)adler);
-            return output.ToArray();
+
+            public uint Value
+            {
+                get { return (((_b % 65521) << 16) | ((_started ? _a : 1) % 65521)); }
+            }
         }
 
         private static void WriteChunk(Stream output, string type, byte[] data, int length)
