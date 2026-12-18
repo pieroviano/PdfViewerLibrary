@@ -31,12 +31,8 @@
     <!-- Resx links must not get a prefix: it would change the manifest resource names (PdfViewerLibrary.Properties.Resources, PdfViewerLibrary.Resources.UIStrings) that the designers look up. -->
     <!-- Shared sources of PdfViewerLibrary, minus the Win32-only pieces. -->
     <ItemGroup>
-        <Compile Include="..\PdfViewerLibrary\**\*.cs"
-                 Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**;..\PdfViewerLibrary\Wrapping\x86\**;..\PdfViewerLibrary\Wrapping\x64\**;..\PdfViewerLibrary\UserActivityMonitor\**;..\PdfViewerLibrary\Platform\Windows\**;..\PdfViewerLibrary\Utility\GdiInterop.cs;..\PdfViewerLibrary\Utility\RawPrinterHelper.cs"
-                 Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
-        <EmbeddedResource Include="..\PdfViewerLibrary\**\*.resx"
-                          Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**"
-                          Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <Compile Include="..\PdfViewerLibrary\**\*.cs" Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**;..\PdfViewerLibrary\Wrapping\x86\**;..\PdfViewerLibrary\Wrapping\x64\**;..\PdfViewerLibrary\UserActivityMonitor\**;..\PdfViewerLibrary\Platform\Windows\**;..\PdfViewerLibrary\Utility\GdiInterop.cs;..\PdfViewerLibrary\Utility\RawPrinterHelper.cs" Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\PdfViewerLibrary\**\*.resx" Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Gtk.Windows.Forms.Base" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
@@ -58,8 +54,8 @@
         </ItemGroup>
     </Target>
     <!-- Windows only: the Linux host of NuGetUtility needs .NET 8 and hangs in -Prepare when it is rolled forward to .NET 10. -->
-    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
+    <ItemGroup>
+        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
     </ItemGroup>
     <PropertyGroup>
         <PackageReadmeFile>README.md</PackageReadmeFile>
