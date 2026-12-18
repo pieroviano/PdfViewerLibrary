@@ -49,7 +49,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
         }
 
         [Theory]
-        [MemberData("Files")]
+        [MemberData(nameof(Files))]
         public void RenderAt150Dpi_IsPixelIdenticalToTheRecordedRender(string name)
         {
             PdfFile file = PdfFile.Open(Corpus.ReadPdf(name), null);
