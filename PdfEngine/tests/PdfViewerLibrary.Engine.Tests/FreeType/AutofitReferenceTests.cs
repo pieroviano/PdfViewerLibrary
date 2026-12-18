@@ -106,17 +106,7 @@ namespace PdfViewerLibrary.Engine.Tests.FreeType
             for (int gid = 0; gid < cff.CharStrings.Count; gid++) map[0x1000 + gid] = gid;
             byte[] sfnt = FontTestData.Sfnt(FontTestData.Table("CFF ", font.Data), FontTestData.Table("cmap", FontTestData.CmapFormat4(map)));
             CompiledFont compiled = FontRendererFactory.Create(sfnt, null, true);
-            List<string> names = null;
-            if (!cff.IsCIDFont && cff.Charset != null)
-            {
-                names = new List<string>();
-                foreach (object o in cff.Charset.Charset) names.Add(o as string ?? ".notdef");
-            }
-            // advance widths: the engine's CFF compiler does not keep them, so the reference's unhinted advances are supplied
-            var adv = new Dictionary<int, int>();
-            foreach (AfRefGlyph g in f.Glyphs) adv[g.Gid] = g.Advance;
-            return EngineAfFace.FromCff(compiled, names, gid => { int a; return adv.TryGetValue(gid, out a) ? a : 0; },
-                                        f.Fixed != 0, f.Italic != 0);
+            return EngineAfFace.FromCff(compiled, cff);
         }
 
         private static AfRefFont Find(string name) { return AfReferenceData.Fonts.First(x => x.Name == name); }
@@ -159,11 +149,12 @@ namespace PdfViewerLibrary.Engine.Tests.FreeType
                     diff++;
                     if (report.Length < 1500) report.AppendLine("outline gid " + g.Gid + ": points " + ag.Outline.NPoints + " vs " + g.Points);
                 }
-                if (ag.Metrics.HoriAdvance != g.Advance) advDiff++;
+                if (ag.Metrics.HoriAdvance != g.Advance) { advDiff++; if (report.Length < 1500) report.AppendLine("advance gid " + g.Gid + ": " + ag.Metrics.HoriAdvance + " vs " + g.Advance); }
             }
             _out.WriteLine(f.Name + ": outlines same " + same + ", different " + diff + ", failed " + fail + ", advance differences " + advDiff + ", seac glyphs left empty by the engine " + seac);
             if (report.Length > 0) _out.WriteLine(report.ToString());
             Assert.Equal(0, fail);
+            Assert.True(advDiff == 0, f.Name + ": " + advDiff + " different advances\n" + report);
             Assert.True(diff == 0, f.Name + ": " + diff + " different outlines\n" + report);
             Assert.True(seac <= 8, f.Name + ": " + seac + " glyphs without outline");
         }
@@ -303,6 +294,7 @@ namespace PdfViewerLibrary.Engine.Tests.FreeType
                 compared++;
             }
             _out.WriteLine(f.Name + ": " + compared + " full dumps equal");
+            Assert.True(compared > 0, f.Name + ": no full dump compared");
         }
 
         [Fact]

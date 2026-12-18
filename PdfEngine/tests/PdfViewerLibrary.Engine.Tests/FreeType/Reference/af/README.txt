@@ -20,3 +20,11 @@ Regenerate:
   4. Copy AfReference.bin over this folder's file.
 The tests find each font again through "<pdf>.pdf" in the pdf.js corpus (PDFENGINE_PDFJS_DIR) and the PDF object number in the
 file name. Not part of any build.
+
+Notes after review
+- CFF faces: advances, fixed-width and italic flags now come from the engine (EngineAfFace.FromCff(font, cff): CFF.Widths,
+  floored like cffgload.c, top DICT isFixedPitch / ItalicAngle); only the outlines, hashes and expected values come from the
+  reference. FaceMatchesFreeType asserts 0 advance differences on all 13 fonts.
+- Not covered: the corpus has no real CJK ideograph font and no Indic glyphs, so the CJK code runs only on glyphs that
+  fall to the default script. text_clip_cff_cid_8 (engine 44 glyphs, FreeType 93) was dropped and its cause is not diagnosed.
+- AfReference.bin stays at about 538 KB (5 modes x 12 sizes of hashes); shrinking it was not done.

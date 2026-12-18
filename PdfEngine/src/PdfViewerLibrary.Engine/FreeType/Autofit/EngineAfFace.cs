@@ -9,7 +9,7 @@
 //
 // Limits (documented, measured by the differential tests): cmap formats 2, 8, 10, 13 and 14 are not read; the vmtx
 // table is ignored (vertical metrics use the OS/2 or hhea fall-back FreeType applies without vertical metrics);
-// glyph advance widths of CFF faces come from the caller (the engine's CFF compiler does not keep charstring widths);
+// glyph advance widths of CFF faces come from the CFF parser's charstring widths (FromCff(font, cff)) or the caller;
 // the outline adapter drops contours of fewer than three points (see OutlineConversion), so glyphs that have one are not
 // bit-identical to FreeType's.
 using System;
@@ -150,7 +150,7 @@ namespace PdfViewerLibrary.Engine.FreeType.Autofit
             TtGlyfLoader tt = null;
             if (t.GlyfOffset >= 0 && t.LocaOffset >= 0)
                 tt = new TtGlyfLoader(data, t.GlyfOffset, Math.Min(t.GlyfLength, data.Length - t.GlyfOffset), t.LocaOffset,
-                                      Math.Min(t.LocaLength, data.Length - t.LocaOffset), U16(data, t.HeadOffset + 50) != 0, numGlyphs);
+                                      Math.Min(t.LocaLength, data.Length - t.LocaOffset), U16(data, t.HeadOffset + 50) != 0, numGlyphs, MaxComponentDepth(data, t.MaxpOffset));
             else
             {
                 // the engine's cmap reader knows only some formats and the face reads the cmap itself: hide it from the factory
@@ -163,6 +163,13 @@ namespace PdfViewerLibrary.Engine.FreeType.Autofit
             face._tt = tt;
             if (t.CmapOffset >= 0) face.ReadCmaps(data, t.CmapOffset, t.CmapLength);
             return face;
+        }
+
+        // maxp version 1.0 only; the field is clamped to 100 by tt_face_load_maxp
+        private static int MaxComponentDepth(byte[] d, int maxp)
+        {
+            if (maxp + 32 > d.Length || U32(d, maxp) < 0x10000) return 0;
+            return U16(d, maxp + 30);
         }
 
         private static AfEncoding FindEncoding(int platform, int encoding)
@@ -302,6 +309,31 @@ namespace PdfViewerLibrary.Engine.FreeType.Autofit
             var face = new EngineAfFace(font, font.Glyphs.Count, upem, fixedWidth, italic, advance, null);
             if (glyphNames != null) face.BuildPsNamesCharmap(glyphNames);
             return face;
+        }
+
+        /// <summary>
+        /// A face over a CFF font and its compiled form. The advances are the charstring widths kept by the CFF parser,
+        /// truncated like cffgload.c (nominalWidthX + (width >> 16), defaultWidthX without a width); the fixed-width and
+        /// italic flags come from the top DICT like cffobjs.c (isFixedPitch, non-zero ItalicAngle).
+        /// </summary>
+        public static EngineAfFace FromCff(CompiledFont font, CFF cff)
+        {
+            if (cff == null) throw new ArgumentNullException("cff");
+            List<string> names = null;
+            if (!cff.IsCIDFont && cff.Charset != null)
+            {
+                names = new List<string>();
+                foreach (object o in cff.Charset.Charset) names.Add(o as string ?? ".notdef");
+            }
+            List<double> widths = cff.Widths;
+            Func<int, int> advance = gid =>
+            {
+                if (widths == null || gid < 0 || gid >= widths.Count) return 0;
+                return unchecked((int)Math.Floor(widths[gid]));
+            };
+            bool fixedPitch = cff.TopDict.GetNumber("isFixedPitch") != 0;
+            bool italic = cff.TopDict.GetNumber("ItalicAngle") != 0;
+            return FromCff(font, names, advance, fixedPitch, italic);
         }
 
         private void BuildPsNamesCharmap(IList<string> names)

@@ -20,9 +20,12 @@ namespace PdfViewerLibrary.Engine.FreeType.Autofit
         private readonly int _glyf, _glyfLength, _loca, _locaLength;
         private readonly bool _longLoca;
         private readonly int _numGlyphs;
+        private readonly int _maxComponentDepth;
+        private const int MaxPoints = 0xFFFF;
 
-        public TtGlyfLoader(byte[] data, int glyf, int glyfLength, int loca, int locaLength, bool longLoca, int numGlyphs)
+        public TtGlyfLoader(byte[] data, int glyf, int glyfLength, int loca, int locaLength, bool longLoca, int numGlyphs, int maxComponentDepth)
         {
+            _maxComponentDepth = maxComponentDepth > 100 ? 100 : maxComponentDepth;
             _d = data; _glyf = glyf; _glyfLength = glyfLength; _loca = loca; _locaLength = locaLength; _longLoca = longLoca; _numGlyphs = numGlyphs;
         }
 
@@ -95,7 +98,8 @@ namespace PdfViewerLibrary.Engine.FreeType.Autofit
         {
             unchecked
             {
-                if (depth > 16) return false;
+                // ttgload.c load_truetype_glyph: Invalid_Composite; the point total is capped against hostile nesting
+                if (depth > 1 && depth > _maxComponentDepth) return false;
                 int pos, len;
                 if (!Locate(gid, out pos, out len)) return false;
                 if (len == 0) return true;                 // an empty glyph
@@ -139,6 +143,7 @@ namespace PdfViewerLibrary.Engine.FreeType.Autofit
                     foreach (short c in comp.C) dst.C.Add((short)(c + numBase));
                     dst.P.AddRange(comp.P);
                     dst.T.AddRange(comp.T);
+                    if (dst.P.Count > MaxPoints) return false;
                     int numPoints = dst.P.Count;
 
                     // TT_Process_Composite_Component
@@ -190,6 +195,7 @@ namespace PdfViewerLibrary.Engine.FreeType.Autofit
             {
                 if (nContours >= 0xFFF || p + (nContours + 1) * 2 > limit) return false;
                 int baseIndex = dst.P.Count;
+                if (baseIndex + nContours > MaxPoints) return false;
                 int prev = -1;
                 var ends = new int[nContours];
                 for (int i = 0; i < nContours; i++)
@@ -211,6 +217,7 @@ namespace PdfViewerLibrary.Engine.FreeType.Autofit
                 if (p + nIns > limit) return false;
                 p += nIns;
 
+                if (baseIndex + nPoints > MaxPoints) return false;
                 var flags = new byte[nPoints];
                 for (int i = 0; i < nPoints;)
                 {
