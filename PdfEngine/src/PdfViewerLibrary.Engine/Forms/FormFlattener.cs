@@ -7,7 +7,7 @@
 // is isolated (a new first stream "q", the old streams, a last stream that closes the open state and draws the widgets as
 // "q matrix cm /FlatAnnotN Do Q"), the appearances are form XObjects in /Resources /XObject, the widgets leave /Annots, and the
 // fields leave /AcroForm /Fields (the /AcroForm entry goes when no widget remains and no signature has to stay).
-// Widgets that are hidden or have /NoView, and widgets without an appearance (pdf.js keeps those), are removed without drawing;
+// Barcode (/PMD) widgets stay with their fields. Widgets that are hidden or have /NoView, and widgets without an appearance (pdf.js keeps those), are removed without drawing;
 // signature widgets (unless IncludeSignatures), widgets whose text the font cannot encode, widgets that no page lists and pages
 // whose content has a restore without a save are kept.
 // Left out: the other annotation types (links, markups), popups, the structure tree update, the unmatched-restore rewriting of the
@@ -64,6 +64,7 @@ namespace PdfViewerLibrary.Engine.Forms
                 plan.HadWidgets = true;
                 if (a == null || a.Ref == null || !seen.Add(a.Ref.ToString())) { if (a == null || a.Ref == null) plan.KeptWidgets = true; continue; }
                 if (a is SignatureWidgetAnnotation && !options.IncludeSignatures) { plan.KeptWidgets = true; continue; }
+                if (a.Dict.Has("PMD")) { plan.KeptWidgets = true; continue; } // barcode widgets (hidden by TextWidgetAnnotation) stay
 
                 int pageIndex = fw.PageIndex;
                 if (pageIndex < 0 || pageIndex >= file.Catalog.NumPages || badPages.Contains(pageIndex)) { plan.KeptWidgets = true; continue; }
@@ -207,6 +208,32 @@ namespace PdfViewerLibrary.Engine.Forms
                 if (item.Appearance != null) drawn.Add(item);
             }
             var oldAnnots = pageDict.Get("Annots") as List<object>;
+            if (oldAnnots != null && drawn.Count > 1)
+            {
+                // Draw in the order of the page /Annots (the z-order of the rendering).
+                var order = new Dictionary<string, int>();
+                for (int i = 0; i < oldAnnots.Count; i++)
+                {
+                    var r = oldAnnots[i] as Ref;
+                    if (r != null && !order.ContainsKey(r.ToString())) order[r.ToString()] = i;
+                }
+                var keyed = new List<KeyValuePair<int, FlattenItem>>();
+                foreach (FlattenItem item in drawn)
+                {
+                    int idx;
+                    keyed.Add(new KeyValuePair<int, FlattenItem>(order.TryGetValue(item.WidgetRef.ToString(), out idx) ? idx : int.MaxValue, item));
+                }
+                // A stable insertion sort keeps the field order of ties.
+                for (int i = 1; i < keyed.Count; i++)
+                {
+                    KeyValuePair<int, FlattenItem> cur = keyed[i];
+                    int j = i - 1;
+                    while (j >= 0 && keyed[j].Key > cur.Key) { keyed[j + 1] = keyed[j]; j--; }
+                    keyed[j + 1] = cur;
+                }
+                drawn.Clear();
+                foreach (KeyValuePair<int, FlattenItem> kv in keyed) drawn.Add(kv.Value);
+            }
             var newAnnots = new List<object>();
             if (oldAnnots != null)
             {

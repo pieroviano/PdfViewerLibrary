@@ -5,7 +5,8 @@
 //
 // What it does: the appearance a widget shows now (the generated one for a changed field, the stored /AP /N chosen by /AS or
 // by the value for buttons) as a form XObject that the page content can draw, with the matrix that places it at the widget
-// rectangle. Left out: the structure tree tags, the barcode (/PMD) widgets.
+// rectangle. A stored appearance keeps its object (found by its /AP /N path); the degenerate BBox fallback is ported.
+// Left out: the structure tree tags. Barcode (/PMD) widgets are kept by FormFlattener, as in pdf.js.
 using System;
 using System.Collections.Generic;
 using PdfViewerLibrary.Engine.Core;
@@ -33,22 +34,27 @@ namespace PdfViewerLibrary.Engine.Forms
         {
             draw = true;
             BaseStream stream = null;
+            bool stored = false;
+            string stateName = null;
             var button = this as ButtonWidgetAnnotation;
             if (button != null)
             {
                 if (button.PushButton)
                 {
                     stream = Appearance;
+                    stored = true;
                 }
                 else
                 {
                     bool? value = GetAppearanceValue(button, entry);
-                    if (value == null) stream = Appearance;
+                    if (value == null) { stream = Appearance; stored = true; }
                     else
                     {
                         BaseStream checkedStream, uncheckedStream;
                         GetButtonStreams(button, out checkedStream, out uncheckedStream);
                         stream = value.Value ? checkedStream : uncheckedStream;
+                        stateName = value.Value ? button.OnStateName : "Off";
+                        stored = !NeedAppearances && stream != null && stateName != null;
                         if (stream == null)
                         {
                             draw = false; // pdf.js: an empty form.
@@ -60,7 +66,7 @@ namespace PdfViewerLibrary.Engine.Forms
             else if (HasText)
             {
                 AppearanceResult result = GetAppearance(entry, true);
-                if (result == null) stream = Appearance;
+                if (result == null) { stream = Appearance; stored = true; }
                 else if (result.NeedAppearances || result.Content == null) return null; // The font cannot encode the value.
                 else
                 {
@@ -71,6 +77,7 @@ namespace PdfViewerLibrary.Engine.Forms
             else
             {
                 stream = Appearance;
+                stored = true;
             }
             if (stream == null)
             {
@@ -78,23 +85,44 @@ namespace PdfViewerLibrary.Engine.Forms
                 draw = false;
                 return null;
             }
-            return Describe(stream, xref);
+            return Describe(stream, xref, stored ? FindStoredRef(stateName, xref) : null);
         }
 
-        private FlattenedAppearance Describe(BaseStream stream, IXRef xref)
+        private FlattenedAppearance Describe(BaseStream stream, IXRef xref, Ref stored)
         {
             Dict dict = stream.Dict;
             double[] size = { 0, 0, Width, Height };
             double[] matrix = EvalUtil.LookupMatrix(dict != null ? dict.GetArray("Matrix") : null, new double[] { 1, 0, 0, 1, 0, 0 });
-            double[] bbox = LookupBBox(dict != null ? dict.GetArray("BBox") : null);
-            double[] transform = GetTransformMatrix(Rect, bbox ?? size, matrix);
-            foreach (double d in transform) if (double.IsNaN(d) || double.IsInfinity(d)) return null;
+            double[] originalBBox = LookupBBox(dict != null ? dict.GetArray("BBox") : null);
+            double[] bbox = originalBBox ?? size;
+            double[] transform = GetTransformMatrix(Rect, bbox, matrix);
 
-            Ref stored = FindStoredRef(stream, xref);
+            // A degenerate box (zero width or height once transformed) is replaced by the rectangle size mapped back through the matrix.
+            var box = new[] { double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity };
+            Shading.ShadingUtil.AxialAlignedBoundingBox(bbox, matrix, box);
+            bool replaced = false;
+            if (box[0] == box[2] || box[1] == box[3])
+            {
+                replaced = true;
+                double det = matrix[0] * matrix[3] - matrix[1] * matrix[2];
+                double[] inverse = { matrix[3] / det, -matrix[1] / det, -matrix[2] / det, matrix[0] / det,
+                    (matrix[2] * matrix[5] - matrix[4] * matrix[3]) / det, (matrix[4] * matrix[1] - matrix[0] * matrix[5]) / det };
+                var fallback = new[] { double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity };
+                Shading.ShadingUtil.AxialAlignedBoundingBox(size, inverse, fallback);
+                bbox = AllFinite(fallback) ? fallback : size;
+            }
+            if (!AllFinite(transform) || !AllFinite(bbox)) return null;
+
             var result = new FlattenedAppearance { Transform = transform };
-            if (stored != null && bbox != null && Primitives.IsName(dict.Get("Subtype"), "Form")) result.StreamRef = stored;
-            else result.NewStream = CopyAsForm(stream, bbox ?? size, xref);
+            if (stored != null && originalBBox != null && !replaced && Primitives.IsName(dict.Get("Subtype"), "Form")) result.StreamRef = stored;
+            else result.NewStream = CopyAsForm(stream, bbox, xref);
             return result;
+        }
+
+        private static bool AllFinite(double[] values)
+        {
+            foreach (double d in values) if (double.IsNaN(d) || double.IsInfinity(d)) return false;
+            return true;
         }
 
         private static double[] LookupBBox(object arr)
@@ -104,23 +132,23 @@ namespace PdfViewerLibrary.Engine.Forms
             return new[] { PdfNumber.ToDouble(l[0]), PdfNumber.ToDouble(l[1]), PdfNumber.ToDouble(l[2]), PdfNumber.ToDouble(l[3]) };
         }
 
-        // The object the stream was read from (a /AP /N entry), by identity of the fetched object.
-        private Ref FindStoredRef(BaseStream stream, IXRef xref)
+        // The /AP /N object of the appearance, by path as pdf.js does: /N itself, or its entry for the state (/AS when null).
+        private Ref FindStoredRef(string stateName, IXRef xref)
         {
             var ap = Dict.Get("AP") as Dict;
             if (ap == null) return null;
             object raw = ap.GetRaw("N");
-            Ref r = raw as Ref;
             object n = xref.FetchIfRef(raw);
-            if (r != null && ReferenceEquals(n, stream)) return r;
             var states = n as Dict;
-            if (states == null) return null;
-            foreach (KeyValuePair<string, object> kv in states.GetRawEntries())
+            if (states == null) return n is BaseStream ? raw as Ref : null;
+            if (stateName == null)
             {
-                var sr = kv.Value as Ref;
-                if (sr != null && ReferenceEquals(xref.FetchIfRef(sr), stream)) return sr;
+                var state = Dict.Get("AS") as Name;
+                if (state == null) return null;
+                stateName = state.Value;
             }
-            return null;
+            var sr = states.GetRaw(stateName) as Ref;
+            return sr != null && xref.FetchIfRef(sr) is BaseStream ? sr : null;
         }
 
         // pdf.js #copyObject for a stream: the decoded bytes in a new Form XObject (no filters), BBox filled in.

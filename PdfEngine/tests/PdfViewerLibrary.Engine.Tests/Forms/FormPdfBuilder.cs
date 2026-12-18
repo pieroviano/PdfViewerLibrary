@@ -135,9 +135,9 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         public FormPdfBuilder DocumentDA(string da) { _documentDA = da; return this; }
         public FormPdfBuilder SigFlags(int flags) { _sigFlags = flags; return this; }
 
-        /// <summary>Compresses the appearance streams and the page content with Flate.</summary>
         /// <summary>The content stream of every page (default: a caption).</summary>
         public FormPdfBuilder PageContent(string content) { _pageContent = content; return this; }
+        /// <summary>Compresses the appearance streams and the page content with Flate.</summary>
         public FormPdfBuilder FlateContent() { _flateContent = true; return this; }
 
         /// <summary>The password that opens the encrypted output (null when not encrypted).</summary>

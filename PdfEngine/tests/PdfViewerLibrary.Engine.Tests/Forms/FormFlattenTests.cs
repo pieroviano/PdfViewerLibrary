@@ -133,6 +133,11 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             PdfFile reopened = PdfFile.Open(saved, password);
 
             RoundTripHelpers.AssertStructure(original, saved, reopened, changes);
+            if (password != null)
+            {
+                Assert.NotNull(reopened.Trailer.GetRaw("Encrypt"));
+                AssertAppendedContentIsEncrypted(original.Length, saved, reopened);
+            }
             // A text the font cannot encode is not drawn (pdf.js saves those with /NeedAppearances): its widget stays, with the value.
             JObject expected = JObject.Parse(File.ReadAllText(Path.Combine(dir, "out.pdf.appearances.json"), Encoding.UTF8));
             var unencodable = new List<string>();
@@ -176,6 +181,29 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
                 {
                     try { File.Delete(tmp); } catch (IOException) { }
                 }
+            }
+        }
+
+        // The appended restore content stream is encrypted in the file: its raw bytes hold no plain "FlatAnnot", its decoded text does.
+        private static void AssertAppendedContentIsEncrypted(int originalLength, byte[] saved, PdfFile reopened)
+        {
+            string tail = Encoding.GetEncoding(28591).GetString(saved, originalLength, saved.Length - originalLength);
+            for (int p = 0; p < reopened.Catalog.NumPages; p++)
+            {
+                var contents = reopened.Catalog.GetPage(p).PageDict.GetRaw("Contents") as List<object>;
+                if (contents == null || contents.Count == 0) continue;
+                var last = contents[contents.Count - 1] as Ref;
+                if (last == null || reopened.Xref.FetchIfRef(last) as BaseStream == null) continue;
+                string decoded = ((BaseStream)reopened.Xref.FetchIfRef(last)).GetString();
+                if (decoded.IndexOf("FlatAnnot", StringComparison.Ordinal) < 0) continue;
+                int at = tail.IndexOf("\n" + last.Num + " " + last.Gen + " obj", StringComparison.Ordinal);
+                if (at < 0) at = tail.IndexOf(last.Num + " " + last.Gen + " obj", StringComparison.Ordinal);
+                Assert.True(at >= 0, "the appended object " + last + " is in the update");
+                int start = tail.IndexOf("stream", at, StringComparison.Ordinal);
+                int end = tail.IndexOf("endstream", start, StringComparison.Ordinal);
+                Assert.True(start > 0 && end > start);
+                Assert.DoesNotContain("FlatAnnot", tail.Substring(start, end - start));
+                return;
             }
         }
 
@@ -335,6 +363,67 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             PdfFile file2 = PdfFile.Open(b2.Build(), b2.Password);
             var list2 = AppearanceTestKit.OpList(file2.AcroForm.Fields[0].Widgets[0].Annotation, RenderingIntent.Display);
             Assert.True(list2.FnArray.Count > 0);
+        }
+
+        [Fact]
+        public void ABarcodeWidgetStaysWithItsField()
+        {
+            var b = new FormPdfBuilder();
+            b.Text("bar", value: "123", rect: new[] { 40.0, 700, 140, 720 }).With("PMD", new PDict());
+            b.Text("t", value: "x", rect: new[] { 40.0, 660, 140, 680 });
+            PdfFile file = PdfFile.Open(b.Build(), b.Password);
+            file.AcroForm.SetValue("t", "Changed");
+            PdfFile flat = PdfFile.Open(file.AcroForm.Save(file, new FormSaveOptions { Flatten = true }));
+            Assert.NotNull(flat.AcroForm);
+            Assert.Equal(new[] { "bar" }, flat.AcroForm.Fields.Select(f => f.FullName).ToArray());
+            Assert.Single(RemainingWidgets(flat));
+            Assert.True(RemainingWidgets(flat)[0].Has("PMD"));
+        }
+
+        [Fact]
+        public void AnUntouchedFormReusesTheStoredAppearanceObjects()
+        {
+            var b = FormFixtures.BuildFull(null);
+            PdfFile file = PdfFile.Open(b.Build(), b.Password);
+            int size = PdfNumber.ToInt(file.Trailer.Get("Size"));
+            PdfFile flat = PdfFile.Open(file.AcroForm.Save(file, new FormSaveOptions { Flatten = true }));
+            int reused = 0, created = 0;
+            for (int p = 0; p < flat.Catalog.NumPages; p++)
+            {
+                var xo = flat.Catalog.GetPage(p).Resources.Get("XObject") as Dict;
+                if (xo == null) continue;
+                foreach (KeyValuePair<string, object> kv in xo.GetRawEntries())
+                {
+                    if (!kv.Key.StartsWith("FlatAnnot", StringComparison.Ordinal)) continue;
+                    if (((Ref)kv.Value).Num < size) reused++; else created++;
+                }
+            }
+            Assert.True(reused > created, reused + " reused, " + created + " created");
+        }
+
+        [Fact]
+        public void OverlappingWidgetsAreDrawnInTheOrderOfThePageAnnots()
+        {
+            var b = new FormPdfBuilder();
+            b.Text("a", value: "x", rect: new[] { 100.0, 600, 300, 700 }).With("MK", new PDict().Set("BG", new List<object> { 1, 0, 0 }));
+            b.Text("b", value: "y", rect: new[] { 100.0, 600, 300, 700 }).With("MK", new PDict().Set("BG", new List<object> { 0, 0, 1 }));
+            byte[] bytes = b.Build();
+            // Swap the two /Annots entries (same length): field order a, b; page order b, a.
+            string text = Encoding.GetEncoding(28591).GetString(bytes);
+            var m = System.Text.RegularExpressions.Regex.Match(text, @"/Annots\s*\[\s*(\d+) 0 R\s+(\d+) 0 R\s*\]");
+            Assert.True(m.Success);
+            string swapped = text.Substring(0, m.Index) + m.Value.Replace(m.Groups[1].Value + " 0 R", "@@").Replace(m.Groups[2].Value + " 0 R", m.Groups[1].Value + " 0 R").Replace("@@", m.Groups[2].Value + " 0 R") + text.Substring(m.Index + m.Length);
+            bytes = Encoding.GetEncoding(28591).GetBytes(swapped);
+
+            PdfFile file = PdfFile.Open(bytes, b.Password);
+            file.AcroForm.SetValue("a", "one");
+            file.AcroForm.SetValue("b", "two");
+            DibBitmap filled = Render(file, 0);
+            PdfFile flat = PdfFile.Open(file.AcroForm.Save(file, new FormSaveOptions { Flatten = true }));
+            Assert.Empty(RemainingWidgets(flat));
+            DibBitmap after = Render(flat, 0);
+            RenderCompare.Result r = RenderCompare.Compare(RenderCompare.ToRgb(filled), RenderCompare.ToRgb(after), after.Width, after.Height);
+            Assert.True(r.WithinTolerance, r.DifferingPercent + "% differ, SSIM " + r.Ssim);
         }
     }
 }
