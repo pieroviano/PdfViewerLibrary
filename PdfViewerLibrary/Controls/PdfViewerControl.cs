@@ -2,7 +2,6 @@ using ConfigurationLibrary.Arguments;
 using CoreLibrary.Logging;
 using CoreLibrary.StringManipulation;
 using Microsoft.Win32;
-using PdfLibNetLibrary;
 using PdfViewerLibrary.Args;
 using PdfViewerLibrary.Enums;
 using PdfViewerLibrary.Forms;

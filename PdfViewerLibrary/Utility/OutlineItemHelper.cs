@@ -1,5 +1,3 @@
-#pragma warning disable CS0618 // the native engine is deprecated but still selectable
-using PdfViewerLibrary.Wrapping.x64;
 
 namespace PdfViewerLibrary
 {

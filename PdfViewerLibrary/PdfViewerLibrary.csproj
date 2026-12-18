@@ -33,7 +33,6 @@
         <!-- Only reference AsyncInterfaces for target frameworks that support it (exclude net40/net45) -->
         <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="7.0.0" Condition="'$(TargetFramework)' != 'net40' and '$(TargetFramework)' != 'net45'" />
         <PackageReference Include="Net4x.InputBoxLibrary.WinForms" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.PdfLibNetLibrary" PrivateAssets="All" Version="$(PdfLibNetVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.Win32Library" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.WindowsFormsLibrary" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
