@@ -13,6 +13,7 @@ namespace PdfViewerLibrary.Engine.Rendering
             TextOffsetXNoAa = -0.625;
             TextOffsetY = 0;
             TextSnapBaseline = true;
+            GlyphHinting = new GlyphHintingOptions();
         }
 
         /// <summary>Output resolution; 72 maps one PDF unit to one pixel.</summary>
@@ -46,6 +47,12 @@ namespace PdfViewerLibrary.Engine.Rendering
         /// false draws every glyph at its exact vertical position.
         /// </summary>
         public bool TextSnapBaseline { get; set; }
+
+        /// <summary>
+        /// Glyph drawing with the FreeType 2.4.3 port (hinted bitmaps, glyph cache). When enabled it decides the glyph origin
+        /// quantisation, so <see cref="TextSnapBaseline"/> only applies to glyphs drawn as outline paths.
+        /// </summary>
+        public GlyphHintingOptions GlyphHinting { get; set; }
 
         /// <summary>The colour the page is cleared with, as ARGB (0xAARRGGBB). Default opaque white.</summary>
         public uint Background { get; set; }

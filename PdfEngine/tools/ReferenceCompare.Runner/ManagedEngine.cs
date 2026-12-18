@@ -22,6 +22,9 @@ namespace PdfEngine.ReferenceCompare.Runner
         DocumentText _text;
         public double[] Shift;
 
+        /// <summary>Glyph options (see GlyphHintingOptions.Parse); null reads PDFENGINE_GLYPH.</summary>
+        public string GlyphSpec;
+
         public string Name { get { return "managed (PdfViewerLibrary.Engine)"; } }
 
         public void Load(byte[] pdf, string password)
@@ -36,6 +39,16 @@ namespace PdfEngine.ReferenceCompare.Runner
         public PixelImage RenderPage(int page, int dpi, bool antiAlias)
         {
             var options = new PageRenderOptions { Dpi = dpi, AntiAlias = antiAlias };
+            // Measurement aid: PDFENGINE_GLYPH="key=value;..." (see GlyphHintingOptions.Parse), PDFENGINE_TEXTOFFSET="x,y".
+            string glyph = GlyphSpec ?? Environment.GetEnvironmentVariable("PDFENGINE_GLYPH");
+            if (!string.IsNullOrEmpty(glyph)) options.GlyphHinting = GlyphHintingOptions.Parse(glyph, options.GlyphHinting);
+            string toff = Environment.GetEnvironmentVariable("PDFENGINE_TEXTOFFSET");
+            if (!string.IsNullOrEmpty(toff))
+            {
+                string[] xy = toff.Split(',');
+                options.TextOffsetX = options.TextOffsetXNoAa = double.Parse(xy[0], CultureInfo.InvariantCulture);
+                options.TextOffsetY = double.Parse(xy[1], CultureInfo.InvariantCulture);
+            }
             if (Shift != null) { options.TextOffsetX = options.TextOffsetXNoAa = Shift[0]; options.TextOffsetY = Shift[1]; }
             DibBitmap bmp = PageRenderer.Render(Require(), page - 1, options);
             byte[] bgra = bmp.ToBgraBytes();
