@@ -106,6 +106,31 @@ namespace PdfViewerLibrary.Engine.Writing
             return set;
         }
 
+        // A damaged reference may name another generation than the one of the xref entry ("34 8 R" for object 34 of
+        // generation 0, which the reader resolves anyway). The update must use the generation the file has, once per
+        // object number: otherwise the new xref entry no longer matches the references to the object.
+        private static PdfChangeSet WithStoredGenerations(XRef xref, PdfChangeSet changes)
+        {
+            List<KeyValuePair<Ref, ChangeEntry>> items = changes.GetSortedItems();
+            bool differs = false;
+            var targets = new List<Ref>(items.Count);
+            foreach (KeyValuePair<Ref, ChangeEntry> kv in items)
+            {
+                Ref r = kv.Key;
+                XRefEntry e = kv.Value.IsDeleted ? null : xref.GetEntry(r.Num);
+                if (e != null && e.Uncompressed && !e.Free && e.Gen != r.Gen && e.Gen >= 0 && e.Gen <= 65535)
+                {
+                    r = Ref.Get(r.Num, e.Gen);
+                    differs = true;
+                }
+                targets.Add(r);
+            }
+            if (!differs) return changes;
+            var result = new PdfChangeSet(changes.NextNum);
+            for (int i = 0; i < items.Count; i++) result.Add(targets[i], items[i].Value);
+            return result;
+        }
+
         /// <summary>The bytes appended to <paramref name="originalBytes"/> (empty when there are no changes).</summary>
         public static byte[] BuildUpdate(PdfFile file, byte[] originalBytes, PdfChangeSet changes)
         {
@@ -115,6 +140,7 @@ namespace PdfViewerLibrary.Engine.Writing
             if (changes.Count == 0) return new byte[0];
 
             XRef xref = file.Xref;
+            changes = WithStoredGenerations(xref, changes);
             Dict trailer = xref.Trailer;
             bool recovered = xref.ParsedWithRecovery;
             Dict top = xref.TopDict ?? trailer;

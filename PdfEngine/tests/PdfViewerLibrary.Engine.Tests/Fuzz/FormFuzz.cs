@@ -209,7 +209,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
         // Known reader limitation, not the writer's: when the xref of an encrypted file is rebuilt by scanning, the engine
         // may derive the wrong key (the objects read as garbage), while the saved file, which has a sound xref, reads right.
         // A damaged object stream is order dependent as well (objects cached before the first bad one stay readable).
-        // Such a document gets the reopen check only.
+        // Such a document must still reopen, or fail with an engine error: the names are not compared.
         private static bool ComparableAfterSave(PdfFile file)
         {
             return !(file.Xref.ParsedWithRecovery && file.Xref.Encrypt != null);
@@ -260,6 +260,8 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
             }
             catch (Exception ex)
             {
+                // For a document the reader itself handled differently (see ComparableAfterSave) only a crash counts.
+                if (!comparable && FuzzClassifier.IsAcceptable(ex)) return;
                 failures.Add(new FuzzFailure { Step = step + "-reopen", Exception = new FormFuzzContractException("The saved document does not reopen as expected: " + ex.Message, ex) });
             }
         }

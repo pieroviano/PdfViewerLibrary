@@ -53,5 +53,51 @@ namespace PdfViewerLibrary.Engine.Tests.Writing
             Assert.Throws<FormatError>(() => file.AcroForm.Save(file));
             Assert.Throws<FormatError>(() => file.AcroForm.Save(file, new PdfViewerLibrary.Engine.Forms.FormSaveOptions { Flatten = true }));
         }
+
+        [Fact]
+        public void AValueTheWriterCannotWriteBecomesNullSoTheDictionaryStaysWellFormed()
+        {
+            var dict = new Dict(null);
+            dict.Set("P", Cmd.Get("q6d"));
+            dict.Set("T", "list");
+            var sb = new System.Text.StringBuilder();
+            PdfSerializer.WriteValue(dict, sb, null);
+            string text = sb.ToString();
+            Assert.Contains("/P null", text);
+            Assert.Contains("/T (list)", text);
+
+            var array = new List<object> { 1, Cmd.Get("x"), 2 };
+            sb.Length = 0;
+            PdfSerializer.WriteValue(array, sb, null);
+            Assert.Equal("[1 null 2]", sb.ToString());
+        }
+
+        [Fact]
+        public void ChangesToOneObjectUnderTwoGenerationsAreWrittenOnceWithTheGenerationOfTheXref()
+        {
+            var b = new FormPdfBuilder().XrefStream(false);
+            FormField t = b.Text("t", value: "x");
+            byte[] bytes = b.Build();
+            PdfFile file = PdfFile.Open(bytes, b.Password);
+            Ref widget = file.AcroForm.FindField("t").Widgets[0].Ref;
+            Assert.Equal(0, widget.Gen);
+            var first = new Dict(null);
+            first.Set("Marker", 1);
+            var second = new Dict(null);
+            second.Set("Marker", 2);
+
+            var changes = new PdfChangeSet(file);
+            changes.Put(widget, first);
+            changes.Put(Ref.Get(widget.Num, 8), second);
+            byte[] saved = PdfDocumentWriter.SaveIncremental(file, bytes, changes);
+
+            PdfFile reopened = PdfFile.Open(saved, b.Password);
+            Assert.Equal(0, reopened.Xref.GetEntry(widget.Num).Gen);
+            var d = (Dict)reopened.Xref.Fetch(widget);
+            Assert.Equal(2, d.Get("Marker"));
+            string tail = System.Text.Encoding.GetEncoding(28591).GetString(saved, bytes.Length, saved.Length - bytes.Length);
+            Assert.DoesNotContain(widget.Num + " 8 obj", tail);
+            Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(tail, "(^|\\n)" + widget.Num + " 0 obj").Count);
+        }
     }
 }
