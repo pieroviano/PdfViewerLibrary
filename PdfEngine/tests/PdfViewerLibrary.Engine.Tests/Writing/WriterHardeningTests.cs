@@ -1,5 +1,6 @@
 // Original tests (Apache-2.0) for the phase 7 fuzzing fixes in the writer.
 using System.Collections.Generic;
+using System.Linq;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Tests.Forms;
 using PdfViewerLibrary.Engine.Writing;
@@ -97,7 +98,7 @@ namespace PdfViewerLibrary.Engine.Tests.Writing
             Assert.Equal(2, d.Get("Marker"));
             string tail = System.Text.Encoding.GetEncoding(28591).GetString(saved, bytes.Length, saved.Length - bytes.Length);
             Assert.DoesNotContain(widget.Num + " 8 obj", tail);
-            Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(tail, "(^|\\n)" + widget.Num + " 0 obj").Count);
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(tail, "(^|\\n)" + widget.Num + " 0 obj").Cast<System.Text.RegularExpressions.Match>());
         }
     }
 }
