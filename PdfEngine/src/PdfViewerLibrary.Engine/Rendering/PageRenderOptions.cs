@@ -1,4 +1,6 @@
 // Part of PdfViewerLibrary.Engine, the C# PDF engine: the options of rendering one page to a bitmap.
+using PdfViewerLibrary.Engine.Document.Annotations;
+
 namespace PdfViewerLibrary.Engine.Rendering
 {
     /// <summary>The options of rendering a page.</summary>
@@ -14,6 +16,8 @@ namespace PdfViewerLibrary.Engine.Rendering
             TextOffsetY = 0;
             TextSnapBaseline = true;
             GlyphHinting = new GlyphHintingOptions();
+            DrawAnnotations = true;
+            Intent = RenderingIntent.Display;
         }
 
         /// <summary>Output resolution; 72 maps one PDF unit to one pixel.</summary>
@@ -53,6 +57,12 @@ namespace PdfViewerLibrary.Engine.Rendering
         /// quantisation, so <see cref="TextSnapBaseline"/> only applies to glyphs drawn as outline paths.
         /// </summary>
         public GlyphHintingOptions GlyphHinting { get; set; }
+
+        /// <summary>Draws the appearances of the annotations (default true), selected by <see cref="Intent"/>.</summary>
+        public bool DrawAnnotations { get; set; }
+
+        /// <summary>Display (the default) or Print: which annotations are drawn.</summary>
+        public RenderingIntent Intent { get; set; }
 
         /// <summary>The colour the page is cleared with, as ARGB (0xAARRGGBB). Default opaque white.</summary>
         public uint Background { get; set; }
