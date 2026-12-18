@@ -70,6 +70,19 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             Assert.True(K.Near(0xFF800080, K.Cell(bmp, 50, 30), 2), K.Cell(bmp, 50, 30).ToString("x"));
         }
 
+        [Fact]
+        public void KnockoutDoesNotLeakIntoANestedSimpleGroup()
+        {
+            var inner = new GroupOptions { Isolated = false, NeedsIsolation = false };
+            var list = new OpBuilder().Op(Ops.BeginGroup, new GroupOptions { Isolated = true, Knockout = true, NeedsIsolation = true })
+                .Op(Ops.BeginGroup, inner)
+                .Fill("#ff0000").Rect(Ops.Fill, 20, 20, 40, 40)
+                .GState(OpBuilder.G("ca", 0.5)).Fill("#0000ff").Rect(Ops.Fill, 40, 20, 40, 40)
+                .Op(Ops.EndGroup).Op(Ops.EndGroup);
+            DibBitmap bmp = K.Render(list);
+            Assert.True(K.Near(0xFF800080, K.Cell(bmp, 50, 30), 2), K.Cell(bmp, 50, 30).ToString("x"));
+        }
+
         private static TilingPatternIR RedSquareTile(double matrixE, bool needsIsolation)
         {
             var ops = new OpBuilder().Fill("#ff0000").Rect(Ops.Fill, 0, 0, 5, 5);

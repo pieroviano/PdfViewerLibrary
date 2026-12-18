@@ -499,7 +499,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
 
         private void FillStroke(CfxPath path, bool evenOdd)
         {
-            bool started = BeginElement();
+            bool started = BeginElement(Math.Min(_current.FillAlpha, _current.StrokeAlpha));
             try
             {
                 if (_contentVisible)
@@ -557,7 +557,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 try
                 {
                     drv.SetClipPathFill(path, cm, FillOptions(evenOdd, _antiAlias));
-                    PaintPattern(p, _current.FillAlpha);
+                    PaintPattern(p, _current.FillAlpha, true);
                 }
                 finally
                 {

@@ -104,7 +104,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         private bool BeginElement(double alpha)
         {
             if (_elementDepth > 0) return false;
-            bool knockout = _knockoutLevel > 0;
+            bool knockout = _knockoutLevel > 0 && _contentVisible;
             if (!knockout && _current.BlendMode == BlendMode.Normal && _current.ActiveSMask == null) return false;
             ElementState e = new ElementState
             {
@@ -178,7 +178,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             double[] groupMatrix = group.Matrix != null && group.Matrix.Length >= 6 ? group.Matrix : CanvasUtil.Identity;
             double[] clipMatrix = CanvasUtil.Mul(_ctm, groupMatrix);
             bool simple = (!group.NeedsIsolation || (!group.Isolated && !group.HasSoftMask)) && !group.Knockout
-                && !group.IsGray && group.SMask == null && parent.FillAlpha == 1 && parent.BlendMode == BlendMode.Normal
+                && _knockoutLevel == 0 && !group.IsGray && group.SMask == null && parent.FillAlpha == 1 && parent.BlendMode == BlendMode.Normal
                 && parent.ActiveSMask == null;
             GroupFrame frame = new GroupFrame
             {
@@ -257,7 +257,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             try
             {
                 if (group.IsGray) ConvertToGray(frame.Layer);
-                if (_knockoutLevel > 0 && _elementDepth == 0) CutOutShape(_bmp, frame.Layer, _current.FillAlpha);
+                if (_knockoutLevel > 0 && _elementDepth == 0) CutOutShape(_bmp, frame.Layer, 1.0);
                 CompositeLayer(frame.Layer, _current.ActiveSMask, _current.BlendMode, _current.FillAlpha);
             }
             finally
@@ -315,11 +315,11 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         // ---- Patterns ----
 
         /// <summary>Paints a pattern over the whole current clip (the clip was set to the path to fill).</summary>
-        private void PaintPattern(PatternPaint pattern, double alpha)
+        private void PaintPattern(PatternPaint pattern, double alpha, bool isFill = false)
         {
             if (pattern.Tiling != null)
             {
-                PaintTiling(pattern.Tiling, alpha);
+                PaintTiling(pattern.Tiling, alpha, isFill);
                 return;
             }
             if (pattern.ShadingIr == null) return;
@@ -333,12 +333,12 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// <see cref="RenderPatternCell"/> and repeated over the clip. The cost depends on the clip area, never on the
         /// number of tiles.
         /// </summary>
-        private void PaintTiling(TilingPatternIR t, double alpha)
+        private void PaintTiling(TilingPatternIR t, double alpha, bool isFill)
         {
             if (!(t.OperatorList is OperatorList) || t.Bbox == null || t.Bbox.Length < 4) return;
             if (t.PaintType != TilingPatternPainter.ColoredPaintType && t.PaintType != TilingPatternPainter.UncoloredPaintType) return;
             if (_drv.GetClipBox().IsEmpty) return;
-            if (TryPaintTilingDirect(t, alpha)) return;
+            if (isFill && TryPaintTilingDirect(t, alpha)) return;
             new TilingPatternPainter(RenderPatternCell).Paint(_bmp, t, CanvasUtil.ToCfx(_baseTransform), _drv.GetClipRgn(), alpha, _antiAlias);
         }
 
