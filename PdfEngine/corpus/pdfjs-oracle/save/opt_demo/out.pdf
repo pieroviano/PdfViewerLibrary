@@ -135,31 +135,31 @@ startxref
 << /FT /Btn /Ff 49152 /T (fruit) /V /0 /DV /1 /Kids [6 0 R 7 0 R 8 0 R] /Opt [(þÿ0Š0“0T) (Banane) (Cherry)]>>
 endobj
 6 0 obj
-<< /Type /Annot /Subtype /Widget /Parent 5 0 R /Rect [50 300 70 320] /AP << /N << /0 13 0 R /Off 14 0 R>>>> /AS /0 /A << /S /JavaScript /JS (this.getField\("result"\).value = "fruit = [" + this.getField\("fruit"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218145102)>>
+<< /Type /Annot /Subtype /Widget /Parent 5 0 R /Rect [50 300 70 320] /AP << /N << /0 13 0 R /Off 14 0 R>>>> /AS /0 /A << /S /JavaScript /JS (this.getField\("result"\).value = "fruit = [" + this.getField\("fruit"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218164600)>>
 endobj
 7 0 obj
-<< /Type /Annot /Subtype /Widget /Parent 5 0 R /Rect [50 270 70 290] /AP << /N << /1 13 0 R /Off 14 0 R>>>> /AS /Off /A << /S /JavaScript /JS (this.getField\("result"\).value = "fruit = [" + this.getField\("fruit"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218145102)>>
+<< /Type /Annot /Subtype /Widget /Parent 5 0 R /Rect [50 270 70 290] /AP << /N << /1 13 0 R /Off 14 0 R>>>> /AS /Off /A << /S /JavaScript /JS (this.getField\("result"\).value = "fruit = [" + this.getField\("fruit"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218164600)>>
 endobj
 9 0 obj
 << /FT /Btn /Ff 49152 /T (shared) /V /0 /Kids [10 0 R 11 0 R] /Opt [(same) (same)]>>
 endobj
 10 0 obj
-<< /Type /Annot /Subtype /Widget /Parent 9 0 R /Rect [50 178 70 198] /AP << /N << /0 13 0 R /Off 14 0 R>>>> /AS /0 /A << /S /JavaScript /JS (this.getField\("result"\).value = "shared = [" + this.getField\("shared"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218145102)>>
+<< /Type /Annot /Subtype /Widget /Parent 9 0 R /Rect [50 178 70 198] /AP << /N << /0 13 0 R /Off 14 0 R>>>> /AS /0 /A << /S /JavaScript /JS (this.getField\("result"\).value = "shared = [" + this.getField\("shared"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218164600)>>
 endobj
 11 0 obj
-<< /Type /Annot /Subtype /Widget /Parent 9 0 R /Rect [50 148 70 168] /AP << /N << /1 13 0 R /Off 14 0 R>>>> /AS /1 /A << /S /JavaScript /JS (this.getField\("result"\).value = "shared = [" + this.getField\("shared"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218145102)>>
+<< /Type /Annot /Subtype /Widget /Parent 9 0 R /Rect [50 148 70 168] /AP << /N << /1 13 0 R /Off 14 0 R>>>> /AS /1 /A << /S /JavaScript /JS (this.getField\("result"\).value = "shared = [" + this.getField\("shared"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218164600)>>
 endobj
 12 0 obj
-<< /Type /Annot /Subtype /Widget /FT /Btn /T (agree) /Rect [50 86 70 106] /AP << /N << /0 15 0 R /Off 16 0 R>>>> /AS /0 /Opt [(I Agree to terms)] /A << /S /JavaScript /JS (this.getField\("result"\).value = "agree = [" + this.getField\("agree"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /V /0 /M (D:20261218145102)>>
+<< /Type /Annot /Subtype /Widget /FT /Btn /T (agree) /Rect [50 86 70 106] /AP << /N << /0 15 0 R /Off 16 0 R>>>> /AS /0 /Opt [(I Agree to terms)] /A << /S /JavaScript /JS (this.getField\("result"\).value = "agree = [" + this.getField\("agree"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /V /0 /M (D:20261218164600)>>
 endobj
 21 0 obj
 << /FT /Btn /Ff 49152 /T (veg) /V /0 /DV /1 /Opt [(Carrot) (Potato)]>>
 endobj
 22 0 obj
-<< /Type /Annot /Subtype /Widget /Parent 21 0 R /Rect [330 148 350 168] /AP << /N << /0 13 0 R /Off 14 0 R>>>> /AS /0 /A << /S /JavaScript /JS (this.getField\("result"\).value = "veg = [" + this.getField\("veg"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218145102)>>
+<< /Type /Annot /Subtype /Widget /Parent 21 0 R /Rect [330 148 350 168] /AP << /N << /0 13 0 R /Off 14 0 R>>>> /AS /0 /A << /S /JavaScript /JS (this.getField\("result"\).value = "veg = [" + this.getField\("veg"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218164600)>>
 endobj
 23 0 obj
-<< /Type /Annot /Subtype /Widget /Parent 21 0 R /Rect [330 118 350 138] /AP << /N << /1 13 0 R /Off 14 0 R>>>> /AS /Off /A << /S /JavaScript /JS (this.getField\("result"\).value = "veg = [" + this.getField\("veg"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218145102)>>
+<< /Type /Annot /Subtype /Widget /Parent 21 0 R /Rect [330 118 350 138] /AP << /N << /1 13 0 R /Off 14 0 R>>>> /AS /Off /A << /S /JavaScript /JS (this.getField\("result"\).value = "veg = [" + this.getField\("veg"\).value + "]";)>> /MK << /BC [0 0 0] /BG [1 1 1]>> /F 4 /M (D:20261218164600)>>
 endobj
 xref
 5 3

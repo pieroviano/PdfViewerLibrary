@@ -93,7 +93,9 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         private readonly List<List<FormField>> _pageAnnots = new List<List<FormField>>();
         private int _nextNum = 3;
         private int _currentPage;
-        private int _slot;
+        private double _used;
+        private int _column;
+        private string _pageContent;
         private readonly int _helvNum, _zadbNum, _acroFormNum;
 
         private bool _xrefStream, _objectStreams;
@@ -133,6 +135,8 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         public FormPdfBuilder DocumentDA(string da) { _documentDA = da; return this; }
         public FormPdfBuilder SigFlags(int flags) { _sigFlags = flags; return this; }
 
+        /// <summary>The content stream of every page (default: a caption).</summary>
+        public FormPdfBuilder PageContent(string content) { _pageContent = content; return this; }
         /// <summary>Compresses the appearance streams and the page content with Flate.</summary>
         public FormPdfBuilder FlateContent() { _flateContent = true; return this; }
 
@@ -148,7 +152,8 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             _pageSizes.Add(new[] { width, height });
             _pageAnnots.Add(new List<FormField>());
             _currentPage = _pageNums.Count - 1;
-            _slot = 0;
+            _used = 0;
+            _column = 0;
             return _currentPage;
         }
 
@@ -318,8 +323,8 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             {
                 kids.Add(Ref.Get(_pageNums[p], 0));
                 int contentNum = Alloc();
-                Put(contentNum, new PStream(new PDict(), "BT /F1 14 Tf 40 " + (_pageSizes[p][1] - 40).ToString(CultureInfo.InvariantCulture) +
-                    " Td (Form fixture, page " + (p + 1) + ") Tj ET", _flateContent));
+                Put(contentNum, new PStream(new PDict(), _pageContent ?? ("BT /F1 14 Tf 40 " + (_pageSizes[p][1] - 40).ToString(CultureInfo.InvariantCulture) +
+                    " Td (Form fixture, page " + (p + 1) + ") Tj ET"), _flateContent));
                 var page = new PDict().Set("Type", Name.Get("Page")).Set("Parent", Ref.Get(2, 0))
                     .Set("MediaBox", new List<object> { 0, 0, _pageSizes[p][0], _pageSizes[p][1] })
                     .Set("Resources", new PDict().Set("Font", new PDict().Set("F1", Ref.Get(_helvNum, 0))))
@@ -546,9 +551,18 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
 
         private double[] NextRect(double w, double h)
         {
-            double y = _pageSizes[_currentPage][1] - 80 - _slot * (h + 14);
-            _slot++;
-            return new[] { 40.0, y - h, 40.0 + w, y };
+            // Fields go down the page, each below the one before it; when the next one would leave the bottom margin a new
+            // column starts (180 points to the right).
+            double top = _pageSizes[_currentPage][1] - 80;
+            if (_used > 0 && top - _used - h < 40)
+            {
+                _column++;
+                _used = 0;
+            }
+            double y = top - _used;
+            _used += h + 14;
+            double x = 40.0 + _column * 180;
+            return new[] { x, y - h, x + w, y };
         }
 
         private static double[] Rect(FormField f)

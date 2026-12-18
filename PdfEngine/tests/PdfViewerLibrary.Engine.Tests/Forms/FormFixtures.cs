@@ -33,7 +33,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         {
             b = b ?? new FormPdfBuilder();
             b.Text("text", value: "Hello");
-            b.Text("multiline", value: "Line 1\rLine 2", ff: FormFlags.Multiline, rect: new[] { 40.0, 500, 240, 560 });
+            b.Text("multiline", value: "Line 1\rLine 2", ff: FormFlags.Multiline, rect: new[] { 400.0, 600, 580, 660 });
             b.Text("password", value: "secret", ff: FormFlags.Password);
             b.Text("comb", value: "12345", ff: FormFlags.Comb, maxLen: 8);
             b.Text("centered", value: "Mid", q: 1);
@@ -75,13 +75,13 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         }
 
         // pdf.js: the /Ff of a field is used when it is an integer (a real number with an integral value counts too),
-        // anything else, and a negative number, is 0. Only the low 32 bits are kept.
+        // anything else, and a negative number, is 0. Only the low 32 bits are kept (JS ToInt32: the value modulo 2^32).
         private static int FlagsOf(object value)
         {
             if (!(value is int || value is double)) return 0;
             double v = System.Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture);
-            if (v != System.Math.Floor(v) || v < 0 || v >= 9.0e18) return 0;
-            return unchecked((int)(long)v);
+            if (double.IsNaN(v) || double.IsInfinity(v) || v != System.Math.Floor(v) || v < 0) return 0;
+            return unchecked((int)(uint)(v % 4294967296.0));
         }
 
         // The terminal field a parent dictionary stands for, with the attributes inherited along its /Parent chain.

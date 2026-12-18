@@ -262,7 +262,10 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             Assert.Empty((string[])form.GetValue("lst"));
             Assert.Equal("", form.GetValue("grp.a"));
             Assert.Equal("", form.GetValue("grp.b"));
-            Assert.Equal("fixed", form.GetValue("ro"));
+            // Read-only guards edits through SetValue only: a reset sets the default value of a read-only field too.
+            Assert.Equal("other", form.GetValue("ro"));
+            Assert.True(form.IsFieldModified("ro"));
+            Assert.Throws<InvalidOperationException>(() => form.SetValue("ro", "edit"));
         }
 
         [Fact]

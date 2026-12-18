@@ -236,7 +236,8 @@ namespace PdfViewerLibrary.Engine.Forms
             if (Appearance != null && result == null) return base.GetOperatorList(evaluator, intent);
 
             // Even if there is an appearance stream, ignore it. This is the behaviour used by Adobe Reader.
-            if (result == null || result.Content == null) return null;
+            // Without /DA (and none ensured while building the content) nothing is drawn, not even the empty-value content (pdf.js: !this._defaultAppearance).
+            if (string.IsNullOrEmpty(DefaultAppearanceString) || result == null || result.Content == null) return new OperatorList();
             return DrawContent(evaluator, new StringStream(result.Content), result.Resources ?? MergedResources, GetRotationMatrix(entry));
         }
 
