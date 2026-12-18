@@ -232,7 +232,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             if (h != null && glyphId >= 0 && font.Data != null)
             {
                 double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
-                if (TryPaintHinted(EmbeddedFace(font), HintModeOf(h, font), glyphId, gm, fill, stroke, addToPath, lineWidth, fontSize, false, IsType1(font))) return;
+                if (TryPaintHinted(EmbeddedFace(font), HintModeOf(h, font), glyphId, gm, fill, stroke, addToPath, lineWidth, fontSize, false)) return;
             }
             PaintGlyphPath(GetGlyphPath(font, glyphId), m, x, y, fontSize, fill, stroke, addToPath, lineWidth);
         }
@@ -250,7 +250,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 if (gid >= 0)
                 {
                     double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
-                    if (TryPaintHinted(SubstituteFace(sub), h.Substitute, gid, gm, fill, stroke, addToPath, lineWidth, fontSize, true, false)) return;
+                    if (TryPaintHinted(SubstituteFace(sub), h.Substitute, gid, gm, fill, stroke, addToPath, lineWidth, fontSize, true)) return;
                 }
             }
             PaintGlyphPath(GetSubstitutePath(font, glyph), m, x, y, fontSize, fill, stroke, addToPath, lineWidth);

@@ -103,7 +103,7 @@ namespace PdfViewerLibrary.Engine.Rendering
 
         public double OffsetY { get; set; }
 
-        /// <summary>From this many pixels per em on (0: never) glyphs are positioned at whole pixels horizontally (not Type 1 fonts, which stay on quarter pixels: measured on one MMType1 file).</summary>
+        /// <summary>From this many pixels per em on (0: never) glyphs are positioned at whole pixels horizontally.</summary>
         public double WholePixelPpem { get; set; }
 
         /// <summary>Glyphs whose hinted outline is at least this many pixels wide or high (0: never) are positioned at whole pixels horizontally.</summary>

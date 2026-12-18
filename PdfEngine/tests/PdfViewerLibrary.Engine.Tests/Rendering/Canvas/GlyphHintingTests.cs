@@ -198,6 +198,38 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         }
 
         [Fact]
+        public void Type1ProgramsAreLoadedByGlyphNameThroughTheCallersGlyphIds()
+        {
+            byte[] data = PsHinterReferenceTests.LoadFont("TAMReview_10.pfa");
+            int error;
+            PsFace ps = PsFace.OpenType1(data, new PsHinterModule(), out error);
+            Assert.Equal(0, error);
+            string nameA = ps.GetGlyphName(7), nameB = ps.GetGlyphName(12);
+            // The caller's ids 0 and 1 are the Type 1 glyphs 7 and 12; id 2 has no name, id 3 an unknown one.
+            FtFontFace face = FtFontFace.OpenType1(data, new[] { nameA, nameB, null, "no-such-glyph" }, null);
+            Assert.NotNull(face);
+            Assert.Equal(0, ps.RequestSize(new FtSizeRequest { Type = FtSizeRequestType.Nominal, Width = 10 * 64, Height = 10 * 64 }));
+            foreach (int[] pair in new[] { new[] { 0, 7 }, new[] { 1, 12 } })
+            {
+                PsGlyph want;
+                Assert.Equal(0, ps.LoadGlyph(pair[1], PsLoadFlags.NoAutohint, out want));
+                FtOutline got;
+                Assert.True(face.Load(pair[0], 10 * 64, 10 * 64, FtHintMode.Native, FtTarget.Normal, true, out got));
+                Assert.Equal(want.Outline.NPoints, got.NPoints);
+                for (int i = 0; i < got.NPoints; i++)
+                {
+                    Assert.Equal(want.Outline.Points[i].X, got.Points[i].X);
+                    Assert.Equal(want.Outline.Points[i].Y, got.Points[i].Y);
+                }
+            }
+            FtOutline none;
+            Assert.False(face.Load(2, 10 * 64, 10 * 64, FtHintMode.Native, FtTarget.Normal, true, out none));
+            Assert.False(face.Load(3, 10 * 64, 10 * 64, FtHintMode.Native, FtTarget.Normal, true, out none));
+            Assert.False(face.Load(99, 10 * 64, 10 * 64, FtHintMode.Native, FtTarget.Normal, true, out none));
+            Assert.Null(FtFontFace.OpenType1(data, null, null));
+        }
+
+        [Fact]
         public void AMissingGlyphFailsAndAnEmptyOneRendersNothing()
         {
             byte[] data = PsHinterReferenceTests.LoadFont("cid_cff_15.cff");
@@ -397,7 +429,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         [InlineData("perf_text_cff.pdf", 72, "72-aa", 0.6)]
         [InlineData("perf_text_cff.pdf", 150, "150-aa", 0.3)]
         [InlineData("perf_text_cff.pdf", 150, "150-noaa", 0.3)]
-        [InlineData("perf_text_type1.pdf", 72, "72-aa", 1.5)]
+        [InlineData("perf_text_type1.pdf", 72, "72-aa", 0.8)]
         [InlineData("perf_text_type1.pdf", 150, "150-aa", 0.3)]
         [InlineData("perf_text_type1.pdf", 150, "150-noaa", 0.3)]
         [InlineData("mmtype1.pdf", 72, "72-aa", 0.3)]

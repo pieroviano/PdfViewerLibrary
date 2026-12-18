@@ -55,7 +55,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             {
                 af = delegate { return EngineAfFace.FromSfnt(data); };
             }
-            holder.Face = FtFontFace.Open(data, font.DataFormat, af);
+            if (font.Type1Raw != null) holder.Face = FtFontFace.OpenType1(font.Type1Raw, font.Type1GlyphNames, af);
+            if (holder.Face == null) holder.Face = FtFontFace.Open(data, font.DataFormat, af);
             return holder.Face;
         }
 
@@ -74,11 +75,6 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 return EngineAfFace.FromCff(sub.Renderer, cff.Cff);
             });
             return holder.Face;
-        }
-
-        private static bool IsType1(Font font)
-        {
-            return font.DataFormat == FontDataFormat.Cff && !(font.Subtype == "Type1C" || font.Subtype == "CIDFontType0C");
         }
 
         private static FtHintMode HintModeOf(GlyphHintingOptions h, Font font)
@@ -109,7 +105,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// Returns false when the glyph cannot be drawn this way (the caller draws the plain outline).
         /// </summary>
         private bool TryPaintHinted(FtFontFace face, FtHintMode hint, int glyphId, double[] gm, bool fill, bool stroke,
-            bool addToPath, double lineWidth, double fontSize, bool substitute, bool type1)
+            bool addToPath, double lineWidth, double fontSize, bool substitute)
         {
             GlyphHintingOptions h = HintingOptions;
             if (h == null || face == null || glyphId < 0) return false;
@@ -125,7 +121,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             double penX = gm[4] + h.OffsetX;
             double penY = gm[5] + h.OffsetY;
             int ix, iy, fx, fy;
-            if (_antiAlias) Quantize(penX, h.WholePixelPpem > 0 && !type1 && Math.Max(sx, sy) >= h.WholePixelPpem ? 1 : h.XSteps, h.XMode, out ix, out fx);
+            if (_antiAlias) Quantize(penX, h.WholePixelPpem > 0 && Math.Max(sx, sy) >= h.WholePixelPpem ? 1 : h.XSteps, h.XMode, out ix, out fx);
             else Quantize(penX, h.XStepsNoAa, h.XModeNoAa, out ix, out fx);
             Quantize(penY, h.YSteps, h.YMode, out iy, out fy);
 

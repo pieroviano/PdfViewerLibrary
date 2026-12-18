@@ -48,6 +48,7 @@ namespace PdfViewerLibrary.Engine.FreeType
         private AfAutoHinter _af;
         private bool _afTried;
         private int _w = -1, _h = -1;
+        private int[] _glyphMap; // caller glyph id -> index in the Type 1 face (-1: none)
 
         public readonly long Id = Interlocked.Increment(ref _nextId);
 
@@ -82,6 +83,31 @@ namespace PdfViewerLibrary.Engine.FreeType
                         return null;
                 }
                 return err == 0 && (face._tt != null || face._ps != null) ? face : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Opens an original Type 1 program (PFA/PFB). <paramref name="glyphNames"/> gives the name of each glyph id the caller
+        /// uses (ids of the converted CFF); null when a name is unknown.
+        /// </summary>
+        public static FtFontFace OpenType1(byte[] data, System.Collections.Generic.IList<string> glyphNames, Func<IAfFace> afFactory)
+        {
+            if (data == null || glyphNames == null) return null;
+            try
+            {
+                var face = new FtFontFace(afFactory);
+                int err;
+                face._ps = PsFace.OpenType1(data, new PsHinterModule(), out err);
+                if (err != 0 || face._ps == null) return null;
+                var map = new int[glyphNames.Count];
+                for (int i = 0; i < map.Length; i++)
+                    map[i] = glyphNames[i] == null ? -1 : face._ps.GetGlyphIndex(glyphNames[i]);
+                face._glyphMap = map;
+                return face;
             }
             catch (Exception)
             {
@@ -158,6 +184,11 @@ namespace PdfViewerLibrary.Engine.FreeType
                         auto = transformOk && target == FtTarget.Light && !(_tt != null && _tt.IsTricky);
                     if (auto && (_tt != null && _tt.IsTricky || AutoHinter() == null)) auto = false;
                     if (auto) return LoadAuto(glyphId, ft, out outline);
+                    if (_glyphMap != null)
+                    {
+                        if (glyphId >= _glyphMap.Length || _glyphMap[glyphId] < 0) return false;
+                        glyphId = _glyphMap[glyphId];
+                    }
 
                     int flags = FtLoad.NoBitmap | FtLoad.NoAutohint | ft;
                     if (mode == FtHintMode.None) flags |= FtLoad.NoHinting;

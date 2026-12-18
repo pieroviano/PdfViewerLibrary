@@ -69,6 +69,12 @@ namespace PdfViewerLibrary.Engine.Fonts
 
         public FontDataFormat DataFormat { get; private set; }
 
+        /// <summary>The original Type 1 program (PFA/PFB bytes) of a simple Type 1 font; null otherwise.</summary>
+        internal byte[] Type1Raw { get; private set; }
+
+        /// <summary>The glyph name of each glyph id of <see cref="Data"/> for a font with <see cref="Type1Raw"/>.</summary>
+        internal List<string> Type1GlyphNames { get; private set; }
+
         /// <summary>The glyph outline renderer of the font program (null without a program).</summary>
         public CompiledFont Renderer
         {
@@ -108,6 +114,8 @@ namespace PdfViewerLibrary.Engine.Fonts
         private void ResetEmbeddedState()
         {
             Data = null;
+            Type1Raw = null;
+            Type1GlyphNames = null;
             DataFormat = FontDataFormat.None;
             _rendererFactory = null;
             _renderer = null;

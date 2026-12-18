@@ -225,13 +225,15 @@ Run: `dotnet tools/ReferenceCompare.Runner/bin/Release/net8.0-windows/ReferenceC
 ### Conventions found by comparing with the reference renders
 
 - **Bitmap size** is `floor(points x dpi / 72)`, not round: 150 dpi sizes disagreed on 150 checks before this fix.
-- **Glyph position**: the reference draws text about 0.375 px left of the exact outline position and puts the baseline of upright
-  text on the pixel row above (floor); see "Glyph fidelity" below. `PageRenderOptions.TextOffsetX/Y` default to (-0.375, 0),
-  `TextOffsetXNoAa` (-0.625), `TextSnapBaseline` true. Set the offsets to 0 and the snap to false for exact placement.
+- **Glyph position** (outline drawing only, see "Glyph hinting" for the default): the reference draws text about 0.375 px left of the
+  exact outline position and puts the baseline of upright text on the pixel row above (floor); see "Glyph fidelity" below.
+  `PageRenderOptions.TextOffsetX/Y` default to (-0.375, 0), `TextOffsetXNoAa` (-0.625), `TextSnapBaseline` true. They apply to glyphs
+  drawn as outline paths (`GlyphHinting.Enabled = false`, glyphs above `MaxPpem`, glyphs the FreeType loaders reject); hinted glyph
+  bitmaps are placed by `GlyphHintingOptions` instead.
 - **Fonts that are not embedded** are drawn from the Foxit fonts bundled in `Fonts/Substitute` (PDFium's, BSD, see `NOTICE`):
   Courier -> FoxitFixed, Times -> FoxitSerif, Helvetica/other -> FoxitSans, Symbol, ZapfDingbats, with bold/italic variants.
-- Reference glyphs are hinted and thinner than ours (AGG without hinting), which keeps many text pages below the SSIM
-  threshold even when every glyph is in the right place.
+- Reference glyphs are hinted and thinner than AGG outlines; that is why text pages stayed below the SSIM threshold until glyphs were
+  hinted with the FreeType port ("Glyph hinting" below).
 
 ### Pass rates (before = first full run, with round sizes and no offset / substitute fonts; after = this run)
 
@@ -392,22 +394,106 @@ were re-measured at the final commit (run `_PortCorpus/compare/glyph-fidelity/he
 | `perf_text_type3_vector.pdf` | 0.765 -> 0.765 | 0.862 -> 0.862 | 0.757 -> 0.757 | 16.1 % / 10.2 % / 6.8 % |
 | `standard_fonts.pdf` (10 pages; worst page, page 3) | 0.846 -> 0.850 | 0.904 -> 0.906 | 0.940 -> 0.939 | up to 7.6 % / 4.4 % / 1.6 % (worst page; page 9 is lowest: 6.9 % / 3.7 % / 0.87 %) |
 
-**The tolerance (0.5 % over tolerance and SSIM >= 0.98) cannot be met for unhinted dense text** (the `perf_text_*` pages are
-8 pt text over the whole page; 0.66 to 35.5 % of the pixels are over tolerance in the table (0.66 % is `perf_text_cjk_nonembedded` 150-noaa, 35.5 % is `perf_text_type3_bitmap` 72-aa); 4.6 to 29.4 % for the dense `perf_text_*` files other than type1, cjk and type3_bitmap, not 0.5 %). It was not changed.
-
-Proposal for the user to decide. A single global threshold does not work: the worst measured values are 0.576 (`perf_text_type3_bitmap`,
-72-aa; a bitmap font, so the cause is not hinting but bitmap scaling) and 0.654 (`perf_text_standard14`, 72-aa). So:
-1. Per-file SSIM floors for the hinted-text files, each equal to the current value minus 0.01 (so the gate also catches regressions):
-   `perf_text_cff` 0.77 / 0.84 / 0.74, `perf_text_cid_truetype` 0.75 / 0.89 / 0.82, `perf_text_standard14` 0.64 / 0.88 / 0.80,
-   `perf_text_truetype` 0.75 / 0.90 / 0.82, `perf_text_type1` 0.95 / 0.96 / 0.89, `perf_text_type3_vector` 0.75 / 0.85 / 0.75,
-   `standard_fonts` 0.84 / 0.89 / 0.92 (72-aa / 150-aa / 150-noaa; derived from its worst page, page 3: 0.850 / 0.906 / 0.939, and applied to every compared page, pages 3, 4 and 7 are the lowest), `perf_text_cjk_nonembedded` 0.91 / 0.95 / 0.95 (72-aa / 150-aa / 150-noaa), with no pixel-percentage rule.
-   The floors apply to every compared page of a file, not to its mean.
-2. `perf_text_type3_bitmap` gets its own floors (0.57 / 0.76 / 0.70) or stays on the existing tolerance as a known failure, the user's choice.
-3. Combined with the engine-side regression gates in `GlyphPlacementTests` (mean channel difference to the reference must not rise).
-The alternative is a hinter (FreeType-style autohinter, vertical only would capture most of the baseline/x-height effect), which the plan excludes.
+**Superseded.** This section measured what unhinted outlines can do: the dense text pages stayed at 4.6 to 29 % of the pixels over
+tolerance, so per-file SSIM floors were proposed. The user rejected floors in favour of hinting glyphs with a port of FreeType 2.4.3; the
+residual table and the floor proposal were removed, and the results of the hinted renderer are in "Glyph hinting" below. The
+experiments above (origin quantisation, gamma, offsets) remain valid for the outline path.
 
 **Known side effects of the baseline snap.** Vertical-writing CJK text floors each glyph's y on its own, so the gap between stacked
 glyphs can vary by up to 1 px. Underlines drawn as paths are not snapped while the text above them moves up by up to 1 px.
+
+## Glyph hinting (FreeType 2.4.3 port wired into glyph drawing), 2026-12-18
+
+Glyphs are loaded with the FreeType port (TrueType bytecode, PostScript hinter or auto-hinter), rasterised with its scan converters at a
+subpixel origin and cached as bitmaps (`Rendering/Canvas/CanvasGraphics.HintedText.cs`, `GlyphRasterizer`, `GlyphBitmapCache`,
+`FreeType/FtFontFace`, settings in `PageRenderOptions.GlyphHinting`). Fill-only text is composited from the bitmaps; stroke, clip and
+pattern-filled text use the hinted outline as a path. Type 3 glyphs are unchanged. Measured with the runner
+(`ReferenceCompare.exe imgscan <filter> <pages> <variants> <spec>...` compares one or more `GlyphHintingOptions.Parse` specs against the reference
+renders, `cmpcrop` shows our render above the reference; `render`/`shiftscan` as before); runs are in `_PortCorpus/compare/hinting/`.
+
+### What the reference does (found by measurement, not from any source)
+
+The reference reproduces to SSIM 0.995 to 1.000 (0.0 to 0.5 % of the pixels over tolerance) when the glyphs are:
+
+1. hinted by the font's **native** hinter (TrueType bytecode, PostScript hinter) with the **normal** load target, not the auto-hinter and not the
+   light/mono targets;
+2. hinted at the size **floored to whole pixels and not scaled back** (8 pt at 150 dpi is 16.67 px: hinted and drawn at 16 px; the PDF
+   widths still place the glyphs). Round, ceil, exact-with-scale-back are all clearly worse at 150 dpi;
+3. placed at **quarter pixels horizontally, floored** (pen x rounded down to a multiple of 1/4 px) and at **whole rows vertically, floored**
+   (anti-aliased output), at whole pixels horizontally for aliased output; from 30 px per em on (anti-aliased) also at whole pixels
+   horizontally;
+4. rendered by the **monochrome** scan converter from a **normal**-target hinted outline when anti-aliasing is off (not a thresholded gray
+   rendering, not the mono load target, which hints differently).
+
+### Decision table (SSIM, then % of pixels over tolerance, summed over the page-1 files shown; "5 files" = `perf_text_cff`, `_cid_truetype`, `_truetype`, `_type1`, `_standard14`)
+
+| Question | Alternatives measured | Result |
+|---|---|---|
+| Hinter | none (FreeType unhinted) / native / auto-hinter / FreeType's own choice (`Default`) / AGG outline | native for TrueType, CFF, Type 1. Per file at 150-aa: cff 0.850 (AGG) 0.893 (none) **0.9997** (native) 0.831 (auto); cid_truetype 0.905 / 0.881 / **0.9985** / 0.925; truetype 0.912 / 0.887 / **0.9987** / 0.928 |
+| Hinter, substitute fonts (Foxit, fonts without a program) | native / none / auto, normal / light target | **auto-hinter with the light target** (150-aa 0.8911 AGG, 0.8664 none, 0.8146 native, 0.9075 auto; light target adds 0.002 to 0.01). The reference draws these with fonts we do not have, see below |
+| Load target (aa) | normal / light / mono | normal: 5 files 72-aa 0.9218 (normal), 0.9096 (light), 0.9035 (mono); 150-aa 0.9808 / 0.9733 / 0.9712 |
+| Load target and rasterizer (no aa) | normal+mono raster / light / mono target / gray thresholded at 50 % | normal + monochrome rasterizer: 150-noaa 0.9702; light 0.9577, mono target 0.9556, thresholded gray 0.9553 |
+| Size | exact / round / floor / ceil, scale back to the exact size or not (x and y separately) | floor, no scale back: 150-aa 0.9808 vs exact 0.9126, round and ceil 0.8952, floor with scale back 0.9209; 150-noaa 0.9702 vs 0.8616 / 0.8465 / 0.9029. Identical at 72 dpi (8 px) |
+| Pen x (aa) | whole / 1/2 / 1/4 / 1/8 / 1/64 pixel; floor or round; extra offsets | **1/4 pixel floor, no offset**: 5 files 72-aa 0.9218 vs 0.8119 (whole), 0.9032 (1/2), 0.9160 (1/8), 0.9078 (1/64), 0.9001 (round); offsets of +-0.25 px 0.877 / 0.881. 150-aa 0.9808 vs 0.8991 / 0.9692 / 0.9758 / 0.9699 / 0.9642 |
+| Pen x (no aa) | whole / 1/2 / 1/4 pixel; round | **whole pixels, floor**: 150-noaa 0.9702 vs 0.8897 (1/2), 0.8305 (1/4), 0.7705 (round) |
+| Pen x for large glyphs (aa) | quarter pixel always / whole pixels from N px per em (N = 16 .. 45) / by glyph bounding box | whole pixels from **30 px per em**: `complex_ttf_font` 72-aa 0.9784 -> 0.9997, `cff_bluescale_small_zones` 0.9893 -> 1.0000, `ArabicCIDTrueType` 0.9951 -> 1.0000, `issue2833` 150-aa 0.9899 -> 1.0000; costs `mmtype1` 150-aa 1.0000 -> 0.9747 (one MMType1 file at 41 px). Corpus: 72-aa passes 54 -> 56, 150-aa 61 -> 63. The reference's real rule is not known (the glyph bounding box rule fits some files better and others worse) |
+| Pen y | whole row floor / round / 1/2 / 1/4 pixel | **floor to the row**: round 0.7918, 1/2 pixel 0.8767, 1/4 pixel 0.8476 (72-aa); same at 150 |
+| Advances | PDF widths (the engine's layout) | not varied: placing by PDF widths reproduces the reference to 1.000 on rotated and non-rotated pages, so the reference does not place glyphs by hinted advances; the hinted/linear advance question does not arise |
+| Transform (rotated / skewed text) | hint at the size, then `FT_Outline_Transform` (= `FT_Set_Transform`) / unhinted outline / auto-hinter | hint at the size (x axis length, and the y axis component perpendicular to it, so a shear does not change it) then transform: `rotated`, `rotation`, `hello_world_rotated`, 72-aa 0.9983 vs 0.9972 (AGG) and 0.9978 (unhinted FreeType); `rotated.pdf` 150-aa 1.0000. A shear must not enlarge the size: `TrueType_without_cmap` (11.68 px, shear 3.61) hinted at 12 instead of 11 until fixed |
+| Type 1 programs | converted CFF (pdf.js `Type1Font` output) / the original program through `PsFace.OpenType1` | original program: the conversion drops the hints. `perf_text_type1` 72-aa 0.9926 (1.67 %) -> 0.9947 (0.26 %), `issue2833` 150-aa 0.9899 -> 1.0000. Glyphs are matched by name, so the engine keeps `Font.Type1Raw` and `Font.Type1GlyphNames` (simple Type 1 fonts only; CID-keyed Type 1 uses the converted CFF) |
+| OpenType-CFF | `CFF ` table through `PsFace.OpenCff` | used with the same settings as CFF; the auto-hinter gets `EngineAfFace.FromSfnt`. Not measured on its own (no text page of the corpus has one) |
+| Origin of the bitmap cache | (not a quality question) | key: face, glyph id, size 26.6, 2x2 transform (16.16), subpixel origin (26.6), hint mode, target, raster; 32 MiB LRU shared by all renders |
+
+### Results (SSIM; % of pixels over tolerance), AGG outlines before -> hinted after, page 1 unless stated
+
+| File | 72-aa | 150-aa | 150-noaa |
+|---|---|---|---|
+| `perf_text_cff` | 0.7845 -> **0.9954** (22.9 -> 0.43 %) | 0.8496 -> **0.9997** (16.2 -> 0.11 %) | 0.7479 -> **0.9985** (5.8 -> 0.03 %) |
+| `perf_text_cid_truetype` | 0.7711 -> **0.9953** (26.8 -> 0.40 %) | 0.9049 -> **0.9985** (16.3 -> 0.46 %) | 0.8265 -> **0.9962** (4.8 -> 0.09 %) |
+| `perf_text_truetype` | 0.7676 -> **0.9952** (26.8 -> 0.31 %) | 0.9121 -> **0.9987** (15.9 -> 0.41 %) | 0.8348 -> **0.9965** (4.6 -> 0.08 %) |
+| `perf_text_type1` | 0.9645 -> **0.9947** (9.5 -> 0.26 %) | 0.9690 -> **0.9999** (5.7 -> 0.05 %) | 0.8984 -> **0.9996** (1.7 -> 0.01 %) |
+| `perf_text_standard14` (substitute) | 0.6546 -> 0.6305 (29.4 -> 28.9 %) | 0.8911 -> 0.9075 (15.7 -> 15.2 %) | 0.8122 -> 0.8602 (5.2 -> 3.9 %) |
+| `perf_text_cjk_nonembedded` (substitute) | 0.9212 -> 0.9200 (1.34 -> 1.32 %) | 0.9587 -> 0.9616 (0.98 -> 0.86 %) | 0.9606 -> 0.9632 (0.66 -> 0.59 %) |
+| `standard_fonts` (10 pages, mean) | 0.8795 -> 0.8802 (7.1 -> 7.0 %) | 0.9247 -> 0.9248 (4.0 -> 3.9 %) | 0.9561 -> 0.9572 (1.21 -> 1.18 %) |
+| `perf_text_type3_vector` / `_bitmap` | unchanged (Type 3: operator lists) | unchanged | unchanged |
+| `mmtype1` | 0.9498 -> 1.0000 | 0.9772 -> 0.9747 | 0.9466 -> 1.0000 |
+| `cff_bluescale_small_zones` | 0.9788 -> 1.0000 | 0.9772 -> 1.0000 | 0.9748 -> 0.9998 |
+| `complex_ttf_font` | 0.9889 -> 0.9997 (1.0 %) | 0.9940 -> 0.9997 (1.6 %) | 0.9867 -> 0.9997 (2.1 %) |
+| `ArabicCIDTrueType` | 0.9928 -> 1.0000 | 0.9942 -> 1.0000 | 0.9923 -> 1.0000 |
+| `rotated` / `rotation` / `hello_world_rotated` | 0.998 -> 1.000 / 0.9967 -> 0.9977 / 0.9973 -> 0.9981 | 0.9992 -> 1.0000 / 0.9982 -> 0.9991 / 0.9979 -> 0.9983 | 0.9988 -> 1.0000 / 0.9973 -> 0.9987 / 0.9974 -> 0.9981 |
+| `xref_command_missing`, `bad-PageLabels` (substitute) | 0.9125 -> 0.9464, 0.8911 -> 0.9254 | 0.9527 -> 0.9778, 0.9508 -> 0.9759 | 0.9467 -> 0.9695, 0.9288 -> 0.9594 |
+
+The five text files that use embedded fonts (cff, cid_truetype, truetype, type1 and the rotated pages) now meet the tolerance (<= 0.5 % over
+tolerance, SSIM >= 0.98) in every variant: 72-aa, 150-aa and 150-noaa (`perf_text_cid_truetype` 150-aa 0.46 %, `perf_text_truetype` 150-aa 0.41 %).
+
+**Corpus** (all 123 comparable pages, 10 pages per document at most; mean SSIM / mean % over tolerance / passes): 72-aa 0.9157 / 10.91 % / 50 ->
+0.9234 / 10.03 % / **57**; 150-aa 0.9385 / 9.30 % / 56 -> 0.9426 / 8.77 % / **63**; 150-noaa 0.9319 / 8.42 % / 60 -> 0.9397 / 8.22 % / **68**.
+The remaining failures are not glyph hinting (shadings, patterns, soft masks, JPX, Type 3, see "Worst files").
+
+### Residual, with the cause per file
+
+* `perf_text_standard14` (SSIM 0.63 / 0.91 / 0.86), `many_inferred_links`, `bad-PageLabels`, `xref_command_missing`, `standard_fonts`,
+  `perf_text_cjk_nonembedded`: fonts without a program. The reference draws a different substitute face (visibly a lighter, narrower sans with
+  its own hinting; for CJK the face is unknown) than the bundled Foxit fonts, so shapes differ whatever the hinting. The
+  hinted Foxit glyphs are still closer than AGG outlines on 150 dpi and aliased output; at 72-aa `perf_text_standard14` is 0.024 worse
+  than AGG (0.6305 vs 0.6546) and `many_inferred_links` 150-aa 0.9576 -> 0.9486. Not fixable without the reference's fonts.
+* `perf_text_type3_*`: Type 3 glyphs (bitmap font scaling, vector operator lists) are not text rendering.
+* `complex_ttf_font` (1.0 to 2.1 % over tolerance at SSIM 0.9997) and `TrueType_without_cmap` (0.9820 / 0.9854 / 0.9801, 1.25 / 0.98 / 0.47 %):
+  an Arabic font and a sheared italic; remaining differences are single glyph rows. `TrueType_without_cmap` 72-aa was 0.9842 with AGG; with
+  `size=round` it measures 0.9965, but round is 0.07 worse on the 150 dpi text pages, so it was not adopted.
+* `mmtype1` 150-aa 0.9747 (2.3 %): the whole-pixel rule at 30 px per em is wrong for this Multiple Master CFF at 41 px (quarter pixels give 1.0000);
+  the rule is a fit to six files (see the table) and the true criterion is unknown.
+* `issue2833` 72-aa (0.9869, 0.65 %) and 150-aa now 1.0000.
+
+### Defaults and API
+
+`PageRenderOptions.GlyphHinting` (`GlyphHintingOptions`): `Enabled` true; `TrueType`, `Type1`, `Cff`, `OpenTypeCff` native, `Substitute` auto with
+`SubstituteTarget` light; `TargetAa`/`TargetNoAa` normal; `XSteps` 4 (aa), `XStepsNoAa` 1, `YSteps` 1, floor; `WholePixelPpem` 30; `SizeMode` floor,
+`ScaleToSize` false; `MaxPpem` 256 (larger glyphs are outline paths); `CacheBytes` 32 MiB; `OffsetX/Y` 0. `GlyphHintingOptions.Parse("key=value;...")` is the
+measurement hook (`PDFENGINE_GLYPH` in the runner). `Enabled = false` restores the AGG outline path with the old text offsets.
+The first use of a font opens it in the FreeType loaders (the TrueType bytecode `prep` runs again on each size change of a face). Speed (whole
+`render` process including start-up, one run): `perf_text_truetype` 150 dpi 1.16 s with AGG outlines, 0.64 s hinted (the bitmap cache pays);
+`perf_text_cff` 1.04 s vs 0.80 s.
 
 ## Hardening (fuzzing of the parsing layers), 2026-12-17
 
