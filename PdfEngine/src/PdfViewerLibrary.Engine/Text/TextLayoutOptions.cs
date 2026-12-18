@@ -18,6 +18,11 @@ namespace PdfViewerLibrary.Engine.Text
             Dehyphenate = false;
             PitchOverride = double.NaN;
             StripeGap = 3;
+            MinColumnRows = 4;
+            ColumnGutterCoverage = 0.0;
+            MinGutterWidth = 2;
+            MinColumnWidthEm = 10;
+            RowSplitGap = 2.0;
         }
 
         /// <summary>
@@ -53,6 +58,21 @@ namespace PdfViewerLibrary.Engine.Text
 
         /// <summary>Columns between the end of the text of one x stripe and the start of the next.</summary>
         public int StripeGap { get; set; }
+
+        /// <summary>Blocks with fewer rows are not split into columns.</summary>
+        public int MinColumnRows { get; set; }
+
+        /// <summary>A vertical band crossed by at most this fraction of the rows of a block is a column gutter.</summary>
+        public double ColumnGutterCoverage { get; set; }
+
+        /// <summary>Columns whose rows are narrower than this many font sizes on average are table cells, not text columns.</summary>
+        public double MinColumnWidthEm { get; set; }
+
+        /// <summary>A row that forms a block of its own is split into blocks where words are further apart than this many font sizes.</summary>
+        public double RowSplitGap { get; set; }
+
+        /// <summary>Minimum width in points of a column gutter.</summary>
+        public double MinGutterWidth { get; set; }
 
         /// <summary>Fixed column pitch in points, or NaN to derive it from the page fonts.</summary>
         public double PitchOverride { get; set; }

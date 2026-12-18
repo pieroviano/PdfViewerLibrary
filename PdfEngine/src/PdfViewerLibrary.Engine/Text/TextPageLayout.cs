@@ -17,7 +17,10 @@ namespace PdfViewerLibrary.Engine.Text
         private readonly List<TextWord> _words;
         private readonly List<TextRow> _rows;
         private readonly List<List<int>> _blocks;
-        private readonly double _pitch;
+        private readonly List<List<TextRow>> _columnBlocks;
+        private double _pitch;
+        private bool _pitchFromFontTable;
+        private readonly List<TextChar> _chars;
         private string _physText;
         private string _readingText;
 
@@ -50,21 +53,171 @@ namespace PdfViewerLibrary.Engine.Text
                     if (c != null) list.Add(c);
                 }
             }
+            _chars = list;
             List<TextWord> built = BuildWords(list, _options);
             // Text is read along its own direction: the frame is the page turned so that the main direction of the
             // text of the page runs left to right (a page with /Rotate 90 whose text is displayed upright and one whose
             // text is displayed vertical both give ordinary lines).
             int mainDirection = MainDirection(built);
             foreach (TextWord w in built) ComputeFrame(w, geometry, mainDirection);
-            _pitch = double.IsNaN(_options.PitchOverride) ? ComputePitch(list) : _options.PitchOverride;
+            _pitch = double.IsNaN(_options.PitchOverride) ? ComputePitch(list, out _pitchFromFontTable) : _options.PitchOverride;
             _rows = BuildRows(built, _options);
-            _blocks = BuildBlocks(_rows, _options);
-            _words = new List<TextWord>();
-            foreach (List<int> block in _blocks)
+            if (double.IsNaN(_options.PitchOverride) && !_pitchFromFontTable)
             {
-                foreach (int r in block) _words.AddRange(_rows[r].Words);
+                double sp = SegmentPitch();
+                if (sp > 0) _pitch = sp;
+            }
+            _blocks = BuildBlocks(_rows, _options);
+            _columnBlocks = SplitColumns(_rows, _blocks, _options);
+            _words = new List<TextWord>();
+            foreach (List<TextRow> block in _columnBlocks)
+            {
+                foreach (TextRow r in block) _words.AddRange(r.Words);
             }
         }
+
+        // Text set in columns is read column by column: in a block of at least MinColumnRows rows the x positions that at most
+        // ColumnGutterCoverage of the rows cross are gutters, and the words are split at them (measured on the three column
+        // pages perf_text_*: the recorded word list and the reading order text list the first column, then the second, ...).
+        private static List<List<TextRow>> SplitColumns(List<TextRow> rows, List<List<int>> blocks, TextLayoutOptions o)
+        {
+            List<List<TextRow>> result = new List<List<TextRow>>();
+            foreach (List<int> block in blocks)
+            {
+                List<double> gutters = block.Count >= o.MinColumnRows ? FindGutters(rows, block, o) : null;
+                if (gutters == null || gutters.Count == 0)
+                {
+                    if (block.Count == 1)
+                    {
+                        // A row on its own whose words are far apart is several one line blocks (blendmode, radial_gradients).
+                        SplitAtWideGaps(rows[block[0]], o, result);
+                        continue;
+                    }
+                    List<TextRow> same = new List<TextRow>();
+                    foreach (int r in block) same.Add(rows[r]);
+                    result.Add(same);
+                    continue;
+                }
+                List<List<TextRow>> columns = new List<List<TextRow>>();
+                for (int k = 0; k <= gutters.Count; k++) columns.Add(new List<TextRow>());
+                foreach (int r in block)
+                {
+                    TextRow row = rows[r];
+                    TextRow[] parts = new TextRow[gutters.Count + 1];
+                    foreach (TextWord w in row.Words)
+                    {
+                        int k = 0;
+                        while (k < gutters.Count && w.FrameLeft >= gutters[k]) k++;
+                        if (parts[k] == null)
+                        {
+                            parts[k] = new TextRow();
+                            parts[k].Baseline = row.Baseline;
+                        }
+                        parts[k].Words.Add(w);
+                        parts[k].FontSize = Math.Max(parts[k].FontSize, w.FontSize);
+                    }
+                    for (int k = 0; k < parts.Length; k++) if (parts[k] != null) columns[k].Add(parts[k]);
+                }
+                foreach (List<TextRow> c in columns) if (c.Count > 0) result.Add(c);
+            }
+            return result;
+        }
+
+        private static void SplitAtWideGaps(TextRow row, TextLayoutOptions o, List<List<TextRow>> result)
+        {
+            TextRow cur = null;
+            TextWord prev = null;
+            foreach (TextWord w in row.Words)
+            {
+                if (cur == null || (w.FrameLeft - prev.FrameRight) > o.RowSplitGap * Math.Max(w.FontSize, prev.FontSize))
+                {
+                    cur = new TextRow();
+                    cur.Baseline = row.Baseline;
+                    List<TextRow> block = new List<TextRow>();
+                    block.Add(cur);
+                    result.Add(block);
+                }
+                cur.Words.Add(w);
+                cur.FontSize = Math.Max(cur.FontSize, w.FontSize);
+                prev = w;
+            }
+        }
+
+        // The x positions of the middle of the gutters of a block (see SplitColumns), or null.
+        private static List<double> FindGutters(List<TextRow> rows, List<int> block, TextLayoutOptions o)
+        {
+            double min = double.MaxValue, max = double.MinValue;
+            foreach (int r in block)
+            {
+                foreach (TextWord w in rows[r].Words)
+                {
+                    min = Math.Min(min, w.FrameLeft);
+                    max = Math.Max(max, w.FrameRight);
+                }
+            }
+            int bins = (int)Math.Ceiling(max - min) + 1;
+            if (bins < 3 || bins > 20000) return null;
+            int[] cover = new int[bins];
+            foreach (int r in block)
+            {
+                bool[] seen = new bool[bins];
+                foreach (TextWord w in rows[r].Words)
+                {
+                    int a = Math.Max(0, (int)Math.Floor(w.FrameLeft - min)), b = Math.Min(bins - 1, (int)Math.Floor(w.FrameRight - min));
+                    for (int i = a; i <= b; i++) seen[i] = true;
+                }
+                for (int i = 0; i < bins; i++) if (seen[i]) cover[i]++;
+            }
+            int limit = (int)Math.Floor(o.ColumnGutterCoverage * block.Count);
+            List<double> gutters = new List<double>();
+            int start = -1;
+            for (int i = 0; i <= bins; i++)
+            {
+                bool free = i < bins && cover[i] <= limit;
+                if (free && start < 0) start = i;
+                if (!free && start >= 0)
+                {
+                    // Interior runs only, at least MinGutterWidth wide.
+                    if (start > 0 && i < bins && i - start >= o.MinGutterWidth) gutters.Add(min + (start + i) / 2.0);
+                    start = -1;
+                }
+            }
+            return ColumnsAreTextFlows(rows, block, gutters, min, o) ? gutters : null;
+        }
+
+        // Only columns of running text are read one after the other; the cells of a table (a few short words per row) keep
+        // the row by row order (measured: ShowText-ShadingPattern, perf_shadings_axial_radial, many_inferred_links).
+        private static bool ColumnsAreTextFlows(List<TextRow> rows, List<int> block, List<double> gutters, double min, TextLayoutOptions o)
+        {
+            double[] width = new double[gutters.Count + 1];
+            double[] size = new double[gutters.Count + 1];
+            int[] count = new int[gutters.Count + 1];
+            foreach (int r in block)
+            {
+                double[] left = new double[gutters.Count + 1], right = new double[gutters.Count + 1];
+                for (int k = 0; k < left.Length; k++) { left[k] = double.MaxValue; right[k] = double.MinValue; }
+                foreach (TextWord w in rows[r].Words)
+                {
+                    int k = 0;
+                    while (k < gutters.Count && w.FrameLeft >= gutters[k]) k++;
+                    left[k] = Math.Min(left[k], w.FrameLeft);
+                    right[k] = Math.Max(right[k], w.FrameRight);
+                    size[k] = Math.Max(size[k], w.FontSize);
+                }
+                for (int k = 0; k < left.Length; k++)
+                {
+                    if (right[k] > left[k]) { width[k] += right[k] - left[k]; count[k]++; }
+                }
+            }
+            for (int k = 0; k < width.Length; k++)
+            {
+                if (count[k] == 0 || width[k] / count[k] < o.MinColumnWidthEm * Math.Max(size[k], 1)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>The characters the layout was built from, in content order.</summary>
+        public IList<TextChar> Chars { get { return _chars; } }
 
         /// <summary>The words in reading order.</summary>
         public IList<TextWord> Words { get { return _words; } }
@@ -107,8 +260,9 @@ namespace PdfViewerLibrary.Engine.Text
         // the 315 Helvetica widths, although the text itself averages 4.2 pt per glyph), else the mean advance of that
         // font's glyphs including space glyphs (within 4 % of the fitted pitch on the type1, cff, shading_extend,
         // rotated and issue6231_1 pages).
-        private static double ComputePitch(List<TextChar> chars)
+        private static double ComputePitch(List<TextChar> chars, out bool fromFontTable)
         {
+            bool fromTable = false;
             Dictionary<string, double[]> groups = new Dictionary<string, double[]>(StringComparer.Ordinal);
             List<string> order = new List<string>();
             foreach (TextChar c in chars)
@@ -135,8 +289,10 @@ namespace PdfViewerLibrary.Engine.Text
                 {
                     bestCount = g[0];
                     pitch = double.IsNaN(g[3]) ? g[1] / g[0] : g[3] * g[2];
+                    fromTable = !double.IsNaN(g[3]);
                 }
             }
+            fromFontTable = fromTable;
             return pitch > 0 ? pitch : 1.0;
         }
 
@@ -187,7 +343,7 @@ namespace PdfViewerLibrary.Engine.Text
                 {
                     cur = new TextWord
                     {
-                        FontName = c.FontName,
+                        FontName = c.ReportedFontName ?? c.FontName,
                         FontSize = c.FontSize,
                         Color = c.Color,
                         Rotation = c.Rotation,
@@ -351,6 +507,71 @@ namespace PdfViewerLibrary.Engine.Text
             public double Left, Right;
             public int Length;
             public int Stripe;
+
+            public string Render()
+            {
+                return TextPageLayout.JoinWords(Words);
+            }
+        }
+
+        // Right to left words are written in logical order: the words of an all right to left run in reverse order, each
+        // word with its characters reversed, and the run wrapped in U+202B ... U+202C (measured on ArabicCIDTrueType: the
+        // reference line is "RLE word3 word2 word1 PDF" for three words laid out left to right as word1 word2 word3).
+        internal static string JoinWords(IList<TextWord> words)
+        {
+            if (words.Count > 0 && AllRightToLeft(words))
+            {
+                StringBuilder r = new StringBuilder();
+                r.Append('\u202B');
+                for (int i = words.Count - 1; i >= 0; i--)
+                {
+                    if (i < words.Count - 1) r.Append(' ');
+                    r.Append(ReverseText(words[i].Text));
+                }
+                r.Append('\u202C');
+                return r.ToString();
+            }
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < words.Count; i++)
+            {
+                if (i > 0) sb.Append(' ');
+                sb.Append(words[i].Text);
+            }
+            return sb.ToString();
+        }
+
+        private static bool AllRightToLeft(IList<TextWord> words)
+        {
+            foreach (TextWord w in words)
+            {
+                int rtl = 0, ltr = 0;
+                foreach (char c in w.Text)
+                {
+                    if (IsRightToLeft(c)) rtl++;
+                    else if (char.IsLetterOrDigit(c)) ltr++;
+                }
+                if (rtl == 0 || ltr > 0) return false;
+            }
+            return true;
+        }
+
+        private static bool IsRightToLeft(char c)
+        {
+            return (c >= '\u0590' && c <= '\u08FF') || (c >= '\uFB1D' && c <= '\uFDFF') || (c >= '\uFE70' && c <= '\uFEFF');
+        }
+
+        private static string ReverseText(string text)
+        {
+            char[] a = text.ToCharArray();
+            Array.Reverse(a);
+            for (int i = 0; i + 1 < a.Length; i++)
+            {
+                if (char.IsLowSurrogate(a[i]) && char.IsHighSurrogate(a[i + 1]))
+                {
+                    char t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; i++;
+                }
+            }
+            return new string(a);
         }
 
         private List<List<Segment>> BuildSegments()
@@ -377,6 +598,10 @@ namespace PdfViewerLibrary.Engine.Text
                     cur.Length += w.Text.Length;
                     cur.Right = Math.Max(cur.Right, w.FrameRight);
                     prev = w;
+                }
+                foreach (Segment sg in segs)
+                {
+                    if (AllRightToLeft(sg.Words)) sg.Length += 2;
                 }
                 rows.Add(segs);
             }
@@ -440,6 +665,20 @@ namespace PdfViewerLibrary.Engine.Text
             return shifts;
         }
 
+        private double SegmentPitch()
+        {
+            double width = 0, chars = 0;
+            foreach (List<Segment> segs in BuildSegments())
+            {
+                foreach (Segment sg in segs)
+                {
+                    width += sg.Right - sg.Left;
+                    chars += sg.Length;
+                }
+            }
+            return chars > 0 ? width / chars : 0;
+        }
+
         private string BuildPhysicalText()
         {
             if (_rows.Count == 0) return "\f";
@@ -462,11 +701,7 @@ namespace PdfViewerLibrary.Engine.Text
                     int c = Col(sg.Left, x0, pitch) + shifts[sg.Stripe];
                     if (line.Length > 0 && c < line.Length + 1) c = line.Length + 1;
                     if (c > line.Length) line.Append(' ', c - line.Length);
-                    for (int w = 0; w < sg.Words.Count; w++)
-                    {
-                        if (w > 0) line.Append(' ');
-                        line.Append(sg.Words[w].Text);
-                    }
+                    line.Append(sg.Render());
                 }
                 sb.Append(line.ToString());
                 sb.Append("\r\n");
@@ -491,25 +726,18 @@ namespace PdfViewerLibrary.Engine.Text
 
         private static string RowText(TextRow row)
         {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < row.Words.Count; i++)
-            {
-                if (i > 0) sb.Append(' ');
-                sb.Append(row.Words[i].Text);
-            }
-            return sb.ToString();
+            return JoinWords(row.Words);
         }
 
         private string BuildReadingText()
         {
             if (_rows.Count == 0) return "\f";
             StringBuilder sb = new StringBuilder();
-            foreach (List<int> block in _blocks)
+            foreach (List<TextRow> block in _columnBlocks)
             {
                 TextRow prevRow = null;
-                foreach (int ri in block)
+                foreach (TextRow row in block)
                 {
-                    TextRow row = _rows[ri];
                     string t = RowText(row);
                     if (prevRow != null)
                     {

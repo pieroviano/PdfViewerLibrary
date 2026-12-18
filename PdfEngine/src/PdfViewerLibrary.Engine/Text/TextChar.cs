@@ -43,6 +43,9 @@ namespace PdfViewerLibrary.Engine.Text
 
         public string FontName { get; set; }
 
+        /// <summary>The font name the word list reports (the PDF BaseFont); null to use <see cref="FontName"/>.</summary>
+        public string ReportedFontName { get; set; }
+
         /// <summary>
         /// Mean advance of the glyphs of the font in em units (the mean of its /Widths array, or of the standard font
         /// table, see <see cref="TextFontMetrics"/>), or NaN when unknown. The physical layout derives its column pitch

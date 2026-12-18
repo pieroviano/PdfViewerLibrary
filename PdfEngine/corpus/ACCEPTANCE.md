@@ -183,6 +183,40 @@ in the invisible 1 pt line and of tied rows), and on the pages above.
 Reading order export fails on the documents whose page text fails, plus `nested_outline` (reason: see the debug output of `TEXT_DEBUG=nested_outline`; not yet analysed), `blendmode` and `perf_text_truetype` (block ordering of the invisible line and of three text columns).
 Behaviour change for the orchestrator to decide: the new engine returns the first word of each page, which the recorded word lists lack, and does not emit the trailing empty word; the comparison skips the first word. Dehyphenation is off by default (no native evidence).
 
+## Text fidelity (Phase 3 exit pass), 2026-12-18
+
+Run: `ReferenceCompare run` (same harness, real pipeline), `PdfToTextCorpusTests` (PdfViewerLibrary.Test, Managed engine, the page text
+`PdfToText`/`PdfToTextUtility` return) and `TextPipelineCorpusTests` (engine tests, PDF -> `DocumentText`). What changed and the evidence:
+`TEXT-LAYOUT.md` (sections "Input of the layout", "Right to left", "Pitch (second pass)", "Black-box findings").
+
+| Check (ReferenceCompare, pass/fail) | Before | After |
+|---|---|---|
+| page text (all pages) | 87/37 | 98/26 |
+| words | 85/36 (4 skipped) | 100/21 (4 skipped) |
+| export text, reading order | 58/25 | 74/9 |
+| export text, physical layout | 60/23 | 68/15 |
+
+`TextPipelineCorpusTests`: page text exact 100 of 123 pages (59 of 82 non-empty), word list 99 of 123, physical export 67 of 78 documents, reading order 66 of 78.
+`PdfToTextCorpusTests`: 98 of 124 pages equal the native text after the viewer's tab/diacritics conversion; `PdfToTextUtility` (the real viewer form, Managed engine) returns
+the native text for `alphatrans`, `paragraph_and_link` and `rotation`. The three formerly skipped tests of `PdfViewerLibrary.Test` are the work of the adapter task.
+
+Fixed: ligatures (`paragraph_and_link`), Type 3 / Type 0 glyphs without text mapping (`Type3WordSpacing`, `simpletype3font`, `ContentStreamNoCycleType3insideType3`,
+`cff_bluescale_small_zones`, `complex_ttf_font`, `perf_text_cjk_nonembedded`), Symbol pieces (`issue2833`), merged runs (`radial_gradients/1,3,5`), `rotation` and `rotated` word lists
+partially, embedded font box heights (`recursiveCompositGlyf`, `page_with_number_and_link`), right to left run order (`ArabicCIDTrueType`: all but one column).
+
+Remaining failures and cause:
+- Column pitch (points per column) is not derivable: `perf_text_cff`, `perf_text_truetype`, `perf_text_cid_truetype`, `perf_text_standard14`, `perf_text_type3_bitmap/vector`,
+  `radial_gradients/2,4,5`, `shading_extend`, `standard_fonts/1..10` (also nonlinear column tables), `ArabicCIDTrueType` (one line one column off), `issue6231_1`, `issue2948`.
+  The black-box probes show the pitch is a property of the text lines (not of a font table) and that a word beyond the end of the line above sits 3 columns after it;
+  the exact rule is open (`TEXT-LAYOUT.md`).
+- `rotated`: vertical stacks of single-character words laid out by an unexplained mapping.
+- `bug900822`: faux bold (every glyph painted 4 times at sub-point offsets); the reference de-duplicates and reports one word per letter.
+- `XiaoBiaoSong`, `SimFang-variant`: simple TrueType fonts with GBK font names; the reference reads WinAnsi codes, pdf.js builds a GBK composite font.
+- `rotation` words: non-embedded `TimesNewRomanPSMT` word boxes are 10 pt high at 12 pt in the reference (descriptor says 13.3).
+- Word font names: the reference reports the PDF BaseFont as written (subset tag and any `-WinCharSetFFFF` suffix are part of the BaseFont in the file, e.g. `IDJQBD+CourierNew,Bold-WinCharSetFFFF`),
+  and `Helvetica`/`Times-Roman` for standard fonts. The managed word list now reports the BaseFont; `fontNameMismatches` fell from 702 to 26 words (the rest are in pages whose word lists differ for other reasons).
+- Reading order now splits blocks into text columns (and splits a lone row at wide gaps); table-like blocks stay row by row.
+
 ## Managed engine through the full pipeline (`PageRenderer`, `PageText`), 2026-12-18
 
 Run: `dotnet tools/ReferenceCompare.Runner/bin/Release/net8.0-windows/ReferenceCompare.dll run --out <_PortCorpus>/compare`
