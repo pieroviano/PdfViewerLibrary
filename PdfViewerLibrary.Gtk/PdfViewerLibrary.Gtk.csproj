@@ -20,6 +20,7 @@
         <Nullable>disable</Nullable>
         <ImplicitUsings>disable</ImplicitUsings>
         <DefineConstants>$(DefineConstants);GTK</DefineConstants>
+        <NoWarn>$(NoWarn);NU1504</NoWarn>
     </PropertyGroup>
     <!-- Gtk.Windows.Forms.Base injects a global using for System.Windows.Forms; the shared sources carry their own usings. -->
     <ItemGroup>
@@ -38,6 +39,8 @@
     <ItemGroup>
         <PackageReference Include="Gtk.Windows.Forms.Base" Version="$(GtkWindowsFormsVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Gtk.Drawing" Version="$(GtkWindowsFormsVersion).$(VersionBuildSuffix)" />
+        <!-- Gtk.Windows.Forms.Base declares this package in its build props, which a restore does not see (and which NU1504 flags on some hosts). It must flow to the consumers: it displaces Microsoft's System.Resources.Extensions in their output folder, so that the designer resources (bitmaps) are read by the GTK reader. -->
+        <PackageReference Include="Gtk.Resources.Extensions" Version="$(GtkWindowsFormsVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.InputBoxLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.WindowsFormsLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
@@ -51,7 +54,8 @@
             <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' and '%(ReferenceCopyLocalPaths.Extension)' == '.dll'" />
         </ItemGroup>
     </Target>
-    <ItemGroup>
+    <!-- Windows only: the Linux host of NuGetUtility needs .NET 8 and hangs in -Prepare when it is rolled forward to .NET 10. -->
+    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
         <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
     </ItemGroup>
     <PropertyGroup>

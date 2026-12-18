@@ -39,12 +39,11 @@ namespace PdfViewerLibrary
         /// <param name="filename">The filename.</param>
         /// <param name="dirOut">The dir out.</param>
         /// <returns>System.String[].</returns>
-        /// <exception cref="InvalidOperationException">TEMP cannot be null</exception>
         public string[] ConvertPdfToFiles(string filename, string dirOut)
         {
             if (string.IsNullOrEmpty(dirOut))
             {
-                dirOut = Path.Combine(Environment.GetEnvironmentVariable("TEMP") ?? throw new InvalidOperationException("TEMP cannot be null"), Guid.NewGuid().ToString("N"));
+                dirOut = Path.Combine(Environment.GetEnvironmentVariable("TEMP") ?? Path.GetTempPath(), Guid.NewGuid().ToString("N"));
             }
 
             var pdfDoc = new PdfWrapperCreator().GetPdfWrapper();

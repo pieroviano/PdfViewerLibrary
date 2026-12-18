@@ -46,7 +46,15 @@ namespace PdfViewerLibrary.Wrapping.Managed
         {
             if (raw.Format == PdfViewerLibrary.Engine.Export.RawImageFormat.Gray8)
             {
-                return FromPixels(raw.Width, raw.Height, raw.Stride, PixelFormat.Format8bppIndexed, raw.Data);
+                // GDI+ rows are padded to a multiple of four bytes.
+                var grayStride = (raw.Width + 3) & ~3;
+                var gray = new byte[grayStride * raw.Height];
+                for (var y = 0; y < raw.Height; y++)
+                {
+                    Buffer.BlockCopy(raw.Data, y * raw.Stride, gray, y * grayStride, raw.Width);
+                }
+
+                return FromPixels(raw.Width, raw.Height, grayStride, PixelFormat.Format8bppIndexed, gray);
             }
 
             var stride = (raw.Width * 3 + 3) & ~3;

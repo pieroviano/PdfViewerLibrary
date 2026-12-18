@@ -322,11 +322,20 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     return true;
                 }
 
-                graphics.DrawImage(
-                    _rendered,
-                    new Rectangle(ClientBounds.X, ClientBounds.Y, width, height),
-                    new Rectangle(sourceX, sourceY, width, height),
-                    GraphicsUnit.Pixel);
+                var destination = new Rectangle(ClientBounds.X, ClientBounds.Y, width, height);
+                var source = new Rectangle(sourceX, sourceY, width, height);
+#if GTK
+                // Paint only the visible slice of the page: the GTK graphics has no device clip that discards the rest.
+                var visible = Rectangle.Intersect(destination, Rectangle.Truncate(graphics.VisibleClipBounds));
+                if (visible.IsEmpty)
+                {
+                    return true;
+                }
+
+                source = new Rectangle(source.X + visible.X - destination.X, source.Y + visible.Y - destination.Y, visible.Width, visible.Height);
+                destination = visible;
+#endif
+                graphics.DrawImage(_rendered, destination, source, GraphicsUnit.Pixel);
                 return true;
             }
         }
