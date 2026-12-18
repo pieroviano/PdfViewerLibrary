@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
@@ -18,7 +18,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
     {
 #if GTK
         private static readonly object InitLock = new object();
-        private static bool _initialized;
+        private static volatile bool _initialized;
 
         /// <summary>
         /// Initializes GTK once per process, from a thread on which that works. Gtk.Drawing otherwise initializes it in the
@@ -42,8 +42,9 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     return;
                 }
 
-                if (Environment.OSVersion.Platform == PlatformID.Win32NT
-                    && Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
+                if (OperatingSystem.IsWindows()
+                    && Thread.CurrentThread.GetApartmentState() != ApartmentState.STA
+                    && !IsGtkInitialized())
                 {
                     Exception error = null;
                     var ready = new ManualResetEventSlim();
@@ -62,8 +63,12 @@ namespace PdfViewerLibrary.Wrapping.Managed
                             ready.Set();
                         }
 
-                        // The apartment lives as long as the thread.
-                        Thread.Sleep(Timeout.Infinite);
+                        // The apartment lives as long as the thread, and GDK's windows (display change, IME) belong to it:
+                        // pump their messages, or broadcasts and WM_QUERYENDSESSION time out on this process.
+                        if (error == null)
+                        {
+                            PumpMessages();
+                        }
                     })
                     { IsBackground = true, Name = "GTK initialization" };
                     thread.SetApartmentState(ApartmentState.STA);
@@ -83,10 +88,64 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
         }
 
+        /// <summary>True when GTK already opened a display in this process. Does not touch <c>Application</c>, whose static constructor initializes on the calling thread.</summary>
+        private static bool IsGtkInitialized()
+        {
+            try
+            {
+                return Gdk.Display.Default != null;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Msg
+        {
+            public IntPtr Hwnd;
+            public uint Message;
+            public UIntPtr WParam;
+            public IntPtr LParam;
+            public uint Time;
+            public int X;
+            public int Y;
+        }
+
+        [DllImport("user32.dll", EntryPoint = "GetMessageW")]
+        private static extern int GetMessage(out Msg msg, IntPtr hwnd, uint min, uint max);
+
+        [DllImport("user32.dll")]
+        private static extern bool TranslateMessage(ref Msg msg);
+
+        [DllImport("user32.dll", EntryPoint = "DispatchMessageW")]
+        private static extern IntPtr DispatchMessage(ref Msg msg);
+
+        private static void PumpMessages()
+        {
+            Msg msg;
+            while (GetMessage(out msg, IntPtr.Zero, 0, 0) > 0)
+            {
+                TranslateMessage(ref msg);
+                DispatchMessage(ref msg);
+            }
+        }
+
         /// <summary>Renders the page (0-based) as a 32 bpp ARGB bitmap. The caller disposes it.</summary>
         public static Bitmap Render(PdfViewerLibrary.Engine.Core.PdfFile file, int pageIndex, PageRenderOptions options)
         {
             return ToBitmap(PageRenderer.Render(file, pageIndex, options));
+        }
+
+        /// <summary>Baseline JPEG data of the page (0-based), from the engine's managed encoder.</summary>
+        public static byte[] RenderJpeg(PdfViewerLibrary.Engine.Core.PdfFile file, int pageIndex, PageRenderOptions options, int quality)
+        {
+            var dib = PageRenderer.Render(file, pageIndex, options);
+            var direct = dib.Format == FxDibFormat.Bgra;
+            var bgra = direct ? dib.GetBuffer() : dib.ToBgraBytes();
+            var stride = direct ? (int)dib.Pitch : dib.Width * 4;
+            return PdfViewerLibrary.Engine.Export.JpegEncoder.Encode(bgra, dib.Width, dib.Height, stride, 4, true, quality);
         }
 
         /// <summary>The image at the index of the page's image list. The caller disposes it.</summary>

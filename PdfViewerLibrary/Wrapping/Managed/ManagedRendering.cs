@@ -82,6 +82,22 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
         }
 
+#if GTK
+        public byte[] RenderJpeg(int pageNumber, double dpi, int quality)
+        {
+            lock (SyncRoot)
+            {
+                if (Closed)
+                {
+                    throw new ObjectDisposedException("The document was closed.");
+                }
+
+                var options = new PageRenderOptions { Dpi = dpi, AntiAlias = true };
+                return EngineBitmaps.RenderJpeg(_document.File, pageNumber - 1, options, quality);
+            }
+        }
+#endif
+
         public int CountImages(int pageNumber)
         {
             lock (SyncRoot)
