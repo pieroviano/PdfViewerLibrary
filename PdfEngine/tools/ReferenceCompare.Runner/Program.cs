@@ -19,7 +19,7 @@ Options:
   --pdfs DIR             default: C:\CommonLibrary\_PortCorpus\pdfs
   --reference DIR        default: C:\CommonLibrary\_PortCorpus\reference
   --out DIR              default: C:\CommonLibrary\_PortCorpus\compare
-  --filter TEXT          only documents whose file name contains TEXT
+  --filter TEXT          only documents whose file name contains TEXT; alternatives separated by |
   --max-pages N          pages per document (default 10)
   --pixel-tolerance N    per-channel tolerance 0..255 (default 16)
   --max-over-percent P   max % of pixels over tolerance (default 0.5)

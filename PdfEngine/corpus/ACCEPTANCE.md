@@ -239,6 +239,7 @@ p10 0.668). 61 of 92 files have at least one failing image variant; most failure
 - Shading-pattern fills do not call `IPatternShadingPainter.PaintShading(paintBackground)` and the canvas has its own tiling
   painter (not `Rendering/Paint/TilingPatternPainter`); `needsIsolation` fallbacks are not wired.
 - No hinting; no horizontal compression of substitute glyphs to the PDF widths.
+
 ## Glyph fidelity (unhinted glyph rendering), 2026-12-18
 
 Task: get the managed glyph rendering as close to the reference as possible without a hinter. Measured with the runner (`run`,
@@ -260,7 +261,7 @@ alternatives separated by `|` (a convenience for scanning parameters on a file s
 | Horizontal offset scan with the snap on | -0.375 for anti-aliased output (flat between -0.5 and -0.25); aliased output prefers -0.625 (the aliased rule samples pixel centres) |
 
 Kept: `Rendering/Canvas/GlyphPlacement` (baseline truncation along the baseline normal for axis aligned text, 0/90/180/270 degrees;
-rotated and skewed text are not snapped) and the offsets above (replacing the earlier (-0.375, -0.5) calibration, whose vertical half
+the baseline direction decides, so sheared text with a horizontal baseline is snapped too; other angles are not; the floor has a 1e-7 tolerance against rounding error) and the offsets above (replacing the earlier (-0.375, -0.5) calibration, whose vertical half
 the truncation explains: it was the mean of the missing floor). The truncation is a measured rule, not a port: the reference does
 not round origins the way PDFium does, so PDFium's glyph placement was not adopted.
 
@@ -284,16 +285,28 @@ Residual on the text-heavy files (SSIM before -> after, for 72-aa, 150-aa, 150-n
 | `perf_text_standard14.pdf` | 0.646 -> 0.654 | 0.865 -> 0.891 | 0.740 -> 0.812 | 29.4 % / 15.7 % / 5.2 % |
 | `perf_text_truetype.pdf` | 0.722 -> 0.763 | 0.887 -> 0.912 | 0.761 -> 0.835 | 27.0 % / 15.9 % / 4.6 % |
 | `perf_text_type1.pdf` | 0.922 -> 0.960 | 0.986 -> 0.969 | 0.904 -> 0.898 | 9.6 % / 5.7 % / 1.7 % |
+| `perf_text_type3_bitmap.pdf` | 0.576 | 0.774 | 0.709 | not measured |
+| `perf_text_cjk_nonembedded.pdf` | see note | see note | see note | not measured |
 | `perf_text_type3_vector.pdf` | 0.765 -> 0.765 | 0.862 -> 0.862 | 0.757 -> 0.757 | 16.1 % / 10.2 % / 6.8 % |
 | `standard_fonts.pdf` | 0.887 -> 0.890 | 0.932 -> 0.933 | 0.962 -> 0.963 | 7.0 % / 3.8 % / 1.0 % |
 
 **The tolerance (0.5 % over tolerance and SSIM >= 0.98) cannot be met for unhinted dense text** (the `perf_text_*` pages are
-8 pt text over the whole page; 4.8 to 29 % of the pixels are over tolerance, not 0.5 %). It was not changed. Proposal for the
-user to decide: a text-specific tolerance for pages whose reference is hinted, justified by the stem snapping above, for example
-SSIM >= 0.75 at 72 dpi, >= 0.88 at 150 dpi (aa) and >= 0.80 at 150 dpi (noaa) with no pixel-percentage rule, applied per
-file in a short list (`perf_text_*`, `standard_fonts`, text-dominated pages), combined with the engine-side regression gates added in
-`GlyphPlacementTests` (mean channel difference to the reference must not rise). The alternative is a hinter (FreeType-style
-autohinter, vertical only would capture most of the baseline/x-height effect), which the plan excludes.
+8 pt text over the whole page; 1.7 to 29.4 % of the pixels are over tolerance in the table, 4.6 to 29.4 % for all but `perf_text_type1`
+and `standard_fonts`, not 0.5 %). It was not changed. `perf_text_cjk_nonembedded` is a substituted-font page whose row was not
+re-measured per mode here; use `ReferenceCompare run --filter perf_text_cjk_nonembedded` for its current values.
+
+Proposal for the user to decide. A single global threshold does not work: the worst measured values are 0.576 (`perf_text_type3_bitmap`,
+72-aa; a bitmap font, so the cause is not hinting but bitmap scaling) and 0.654 (`perf_text_standard14`, 72-aa). So:
+1. Per-file SSIM floors for the hinted-text files, each equal to the current value minus 0.01 (so the gate also catches regressions):
+   `perf_text_cff` 0.77 / 0.84 / 0.74, `perf_text_cid_truetype` 0.75 / 0.89 / 0.82, `perf_text_standard14` 0.64 / 0.88 / 0.80,
+   `perf_text_truetype` 0.75 / 0.90 / 0.82, `perf_text_type1` 0.95 / 0.96 / 0.89, `perf_text_type3_vector` 0.75 / 0.85 / 0.75,
+   `standard_fonts` 0.88 / 0.92 / 0.95 (72-aa / 150-aa / 150-noaa), with no pixel-percentage rule.
+2. `perf_text_type3_bitmap` gets its own floors (0.57 / 0.76 / 0.70) or stays on the existing tolerance as a known failure, the user's choice.
+3. Combined with the engine-side regression gates in `GlyphPlacementTests` (mean channel difference to the reference must not rise).
+The alternative is a hinter (FreeType-style autohinter, vertical only would capture most of the baseline/x-height effect), which the plan excludes.
+
+**Known side effects of the baseline snap.** Vertical-writing CJK text floors each glyph's y on its own, so the gap between stacked
+glyphs can vary by up to 1 px. Underlines drawn as paths are not snapped while the text above them moves up by up to 1 px.
 
 ## Hardening (fuzzing of the parsing layers), 2026-12-17
 

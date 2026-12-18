@@ -50,9 +50,32 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             Assert.False(GlyphPlacement.SnapBaseline(rotated));
             Assert.Equal(2.5, rotated[5]);
             Assert.Equal(1.5, rotated[4]);
-            // A skew (italic synthesised by the text matrix) keeps the baseline direction: still axis aligned in b only.
-            double[] skewed = { 10, 0, 2, -10, 1.5, 2.5 };
-            Assert.False(GlyphPlacement.SnapBaseline(skewed));
+        }
+
+        [Fact]
+        public void ShearedTextKeepsItsBaselineAndSnapsWithUprightNeighbours()
+        {
+            double[] upright = { 10, 0, 0, -10, 1.5, 20.9 };
+            double[] skewed = { 10, 0, 2, -10, 3.5, 20.9 };
+            Assert.True(GlyphPlacement.SnapBaseline(upright));
+            Assert.True(GlyphPlacement.SnapBaseline(skewed));
+            Assert.Equal(20, upright[5]);
+            Assert.Equal(upright[5], skewed[5]);
+            Assert.Equal(3.5, skewed[4]);
+        }
+
+        [Fact]
+        public void RoundingErrorBelowARowDoesNotDropAWholePixel()
+        {
+            double[] gm = { 10, 0, 0, -10, 1.5, 21 - 1e-12 };
+            GlyphPlacement.SnapBaseline(gm);
+            Assert.Equal(21, gm[5]);
+            double[] turned = { 0, 10, -10, 0, 21 - 1e-12, 4.5 };
+            GlyphPlacement.SnapBaseline(turned);
+            Assert.Equal(21, turned[4]);
+            double[] below = { 10, 0, 0, -10, 1.5, 20.99 };
+            GlyphPlacement.SnapBaseline(below);
+            Assert.Equal(20, below[5]);
         }
 
         [Fact]

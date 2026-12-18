@@ -311,7 +311,7 @@ namespace PdfEngine.ReferenceCompare
         }
 
         /// <summary>The filter is a case-insensitive substring; several alternatives are separated by '|'.</summary>
-        static bool MatchesFilter(string file, string filter)
+        public static bool MatchesFilter(string file, string filter)
         {
             foreach (string part in filter.Split('|'))
             {

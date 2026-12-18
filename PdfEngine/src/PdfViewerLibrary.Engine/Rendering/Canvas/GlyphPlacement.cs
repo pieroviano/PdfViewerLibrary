@@ -13,21 +13,23 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
     {
         /// <summary>
         /// Snaps the origin of the glyph matrix (a, b, c, d, e, f: outline units to device pixels) along the baseline normal
-        /// when the text is axis aligned (upright, or turned by a multiple of 90 degrees); other angles are left alone.
+        /// when the baseline is axis aligned (upright, or turned by a multiple of 90 degrees, sheared or not); other angles are left alone.
         /// Returns true if the origin was changed.
         /// </summary>
         internal static bool SnapBaseline(double[] gm)
         {
-            double a = Math.Abs(gm[0]), b = Math.Abs(gm[1]), c = Math.Abs(gm[2]), d = Math.Abs(gm[3]);
-            double eps = 1e-6 * Math.Max(Math.Max(a, b), Math.Max(c, d));
-            if (b <= eps && c <= eps)
+            double a = Math.Abs(gm[0]), b = Math.Abs(gm[1]);
+            double eps = 1e-6 * Math.Max(a, b);
+            // The baseline direction is (a, b); a shear (c) does not change it. The tolerance absorbs rounding error
+            // in matrix products (a baseline meant for row 21 must not come out as 20.99999999 and floor to 20).
+            if (b <= eps && a > 0)
             {
-                gm[5] = Math.Floor(gm[5]);
+                gm[5] = Math.Floor(gm[5] + 1e-7);
                 return true;
             }
-            if (a <= eps && d <= eps)
+            if (a <= eps && b > 0)
             {
-                gm[4] = Math.Floor(gm[4]);
+                gm[4] = Math.Floor(gm[4] + 1e-7);
                 return true;
             }
             return false;
