@@ -22,8 +22,8 @@ namespace PdfViewerLibrary.Engine.Forms
     public sealed class FieldWidget
     {
         private readonly AcroForm _form;
-        private int _pageIndex;
-        private WidgetAnnotation _annotation;
+        private volatile int _pageIndex;
+        private volatile WidgetAnnotation _annotation;
 
         internal FieldWidget(AcroForm form, AcroFormField field, Ref reference, Dict dict, int pageIndex)
         {
@@ -47,8 +47,13 @@ namespace PdfViewerLibrary.Engine.Forms
         {
             get
             {
-                if (_pageIndex == -2) _pageIndex = _form.FindPageIndex(Ref, Dict);
-                return _pageIndex;
+                int index = _pageIndex;
+                if (index != -2) return index;
+                lock (_form.Sync)
+                {
+                    if (_pageIndex == -2) _pageIndex = _form.FindPageIndex(Ref, Dict);
+                    return _pageIndex;
+                }
             }
         }
 
@@ -58,12 +63,17 @@ namespace PdfViewerLibrary.Engine.Forms
             get
             {
                 WidgetAnnotation a = _annotation;
-                if (a == null)
+                if (a != null) return a;
+                lock (_form.Sync)
                 {
-                    a = _form.CreateWidgetAnnotation(this);
-                    _annotation = a;
+                    a = _annotation;
+                    if (a == null)
+                    {
+                        a = _form.CreateWidgetAnnotation(this);
+                        _annotation = a;
+                    }
+                    return a;
                 }
-                return a;
             }
         }
 
@@ -168,6 +178,8 @@ namespace PdfViewerLibrary.Engine.Forms
     public sealed class AcroForm
     {
         private readonly object _sync = new object();
+
+        internal object Sync { get { return _sync; } }
         private readonly Catalog _catalog;
         private readonly int? _permissions;
 
@@ -229,7 +241,22 @@ namespace PdfViewerLibrary.Engine.Forms
 
             HasSignatures = (SigFlags & 1) != 0;
             AppendOnly = (SigFlags & 2) != 0;
-            HasAcroForm = HasFields && !(HasSignatures && HasOnlyDocumentSignatures(fieldsArray, 0));
+            HasAcroForm = HasFields;
+            if (HasFields && HasSignatures)
+            {
+                try
+                {
+                    HasAcroForm = !HasOnlyDocumentSignatures(fieldsArray, 0);
+                }
+                catch (MissingDataException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    PdfLog.Warn("Cannot fetch form information: \"" + ex.Message + "\".");
+                }
+            }
         }
 
         public Catalog Catalog { get { return _catalog; } }
@@ -466,6 +493,7 @@ namespace PdfViewerLibrary.Engine.Forms
                     {
                         _treeRead = false;
                         _fields.Clear();
+                        _widgetParents.Clear();
                         throw;
                     }
                     catch (Exception ex)
@@ -569,40 +597,90 @@ namespace PdfViewerLibrary.Engine.Forms
                 fullName = ConstructFieldName(dict);
             }
 
-            var kids = dict.Get("Kids") as List<object>;
-            bool hasFieldKids = false;
-            if (kids != null)
+            // A widget without /T listed in /Fields: its terminal field is the parent (a radio group lists its widgets).
+            if (t == null && r != null && Primitives.IsName(dict.Get("Subtype"), "Widget") && dict.Has("Parent"))
             {
-                foreach (object k in kids)
+                object rawParent = dict.GetRaw("Parent");
+                var parentRef = rawParent as Ref;
+                var parentDict = _catalog.Xref.FetchIfRef(rawParent) as Dict;
+                if (parentDict != null && !HasFieldKids(parentDict))
                 {
-                    var kd = _catalog.Xref.FetchIfRef(k) as Dict;
-                    if (kd != null && kd.Has("T"))
+                    object key = parentRef != null ? (object)parentRef.ToString() : parentDict;
+                    AcroFormField existing;
+                    if (_widgetParents.TryGetValue(key, out existing))
                     {
-                        hasFieldKids = true;
-                        break;
+                        if (!ContainsWidget(existing, r, dict)) existing.Widgets.Add(new FieldWidget(this, existing, r, dict, -2));
+                        return;
                     }
+                    if (parentRef != null)
+                    {
+                        if (seen.Has(parentRef)) return;
+                        seen.Put(parentRef);
+                    }
+                    var parentField = new AcroFormField(this, parentRef, parentDict, fullName);
+                    AddWidgets(parentField, parentDict, parentRef, seen);
+                    if (!ContainsWidget(parentField, r, dict)) parentField.Widgets.Add(new FieldWidget(this, parentField, r, dict, -2));
+                    _widgetParents[key] = parentField;
+                    _fields.Add(parentField);
+                    return;
                 }
             }
-            if (hasFieldKids)
+
+            var kids = dict.Get("Kids") as List<object>;
+            if (HasFieldKids(dict))
             {
                 foreach (object k in kids) CollectTerminals(k, fullName, depth + 1, seen);
                 return;
             }
 
             var field = new AcroFormField(this, r, dict, fullName);
+            AddWidgets(field, dict, r, seen);
+            _fields.Add(field);
+        }
+
+        // Terminal fields created from a widget listed in /Fields, by parent reference (string) or inline parent dictionary.
+        private readonly Dictionary<object, AcroFormField> _widgetParents = new Dictionary<object, AcroFormField>();
+
+        private bool HasFieldKids(Dict dict)
+        {
+            var kids = dict.Get("Kids") as List<object>;
+            if (kids == null) return false;
+            foreach (object k in kids)
+            {
+                var kd = _catalog.Xref.FetchIfRef(k) as Dict;
+                if (kd != null && kd.Has("T")) return true;
+            }
+            return false;
+        }
+
+        private static bool ContainsWidget(AcroFormField field, Ref r, Dict dict)
+        {
+            foreach (FieldWidget w in field.Widgets)
+            {
+                if (ReferenceEquals(w.Dict, dict) || (r != null && w.Ref != null && Primitives.IsRefsEqual(w.Ref, r))) return true;
+            }
+            return false;
+        }
+
+        // The kids of a terminal field are its widgets (marked as seen); a field without kids that is a widget is its own.
+        private void AddWidgets(AcroFormField field, Dict dict, Ref r, RefSet seen)
+        {
+            var kids = dict.Get("Kids") as List<object>;
             if (kids != null)
             {
                 foreach (object k in kids)
                 {
                     var kd = _catalog.Xref.FetchIfRef(k) as Dict;
-                    if (kd != null) field.Widgets.Add(new FieldWidget(this, field, k as Ref, kd, -2));
+                    if (kd == null) continue;
+                    var kr = k as Ref;
+                    if (kr != null) seen.Put(kr);
+                    field.Widgets.Add(new FieldWidget(this, field, kr, kd, -2));
                 }
             }
             else if (Primitives.IsName(dict.Get("Subtype"), "Widget"))
             {
                 field.Widgets.Add(new FieldWidget(this, field, r, dict, -2));
             }
-            _fields.Add(field);
         }
 
         // pdf.js #hasOnlyDocumentSignatures: every field is an invisible signature field.
@@ -798,6 +876,53 @@ namespace PdfViewerLibrary.Engine.Forms
             return result;
         }
 
+        private sealed class PageWidgets
+        {
+            public readonly Dictionary<string, WidgetAnnotation> ByRef = new Dictionary<string, WidgetAnnotation>();
+            public readonly List<WidgetAnnotation> Inline = new List<WidgetAnnotation>();
+        }
+
+        private readonly Dictionary<int, PageWidgets> _pageWidgets = new Dictionary<int, PageWidgets>();
+
+        // One map per page, so reading N widgets costs O(N) lookups.
+        private WidgetAnnotation FindPageWidget(int pageIndex, FieldWidget widget)
+        {
+            lock (_sync)
+            {
+                PageWidgets map;
+                if (!_pageWidgets.TryGetValue(pageIndex, out map))
+                {
+                    map = new PageWidgets();
+                    foreach (Annotation a in CachedPage(pageIndex).GetAnnotations())
+                    {
+                        var w = a as WidgetAnnotation;
+                        if (w == null) continue;
+                        if (w.Ref != null)
+                        {
+                            string key = w.Ref.ToString();
+                            if (!map.ByRef.ContainsKey(key)) map.ByRef[key] = w;
+                        }
+                        else
+                        {
+                            map.Inline.Add(w);
+                        }
+                    }
+                    _pageWidgets[pageIndex] = map;
+                }
+                WidgetAnnotation result;
+                if (widget.Ref != null && map.ByRef.TryGetValue(widget.Ref.ToString(), out result)) return result;
+                foreach (WidgetAnnotation w in map.Inline)
+                {
+                    if (ReferenceEquals(w.Dict, widget.Dict)) return w;
+                }
+                foreach (WidgetAnnotation w in map.ByRef.Values)
+                {
+                    if (ReferenceEquals(w.Dict, widget.Dict)) return w;
+                }
+                return null;
+            }
+        }
+
         internal WidgetAnnotation CreateWidgetAnnotation(FieldWidget widget)
         {
             int pageIndex = widget.PageIndex;
@@ -805,14 +930,8 @@ namespace PdfViewerLibrary.Engine.Forms
             {
                 try
                 {
-                    foreach (Annotation a in CachedPage(pageIndex).GetAnnotations())
-                    {
-                        var w = a as WidgetAnnotation;
-                        if (w != null && (ReferenceEquals(w.Dict, widget.Dict) || (widget.Ref != null && w.Ref != null && Primitives.IsRefsEqual(w.Ref, widget.Ref))))
-                        {
-                            return w;
-                        }
-                    }
+                    WidgetAnnotation found = FindPageWidget(pageIndex, widget);
+                    if (found != null) return found;
                 }
                 catch (MissingDataException)
                 {

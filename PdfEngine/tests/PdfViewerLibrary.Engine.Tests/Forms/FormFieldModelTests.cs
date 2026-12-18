@@ -321,6 +321,45 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             Assert.Empty(form.OrphanWidgets);
         }
 
+        [Fact]
+        public void AWidgetListedNextToItsParentFieldIsNotASecondField()
+        {
+            var b = new FormPdfBuilder();
+            FormField radios = b.RadioGroup("radios", new[] { "a", "b", "c" }, selected: "b");
+            radios.Kids[1].IsTop = true;
+            AcroForm form = PdfFile.Open(b.Build()).AcroForm;
+            AcroFormField field = Assert.Single(form.Fields);
+            Assert.Equal("radios", field.FullName);
+            Assert.Equal(3, field.Widgets.Count);
+        }
+
+        [Fact]
+        public void WidgetsListedInFieldsFormOneFieldOfTheirParent()
+        {
+            var b = new FormPdfBuilder();
+            FormField radios = b.RadioGroup("radios", new[] { "a", "b" }, selected: "b");
+            foreach (FormField k in radios.Kids) k.IsTop = true;
+            radios.IsTop = false;
+            AcroForm form = PdfFile.Open(b.Build()).AcroForm;
+            AcroFormField field = Assert.Single(form.Fields);
+            Assert.Equal("radios", field.FullName);
+            Assert.NotNull(field.Ref);
+            Assert.Equal(2, field.Widgets.Count);
+            Assert.Equal("b", field.Value);
+        }
+
+        [Fact]
+        public void TheCorpusRadioGroupListedByItsWidgetsIsOneField()
+        {
+            AcroForm form = PdfFile.Open(System.IO.File.ReadAllBytes(Corpus.PdfPath("opt_demo.pdf"))).AcroForm;
+            AcroFormField veg = Field(form, "veg");
+            Assert.Single(form.Fields, f => f.FullName == "veg");
+            Assert.Equal("21R", veg.Ref.ToString());
+            Assert.Equal(2, veg.Widgets.Count);
+            Assert.Equal("Potato", veg.Value);
+            Assert.Equal(new[] { "Carrot", "Potato" }, new[] { ((ButtonWidgetAnnotation)veg.Widgets[0].Annotation).ButtonValue, ((ButtonWidgetAnnotation)veg.Widgets[1].Annotation).ButtonValue });
+        }
+
         // ---- hand-built forms ----
 
         private static AcroForm FormOf(FakeXRef xref, Dict acroForm, int? permissions = null)
