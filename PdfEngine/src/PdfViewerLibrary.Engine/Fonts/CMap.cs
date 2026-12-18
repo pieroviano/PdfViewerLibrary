@@ -124,7 +124,7 @@ namespace PdfViewerLibrary.Engine.Fonts
 
         public virtual CharCodeMap GetMap() { return _map.Clone(); }
 
-        /// <summary>9.7.6.2 CMap Mapping. Characters past the end of <paramref name="str"/> read as 0.</summary>
+        /// <summary>9.7.6.2 CMap Mapping. Characters past the end of <paramref name="str"/> read as 0; chars above 255 are not masked, as in pdf.js (the form appearances pass unicode text).</summary>
         public void ReadCharCode(string str, int offset, out uint charcode, out int length)
         {
             uint c = 0;
@@ -133,7 +133,7 @@ namespace PdfViewerLibrary.Engine.Fonts
             for (int n = 0, nn = codespaceRanges.Length; n < nn; n++)
             {
                 int idx = offset + n;
-                c = (c << 8) | (idx >= 0 && idx < str.Length ? (uint)str[idx] & 0xff : 0u);
+                c = (c << 8) | (idx >= 0 && idx < str.Length ? (uint)str[idx] : 0u);
                 // Check each codespace range to see if it falls within.
                 List<uint> codespaceRange = codespaceRanges[n];
                 for (int k = 0, kk = codespaceRange.Count; k < kk;)

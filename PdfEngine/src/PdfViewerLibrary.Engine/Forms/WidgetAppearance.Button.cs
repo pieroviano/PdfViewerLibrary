@@ -194,7 +194,7 @@ namespace PdfViewerLibrary.Engine.Forms
             appearance.Reset();
             try
             {
-                evaluator.GetOperatorList(appearance, resources, opList, initialState, null, null);
+                evaluator.GetOperatorList(appearance, resources, opList, initialState, this is ButtonWidgetAnnotation ? FallbackFontDict : null, null);
             }
             finally
             {
