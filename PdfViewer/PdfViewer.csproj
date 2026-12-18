@@ -20,7 +20,7 @@
     <None Remove="Properties\**" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Net4x.ConfigurationLibrary" Version="$(ConfigurationLibraryVersion).$(VersionBuildSuffix)" />
+    <PackageReference Include="Net4x.Configuration.Library" Version="$(ConfigurationLibraryVersion).$(VersionBuildSuffix)" />
     <PackageReference Include="Net4x.PdfViewerLibrary" Version="1.0.26.10" />
   </ItemGroup>
   <ItemGroup>
