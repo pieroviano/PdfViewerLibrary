@@ -312,6 +312,22 @@ outside `Platform/`.
     `PlatformNotSupportedException` on GTK) and the four `PdfToTextUtility` tests (`RecognizeFile` x2, `RecognizeFiles`, `TestRecognize`): the utility builds a `PdfViewer` form on a
     second thread, which crashes the host on GTK. Phase 5 has to extract the text without the form.
 
+##### Phase 3 review follow-ups
+
+- `NuGet.config` was stored as a symlink (mode 120000, also on `develop`), which is dangling in a Linux clone; it is now a regular file.
+- `Gtk.Windows.Forms.Base`, `Gtk.Drawing` and `Gtk.Resources.Extensions` require at least build 26352 (`GtkWindowsFormsMinBuild`): the `Bitmap(w, h, stride, format, scan0)`
+  constructor that copies the pixels is only there, and 26351 silently returns empty bitmaps. **Before releasing `Net4x.PdfViewerLibrary.Gtk`, publish** `Gtk.*` 26352,
+  `Net4x.InputBoxLibrary.BaseTypes`, `.Common` and `Net4x.WindowsFormsLibrary.Gtk` 26352 and `Net4x.InputBoxLibrary.Gtk`; as built, the package restores only from the local feed.
+- Printing: pages are drawn at physical size (points x 100/72) from the page origin minus the hard margin, shrunk only when larger than the paper, and `QueryPageSettings` sets
+  the orientation per page (`GetPrintRectangle`, unit-tested; not exercised end to end). Gtk4.Windows.Forms work for Phase 4: the print layer's `RunPrint` ignores `HasMorePages` and
+  reports 96-dpi pixel units instead of hundredths of an inch.
+- `IsActive` diverges: on Windows it compares the foreground top-level handle with the handle of a child control (always false, so `MouseInPage` is false and the hook handlers of
+  `PdfViewerControl` never act); on GTK it is true when the form is active, so link activation, zoom on mouse up (possibly doubled with `PageViewer`) and cursor changes run for the first
+  time. Phase 4 decides: fix the Windows check (compare with `FindForm().Handle`) or keep the handlers inert on GTK, and adds a `PdfViewerControl` link/zoom test.
+- Phase 5: `EngineBitmaps` creates `Gtk.Drawing` bitmaps on whatever thread renders; the first `Image` initializes GTK there (on Windows a non-STA thread dies with "OleInitialize failed").
+  Initialize GTK on the calling thread in `PdfWrapperCreator`, or fix the layer's `Image` static constructor, so console consumers of the exports are safe.
+- Open nits: `GtkPlatformServices._subscriptions` keeps controls alive until `LoadBegin`/`FormClosing` (same as the Windows static hook events); `NoWarn NU1504` is project wide.
+
 ### 4. Controls and forms on GTK; fixes in Gtk4.Windows.Forms (4–6 weeks, the main risk)
 
 Bring up every control and form against a real GTK session, one at a time, starting with the core control.
