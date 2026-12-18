@@ -68,7 +68,9 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             var result = new List<ReadField>();
             Dict acro = file.Root.Get("AcroForm") as Dict;
             if (acro == null) return result;
-            foreach (object o in (List<object>)acro.GetArray("Fields")) Walk(file.Xref, o, null, "", result, new RefSet());
+            var top = acro.GetArray("Fields") as List<object>;
+            if (top == null) return result;
+            foreach (object o in top) Walk(file.Xref, o, null, "", result, new RefSet());
             return result;
         }
 
