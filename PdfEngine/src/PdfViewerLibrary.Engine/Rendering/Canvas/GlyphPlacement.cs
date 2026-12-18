@@ -14,6 +14,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// <summary>
         /// Snaps the origin of the glyph matrix (a, b, c, d, e, f: outline units to device pixels) along the baseline normal
         /// when the baseline is axis aligned (upright, or turned by a multiple of 90 degrees, sheared or not); other angles are left alone.
+        /// The floor is in device space (toward -x or -y) for every direction, so for 180 and 270 degree text it moves the baseline toward the
+        /// descender side; only upright text was measured against the references (see ACCEPTANCE.md, "Rotated text is unmeasured").
         /// Returns true if the origin was changed.
         /// </summary>
         internal static bool SnapBaseline(double[] gm)

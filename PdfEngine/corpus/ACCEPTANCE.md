@@ -276,31 +276,31 @@ Regressions: `perf_text_type1.pdf` 150-aa 0.986 -> 0.969 (embedded Type 1: the r
 Pages with text that improve most: `perf_text_truetype/cid_truetype/standard14` 150-noaa +0.07 to +0.08, `perf_text_type1` 72-aa +0.04,
 `perf_text_cid_truetype` 72-aa +0.05, `issue15893_reduced` 72-aa +0.035.
 
-Residual on the text-heavy files (SSIM before -> after, for 72-aa, 150-aa, 150-noaa; then % pixels over tolerance after):
+Residual on the text-heavy files (SSIM before -> after, for 72-aa, 150-aa, 150-noaa; then % pixels over tolerance after). The after values
+were re-measured at the final commit (run `_PortCorpus/compare/glyph-fidelity/head`), so they include the shear and 1e-7 changes:
 
 | File | 72-aa | 150-aa | 150-noaa | over tolerance |
 |---|---|---|---|---|
-| `perf_text_cff.pdf` | 0.760 -> 0.782 | 0.848 -> 0.850 | 0.743 -> 0.748 | 23.0 % / 16.2 % / 5.8 % |
-| `perf_text_cid_truetype.pdf` | 0.725 -> 0.766 | 0.880 -> 0.905 | 0.754 -> 0.827 | 26.9 % / 16.3 % / 4.8 % |
-| `perf_text_standard14.pdf` | 0.646 -> 0.654 | 0.865 -> 0.891 | 0.740 -> 0.812 | 29.4 % / 15.7 % / 5.2 % |
-| `perf_text_truetype.pdf` | 0.722 -> 0.763 | 0.887 -> 0.912 | 0.761 -> 0.835 | 27.0 % / 15.9 % / 4.6 % |
-| `perf_text_type1.pdf` | 0.922 -> 0.960 | 0.986 -> 0.969 | 0.904 -> 0.898 | 9.6 % / 5.7 % / 1.7 % |
-| `perf_text_type3_bitmap.pdf` | 0.576 | 0.774 | 0.709 | not measured |
-| `perf_text_cjk_nonembedded.pdf` | see note | see note | see note | not measured |
+| `perf_text_cff.pdf` | 0.760 -> 0.785 | 0.848 -> 0.850 | 0.743 -> 0.748 | 23.0 % / 16.2 % / 5.8 % |
+| `perf_text_cid_truetype.pdf` | 0.725 -> 0.771 | 0.880 -> 0.905 | 0.754 -> 0.827 | 26.9 % / 16.3 % / 4.8 % |
+| `perf_text_standard14.pdf` | 0.646 -> 0.655 | 0.865 -> 0.891 | 0.740 -> 0.812 | 29.4 % / 15.7 % / 5.2 % |
+| `perf_text_truetype.pdf` | 0.722 -> 0.768 | 0.887 -> 0.912 | 0.761 -> 0.835 | 27.0 % / 15.9 % / 4.6 % |
+| `perf_text_type1.pdf` | 0.922 -> 0.964 | 0.986 -> 0.969 | 0.904 -> 0.898 | 9.4 % / 5.7 % / 1.7 % |
+| `perf_text_type3_bitmap.pdf` | 0.576 | 0.774 | 0.709 | 35.5 % / 21.5 % / 15.3 % |
+| `perf_text_cjk_nonembedded.pdf` | 0.9201 -> 0.9212 | 0.9582 -> 0.9587 | 0.9612 -> 0.9606 | 1.34 % / 0.98 % / 0.66 % |
 | `perf_text_type3_vector.pdf` | 0.765 -> 0.765 | 0.862 -> 0.862 | 0.757 -> 0.757 | 16.1 % / 10.2 % / 6.8 % |
-| `standard_fonts.pdf` | 0.887 -> 0.890 | 0.932 -> 0.933 | 0.962 -> 0.963 | 7.0 % / 3.8 % / 1.0 % |
+| `standard_fonts.pdf` (10 pages; worst page, page 3) | 0.846 -> 0.850 | 0.904 -> 0.906 | 0.940 -> 0.939 | up to 7.6 % / 4.4 % / 1.6 % (worst page; page 9 is lowest: 6.9 % / 3.7 % / 0.87 %) |
 
 **The tolerance (0.5 % over tolerance and SSIM >= 0.98) cannot be met for unhinted dense text** (the `perf_text_*` pages are
-8 pt text over the whole page; 1.7 to 29.4 % of the pixels are over tolerance in the table, 4.6 to 29.4 % for all but `perf_text_type1`
-and `standard_fonts`, not 0.5 %). It was not changed. `perf_text_cjk_nonembedded` is a substituted-font page whose row was not
-re-measured per mode here; use `ReferenceCompare run --filter perf_text_cjk_nonembedded` for its current values.
+8 pt text over the whole page; 0.66 to 35.5 % of the pixels are over tolerance in the table (0.66 % is `perf_text_cjk_nonembedded` 150-noaa, 35.5 % is `perf_text_type3_bitmap` 72-aa); 4.6 to 29.4 % for the dense `perf_text_*` files other than type1, cjk and type3_bitmap, not 0.5 %). It was not changed.
 
 Proposal for the user to decide. A single global threshold does not work: the worst measured values are 0.576 (`perf_text_type3_bitmap`,
 72-aa; a bitmap font, so the cause is not hinting but bitmap scaling) and 0.654 (`perf_text_standard14`, 72-aa). So:
 1. Per-file SSIM floors for the hinted-text files, each equal to the current value minus 0.01 (so the gate also catches regressions):
    `perf_text_cff` 0.77 / 0.84 / 0.74, `perf_text_cid_truetype` 0.75 / 0.89 / 0.82, `perf_text_standard14` 0.64 / 0.88 / 0.80,
    `perf_text_truetype` 0.75 / 0.90 / 0.82, `perf_text_type1` 0.95 / 0.96 / 0.89, `perf_text_type3_vector` 0.75 / 0.85 / 0.75,
-   `standard_fonts` 0.88 / 0.92 / 0.95 (72-aa / 150-aa / 150-noaa), with no pixel-percentage rule.
+   `standard_fonts` 0.84 / 0.89 / 0.92 (72-aa / 150-aa / 150-noaa; derived from its worst page, page 3: 0.850 / 0.906 / 0.939, and applied to every compared page, pages 3, 4 and 7 are the lowest), `perf_text_cjk_nonembedded` 0.91 / 0.95 / 0.95 (72-aa / 150-aa / 150-noaa), with no pixel-percentage rule.
+   The floors apply to every compared page of a file, not to its mean.
 2. `perf_text_type3_bitmap` gets its own floors (0.57 / 0.76 / 0.70) or stays on the existing tolerance as a known failure, the user's choice.
 3. Combined with the engine-side regression gates in `GlyphPlacementTests` (mean channel difference to the reference must not rise).
 The alternative is a hinter (FreeType-style autohinter, vertical only would capture most of the baseline/x-height effect), which the plan excludes.
@@ -377,3 +377,7 @@ the guard stays as the boundary for codec states the fuzzing did not reach. All 
 not by a per-document budget (a 256 M pixel image still takes gigabytes; hosts that need less can lower `PdfLimits`). The JPX bit-model
 case found in round 2 (220 KB input) and the CMap out-of-memory input (needs the harness heap limit) are not stored in `Regressions`, only
 fixed. Run-time of the regression test: under 10 s. Reproduce: `dotnet run --project tools/Fuzz -c Release -f net8.0-windows -- run --cases 70000 --seed 3001 --jobs 10 --out DIR`.
+
+**Rotated text is unmeasured.** The snap floors in device space for 90/180/270 degree text (the baseline moves toward -x or -y whatever the
+text direction), so for 180 and 270 degrees it moves toward the descender side. The corpus has no rotated reference page, so this was
+not measured and may be wrong for those directions; only upright text is backed by the measurements above.
