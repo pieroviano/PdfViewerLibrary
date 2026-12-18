@@ -1,0 +1,695 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "formulier1[0]": [
+      {
+        "id": "16R",
+        "actions": null,
+        "name": "formulier1[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "17R"
+        ],
+        "page": -1,
+        "rotation": 0
+      }
+    ],
+    "formulier1[0].#subform[0]": [
+      {
+        "id": "17R",
+        "actions": null,
+        "name": "formulier1[0].#subform[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "61R",
+          "62R",
+          "63R",
+          "64R",
+          "65R",
+          "66R",
+          "67R"
+        ],
+        "page": -1,
+        "rotation": 0
+      }
+    ],
+    "formulier1[0].#subform[0].Tekstveld1[0]": [
+      {
+        "id": "61R",
+        "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "formulier1[0].#subform[0].Tekstveld1[0]",
+        "rect": [
+          147.171,
+          751.323,
+          591.465,
+          771.165
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "formulier1[0].#subform[0].Tekstveld2[0]": [
+      {
+        "id": "62R",
+        "value": "Lorem ipsu",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 10,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "formulier1[0].#subform[0].Tekstveld2[0]",
+        "rect": [
+          147.171,
+          715.323,
+          591.465,
+          735.165
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "formulier1[0].#subform[0].Tekstveld3[0]": [
+      {
+        "id": "63R",
+        "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "formulier1[0].#subform[0].Tekstveld3[0]",
+        "rect": [
+          146.769,
+          679.323,
+          591.465,
+          699.165
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "formulier1[0].#subform[0].Tekstveld4[0]": [
+      {
+        "id": "64R",
+        "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "formulier1[0].#subform[0].Tekstveld4[0]",
+        "rect": [
+          146.769,
+          643.323,
+          591.465,
+          663.165
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "formulier1[0].#subform[0].Tekstveld5[0]": [
+      {
+        "id": "65R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": false,
+        "hidden": false,
+        "name": "formulier1[0].#subform[0].Tekstveld5[0]",
+        "rect": [
+          146.384,
+          607.323,
+          591.465,
+          627.165
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "formulier1[0].#subform[0].Tekstveld6[0]": [
+      {
+        "id": "66R",
+        "value": "abcdefghijklmnopqrstuvwxyz",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 26,
+        "comb": true,
+        "editable": true,
+        "hidden": false,
+        "name": "formulier1[0].#subform[0].Tekstveld6[0]",
+        "rect": [
+          145.983,
+          571.323,
+          591.465,
+          591.165
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "formulier1[0].#subform[0].Tekstveld7[0]": [
+      {
+        "id": "67R",
+        "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.\rAliquam vitae felis ac lectus bibendum ultricies quis non diam.\rMorbi id porttitor quam, a iaculis dui.\rPellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.\rNulla consectetur, ligula in tincidunt placerat, velit augue consectetur orci,\rsed mattis libero nunc ut massa.\rEtiam facilisis tempus interdum.",
+        "defaultValue": "",
+        "multiline": true,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "formulier1[0].#subform[0].Tekstveld7[0]",
+        "rect": [
+          145.597,
+          506.835,
+          591.465,
+          555.165
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "61R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld1[0]",
+      "fieldType": "Tx",
+      "fieldValue": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "defaultFieldValue": null,
+      "alternativeText": "Single line, unlimited length",
+      "fieldFlags": 0,
+      "rect": [
+        147.171,
+        751.323,
+        591.465,
+        771.165
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": 0,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "62R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld2[0]",
+      "fieldType": "Tx",
+      "fieldValue": "Lorem ipsu",
+      "defaultFieldValue": null,
+      "alternativeText": "Single line, length 10",
+      "fieldFlags": 0,
+      "rect": [
+        147.171,
+        715.323,
+        591.465,
+        735.165
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 10,
+      "textAlignment": 0,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "63R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld3[0]",
+      "fieldType": "Tx",
+      "fieldValue": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "defaultFieldValue": null,
+      "alternativeText": "Single line, center aligned",
+      "fieldFlags": 0,
+      "rect": [
+        146.769,
+        679.323,
+        591.465,
+        699.165
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": 1,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "64R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld4[0]",
+      "fieldType": "Tx",
+      "fieldValue": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "defaultFieldValue": null,
+      "alternativeText": "Single line, right aligned",
+      "fieldFlags": 0,
+      "rect": [
+        146.769,
+        643.323,
+        591.465,
+        663.165
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": 2,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "65R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld5[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "Single line, read-only",
+      "fieldFlags": 1,
+      "rect": [
+        146.384,
+        607.323,
+        591.465,
+        627.165
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 68,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": 0,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "66R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld6[0]",
+      "fieldType": "Tx",
+      "fieldValue": "abcdefghijklmnopqrstuvwxyz",
+      "defaultFieldValue": null,
+      "alternativeText": "Single line, combs",
+      "fieldFlags": 25165824,
+      "rect": [
+        145.983,
+        571.323,
+        591.465,
+        591.165
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "comb": true,
+      "multiLine": false,
+      "maxLen": 26,
+      "textAlignment": 0,
+      "doNotScroll": true,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "67R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld7[0]",
+      "fieldType": "Tx",
+      "fieldValue": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.\rAliquam vitae felis ac lectus bibendum ultricies quis non diam.\rMorbi id porttitor quam, a iaculis dui.\rPellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.\rNulla consectetur, ligula in tincidunt placerat, velit augue consectetur orci,\rsed mattis libero nunc ut massa.\rEtiam facilisis tempus interdum.",
+      "defaultFieldValue": null,
+      "alternativeText": "Multiline",
+      "fieldFlags": 4096,
+      "rect": [
+        145.597,
+        506.835,
+        591.465,
+        555.165
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": true,
+      "maxLen": 0,
+      "textAlignment": 0,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

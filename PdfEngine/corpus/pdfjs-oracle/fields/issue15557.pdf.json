@@ -1,0 +1,94 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "Check Box 1": [
+      {
+        "id": "4R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "Yes",
+        "editable": true,
+        "name": "Check Box 1",
+        "rect": [
+          57.499,
+          715.101,
+          65.551,
+          723.149
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "checkbox"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "4R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Check Box 1",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        57.499,
+        715.101,
+        65.551,
+        723.149
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "checkBox": true,
+      "radioButton": false,
+      "pushButton": false,
+      "exportValue": "Yes",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "F2",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "F2",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

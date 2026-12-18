@@ -1,0 +1,270 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "SBKrAnB9R3g9": [
+      {
+        "id": "96R",
+        "value": null,
+        "page": 0,
+        "type": "signature"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "68R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "SIL_DOCENG_WATERMARK_0_1",
+      "fieldType": "Tx",
+      "fieldValue": "SANDBOX",
+      "defaultFieldValue": "SANDBOX",
+      "alternativeText": "",
+      "fieldFlags": 1,
+      "rect": [
+        153,
+        198,
+        459,
+        594
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 708,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": 1,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 72.86,
+        "fontName": "CourierStd",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 72.86,
+        "fontName": "CourierStd",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "69R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "SIL_DOCENG_WATERMARK_0_0",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": "",
+      "alternativeText": "",
+      "fieldFlags": 1,
+      "rect": [
+        153,
+        198,
+        459,
+        594
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 708,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": 1,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "CourierStd",
+        "fontColor": [
+          255,
+          255,
+          255
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "CourierStd",
+        "fontColor": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "59R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "text field 1",
+      "fieldType": "Tx",
+      "fieldValue": "test value",
+      "defaultFieldValue": "test value",
+      "alternativeText": "",
+      "fieldFlags": 1,
+      "rect": [
+        201.86,
+        396.522,
+        351.86,
+        418.522
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 708,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "96R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "SBKrAnB9R3g9",
+      "fieldType": "Sig",
+      "fieldValue": null,
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        55.8717,
+        582.829,
+        209.518,
+        616.973
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

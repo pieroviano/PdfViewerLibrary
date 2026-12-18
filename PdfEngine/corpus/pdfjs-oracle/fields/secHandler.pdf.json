@@ -1,0 +1,204 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "Text3": [
+      {
+        "id": "25R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "Text3",
+        "rect": [
+          36.9493,
+          721.002,
+          186.949,
+          743.002
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "Button4": [
+      {
+        "id": "26R",
+        "value": "Off",
+        "defaultValue": null,
+        "editable": true,
+        "name": "Button4",
+        "rect": [
+          210.45,
+          722.199,
+          319.45,
+          742.199
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "var f = this.getField(\"Text3\");\r\nf.value = this.securityHandler;"
+          ]
+        },
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": [
+          192,
+          192,
+          192
+        ],
+        "rotation": 0,
+        "type": "button"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "25R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Text3",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        36.9493,
+        721.002,
+        186.949,
+        743.002
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "26R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Button4",
+      "fieldType": "Btn",
+      "fieldValue": null,
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 65536,
+      "rect": [
+        210.45,
+        722.199,
+        319.45,
+        742.199
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": false,
+      "pushButton": true,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        192,
+        192,
+        192
+      ],
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "HeBo",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "HeBo",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

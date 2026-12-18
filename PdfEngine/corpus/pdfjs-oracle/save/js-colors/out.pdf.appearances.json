@@ -1,0 +1,54 @@
+{
+  "source": "js-colors.pdf",
+  "widgets": [
+    {
+      "id": "34R",
+      "fieldName": "Text1",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "49R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 7.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "35R",
+      "fieldName": "Check1",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "Yes",
+      "apRef": null,
+      "streams": {
+        "Yes": "q\n1 1 16 19.9637 re\nW\nn\nBT\n/ZaDb 16.5154 Tf\n2.0141 5.3915 Td\n15.9042 TL\n0 0 Td\n(4) Tj\nET\nQ\n"
+      }
+    },
+    {
+      "id": "37R",
+      "fieldName": "Radio1",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "Choice1",
+      "apRef": null,
+      "streams": {
+        "Choice1": "0.501953 G\nq\n0.7071 0.7071 -0.7071 0.7071 9 10.9819 cm\n7.5 0 m\n7.5 4.1423 4.1423 7.5 0 7.5 c\n-4.1423 7.5 -7.5 4.1423 -7.5 0 c\nS\nQ\n0.75293 G\nq\n0.7071 0.7071 -0.7071 0.7071 9 10.9819 cm\n-7.5 0 m\n-7.5 -4.1423 -4.1423 -7.5 0 -7.5 c\n4.1423 -7.5 7.5 -4.1423 7.5 0 c\nS\nQ\nq\n1 0 0 1 9 10.9819 cm\n3.5 0 m\n3.5 1.9331 1.9331 3.5 0 3.5 c\n-1.9331 3.5 -3.5 1.9331 -3.5 0 c\n-3.5 -1.9331 -1.9331 -3.5 0 -3.5 c\n1.9331 -3.5 3.5 -1.9331 3.5 0 c\nf\nQ\n",
+        "Off": "0.501953 G\nq\n0.7071 0.7071 -0.7071 0.7071 9 10.9819 cm\n7.5 0 m\n7.5 4.1423 4.1423 7.5 0 7.5 c\n-4.1423 7.5 -7.5 4.1423 -7.5 0 c\nS\nQ\n0.75293 G\nq\n0.7071 0.7071 -0.7071 0.7071 9 10.9819 cm\n-7.5 0 m\n-7.5 -4.1423 -4.1423 -7.5 0 -7.5 c\n4.1423 -7.5 7.5 -4.1423 7.5 0 c\nS\nQ\n"
+      }
+    },
+    {
+      "id": "38R",
+      "fieldName": "Choice1",
+      "fieldType": "Ch",
+      "value": "A",
+      "changed": true,
+      "as": null,
+      "apRef": "50R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 8.72 Td (A) Tj ET Q EMC"
+      }
+    }
+  ]
+}

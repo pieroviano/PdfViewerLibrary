@@ -1,0 +1,534 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "Group1": [
+      {
+        "id": "10R",
+        "actions": null,
+        "name": "Group1",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "40R",
+          "41R",
+          "42R",
+          "43R"
+        ],
+        "page": -1,
+        "rotation": 0
+      },
+      {
+        "id": "40R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "Choice1",
+        "editable": true,
+        "name": "Group1",
+        "rect": [
+          92.2504,
+          531.749,
+          110.25,
+          549.749
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          0,
+          0
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "41R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "Choice2",
+        "editable": true,
+        "name": "Group1",
+        "rect": [
+          135.001,
+          531.749,
+          153.001,
+          549.749
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          0,
+          0
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "42R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "Choice3",
+        "editable": true,
+        "name": "Group1",
+        "rect": [
+          170.251,
+          531.749,
+          188.251,
+          549.749
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          0,
+          0
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "43R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "Choice4",
+        "editable": true,
+        "name": "Group1",
+        "rect": [
+          211.501,
+          531.749,
+          229.501,
+          549.749
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          0,
+          0
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      }
+    ],
+    "Button2": [
+      {
+        "id": "44R",
+        "value": "Off",
+        "defaultValue": null,
+        "editable": true,
+        "name": "Button2",
+        "rect": [
+          294.001,
+          530.749,
+          448.501,
+          550.749
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "var radio = getField(\"Group1\");\r\nif (radio.state == undefined) {\r\n    radio.state = false;\r\n}\r\nradio.state = !radio.state;\r\nradio.bgColor = radio.state ? color.blue : color.red;"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          170,
+          170,
+          170
+        ],
+        "rotation": 0,
+        "type": "button"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "40R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Group1",
+      "fieldType": "Btn",
+      "fieldValue": null,
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        92.2504,
+        531.749,
+        110.25,
+        549.749
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Choice1",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 4,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        0,
+        0
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "41R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Group1",
+      "fieldType": "Btn",
+      "fieldValue": null,
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        135.001,
+        531.749,
+        153.001,
+        549.749
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Choice2",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 4,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        0,
+        0
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "42R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Group1",
+      "fieldType": "Btn",
+      "fieldValue": null,
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        170.251,
+        531.749,
+        188.251,
+        549.749
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Choice3",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 4,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        0,
+        0
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "43R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Group1",
+      "fieldType": "Btn",
+      "fieldValue": null,
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        211.501,
+        531.749,
+        229.501,
+        549.749
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Choice4",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 4,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        0,
+        0
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "44R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Button2",
+      "fieldType": "Btn",
+      "fieldValue": null,
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 65536,
+      "rect": [
+        294.001,
+        530.749,
+        448.501,
+        550.749
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": false,
+      "pushButton": true,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        170,
+        170,
+        170
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "HeBo",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "HeBo",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

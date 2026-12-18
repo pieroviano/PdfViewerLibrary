@@ -1,0 +1,90 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "form1[0]": [
+      {
+        "id": "68R",
+        "actions": null,
+        "name": "form1[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "89R"
+        ],
+        "page": -1,
+        "rotation": 0
+      }
+    ],
+    "form1[0].SignatureField3[0]": [
+      {
+        "id": "89R",
+        "value": null,
+        "page": 0,
+        "type": "signature"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "89R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "form1[0].SignatureField3[0]",
+      "fieldType": "Sig",
+      "fieldValue": null,
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 0,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}
