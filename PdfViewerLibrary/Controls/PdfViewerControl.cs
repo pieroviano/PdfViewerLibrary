@@ -703,6 +703,11 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">The <see cref="FormClosingEventArgs"/> instance containing the event data.</param>
         private void frmPDFViewer_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (e.Cancel)
+            {
+                return;
+            }
+
             try
             {
                 if (OpenVisible)
@@ -1140,6 +1145,21 @@ namespace PdfViewerLibrary.Controls
             LoadPdf(ref result, null);
         }
 
+        // Saving unsaved changes overwrites PdfFileName, so the chosen file is set again after the prompt.
+        internal void LoadChosenFile(string chosen, string previousName, out bool result)
+        {
+            result = false;
+            if (ConfirmUnsavedFormChanges())
+            {
+                PdfFileName = chosen;
+                TryLoad(out result);
+            }
+            else
+            {
+                PdfFileName = previousName;
+            }
+        }
+
         /// <summary>
         /// Loads the PDF.
         /// </summary>
@@ -1163,7 +1183,7 @@ namespace PdfViewerLibrary.Controls
                 }
                 else
                 {
-                    var previousOpenFileDialog = _openFileDialog;
+                    var previousName = PdfFileName;
                     _openFileDialog = new System.Windows.Forms.OpenFileDialog
                     {
                         InitialDirectory = PdfInitialDirectory,
@@ -1171,14 +1191,7 @@ namespace PdfViewerLibrary.Controls
                     };
                     if (_openFileDialog.ShowDialog() == DialogResult.OK)
                     {
-                        if (ConfirmUnsavedFormChanges())
-                        {
-                            TryLoad(out result);
-                        }
-                        else
-                        {
-                            _openFileDialog = previousOpenFileDialog;
-                        }
+                        LoadChosenFile(_openFileDialog.FileName, previousName, out result);
                     }
                 }
             }

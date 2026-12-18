@@ -459,6 +459,44 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
+        public void OpeningAnotherFile_Yes_SavesTheOldFileAndLoadsTheChosenOne()
+        {
+            Run((viewer, form, interaction, files) =>
+            {
+                var oldPath = WriteForm(files, "old.pdf");
+                var newPath = WriteForm(files, "new.pdf");
+                Load(viewer, oldPath);
+                viewer.Form.GetField("text").Value = Changed;
+                interaction.Confirm = DialogResult.Yes;
+
+                viewer.LoadChosenFile(newPath, oldPath, out var result);
+
+                Assert.True(result);
+                Assert.Equal(newPath, viewer.PdfFileName);
+                Assert.Equal(Changed, Reopen(oldPath).GetField("text").Value);
+            });
+        }
+
+        [Fact]
+        public void OpeningAnotherFile_Cancel_KeepsTheCurrentFileName()
+        {
+            Run((viewer, form, interaction, files) =>
+            {
+                var oldPath = WriteForm(files, "old.pdf");
+                var newPath = WriteForm(files, "new.pdf");
+                Load(viewer, oldPath);
+                viewer.Form.GetField("text").Value = Changed;
+                interaction.Confirm = DialogResult.Cancel;
+
+                viewer.LoadChosenFile(newPath, oldPath, out var result);
+
+                Assert.False(result);
+                Assert.Equal(oldPath, viewer.PdfFileName);
+                Assert.True(viewer.Form.IsModified);
+            });
+        }
+
+        [Fact]
         public void ClosingTheForm_Yes_WhenSavingFails_KeepsTheFormOpen()
         {
             Run((viewer, form, interaction, files) =>

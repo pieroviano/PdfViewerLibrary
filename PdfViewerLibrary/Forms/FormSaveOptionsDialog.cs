@@ -30,6 +30,8 @@ namespace PdfViewerLibrary.Forms
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
+            AutoScaleDimensions = new SizeF(6F, 13F);
+            AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(440, 130);
 
             _flatten = new CheckBox
