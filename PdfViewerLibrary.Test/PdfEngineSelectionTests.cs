@@ -12,7 +12,6 @@ namespace PdfViewerLibrary.Test
     /// </summary>
     public class PdfEngineSelectionTests
     {
-        private const string NotSupportedMessage = "Not yet supported by the managed engine";
 
         [Fact]
         public void Engine_IsNativeUnlessAssigned()
@@ -224,24 +223,16 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
-        public void ManagedWrapper_UnsupportedMembers_ThrowNotSupportedException()
+        public void ManagedWrapper_ExportMembers_AreImplemented()
         {
             using (var files = new TestFiles())
             using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
             {
-                var page = wrapper.Pages[1];
-                var calls = new Action[]
-                {
-                    () => wrapper.ExportHtml(files.PathFor("a.html"), 1, 1, null),
-                    () => wrapper.PrintToFile(files.PathFor("a.ps"), 1, 1),
-                    () => wrapper.PerfomLinkAction(IntPtr.Zero),
-                    () => page.GetImage(0)
-                };
-                foreach (var call in calls)
-                {
-                    var exception = Assert.Throws<NotSupportedException>(call);
-                    Assert.Equal(NotSupportedMessage, exception.Message);
-                }
+                Assert.Equal(0, wrapper.PerfomLinkAction(IntPtr.Zero));
+                Assert.Equal(0, wrapper.PrintToFile(files.PathFor("a.ps"), 1, 1));
+                Assert.True(File.Exists(files.PathFor("a.ps")));
+                Assert.Throws<ArgumentNullException>(() => wrapper.ExportHtml(files.PathFor("a.html"), 1, 1, null));
+                Assert.Null(wrapper.Pages[1].GetImage(0));
             }
         }
 

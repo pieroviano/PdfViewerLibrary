@@ -195,6 +195,9 @@
             with one GoToR item.
             </summary>
         </member>
+        <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildWithImage(System.Int32)">
+            <summary>One page that draws a 2x2 RGB image (red, green, blue, white) <paramref name="draws"/> times.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.TestRecognizePdf">
             <summary>
             Defines test class TestRecognizePdf.

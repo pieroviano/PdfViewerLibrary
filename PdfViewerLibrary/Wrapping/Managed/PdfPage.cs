@@ -16,7 +16,6 @@ namespace PdfViewerLibrary.Wrapping.Managed
     /// </summary>
     public class PdfPage : IPdfPage
     {
-        private const string NotSupported = "Not yet supported by the managed engine";
 
         // 1 point = 1/72 inch = 254/72 tenths of a millimetre.
         private const double TenthsOfMillimetrePerPoint = 254.0 / 72.0;
@@ -99,9 +98,13 @@ namespace PdfViewerLibrary.Wrapping.Managed
             return ManagedPages.Fit(_document.Pages.Render(_pageNumber, DpiForWidth(width), antialias), width, height);
         }
 
+        /// <summary>
+        /// The image drawn at the index (drawing order, repeats and form XObjects included, as <c>ImagesCount</c> counts them) at
+        /// its own resolution: 8 bit gray for a 1 bit gray image or a stencil mask, otherwise 24 bit RGB. Null past the end.
+        /// </summary>
         public Image GetImage(int index)
         {
-            throw new NotSupportedException(NotSupported);
+            return _document.Pages.GetImage(_pageNumber, index);
         }
 
         public bool HasText(int x, int y)
