@@ -194,5 +194,113 @@ namespace PdfViewerLibrary.Resources {
                 return ResourceManager.GetString("TitleSelectSWFSDirs", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save the changes to the PDF file.
+        /// </summary>
+        internal static string FormSaveToolTip {
+            get {
+                return ResourceManager.GetString("FormSaveToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save the PDF as a new file.
+        /// </summary>
+        internal static string FormSaveAsToolTip {
+            get {
+                return ResourceManager.GetString("FormSaveAsToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save PDF as.
+        /// </summary>
+        internal static string FormSaveAsTitle {
+            get {
+                return ResourceManager.GetString("FormSaveAsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save options.
+        /// </summary>
+        internal static string FormSaveOptionsTitle {
+            get {
+                return ResourceManager.GetString("FormSaveOptionsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &Flatten form fields (the values become fixed page content).
+        /// </summary>
+        internal static string FormSaveOptionsFlatten {
+            get {
+                return ResourceManager.GetString("FormSaveOptionsFlatten", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &Include signature fields.
+        /// </summary>
+        internal static string FormSaveOptionsIncludeSignatures {
+            get {
+                return ResourceManager.GetString("FormSaveOptionsIncludeSignatures", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        internal static string FormSaveOptionsOk {
+            get {
+                return ResourceManager.GetString("FormSaveOptionsOk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        internal static string FormSaveOptionsCancel {
+            get {
+                return ResourceManager.GetString("FormSaveOptionsCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The form has unsaved changes. Do you want to save them?.
+        /// </summary>
+        internal static string FormUnsavedChangesPrompt {
+            get {
+                return ResourceManager.GetString("FormUnsavedChangesPrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unsaved changes.
+        /// </summary>
+        internal static string FormUnsavedChangesCaption {
+            get {
+                return ResourceManager.GetString("FormUnsavedChangesCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The PDF was not saved.
+        /// </summary>
+        internal static string FormSaveErrorCaption {
+            get {
+                return ResourceManager.GetString("FormSaveErrorCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The PDF could not be saved: {0}.
+        /// </summary>
+        internal static string FormSaveErrorMessage {
+            get {
+                return ResourceManager.GetString("FormSaveErrorMessage", resourceCulture);
+            }
+        }
     }
 }

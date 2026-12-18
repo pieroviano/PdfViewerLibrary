@@ -156,4 +156,42 @@
   <data name="TitleSelectSWFSDirs" xml:space="preserve">
     <value>Selizionare la directory SWFS</value>
   </data>
+  <data name="FormSaveToolTip" xml:space="preserve">
+    <value>Salva le modifiche nel file PDF</value>
+  </data>
+  <data name="FormSaveAsToolTip" xml:space="preserve">
+    <value>Salva il PDF come nuovo file</value>
+  </data>
+  <data name="FormSaveAsTitle" xml:space="preserve">
+    <value>Salva PDF con nome</value>
+  </data>
+  <data name="FormSaveOptionsTitle" xml:space="preserve">
+    <value>Opzioni di salvataggio</value>
+  </data>
+  <data name="FormSaveOptionsFlatten" xml:space="preserve">
+    <value>&amp;Appiattisci i campi del modulo (i valori diventano contenuto fisso della pagina)</value>
+  </data>
+  <data name="FormSaveOptionsIncludeSignatures" xml:space="preserve">
+    <value>&amp;Includi i campi firma</value>
+  </data>
+  <data name="FormSaveOptionsOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="FormSaveOptionsCancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="FormUnsavedChangesPrompt" xml:space="preserve">
+    <value>Il modulo ha modifiche non salvate. Salvarle?</value>
+  </data>
+  <data name="FormUnsavedChangesCaption" xml:space="preserve">
+    <value>Modifiche non salvate</value>
+  </data>
+  <data name="FormSaveErrorCaption" xml:space="preserve">
+    <value>Il PDF non è stato salvato</value>
+  </data>
+  <data name="FormSaveErrorMessage" xml:space="preserve">
+    <value>Impossibile salvare il PDF: {0}
+
+Il documento e le modifiche sono state mantenute.</value>
+  </data>
 </root>

@@ -62,6 +62,8 @@ namespace PdfViewerLibrary.Controls
             base.OnHandleCreated(e);
             // Creates the form filling, which listens to the page viewer.
             var unused = FormFill;
+            // Follows the form that hosts the control, to ask about unsaved changes when it closes.
+            HookClosingForm();
         }
 
         // Shows another page, as the page buttons do.

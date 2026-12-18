@@ -110,6 +110,8 @@ namespace PdfViewerLibrary.Test
                     var viewer = new PdfViewerControl();
                     var form = Ui.Host(viewer);
                     viewer.OpenVisible = false;
+                    // The tests leave unsaved changes; closing must not show the modal unsaved-changes prompt.
+                    viewer.PromptToSaveOnClose = false;
                     var result = false;
                     viewer.LoadPdf(path, true, ref result);
                     Assert.True(result);

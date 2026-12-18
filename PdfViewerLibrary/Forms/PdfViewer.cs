@@ -41,6 +41,7 @@ namespace PdfViewerLibrary.Forms
             Instance.Dock = DockStyle.Fill;
             Controls.Add(Instance);
             Instance.PdfLoadCompeted += Instance_PdfLoadCompeted;
+            Instance.FormModifiedChanged += Instance_FormModifiedChanged;
             if (IsHidden)
             {
                 HandleAvailable+=OnHandleAvailable;
