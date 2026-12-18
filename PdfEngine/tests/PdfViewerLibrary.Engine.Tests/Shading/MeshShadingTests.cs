@@ -476,7 +476,7 @@ namespace PdfViewerLibrary.Engine.Tests.Shading
         public void Type6_PatchSizeFollowsTheShareOfTheMeshBounds()
         {
             var x = new FakeXRef();
-            // A 100x100 patch, and a 10x10 one in a corner: it gets the minimum of 3 chunks per axis.
+            // A 100x100 patch, and a 10x10 one in a corner: the share of the bounds gives 2 chunks, the absolute size (2 units) about 6.
             var w = SquareCoons(new BitWriter(), 0);
             w.Bits(0, 8);
             Func<double, double> s = v => v / 10;
@@ -489,9 +489,9 @@ namespace PdfViewerLibrary.Engine.Tests.Shading
             MeshShading mesh = ParseMesh(x, MeshDict(x, 6, 16, 8, 8, Decode16), w.ToArray());
             Assert.Equal(2, mesh.Figures.Count);
             Assert.Equal(21, mesh.Figures[0].VerticesPerRow);
-            // ceil(10 * 20 / 100) = 2, clamped to 3.
-            Assert.Equal(4, mesh.Figures[1].VerticesPerRow);
-            Assert.Equal(16, mesh.Figures[1].Coords.Length);
+            // max(ceil(10 * 20 / 100), ceil(10 / 2)) = 6.
+            Assert.Equal(7, mesh.Figures[1].VerticesPerRow);
+            Assert.Equal(49, mesh.Figures[1].Coords.Length);
         }
 
         public static IEnumerable<object[]> EdgeFlags

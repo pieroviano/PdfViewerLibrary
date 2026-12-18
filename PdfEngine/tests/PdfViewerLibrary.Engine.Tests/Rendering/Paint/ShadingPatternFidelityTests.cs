@@ -1,6 +1,7 @@
 // Original tests (shading-fix task): exact pixels of shadings and patterns through PageRenderer, the path of the
 // ReferenceCompare runner. They pin the output where the recorded reference (the native engine) is wrong:
 // see "Shading and pattern fidelity" in corpus/ACCEPTANCE.md.
+using System;
 using System.Text;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Rendering;
@@ -15,7 +16,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Paint
         private const string RedToBlue = "/Function << /FunctionType 2 /Domain [0 1] /C0 [1 0 0] /C1 [0 0 1] /N 1 >>";
 
         /// <summary>A 100 x 100 page; <paramref name="resources"/> is the content of the resource dictionary, objects from 10 up.</summary>
-        private static DibBitmap Render(string content, string resources, string extraObjects = "")
+        private static DibBitmap Render(string content, string resources, string extraObjects = "", int dpi = 72, bool antiAlias = true)
         {
             var sb = new StringBuilder("%PDF-1.4\n");
             sb.Append("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
@@ -26,7 +27,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Paint
             sb.Append(extraObjects);
             sb.Append("trailer\n<< /Root 1 0 R /Size 30 >>\n%%EOF\n");
             PdfFile pdf = PdfFile.Open(Encoding.ASCII.GetBytes(sb.ToString()), null);
-            return PageRenderer.Render(pdf, 0, new PageRenderOptions { Dpi = 72, TextOffsetX = 0, TextOffsetY = 0 });
+            return PageRenderer.Render(pdf, 0, new PageRenderOptions { Dpi = dpi, AntiAlias = antiAlias, TextOffsetX = 0, TextOffsetY = 0 });
         }
 
         private static string Tile(string name, string matrix, string bbox, string steps, string body)
@@ -240,17 +241,84 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Paint
         }
 
         [Fact]
-        public void ReferenceDefects_FunctionBasedShadingsAreNotBlank()
+        public void FunctionBasedShadingCmyk_CornersFollowTheSamples()
         {
-            foreach (string file in new[] { "function_based_shading_cmyk.pdf", "perf_shadings_function_based.pdf" })
+            // Sh20 (10..140 square, page 290 high): 2 x 2 CMYK samples white, cyan (right), magenta (top), yellow with K = 0.25.
+            DibBitmap bmp = Render(Corpus.ReadPdf("function_based_shading_cmyk.pdf"));
+            int bottom = 290 - 13, top = 290 - 137;
+            uint bl = Px(bmp, 13, bottom), br = Px(bmp, 137, bottom), tl = Px(bmp, 13, top), tr = Px(bmp, 137, top);
+            Assert.True(K.Channel(bl, 16) > 235 && K.Channel(bl, 8) > 235 && K.Channel(bl, 0) > 235, "white " + bl.ToString("X"));
+            Assert.True(K.Channel(br, 16) < 90 && K.Channel(br, 0) > 170, "cyan " + br.ToString("X"));
+            Assert.True(K.Channel(tl, 8) < 90 && K.Channel(tl, 16) > 190, "magenta " + tl.ToString("X"));
+            Assert.True(K.Channel(tr, 0) < 90 && K.Channel(tr, 16) > 150 && K.Channel(tr, 8) > 150 && K.Channel(tr, 16) < 240, "yellow " + tr.ToString("X"));
+        }
+
+        [Fact]
+        public void PerfFunctionBasedShading_FollowsThePostScriptFunction()
+        {
+            DibBitmap bmp = Render(Corpus.ReadPdf("perf_shadings_function_based.pdf"));
+            foreach (int[] pt in new[] { new[] { 100, 100 }, new[] { 300, 200 }, new[] { 500, 350 }, new[] { 450, 60 } })
             {
-                DibBitmap bmp = Render(Corpus.ReadPdf(file));
-                int nonWhite = 0;
-                for (int y = 0; y < bmp.Height; y += 2)
-                    for (int x = 0; x < bmp.Width; x += 2)
-                        if (Px(bmp, x, y) != K.White) nonWhite++;
-                Assert.True(nonWhite > (bmp.Width / 2) * (bmp.Height / 2) / 10, file + " non-white " + nonWhite);
+                double u = (pt[0] + 0.5) / 612, v = (792 - pt[1] - 0.5 - 396) / 396;
+                double a = 0.5 + 0.5 * Math.Sin(360 * u * v * Math.PI / 180);
+                double bb = 0.5 + 0.5 * Math.Cos(720 * u * Math.PI / 180);
+                double c = 0.5 + 0.5 * Math.Sin(540 * v * Math.PI / 180);
+                uint px = Px(bmp, pt[0], pt[1]);
+                Assert.InRange(K.Channel(px, 16), a * 255 - 14, a * 255 + 14);
+                Assert.InRange(K.Channel(px, 8), bb * 255 - 14, bb * 255 + 14);
+                Assert.InRange(K.Channel(px, 0), c * 255 - 14, c * 255 + 14);
             }
+        }
+
+        [Fact]
+        public void CoonsPatch_BowedEdgeFollowsTheBezierCurve()
+        {
+            // A 10 x 10 pt patch inside a 100 pt wide shading (pdf.js would split it 3 x 3): the bottom edge bows 30 pt down
+            // and its midpoint must be on the curve (y = 10 pt, device row 187.5 at 150 dpi) within 1 px.
+            var hex = new StringBuilder();
+            Action<int, int> pt = (x, y) => hex.Append(x.ToString("X4")).Append(y.ToString("X4"));
+            Action<int[]> patch = f =>
+            {
+                hex.Append("00");
+                for (int i = 0; i < f.Length; i += 2) pt(f[i], f[i + 1]);
+                hex.Append("FF0000FF0000FF0000FF0000");
+            };
+            patch(new[] { 100, 400, 100, 433, 100, 466, 100, 500, 133, 500, 166, 500, 200, 500, 200, 466, 200, 433, 200, 400, 170, 0, 130, 0 });
+            patch(new[] { 990, 990, 990, 993, 990, 997, 990, 1000, 993, 1000, 997, 1000, 1000, 1000, 1000, 997, 1000, 993, 1000, 990, 997, 990, 993, 990 });
+            hex.Append('>');
+            string data = hex.ToString();
+            string objs = "10 0 obj\n<< /ShadingType 6 /ColorSpace /DeviceRGB /BitsPerCoordinate 16 /BitsPerComponent 8 /BitsPerFlag 8 " +
+                "/Decode [0 65535 0 65535 0 1 0 1 0 1] /Filter /ASCIIHexDecode /Length " + data.Length + " >>\nstream\n" + data + "\nendstream\nendobj\n";
+            DibBitmap bmp = Render("0.1 0 0 0.1 0 0 cm /S sh", "/Shading << /S 10 0 R >>", objs, 150);
+            int x = (int)(15 * 150 / 72.0), lowest = -1;
+            for (int y = 0; y < bmp.Height; y++)
+            {
+                if (Px(bmp, x, y) != K.White) lowest = y;
+            }
+            Assert.InRange(lowest, 186, 188);
+        }
+
+        [Fact]
+        public void RotatedTilingCell_ThinDiagonalLineIsNotBrokenWithoutAntiAliasing()
+        {
+            string objs = Tile("P", "/Matrix [0.866 0.5 -0.5 0.866 0 0]", "[0 0 40 40]", "/XStep 40 /YStep 40", "0 0 0 RG 0.5 w 0 0 m 40 40 l S");
+            string content = "/Pattern cs /P scn 0 0 100 100 re f";
+            DibBitmap bmp = Render(content, "/Pattern << /P 10 0 R >>", objs, 150, false);
+            // The cell diagonal is at 75 degrees: it crosses every row of a 20 .. 180 device band.
+            for (int y = 20; y < 180; y++)
+            {
+                bool any = false;
+                for (int x = 0; x < bmp.Width && !any; x++) any = Px(bmp, x, y) != K.White;
+                Assert.True(any, "row " + y);
+            }
+            int total = 0;
+            for (int y = 0; y < bmp.Height; y++) for (int x = 0; x < bmp.Width; x++) if (Px(bmp, x, y) != K.White) total++;
+            // 0.5 pt lines of about 6 cells at 150 dpi: about 900 pixels when continuous, about 515 with nearest sampling.
+            Assert.True(total > 750, "painted " + total);
+            // Thin line stays thin: dark pixels on one row do not form a wide run.
+            int dark = 0;
+            for (int x = 0; x < bmp.Width; x++) if (K.Channel(Px(bmp, x, 100), 16) < 128) dark++;
+            Assert.InRange(dark, 1, 20);
         }
 
         private static DibBitmap Render(byte[] pdfBytes)
