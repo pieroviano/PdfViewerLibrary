@@ -78,7 +78,7 @@ namespace PdfViewerLibrary.Engine.Text
             double height = Math.Abs(view[3] - view[1]);
             PageViewport viewport = new PageViewport(view, 1, 1, page.Rotate);
             FontAdvances advances = new FontAdvances(page.Objects);
-            List<TextChar> chars = TextContentToChars.Convert(content, viewport.Transform, advances.Advance, advances.BaseFontName);
+            List<TextChar> chars = TextContentToChars.Convert(content, viewport.Transform, advances.Advance, advances.BaseFontName, advances.VerticalMetrics, advances.ReportedFontName);
             TextPageLayout layout = new TextPageLayout(chars, new TextPageGeometry(width, height, page.Rotate), options ?? new TextLayoutOptions());
             return new PageText(layout, page.PageIndex + 1);
         }
@@ -104,6 +104,13 @@ namespace PdfViewerLibrary.Engine.Text
                 return null;
             }
 
+            // The PDF BaseFont (subset tag kept): the reference word list reports it as is.
+            public string ReportedFontName(TextItem item, TextStyle style)
+            {
+                Font font = FontOf(item.FontName);
+                return font != null ? font.Name : null;
+            }
+
             public string BaseFontName(TextItem item, TextStyle style)
             {
                 Font font = FontOf(item.FontName);
@@ -111,6 +118,30 @@ namespace PdfViewerLibrary.Engine.Text
                 string name = font.StandardFontName ?? font.Name;
                 int plus = name != null ? name.IndexOf('+') : -1;
                 return plus == 6 ? name.Substring(7) : name;
+            }
+
+            // Embedded fonts: the word box is (Ascent - Descent) of the font descriptor times the size (measured:
+            // recursiveCompositGlyf 800/-200 gives 70 at 70 pt, embedded ArialMT 1040/-325 gives 16 at 12 pt). Fonts
+            // that are not embedded keep the standard metrics.
+            public double[] VerticalMetrics(TextItem item, TextStyle style)
+            {
+                TranslatedFont translated;
+                if (item.FontName == null || !_objects.Fonts.TryGetValue(item.FontName, out translated)) return null;
+                Font font = translated.Font as Font;
+                if (font == null || font.MissingFile || font.IsType3Font || translated.Dict == null) return null;
+                Dict descriptor = translated.Dict.Get("FontDescriptor") as Dict;
+                if (descriptor == null)
+                {
+                    List<object> descendants = translated.Dict.Get("DescendantFonts") as List<object>;
+                    Dict first = descendants != null && descendants.Count > 0 ? translated.Dict.Xref.FetchIfRef(descendants[0]) as Dict : null;
+                    if (first != null) descriptor = first.Get("FontDescriptor") as Dict;
+                }
+                if (descriptor == null) return null;
+                object a = descriptor.Get("Ascent"), d = descriptor.Get("Descent");
+                if (!PdfNumber.IsNumber(a) || !PdfNumber.IsNumber(d)) return null;
+                double ascent = PdfNumber.ToDouble(a) / 1000.0, descent = -Math.Abs(PdfNumber.ToDouble(d)) / 1000.0;
+                if (ascent <= 0 || ascent - descent <= 0) return null;
+                return new[] { ascent, descent };
             }
 
             public double Advance(TextItem item, TextStyle style, string character)

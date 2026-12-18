@@ -41,6 +41,26 @@ namespace PdfViewerLibrary.Engine.Text
         /// </summary>
         public static List<TextChar> Convert(TextContent content, double[] viewport, TextCharAdvance advance, Func<TextItem, TextStyle, string> fontName)
         {
+            return Convert(content, viewport, advance, fontName, null, null);
+        }
+
+        /// <summary>
+        /// As above; <paramref name="verticalMetrics"/> may return {ascent, descent} in em units (descent negative) for an item,
+        /// or null to use the style's: the reference sizes the word boxes of embedded fonts from the font descriptor.
+        /// </summary>
+        public static List<TextChar> Convert(TextContent content, double[] viewport, TextCharAdvance advance, Func<TextItem, TextStyle, string> fontName,
+            Func<TextItem, TextStyle, double[]> verticalMetrics)
+        {
+            return Convert(content, viewport, advance, fontName, verticalMetrics, null);
+        }
+
+        /// <summary>
+        /// As above; <paramref name="reportedFontName"/> returns the font name the word list reports (the BaseFont of the PDF),
+        /// which can differ from the standard font name used for the metrics.
+        /// </summary>
+        public static List<TextChar> Convert(TextContent content, double[] viewport, TextCharAdvance advance, Func<TextItem, TextStyle, string> fontName,
+            Func<TextItem, TextStyle, double[]> verticalMetrics, Func<TextItem, TextStyle, string> reportedFontName)
+        {
             if (content == null) throw new ArgumentNullException("content");
             if (viewport == null || viewport.Length < 6) throw new ArgumentException("viewport");
             if (advance == null) advance = DefaultAdvance;
@@ -48,7 +68,7 @@ namespace PdfViewerLibrary.Engine.Text
             foreach (object o in content.Items)
             {
                 TextItem item = o as TextItem;
-                if (item != null) AddItem(content, item, viewport, advance, fontName, chars);
+                if (item != null) AddItem(content, item, viewport, advance, fontName, verticalMetrics, reportedFontName, chars);
             }
             return chars;
         }
@@ -72,7 +92,8 @@ namespace PdfViewerLibrary.Engine.Text
             return 0.52;
         }
 
-        private static void AddItem(TextContent content, TextItem item, double[] v, TextCharAdvance advance, Func<TextItem, TextStyle, string> fontNameOf, List<TextChar> chars)
+        private static void AddItem(TextContent content, TextItem item, double[] v, TextCharAdvance advance, Func<TextItem, TextStyle, string> fontNameOf,
+            Func<TextItem, TextStyle, double[]> verticalMetrics, Func<TextItem, TextStyle, string> reportedFontName, List<TextChar> chars)
         {
             string str = item.Str ?? string.Empty;
             double[] t = item.Transform;
@@ -89,8 +110,11 @@ namespace PdfViewerLibrary.Engine.Text
             if (string.IsNullOrEmpty(baseFont) && style != null) baseFont = style.FontFamily;
             if (string.IsNullOrEmpty(baseFont)) baseFont = item.FontName ?? string.Empty;
             double avgWidth = TextFontMetrics.AverageWidth(baseFont);
-            double ascent = style != null && style.Ascent != 0 ? style.Ascent : 0.8;
-            double descent = style != null && style.Descent != 0 ? style.Descent : -0.2;
+            // Type 3 fonts carry no ascent/descent (NaN).
+            double ascent = style != null && style.Ascent != 0 && !double.IsNaN(style.Ascent) ? style.Ascent : 0.8;
+            double descent = style != null && style.Descent != 0 && !double.IsNaN(style.Descent) ? style.Descent : -0.2;
+            double[] vm = verticalMetrics != null ? verticalMetrics(item, style) : null;
+            if (vm != null) { ascent = vm[0]; descent = vm[1]; }
             bool vertical = item.Dir == "ttb";
 
             // Advance direction and the perpendicular "up" direction in user space (unit vectors).
@@ -161,6 +185,7 @@ namespace PdfViewerLibrary.Engine.Text
                 double bx = v[0] * ox + v[2] * oy + v[4], by = v[1] * ox + v[3] * oy + v[5];
                 TextChar ch = new TextChar(glyphs[i], minX, minY, maxX - minX, maxY - minY, fontHeight * scale);
                 ch.FontName = baseFont;
+                ch.ReportedFontName = reportedFontName != null ? reportedFontName(item, style) : null;
                 ch.FontAverageWidth = avgWidth;
                 ch.Rotation = rotation;
                 ch.Baseline = (rotation & 1) == 0 ? by : bx;

@@ -177,6 +177,9 @@ Exit code: 0 when nothing failed, 1 on failures, 2 on usage errors.";
             {
                 var f = kv.Value.Font as PdfViewerLibrary.Engine.Fonts.Font;
                 if (f == null) { Console.WriteLine("FONT " + kv.Key + " (error/none)"); continue; }
+                double sumW = 0; int nW = 0, nPos = 0; double sumPos = 0;
+                if (f.Widths != null) foreach (var wv in f.Widths) { sumW += wv.Value; nW++; if (wv.Value > 0) { sumPos += wv.Value; nPos++; } }
+                Console.WriteLine("WIDTHS " + kv.Key + " n=" + nW + " mean=" + (nW > 0 ? sumW / nW : 0) + " meanPos=" + (nPos > 0 ? sumPos / nPos : 0) + " default=" + f.DefaultWidth);
                 Console.WriteLine(string.Format("FONT {0}: name={1} type={2} sub={3} composite={4} type3={5} symbolic={6} baseEnc={7} diffs={8} toUni={9} missing={10} std={11} cidEnc={12}",
                     kv.Key, f.Name, f.Type, f.Subtype, f.Composite, f.IsType3Font, f.IsSymbolicFont, f.BaseEncodingName, f.Differences == null ? 0 : f.Differences.Count, f.ToUnicode != null, f.MissingFile, f.StandardFontName, f.CidEncoding));
             }
