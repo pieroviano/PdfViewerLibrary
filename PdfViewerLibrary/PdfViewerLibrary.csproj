@@ -6,7 +6,7 @@
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <IncludeSymbols>true</IncludeSymbols>
         <AssemblyTitle>PdfViewerLibrary</AssemblyTitle>
-        <Company>AutoInform</Company>
+        <Company>Piero Viano</Company>
         <Product>PdfViewerLibrary</Product>
         <Description>Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL</Description>
         <Copyright>Copyright (c) Piero Viano. All rights reserved.</Copyright>
