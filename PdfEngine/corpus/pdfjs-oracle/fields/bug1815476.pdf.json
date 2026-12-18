@@ -1,0 +1,2631 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "topmostSubform[0]": [
+      {
+        "id": "15R",
+        "actions": null,
+        "name": "topmostSubform[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "16R"
+        ],
+        "page": -1,
+        "rotation": 0
+      }
+    ],
+    "topmostSubform[0].Page1[0]": [
+      {
+        "id": "16R",
+        "actions": null,
+        "name": "topmostSubform[0].Page1[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "61R",
+          "64R",
+          "65R",
+          "66R",
+          "67R",
+          "70R",
+          "71R",
+          "72R",
+          "73R",
+          "74R",
+          "75R",
+          "76R",
+          "77R",
+          "78R",
+          "79R",
+          "80R",
+          "81R",
+          "82R",
+          "83R",
+          "84R",
+          "85R",
+          "86R",
+          "87R",
+          "88R",
+          "89R"
+        ],
+        "page": -1,
+        "rotation": 0
+      }
+    ],
+    "topmostSubform[0].Page1[0].PrintButton1[0]": [
+      {
+        "id": "61R",
+        "value": "Off",
+        "defaultValue": null,
+        "editable": true,
+        "name": "topmostSubform[0].Page1[0].PrintButton1[0]",
+        "rect": [
+          63.924,
+          47.336,
+          152.776,
+          79.231
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          212,
+          208,
+          200
+        ],
+        "rotation": 0,
+        "type": "button"
+      }
+    ],
+    "topmostSubform[0].Page1[0].YY_FECHA[0]": [
+      {
+        "id": "64R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].YY_FECHA[0]",
+        "rect": [
+          527.992,
+          297.157,
+          574.681,
+          314.008
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].MM_FECHA[0]": [
+      {
+        "id": "65R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].MM_FECHA[0]",
+        "rect": [
+          436.958,
+          296.411,
+          507.21,
+          313.262
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].DD_FECHA[0]": [
+      {
+        "id": "66R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].DD_FECHA[0]",
+        "rect": [
+          385.379,
+          297.157,
+          420.234,
+          314.008
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].Modalidad[0]": [
+      {
+        "id": "67R",
+        "value": "  ",
+        "defaultValue": "  ",
+        "editable": true,
+        "name": "topmostSubform[0].Page1[0].Modalidad[0]",
+        "rect": [
+          436.958,
+          418.413,
+          528.265,
+          436.895
+        ],
+        "numItems": 1,
+        "currentValueIndices": 0,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "  ",
+            "displayValue": "  "
+          },
+          {
+            "exportValue": "Oficial",
+            "displayValue": "Oficial"
+          },
+          {
+            "exportValue": "Libre",
+            "displayValue": "Libre"
+          },
+          {
+            "exportValue": "Distancia",
+            "displayValue": "Distancia"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "combobox"
+      }
+    ],
+    "topmostSubform[0].Page1[0].YY_APROBO[0]": [
+      {
+        "id": "70R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].YY_APROBO[0]",
+        "rect": [
+          300.424,
+          418.525,
+          348.794,
+          435.376
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].Convocatoria[0]": [
+      {
+        "id": "71R",
+        "value": "  ",
+        "defaultValue": "  ",
+        "editable": true,
+        "name": "topmostSubform[0].Page1[0].Convocatoria[0]",
+        "rect": [
+          141.868,
+          417.669,
+          248.623,
+          437.669
+        ],
+        "numItems": 1,
+        "currentValueIndices": 0,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "  ",
+            "displayValue": "  "
+          },
+          {
+            "exportValue": "Ordinaria",
+            "displayValue": "Ordinaria"
+          },
+          {
+            "exportValue": "Extraordinaria",
+            "displayValue": "Extraordinaria"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "combobox"
+      }
+    ],
+    "topmostSubform[0].Page1[0].Seccion[0]": [
+      {
+        "id": "72R",
+        "value": "  ",
+        "defaultValue": "  ",
+        "editable": true,
+        "name": "topmostSubform[0].Page1[0].Seccion[0]",
+        "rect": [
+          343.661,
+          438.141,
+          566.905,
+          458.141
+        ],
+        "numItems": 1,
+        "currentValueIndices": 0,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "  ",
+            "displayValue": "  "
+          },
+          {
+            "exportValue": "Salamanca",
+            "displayValue": "Salamanca"
+          },
+          {
+            "exportValue": "Béjar",
+            "displayValue": "Béjar"
+          },
+          {
+            "exportValue": "Ciudad Rodrigo",
+            "displayValue": "Ciudad Rodrigo"
+          },
+          {
+            "exportValue": "Peñaranda de Bracamonte",
+            "displayValue": "Peñaranda de Bracamonte"
+          },
+          {
+            "exportValue": "Santa Marta de Tormes",
+            "displayValue": "Santa Marta de Tormes"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "combobox"
+      }
+    ],
+    "topmostSubform[0].Page1[0].Nivel[0]": [
+      {
+        "id": "73R",
+        "value": "  ",
+        "defaultValue": "  ",
+        "editable": true,
+        "name": "topmostSubform[0].Page1[0].Nivel[0]",
+        "rect": [
+          229.861,
+          460.131,
+          333.799,
+          480.132
+        ],
+        "numItems": 1,
+        "currentValueIndices": 0,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "  ",
+            "displayValue": "  "
+          },
+          {
+            "exportValue": "A2",
+            "displayValue": "A2"
+          },
+          {
+            "exportValue": "B1",
+            "displayValue": "B1"
+          },
+          {
+            "exportValue": "B2",
+            "displayValue": "B2"
+          },
+          {
+            "exportValue": "C1",
+            "displayValue": "C1"
+          },
+          {
+            "exportValue": "C2",
+            "displayValue": "C2"
+          },
+          {
+            "exportValue": "Certificado de Aptitud",
+            "displayValue": "Certificado de Aptitud"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "combobox"
+      }
+    ],
+    "topmostSubform[0].Page1[0].Idioma[0]": [
+      {
+        "id": "74R",
+        "value": "  ",
+        "defaultValue": "  ",
+        "editable": true,
+        "name": "topmostSubform[0].Page1[0].Idioma[0]",
+        "rect": [
+          421.792,
+          460.905,
+          545.453,
+          480.906
+        ],
+        "numItems": 1,
+        "currentValueIndices": 0,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "  ",
+            "displayValue": "  "
+          },
+          {
+            "exportValue": "Alemán",
+            "displayValue": "Alemán"
+          },
+          {
+            "exportValue": "Español",
+            "displayValue": "Español"
+          },
+          {
+            "exportValue": "Francés",
+            "displayValue": "Francés"
+          },
+          {
+            "exportValue": "Inglés",
+            "displayValue": "Inglés"
+          },
+          {
+            "exportValue": "Italiano",
+            "displayValue": "Italiano"
+          },
+          {
+            "exportValue": "Portugués",
+            "displayValue": "Portugués"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "combobox"
+      }
+    ],
+    "topmostSubform[0].Page1[0].EMAIL[0]": [
+      {
+        "id": "75R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].EMAIL[0]",
+        "rect": [
+          278.416,
+          541.205,
+          556.995,
+          558.056
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].TELEFONO[0]": [
+      {
+        "id": "76R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].TELEFONO[0]",
+        "rect": [
+          50.896,
+          540.684,
+          179.715,
+          557.535
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].PROV_VIVE[0]": [
+      {
+        "id": "77R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].PROV_VIVE[0]",
+        "rect": [
+          372.932,
+          561.629,
+          523.221,
+          578.48
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].LOC_VIVE[0]": [
+      {
+        "id": "78R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].LOC_VIVE[0]",
+        "rect": [
+          104.306,
+          561.629,
+          302.77,
+          578.48
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].CP[0]": [
+      {
+        "id": "79R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].CP[0]",
+        "rect": [
+          528.973,
+          582.574,
+          571.393,
+          599.425
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].CALLE[0]": [
+      {
+        "id": "80R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].CALLE[0]",
+        "rect": [
+          150.123,
+          582.574,
+          453.837,
+          599.425
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].PAIS_NAC[0]": [
+      {
+        "id": "81R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].PAIS_NAC[0]",
+        "rect": [
+          278.677,
+          603.518,
+          427.918,
+          620.37
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].PROV_NAC[0]": [
+      {
+        "id": "82R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].PROV_NAC[0]",
+        "rect": [
+          50.063,
+          603.774,
+          248.526,
+          620.626
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].LOC_NAC[0]": [
+      {
+        "id": "83R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].LOC_NAC[0]",
+        "rect": [
+          207.156,
+          624.071,
+          495.161,
+          640.922
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].YY_NAC[0]": [
+      {
+        "id": "84R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].YY_NAC[0]",
+        "rect": [
+          500.607,
+          643.706,
+          550.795,
+          660.557
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].MM_NAC[0]": [
+      {
+        "id": "85R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].MM_NAC[0]",
+        "rect": [
+          376.903,
+          644.579,
+          480.327,
+          661.43
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].DD_NAC[0]": [
+      {
+        "id": "86R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].DD_NAC[0]",
+        "rect": [
+          318.722,
+          644.29,
+          347.527,
+          661.141
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].DNI[0]": [
+      {
+        "id": "87R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].DNI[0]",
+        "rect": [
+          109.174,
+          644.318,
+          255.798,
+          661.169
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].NOMBRE[0]": [
+      {
+        "id": "88R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].NOMBRE[0]",
+        "rect": [
+          87.636,
+          665.5,
+          427.87,
+          687.5
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "topmostSubform[0].Page1[0].EXPTE[0]": [
+      {
+        "id": "89R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "topmostSubform[0].Page1[0].EXPTE[0]",
+        "rect": [
+          296.802,
+          706.046,
+          363.135,
+          722.897
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "61R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].PrintButton1[0]",
+      "fieldType": "Btn",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "Imprimir",
+      "fieldFlags": 65536,
+      "rect": [
+        63.924,
+        47.336,
+        152.776,
+        79.231
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 0,
+      "checkBox": false,
+      "radioButton": false,
+      "pushButton": true,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 3,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        212,
+        208,
+        200
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "64R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].YY_FECHA[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "YY_FECHA",
+      "fieldFlags": 0,
+      "rect": [
+        527.992,
+        297.157,
+        574.681,
+        314.008
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "65R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].MM_FECHA[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "MM_FECHA",
+      "fieldFlags": 0,
+      "rect": [
+        436.958,
+        296.411,
+        507.21,
+        313.262
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "66R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].DD_FECHA[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "DD_FECHA",
+      "fieldFlags": 0,
+      "rect": [
+        385.379,
+        297.157,
+        420.234,
+        314.008
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "67R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].Modalidad[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "  "
+      ],
+      "defaultFieldValue": "  ",
+      "alternativeText": "Modalidad",
+      "fieldFlags": 131072,
+      "rect": [
+        436.958,
+        418.413,
+        528.265,
+        436.895
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "  ",
+          "displayValue": "  "
+        },
+        {
+          "exportValue": "Oficial",
+          "displayValue": "Oficial"
+        },
+        {
+          "exportValue": "Libre",
+          "displayValue": "Libre"
+        },
+        {
+          "exportValue": "Distancia",
+          "displayValue": "Distancia"
+        }
+      ],
+      "combo": true,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "70R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].YY_APROBO[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "YY_APROBO",
+      "fieldFlags": 0,
+      "rect": [
+        300.424,
+        418.525,
+        348.794,
+        435.376
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "71R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].Convocatoria[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "  "
+      ],
+      "defaultFieldValue": "  ",
+      "alternativeText": "Convocatoria",
+      "fieldFlags": 131072,
+      "rect": [
+        141.868,
+        417.669,
+        248.623,
+        437.669
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "  ",
+          "displayValue": "  "
+        },
+        {
+          "exportValue": "Ordinaria",
+          "displayValue": "Ordinaria"
+        },
+        {
+          "exportValue": "Extraordinaria",
+          "displayValue": "Extraordinaria"
+        }
+      ],
+      "combo": true,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "72R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].Seccion[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "  "
+      ],
+      "defaultFieldValue": "  ",
+      "alternativeText": "Seccion",
+      "fieldFlags": 131072,
+      "rect": [
+        343.661,
+        438.141,
+        566.905,
+        458.141
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "  ",
+          "displayValue": "  "
+        },
+        {
+          "exportValue": "Salamanca",
+          "displayValue": "Salamanca"
+        },
+        {
+          "exportValue": "Béjar",
+          "displayValue": "Béjar"
+        },
+        {
+          "exportValue": "Ciudad Rodrigo",
+          "displayValue": "Ciudad Rodrigo"
+        },
+        {
+          "exportValue": "Peñaranda de Bracamonte",
+          "displayValue": "Peñaranda de Bracamonte"
+        },
+        {
+          "exportValue": "Santa Marta de Tormes",
+          "displayValue": "Santa Marta de Tormes"
+        }
+      ],
+      "combo": true,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "73R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].Nivel[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "  "
+      ],
+      "defaultFieldValue": "  ",
+      "alternativeText": "Nivel",
+      "fieldFlags": 131072,
+      "rect": [
+        229.861,
+        460.131,
+        333.799,
+        480.132
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "  ",
+          "displayValue": "  "
+        },
+        {
+          "exportValue": "A2",
+          "displayValue": "A2"
+        },
+        {
+          "exportValue": "B1",
+          "displayValue": "B1"
+        },
+        {
+          "exportValue": "B2",
+          "displayValue": "B2"
+        },
+        {
+          "exportValue": "C1",
+          "displayValue": "C1"
+        },
+        {
+          "exportValue": "C2",
+          "displayValue": "C2"
+        },
+        {
+          "exportValue": "Certificado de Aptitud",
+          "displayValue": "Certificado de Aptitud"
+        }
+      ],
+      "combo": true,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "74R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].Idioma[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "  "
+      ],
+      "defaultFieldValue": "  ",
+      "alternativeText": "Idioma",
+      "fieldFlags": 131072,
+      "rect": [
+        421.792,
+        460.905,
+        545.453,
+        480.906
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "  ",
+          "displayValue": "  "
+        },
+        {
+          "exportValue": "Alemán",
+          "displayValue": "Alemán"
+        },
+        {
+          "exportValue": "Español",
+          "displayValue": "Español"
+        },
+        {
+          "exportValue": "Francés",
+          "displayValue": "Francés"
+        },
+        {
+          "exportValue": "Inglés",
+          "displayValue": "Inglés"
+        },
+        {
+          "exportValue": "Italiano",
+          "displayValue": "Italiano"
+        },
+        {
+          "exportValue": "Portugués",
+          "displayValue": "Portugués"
+        }
+      ],
+      "combo": true,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "75R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].EMAIL[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "EMAIL",
+      "fieldFlags": 0,
+      "rect": [
+        278.416,
+        541.205,
+        556.995,
+        558.056
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "76R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].TELEFONO[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "TELEFONO",
+      "fieldFlags": 0,
+      "rect": [
+        50.896,
+        540.684,
+        179.715,
+        557.535
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "77R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].PROV_VIVE[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "PROV_VIVE",
+      "fieldFlags": 0,
+      "rect": [
+        372.932,
+        561.629,
+        523.221,
+        578.48
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "78R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].LOC_VIVE[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "LOC_VIVE",
+      "fieldFlags": 0,
+      "rect": [
+        104.306,
+        561.629,
+        302.77,
+        578.48
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "79R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].CP[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "CP",
+      "fieldFlags": 0,
+      "rect": [
+        528.973,
+        582.574,
+        571.393,
+        599.425
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "80R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].CALLE[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "CALLE",
+      "fieldFlags": 0,
+      "rect": [
+        150.123,
+        582.574,
+        453.837,
+        599.425
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "81R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].PAIS_NAC[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "PAIS_NAC",
+      "fieldFlags": 0,
+      "rect": [
+        278.677,
+        603.518,
+        427.918,
+        620.37
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "82R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].PROV_NAC[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "PROV_NAC",
+      "fieldFlags": 0,
+      "rect": [
+        50.063,
+        603.774,
+        248.526,
+        620.626
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "83R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].LOC_NAC[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "LOC_NAC",
+      "fieldFlags": 0,
+      "rect": [
+        207.156,
+        624.071,
+        495.161,
+        640.922
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "84R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].YY_NAC[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "YY_NAC",
+      "fieldFlags": 0,
+      "rect": [
+        500.607,
+        643.706,
+        550.795,
+        660.557
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "85R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].MM_NAC[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "MM_NAC",
+      "fieldFlags": 0,
+      "rect": [
+        376.903,
+        644.579,
+        480.327,
+        661.43
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "86R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].DD_NAC[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "DD_NAC",
+      "fieldFlags": 0,
+      "rect": [
+        318.722,
+        644.29,
+        347.527,
+        661.141
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "87R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].DNI[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "DNI",
+      "fieldFlags": 0,
+      "rect": [
+        109.174,
+        644.318,
+        255.798,
+        661.169
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "88R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].NOMBRE[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "NOMBRE",
+      "fieldFlags": 0,
+      "rect": [
+        87.636,
+        665.5,
+        427.87,
+        687.5
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "89R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "topmostSubform[0].Page1[0].EXPTE[0]",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "Si desconoce este dato no lo rellene",
+      "fieldFlags": 0,
+      "rect": [
+        296.802,
+        706.046,
+        363.135,
+        722.897
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "ArialMT",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

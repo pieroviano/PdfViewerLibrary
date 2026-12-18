@@ -1,0 +1,154 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "ListBoxFormField 1": [
+      {
+        "id": "7R",
+        "value": null,
+        "defaultValue": null,
+        "editable": true,
+        "name": "ListBoxFormField 1",
+        "rect": [
+          351.18,
+          431.87,
+          514.22,
+          560.87
+        ],
+        "numItems": 0,
+        "currentValueIndices": [],
+        "multipleSelection": true,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "One",
+            "displayValue": "One"
+          },
+          {
+            "exportValue": "Two",
+            "displayValue": "Two"
+          },
+          {
+            "exportValue": "Three",
+            "displayValue": "Three"
+          },
+          {
+            "exportValue": "Four",
+            "displayValue": "Four"
+          },
+          {
+            "exportValue": "Five",
+            "displayValue": "Five"
+          }
+        ],
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          211,
+          211,
+          211
+        ],
+        "rotation": 0,
+        "type": "listbox"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "7R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "ListBoxFormField 1",
+      "fieldType": "Ch",
+      "fieldValue": [],
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 2097152,
+      "rect": [
+        351.18,
+        431.87,
+        514.22,
+        560.87
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "One",
+          "displayValue": "One"
+        },
+        {
+          "exportValue": "Two",
+          "displayValue": "Two"
+        },
+        {
+          "exportValue": "Three",
+          "displayValue": "Three"
+        },
+        {
+          "exportValue": "Four",
+          "displayValue": "Four"
+        },
+        {
+          "exportValue": "Five",
+          "displayValue": "Five"
+        }
+      ],
+      "combo": false,
+      "multiSelect": true,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        211,
+        211,
+        211
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "Times",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "Times",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

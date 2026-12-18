@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "name": "full-table-none.pdf",
+      "password": null
+    },
+    {
+      "name": "full-table-rc440.pdf",
+      "password": "user-pw"
+    },
+    {
+      "name": "full-table-rc4128.pdf",
+      "password": "user-pw"
+    },
+    {
+      "name": "full-table-aes128.pdf",
+      "password": "user-pw"
+    },
+    {
+      "name": "full-table-aes256.pdf",
+      "password": "user-pw"
+    },
+    {
+      "name": "full-xrefstream-none.pdf",
+      "password": null
+    },
+    {
+      "name": "full-xrefstream-rc440.pdf",
+      "password": "user-pw"
+    },
+    {
+      "name": "full-xrefstream-rc4128.pdf",
+      "password": "user-pw"
+    },
+    {
+      "name": "full-xrefstream-aes128.pdf",
+      "password": "user-pw"
+    },
+    {
+      "name": "full-xrefstream-aes256.pdf",
+      "password": "user-pw"
+    }
+  ]
+}

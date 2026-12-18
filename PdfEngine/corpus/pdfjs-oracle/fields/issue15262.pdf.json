@@ -1,0 +1,197 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "Group1": [
+      {
+        "id": "56R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "Volba1",
+        "editable": true,
+        "name": "Group1",
+        "rect": [
+          179.937,
+          655.102,
+          197.937,
+          673.102
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": null,
+        "rotation": 0,
+        "type": "radiobutton"
+      }
+    ],
+    "Group2": [
+      {
+        "id": "80R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "Volba1",
+        "editable": true,
+        "name": "Group2",
+        "rect": [
+          220.667,
+          653.362,
+          238.667,
+          671.362
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": null,
+        "rotation": 0,
+        "type": "radiobutton"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "56R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Group1",
+      "fieldType": "Btn",
+      "fieldValue": null,
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        179.937,
+        655.102,
+        197.937,
+        673.102
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Volba1",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 4,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "80R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Group2",
+      "fieldType": "Btn",
+      "fieldValue": null,
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        220.667,
+        653.362,
+        238.667,
+        671.362
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Volba1",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+// Test code; original code, no pdf.js port.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Xunit;
+
+namespace PdfViewerLibrary.Engine.Tests.Forms
+{
+    public class PdfJsHarnessTests
+    {
+        private static string OracleDir() { return Path.Combine(Corpus.EngineDir(), "corpus", "pdfjs-oracle"); }
+
+        /// <summary>Fixture variants: name, xref stream, encryption.</summary>
+        private static IEnumerable<KeyValuePair<string, FormPdfBuilder>> FixtureVariants()
+        {
+            foreach (bool stream in new[] { false, true })
+            {
+                foreach (FormEncryption e in new[] { FormEncryption.None, FormEncryption.Rc4_40, FormEncryption.Rc4_128, FormEncryption.Aes128, FormEncryption.Aes256 })
+                {
+                    var b = new FormPdfBuilder();
+                    if (stream) b.XrefStream();
+                    if (e != FormEncryption.None) b.Encrypt(e);
+                    FormFixtures.BuildFull(b);
+                    string name = "full-" + (stream ? "xrefstream" : "table") + "-" + e.ToString().ToLowerInvariant().Replace("_", "") + ".pdf";
+                    yield return new KeyValuePair<string, FormPdfBuilder>(name, b);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Writes FormFixtures.BuildFull in every xref/encryption variant plus fixtures.json to the folder named by
+        /// PDFENGINE_EXPORT_FORM_FIXTURES (the oracle uses PdfEngine/corpus/pdfjs-oracle/fixtures). Does nothing otherwise.
+        /// </summary>
+        [Fact]
+        public void ExportFormFixtures()
+        {
+            string dir = Environment.GetEnvironmentVariable("PDFENGINE_EXPORT_FORM_FIXTURES");
+            if (string.IsNullOrEmpty(dir)) return;
+            Directory.CreateDirectory(dir);
+            var list = new JArray();
+            foreach (KeyValuePair<string, FormPdfBuilder> v in FixtureVariants())
+            {
+                File.WriteAllBytes(Path.Combine(dir, v.Key), v.Value.Build());
+                list.Add(new JObject { { "name", v.Key }, { "password", v.Value.Password } });
+            }
+            File.WriteAllText(Path.Combine(dir, "fixtures.json"), new JObject { { "files", list } }.ToString(Formatting.Indented) + "\n", new UTF8Encoding(false));
+        }
+
+        [Fact]
+        public void FixtureVariantsHaveDistinctNames()
+        {
+            var seen = new HashSet<string>();
+            foreach (KeyValuePair<string, FormPdfBuilder> v in FixtureVariants()) Assert.True(seen.Add(v.Key), v.Key);
+            Assert.Equal(10, seen.Count);
+        }
+
+        [PdfJsHarnessFact]
+        public void CheckScriptReadsAFixtureAndReportsItsFieldValues()
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "pdfjs-harness-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                var b = new FormPdfBuilder();
+                FormFixtures.BuildFull(b);
+                string pdf = Path.Combine(tmp, "full.pdf");
+                File.WriteAllBytes(pdf, b.Build());
+
+                HarnessResult r = PdfJsHarness.Run("check.mjs", pdf);
+                Assert.True(r.ExitCode == 0, r.StdErr + r.StdOut);
+                JObject json = r.Json;
+                Assert.True((bool)json["ok"]);
+                Assert.Equal(1, (int)json["numPages"]);
+                Assert.Empty((JArray)json["errors"]);
+                Assert.Equal("Hello", (string)json["fields"]["text"]["value"]);
+                Assert.Equal("Tx", (string)json["fields"]["text"]["type"]);
+                Assert.Equal("B", (string)json["fields"]["radio"]["value"]);
+                Assert.Equal(3, (int)json["fields"]["radio"]["widgets"]);
+                Assert.Equal("two", (string)json["fields"]["combo"]["value"][0]);
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        [PdfJsHarnessFact]
+        public void SaveScriptWritesValuesAndAppearancesThatCheckReadsBack()
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "pdfjs-harness-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                var b = new FormPdfBuilder();
+                FormFixtures.BuildFull(b);
+                string pdf = Path.Combine(tmp, "full.pdf");
+                File.WriteAllBytes(pdf, b.Build());
+                string values = Path.Combine(tmp, "values.json");
+                File.WriteAllText(values, "{ \"text\": \"Caf\\u00e9\", \"check\": false, \"radio\": \"A\" }");
+                string output = Path.Combine(tmp, "out.pdf");
+
+                HarnessResult s = PdfJsHarness.Run("save.mjs", pdf, values, output);
+                Assert.True(s.ExitCode == 0, s.StdErr);
+
+                JObject app = JObject.Parse(File.ReadAllText(output + ".appearances.json"));
+                JToken text = null;
+                foreach (JToken w in (JArray)app["widgets"]) if ((string)w["fieldName"] == "text") text = w;
+                Assert.NotNull(text);
+                Assert.True((bool)text["changed"]);
+                Assert.Contains("(Caf\u00e9) Tj", (string)text["streams"][""]);
+
+                JObject read = PdfJsHarness.Run("check.mjs", output).Json;
+                Assert.True((bool)read["ok"]);
+                Assert.Equal("Caf\u00e9", (string)read["fields"]["text"]["value"]);
+                Assert.Equal("A", (string)read["fields"]["radio"]["value"]);
+                Assert.Equal("Off", (string)read["fields"]["check"]["value"]);
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        [PdfJsHarnessFact]
+        public void CheckScriptReportsAnErrorForAFileThatIsNotAPdf()
+        {
+            string file = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(file, "not a pdf");
+                HarnessResult r = PdfJsHarness.Run("check.mjs", file);
+                Assert.Equal(1, r.ExitCode);
+                Assert.False((bool)r.Json["ok"]);
+                Assert.NotEmpty((JArray)r.Json["errors"]);
+            }
+            finally
+            {
+                File.Delete(file);
+            }
+        }
+    }
+}

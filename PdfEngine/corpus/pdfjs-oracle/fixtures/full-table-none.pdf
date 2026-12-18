@@ -1,0 +1,367 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm 5 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>
+endobj
+5 0 obj
+<< /Fields [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 24 0 R 34 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 51 0 R 52 0 R 54 0 R 57 0 R 60 0 R 62 0 R 64 0 R] /DR << /Font << /Helv 3 0 R /ZaDb 4 0 R >> >> /DA (/Helv 0 Tf 0 g) >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 66 0 R /Annots [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 25 0 R 28 0 R 31 0 R 35 0 R 38 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 51 0 R 52 0 R 55 0 R 58 0 R 60 0 R 62 0 R 64 0 R] >>
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 692 190 712] /F 4 /P 6 0 R /T (text) /FT /Tx /V (Hello) /DA (/Helv 12 Tf 0 g) /AP << /N 8 0 R >> >>
+endobj
+8 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 55 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (Hello) Tj ET Q EMC
+endstream
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 500 240 560] /F 4 /P 6 0 R /T (multiline) /FT /Tx /Ff 4096 /V <4c696e6520310d4c696e652032> /DA (/Helv 12 Tf 0 g) /AP << /N 10 0 R >> >>
+endobj
+10 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 200 60] /Resources << /Font << /Helv 3 0 R >> >> /Length 76 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td <4c696e6520310d4c696e652032> Tj ET Q EMC
+endstream
+endobj
+11 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 658 190 678] /F 4 /P 6 0 R /T (password) /FT /Tx /Ff 8192 /V (secret) /DA (/Helv 12 Tf 0 g) /AP << /N 12 0 R >> >>
+endobj
+12 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 56 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (secret) Tj ET Q EMC
+endstream
+endobj
+13 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 624 190 644] /F 4 /P 6 0 R /T (comb) /FT /Tx /Ff 16777216 /V (12345) /MaxLen 8 /DA (/Helv 12 Tf 0 g) /AP << /N 14 0 R >> >>
+endobj
+14 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 55 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (12345) Tj ET Q EMC
+endstream
+endobj
+15 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 590 190 610] /F 4 /P 6 0 R /T (centered) /FT /Tx /V (Mid) /Q 1 /DA (/Helv 12 Tf 0 g) /AP << /N 16 0 R >> >>
+endobj
+16 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 53 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (Mid) Tj ET Q EMC
+endstream
+endobj
+17 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 556 190 576] /F 4 /P 6 0 R /T (right) /FT /Tx /V (Right) /Q 2 /DA (/Helv 12 Tf 0 g) /AP << /N 18 0 R >> >>
+endobj
+18 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 55 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (Right) Tj ET Q EMC
+endstream
+endobj
+19 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 522 190 542] /F 4 /P 6 0 R /T (auto) /FT /Tx /V (Auto size) /DA (/Helv 0 Tf 0 g) /AP << /N 20 0 R >> >>
+endobj
+20 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 59 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (Auto size) Tj ET Q EMC
+endstream
+endobj
+21 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 488 190 508] /F 4 /P 6 0 R /T (check) /FT /Btn /V /Choice1 /DA (/ZaDb 0 Tf 0 g) /AS /Choice1 /MK << /CA (4) >> /AP << /N << /Choice1 22 0 R /Off 23 0 R >> >> >>
+endobj
+22 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 39 >>
+stream
+q BT /ZaDb 12 Tf 0 g 2 2 Td (4) Tj ET Q
+endstream
+endobj
+23 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 3 >>
+stream
+q Q
+endstream
+endobj
+24 0 obj
+<< /T (radio) /FT /Btn /Ff 49152 /V /B /DA (/ZaDb 0 Tf 0 g) /Kids [25 0 R 28 0 R 31 0 R] >>
+endobj
+25 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 502 54 516] /F 4 /P 6 0 R /AS /Off /MK << /CA (l) >> /AP << /N << /A 26 0 R /Off 27 0 R >> >> /Parent 24 0 R >>
+endobj
+26 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 39 >>
+stream
+q BT /ZaDb 12 Tf 0 g 2 2 Td (l) Tj ET Q
+endstream
+endobj
+27 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 3 >>
+stream
+q Q
+endstream
+endobj
+28 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 474 54 488] /F 4 /P 6 0 R /AS /B /MK << /CA (l) >> /AP << /N << /B 29 0 R /Off 30 0 R >> >> /Parent 24 0 R >>
+endobj
+29 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 39 >>
+stream
+q BT /ZaDb 12 Tf 0 g 2 2 Td (l) Tj ET Q
+endstream
+endobj
+30 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 3 >>
+stream
+q Q
+endstream
+endobj
+31 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 446 54 460] /F 4 /P 6 0 R /AS /Off /MK << /CA (l) >> /AP << /N << /C 32 0 R /Off 33 0 R >> >> /Parent 24 0 R >>
+endobj
+32 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 39 >>
+stream
+q BT /ZaDb 12 Tf 0 g 2 2 Td (l) Tj ET Q
+endstream
+endobj
+33 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 3 >>
+stream
+q Q
+endstream
+endobj
+34 0 obj
+<< /T (unison) /FT /Btn /Ff 33603584 /V /Yes /DA (/ZaDb 0 Tf 0 g) /Kids [35 0 R 38 0 R] >>
+endobj
+35 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 418 54 432] /F 4 /P 6 0 R /AS /Yes /MK << /CA (l) >> /AP << /N << /Yes 36 0 R /Off 37 0 R >> >> /Parent 34 0 R >>
+endobj
+36 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 39 >>
+stream
+q BT /ZaDb 12 Tf 0 g 2 2 Td (l) Tj ET Q
+endstream
+endobj
+37 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 3 >>
+stream
+q Q
+endstream
+endobj
+38 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 390 54 404] /F 4 /P 6 0 R /AS /Yes /MK << /CA (l) >> /AP << /N << /Yes 39 0 R /Off 40 0 R >> >> /Parent 34 0 R >>
+endobj
+39 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 39 >>
+stream
+q BT /ZaDb 12 Tf 0 g 2 2 Td (l) Tj ET Q
+endstream
+endobj
+40 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Resources << /Font << /ZaDb 4 0 R >> >> /Length 3 >>
+stream
+q Q
+endstream
+endobj
+41 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 284 190 304] /F 4 /P 6 0 R /T (push) /FT /Btn /Ff 65536 /DA (/Helv 12 Tf 0 g) /MK << /CA (Reset) /BG [0.75] >> /AP << /N 42 0 R >> >>
+endobj
+42 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 55 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (Reset) Tj ET Q EMC
+endstream
+endobj
+43 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 250 190 270] /F 4 /P 6 0 R /T (combo) /FT /Ch /Ff 131072 /Opt [(one) (two) (three)] /V (two) /DA (/Helv 12 Tf 0 g) /AP << /N 44 0 R >> >>
+endobj
+44 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 53 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (two) Tj ET Q EMC
+endstream
+endobj
+45 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 216 190 236] /F 4 /P 6 0 R /T (comboEdit) /FT /Ch /Ff 393216 /Opt [[(e1) (First)] [(e2) (Second)]] /V (e2) /DA (/Helv 12 Tf 0 g) /AP << /N 46 0 R >> >>
+endobj
+46 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 56 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (Second) Tj ET Q EMC
+endstream
+endobj
+47 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 -458 140 -398] /F 4 /P 6 0 R /T (list) /FT /Ch /Opt [(red) (green) (blue)] /DA (/Helv 12 Tf 0 g) /V (green) /AP << /N 48 0 R >> >>
+endobj
+48 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 100 60] /Resources << /Font << /Helv 3 0 R >> >> /Length 55 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (green) Tj ET Q EMC
+endstream
+endobj
+49 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 -532 140 -472] /F 4 /P 6 0 R /T (multilist) /FT /Ch /Ff 2097152 /Opt [(a) (b) (c) (d)] /DA (/Helv 12 Tf 0 g) /TI 1 /V [(b) (d)] /I [1 3] /AP << /N 50 0 R >> >>
+endobj
+50 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 100 60] /Resources << /Font << /Helv 3 0 R >> >> /Length 51 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (b) Tj ET Q EMC
+endstream
+endobj
+51 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 -246 190 -206] /F 4 /P 6 0 R /T (sigEmpty) /FT /Sig >>
+endobj
+52 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 -300 190 -260] /F 4 /P 6 0 R /T (sigSigned) /FT /Sig /V << /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached /Name (Test Signer) /M (D:20240102030405Z) /Contents <0000000000000000000000000000000000000000000000000000000000000000> /ByteRange [0 10 20 30] >> /AP << /N 53 0 R >> >>
+endobj
+53 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 40] /Resources << /Font << /Helv 3 0 R >> >> /Length 56 >>
+stream
+/Tx BMC q BT /Helv 10 Tf 0 g 2 4 Td (Signed) Tj ET Q EMC
+endstream
+endobj
+54 0 obj
+<< /T (inh) /Kids [55 0 R] /FT /Tx /Ff 4096 /DA (/Helv 12 Tf 0 g) /V (Inherited) >>
+endobj
+55 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 46 190 66] /F 4 /P 6 0 R /T (child) /AP << /N 56 0 R >> /Parent 54 0 R >>
+endobj
+56 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 59 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (Inherited) Tj ET Q EMC
+endstream
+endobj
+57 0 obj
+<< /T (separate) /FT /Tx /Kids [58 0 R] /V (Kid widget) /DA (/Helv 12 Tf 0 g) >>
+endobj
+58 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 12 190 32] /F 4 /P 6 0 R /Parent 57 0 R /AP << /N 59 0 R >> >>
+endobj
+59 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 60 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (Kid widget) Tj ET Q EMC
+endstream
+endobj
+60 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 -22 190 -2] /F 4 /P 6 0 R /T (noAp) /FT /Tx /V (No appearance) /DA (/Helv 12 Tf 0 g) >>
+endobj
+61 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 63 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (No appearance) Tj ET Q EMC
+endstream
+endobj
+62 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 -56 190 -36] /F 2 /P 6 0 R /T (hidden) /FT /Tx /V (h) /DA (/Helv 12 Tf 0 g) /AP << /N 63 0 R >> >>
+endobj
+63 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 51 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (h) Tj ET Q EMC
+endstream
+endobj
+64 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [40 -90 190 -70] /F 36 /P 6 0 R /T (noView) /FT /Tx /V (n) /DA (/Helv 12 Tf 0 g) /AP << /N 65 0 R >> >>
+endobj
+65 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 3 0 R >> >> /Length 51 >>
+stream
+/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (n) Tj ET Q EMC
+endstream
+endobj
+66 0 obj
+<< /Length 51 >>
+stream
+BT /F1 14 Tf 40 752 Td (Form fixture, page 1) Tj ET
+endstream
+endobj
+xref
+0 67
+0000000000 65535 f
+0000000015 00000 n
+0000000080 00000 n
+0000000137 00000 n
+0000000234 00000 n
+0000000307 00000 n
+0000000557 00000 n
+0000000867 00000 n
+0000001025 00000 n
+0000001220 00000 n
+0000001414 00000 n
+0000001631 00000 n
+0000001805 00000 n
+0000002002 00000 n
+0000002185 00000 n
+0000002381 00000 n
+0000002548 00000 n
+0000002742 00000 n
+0000002908 00000 n
+0000003104 00000 n
+0000003267 00000 n
+0000003467 00000 n
+0000003687 00000 n
+0000003867 00000 n
+0000004010 00000 n
+0000004118 00000 n
+0000004289 00000 n
+0000004468 00000 n
+0000004610 00000 n
+0000004779 00000 n
+0000004958 00000 n
+0000005100 00000 n
+0000005271 00000 n
+0000005450 00000 n
+0000005592 00000 n
+0000005699 00000 n
+0000005872 00000 n
+0000006051 00000 n
+0000006193 00000 n
+0000006366 00000 n
+0000006545 00000 n
+0000006687 00000 n
+0000006880 00000 n
+0000007076 00000 n
+0000007273 00000 n
+0000007467 00000 n
+0000007678 00000 n
+0000007875 00000 n
+0000008065 00000 n
+0000008261 00000 n
+0000008480 00000 n
+0000008672 00000 n
+0000008786 00000 n
+0000009140 00000 n
+0000009337 00000 n
+0000009437 00000 n
+0000009570 00000 n
+0000009770 00000 n
+0000009867 00000 n
+0000009989 00000 n
+0000010190 00000 n
+0000010337 00000 n
+0000010541 00000 n
+0000010699 00000 n
+0000010891 00000 n
+0000011050 00000 n
+0000011242 00000 n
+trailer
+<< /Size 67 /Root 1 0 R /ID [<a0a1a2a3a4a5a6a7a8a9aaabacadaeaf> <a0a1a2a3a4a5a6a7a8a9aaabacadaeaf>] >>
+startxref
+11344
+%%EOF

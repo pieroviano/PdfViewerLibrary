@@ -1,0 +1,8 @@
+{
+  "formulier1[0].#subform[0].Vervolgkeuzelijst1[0]": "Lorem",
+  "formulier1[0].#subform[0].Keuzelijst1[0]": "Lorem",
+  "formulier1[0].#subform[0].Keuzelijst2[0]": [
+    "Lorem",
+    "Ipsum"
+  ]
+}

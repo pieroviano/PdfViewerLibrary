@@ -1,0 +1,23 @@
+{
+  "text": "Café Über ñ £5 ½",
+  "multiline": "The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump!\nSecond paragraph after a line break, with more words to wrap.",
+  "password": "Café Über ñ £5 ½",
+  "comb": "A1B2C3D4",
+  "centered": "Café Über ñ £5 ½",
+  "right": "Café Über ñ £5 ½",
+  "auto": "Café Über ñ £5 ½",
+  "check": false,
+  "radio": "A",
+  "combo": "one",
+  "comboEdit": "Not in the list é",
+  "list": "red",
+  "multilist": [
+    "a",
+    "b"
+  ],
+  "inh.child": "The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump!\nSecond paragraph after a line break, with more words to wrap.",
+  "separate": "Café Über ñ £5 ½",
+  "noAp": "Café Über ñ £5 ½",
+  "hidden": "Café Über ñ £5 ½",
+  "noView": "Café Über ñ £5 ½"
+}

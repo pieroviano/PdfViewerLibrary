@@ -1,0 +1,156 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "Dropdown1": [
+      {
+        "id": "7R",
+        "value": "e",
+        "defaultValue": "a",
+        "editable": true,
+        "name": "Dropdown1",
+        "rect": [
+          145.734,
+          692.282,
+          217.734,
+          712.282
+        ],
+        "numItems": 1,
+        "currentValueIndices": 4,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "a",
+            "displayValue": "A"
+          },
+          {
+            "exportValue": "b",
+            "displayValue": "B"
+          },
+          {
+            "exportValue": "c",
+            "displayValue": "C"
+          },
+          {
+            "exportValue": "d",
+            "displayValue": "D"
+          },
+          {
+            "exportValue": "e",
+            "displayValue": "E"
+          }
+        ],
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "combobox"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "7R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Dropdown1",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "e"
+      ],
+      "defaultFieldValue": "a",
+      "alternativeText": "",
+      "fieldFlags": 131072,
+      "rect": [
+        145.734,
+        692.282,
+        217.734,
+        712.282
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "a",
+          "displayValue": "A"
+        },
+        {
+          "exportValue": "b",
+          "displayValue": "B"
+        },
+        {
+          "exportValue": "c",
+          "displayValue": "C"
+        },
+        {
+          "exportValue": "d",
+          "displayValue": "D"
+        },
+        {
+          "exportValue": "e",
+          "displayValue": "E"
+        }
+      ],
+      "combo": true,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

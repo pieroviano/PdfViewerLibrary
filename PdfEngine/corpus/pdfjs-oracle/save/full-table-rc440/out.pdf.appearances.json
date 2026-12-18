@@ -1,0 +1,252 @@
+{
+  "source": "full-table-rc440.pdf",
+  "widgets": [
+    {
+      "id": "7R",
+      "fieldName": "text",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "67R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "9R",
+      "fieldName": "multiline",
+      "fieldType": "Tx",
+      "value": "The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump!\nSecond paragraph after a line break, with more words to wrap.",
+      "changed": true,
+      "as": null,
+      "apRef": "68R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 60 Tm 2 -11.74 Td (The quick brown fox jumps over the ) Tj\n0 -14.5 Td (lazy dog. Pack my box with five ) Tj\n0 -14.5 Td (dozen liquor jugs. How vexingly quick) Tj\n0 -14.5 Td ( daft zebras jump!) Tj\n0 -14.5 Td (Second paragraph after a line break,) Tj\n0 -14.5 Td ( with more words to wrap.) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "11R",
+      "fieldName": "password",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": false,
+      "as": null,
+      "apRef": "12R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 2 4 Td (secret) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "13R",
+      "fieldName": "comb",
+      "fieldType": "Tx",
+      "value": "A1B2C3D4",
+      "changed": true,
+      "as": null,
+      "apRef": "69R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 6.93 Tm 5.37 0 Td (A) Tj 19.42 0 Td (1) Tj 18.08 0 Td (B) Tj 19.42 0 Td (2) Tj 17.75 0 Td (C) Tj 19.75 0 Td (3) Tj 17.75 0 Td (D) Tj 19.75 0 Td (4) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "15R",
+      "fieldName": "centered",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "70R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 27.64 6.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "17R",
+      "fieldName": "right",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "71R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 53.28 6.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "19R",
+      "fieldName": "auto",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "72R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 13.33 Tf 0 g 1 0 0 1 0 0 Tm 2 6.59 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "21R",
+      "fieldName": "check",
+      "fieldType": "Btn",
+      "value": false,
+      "changed": true,
+      "as": "Off",
+      "apRef": null,
+      "streams": {
+        "Choice1": "q BT /ZaDb 12 Tf 0 g 2 2 Td (4) Tj ET Q",
+        "Off": "q Q"
+      }
+    },
+    {
+      "id": "25R",
+      "fieldName": "radio",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "A",
+      "apRef": null,
+      "streams": {
+        "A": "q BT /ZaDb 12 Tf 0 g 2 2 Td (l) Tj ET Q",
+        "Off": "q Q"
+      }
+    },
+    {
+      "id": "28R",
+      "fieldName": "radio",
+      "fieldType": "Btn",
+      "value": false,
+      "changed": true,
+      "as": "Off",
+      "apRef": null,
+      "streams": {
+        "B": "q BT /ZaDb 12 Tf 0 g 2 2 Td (l) Tj ET Q",
+        "Off": "q Q"
+      }
+    },
+    {
+      "id": "31R",
+      "fieldName": "radio",
+      "fieldType": "Btn",
+      "value": false,
+      "changed": false,
+      "as": "Off",
+      "apRef": null,
+      "streams": {
+        "C": "q BT /ZaDb 12 Tf 0 g 2 2 Td (l) Tj ET Q",
+        "Off": "q Q"
+      }
+    },
+    {
+      "id": "43R",
+      "fieldName": "combo",
+      "fieldType": "Ch",
+      "value": "one",
+      "changed": true,
+      "as": null,
+      "apRef": "80R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.93 Td (one) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "45R",
+      "fieldName": "comboEdit",
+      "fieldType": "Ch",
+      "value": "Not in the list é",
+      "changed": true,
+      "as": null,
+      "apRef": "81R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.93 Td (Not in the list é) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "47R",
+      "fieldName": "list",
+      "fieldType": "Ch",
+      "value": "red",
+      "changed": true,
+      "as": null,
+      "apRef": "73R",
+      "streams": {
+        "": "/Tx BMC q\n1 1 100 60 re W n\n0.600006 0.756866 0.854904 rg\n1 43.8 100 16.200000000000003 re f\nBT\n/Helv 12 Tf 0 g\n1 0 0 1 0 60 Tm\n2 -14.1 Td (red) Tj\n0 -16.2 Td (green) Tj\n0 -16.2 Td (blue) Tj\nET Q EMC"
+      }
+    },
+    {
+      "id": "49R",
+      "fieldName": "multilist",
+      "fieldType": "Ch",
+      "value": [
+        "a",
+        "b"
+      ],
+      "changed": true,
+      "as": null,
+      "apRef": "74R",
+      "streams": {
+        "": "/Tx BMC q\n1 1 100 60 re W n\n0.600006 0.756866 0.854904 rg\n1 43.8 100 16.200000000000003 re f\n1 27.599999999999994 100 16.200000000000003 re f\nBT\n/Helv 12 Tf 0 g\n1 0 0 1 0 60 Tm\n2 -14.1 Td (a) Tj\n0 -16.2 Td (b) Tj\n0 -16.2 Td (c) Tj\n0 -16.2 Td (d) Tj\nET Q EMC"
+      }
+    },
+    {
+      "id": "55R",
+      "fieldName": "inh.child",
+      "fieldType": "Tx",
+      "value": "The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump!\nSecond paragraph after a line break, with more words to wrap.",
+      "changed": true,
+      "as": null,
+      "apRef": "75R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 20 Tm 2 -14.33 Td (The quick brown fox jumps) Tj\n0 -18 Td ( over the lazy dog. Pack ) Tj\n0 -18 Td (my box with five dozen liquor) Tj\n0 -18 Td ( jugs. How vexingly quick ) Tj\n0 -18 Td (daft zebras jump!) Tj\n0 -18 Td (Second paragraph after a ) Tj\n0 -18 Td (line break, with more words) Tj\n0 -18 Td ( to wrap.) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "58R",
+      "fieldName": "separate",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "76R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "60R",
+      "fieldName": "noAp",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "77R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "62R",
+      "fieldName": "hidden",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "78R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "64R",
+      "fieldName": "noView",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "79R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    }
+  ]
+}

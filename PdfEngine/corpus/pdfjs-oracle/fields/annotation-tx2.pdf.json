@@ -1,0 +1,115 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "Text2": [
+      {
+        "id": "29R",
+        "value": "tx annotation",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "Text2",
+        "rect": [
+          12.3683,
+          439.545,
+          334.417,
+          720.431
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          255,
+          0
+        ],
+        "fillColor": [
+          170,
+          191,
+          255
+        ],
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "29R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Text2",
+      "fieldType": "Tx",
+      "fieldValue": "tx annotation",
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        12.3683,
+        439.545,
+        334.417,
+        720.431
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        170,
+        191,
+        255
+      ],
+      "borderColor": [
+        0,
+        255,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}
