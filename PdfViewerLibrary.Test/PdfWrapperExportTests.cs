@@ -291,10 +291,8 @@ namespace PdfViewerLibrary.Test
 
                 Assert.Equal(0, wrapper.ExportText(output, 2, 2, true, true));
 
-                var text = File.ReadAllText(output);
-                Assert.Contains(TestPdfBuilder.Page2Line1, text);
-                Assert.Contains(TestPdfBuilder.Page2Line2, text);
-                Assert.DoesNotContain(TestPdfBuilder.Page1Line1, text);
+                // Raw order: lines in content-stream order, CR LF line ends and a form feed after the page.
+                Assert.Equal(TestPdfBuilder.Page2Line1 + "\r\n" + TestPdfBuilder.Page2Line2 + "\r\n\f", File.ReadAllText(output));
             }
         }
     }

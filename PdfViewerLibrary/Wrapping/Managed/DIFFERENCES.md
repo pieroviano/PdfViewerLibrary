@@ -11,7 +11,8 @@ public interfaces). Behaviour that callers can observe is the same, except for t
   viewer sets it from `SearchResults[0]`). `FindNext` after `FindText`, or with another text, behaves as `FindFirst`
   from the current page.
 - `FindText` with a backward search lists the hits from the last one.
-- `PageWidth`/`PageHeight` truncate the pixel size (`(int)`), they do not round.
+- `PageWidth`/`PageHeight` truncate the pixel size (`(int)`), they do not round.  The rendered bitmap (and what `DrawPageHdc` paints) is the truncated size too, whereas native paints the rounded
+  size (up to one extra pixel column and row; for a rotated page `PageWidth`/`PageHeight` are not swapped in either engine).
 - `ExportJpg`: `%d` / `%0Nd` in the file name is replaced by the page number (the export dialog uses
   `name-page%d.jpg`); without it every page goes to the same file (the last wins); the return value of the
   `ExportJpgProgress` handler is ignored (only `CancelJpgExport` stops); an empty page range returns 0 and only raises

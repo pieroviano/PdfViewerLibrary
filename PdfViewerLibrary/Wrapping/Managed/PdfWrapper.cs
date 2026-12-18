@@ -52,7 +52,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
         private int _hitIndex;
         private List<IPdfSearchResult> _results = new List<IPdfSearchResult>();
         private int _renderQueued;
-        private volatile bool _renderQueuedForce;
+        private int _renderQueuedForce;
         private Dictionary<int, IPdfPage> _pages = new Dictionary<int, IPdfPage>();
 
         public event EventHandler ExportJpgFinished;
@@ -434,25 +434,34 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 return 0;
             }
 
+            bool restart;
+            bool wholeWord;
             lock (_stateLock)
             {
-                if (!string.Equals(sText, _searchText, StringComparison.Ordinal) || _hits == null)
+                wholeWord = _searchWholeWord;
+                restart = !string.Equals(sText, _searchText, StringComparison.Ordinal) || _hits == null;
+                if (!restart)
                 {
-                    return FindFirst(sText, PdfSearchOrder.PdfSearchFromCurrent, false, _searchWholeWord);
+                    return StepLocked(direction);
                 }
-
-                var index = _hitIndex + direction;
-                if (_hits.Count == 0 || index < 0 || index >= _hits.Count)
-                {
-                    _hits = new List<TextSearchHit>();
-                    SetCurrentHit();
-                    return 0;
-                }
-
-                _hitIndex = index;
-                SetCurrentHit();
-                return 1;
             }
+
+            return FindFirst(sText, PdfSearchOrder.PdfSearchFromCurrent, false, wholeWord);
+        }
+
+        private int StepLocked(int direction)
+        {
+            var index = _hitIndex + direction;
+            if (_hits.Count == 0 || index < 0 || index >= _hits.Count)
+            {
+                _hits = new List<TextSearchHit>();
+                SetCurrentHit();
+                return 0;
+            }
+
+            _hitIndex = index;
+            SetCurrentHit();
+            return 1;
         }
 
         // Publishes the current hit of the navigable search as the only search result.
@@ -629,7 +638,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
             if (bForce)
             {
-                _renderQueuedForce = true;
+                Interlocked.Exchange(ref _renderQueuedForce, 1);
             }
 
             if (Interlocked.CompareExchange(ref _renderQueued, 1, 0) != 0)
@@ -642,8 +651,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
             {
                 // From here on a new request queues a new render, which sees the state set before it.
                 Interlocked.Exchange(ref _renderQueued, 0);
-                var force = _renderQueuedForce;
-                _renderQueuedForce = false;
+                var force = Interlocked.Exchange(ref _renderQueuedForce, 0) != 0;
                 try
                 {
                     RenderCurrentPage(force, false);
@@ -698,7 +706,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
                 if (!success && !document.Pages.Closed)
                 {
-                    var bitmap = CropToPageSize(document.Pages.Render(pageNumber, zoom, true), pageNumber, zoom);
+                    var bitmap = document.Pages.Render(pageNumber, zoom, true);
                     lock (_stateLock)
                     {
                         if (_document == document)
@@ -949,37 +957,6 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
 
             return Math.Max(1, Math.Min(count, page));
-        }
-
-        // The renderer rounds the bitmap size; PageWidth/PageHeight truncate (as the native engine does): crop the extra pixel.
-        private Bitmap CropToPageSize(Bitmap bitmap, int pageNumber, double zoom)
-        {
-            try
-            {
-                var page = new PdfPage(_document, pageNumber);
-                var width = (int) (page.WidthPoints * zoom / 72.0);
-                var height = (int) (page.HeightPoints * zoom / 72.0);
-                if (page.Rotation % 180 != 0)
-                {
-                    var swap = width;
-                    width = height;
-                    height = swap;
-                }
-
-                if (width < 1 || height < 1 || (bitmap.Width <= width && bitmap.Height <= height))
-                {
-                    return bitmap;
-                }
-
-                using (bitmap)
-                {
-                    return bitmap.Clone(new Rectangle(0, 0, Math.Min(width, bitmap.Width), Math.Min(height, bitmap.Height)), bitmap.PixelFormat);
-                }
-            }
-            catch (Exception)
-            {
-                return bitmap;
-            }
         }
 
         private int PageSize(Func<PdfPage, double> points)

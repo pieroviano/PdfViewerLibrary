@@ -14,6 +14,20 @@ namespace PdfViewerLibrary.Test
         public static void Leave()
         {
             PdfWrapperCreator.ResetEngine();
+            Quiesce();
+        }
+
+        /// <summary>
+        /// Runs the finalizers of the objects the test left behind now, so they cannot run in the middle of a later test
+        /// that uses the process-wide native state.
+        /// </summary>
+        public static void Quiesce()
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
         }
     }
 

@@ -15,9 +15,16 @@ namespace PdfViewerLibrary.Test
     /// with dispose and reload, and many viewers one after the other. A failure shows as an exception, a hang or
     /// an unhandled exception on a worker thread.
     /// </summary>
-    public class ManagedStressTests
+    public class ManagedStressTests : IDisposable
     {
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
+
+        /// <summary>Lets the finalizers of what a test left behind run before the next test starts.</summary>
+        public void Dispose()
+        {
+            Thread.Sleep(100);
+            ManagedEngineScope.Quiesce();
+        }
 
         /// <summary>Collects the exceptions that reach no handler on any thread while it is alive.</summary>
         private sealed class UnhandledWatch : IDisposable

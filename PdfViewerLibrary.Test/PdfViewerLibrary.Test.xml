@@ -79,6 +79,9 @@
             an unhandled exception on a worker thread.
             </summary>
         </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.Dispose">
+            <summary>Lets the finalizers of what a test left behind run before the next test starts.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.ManagedStressTests.UnhandledWatch">
             <summary>Collects the exceptions that reach no handler on any thread while it is alive.</summary>
         </member>
@@ -105,6 +108,12 @@
         </member>
         <member name="T:PdfViewerLibrary.Test.ManagedEngineScope">
             <summary>Selects the managed engine for the duration of a test; the controls create their wrapper through <see cref="P:PdfViewerLibrary.PdfWrapperCreator.Engine" />.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedEngineScope.Quiesce">
+            <summary>
+            Runs the finalizers of the objects the test left behind now, so they cannot run in the middle of a later test
+            that uses the process-wide native state.
+            </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.ManagedPdfViewerControlTests">
             <summary>The <see cref="T:PdfViewerLibrary.Test.PdfViewerControlTests" /> on the managed engine.</summary>
