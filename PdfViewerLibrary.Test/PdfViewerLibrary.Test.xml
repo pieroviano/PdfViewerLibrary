@@ -19,15 +19,6 @@
             Tests for <see cref="T:PdfViewerLibrary.ColorControls.Utility.ColorUtility" />.
             </summary>
         </member>
-        <member name="T:PdfViewerLibrary.Test.CorpusFactAttribute">
-            <summary>Skips a test when the corpus outputs of the native engine are not on this machine.</summary>
-        </member>
-        <member name="T:PdfViewerLibrary.Test.CorpusReferenceTests">
-            <summary>
-            Compares the managed engine with what the native engine reported for the corpus
-            (<c>PdfEngine/corpus/ACCEPTANCE.md</c>): metadata, page geometry, links, outline and destinations.
-            </summary>
-        </member>
         <member name="T:PdfViewerLibrary.Test.DialogTests">
             <summary>
             Functional tests of the dialogs: search, password, about, current view and JPEG export.
@@ -184,15 +175,6 @@
         <member name="T:PdfViewerLibrary.Test.PdfParametersTests">
             <summary>
             Tests of the export and rendering parameter wrappers.
-            </summary>
-        </member>
-        <member name="T:PdfViewerLibrary.Test.CorpusTheoryAttribute">
-            <summary>Skips a theory when the corpus outputs of the native engine are not on this machine.</summary>
-        </member>
-        <member name="T:PdfViewerLibrary.Test.PdfToTextCorpusTests">
-            <summary>
-            The text the viewer's PdfToText / <see cref="T:PdfViewerLibrary.PdfToTextUtility" /> produce (page text, tabs and diacritics replaced)
-            through the managed engine, against what the native engine produced for the same corpus files.
             </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.PdfViewerControlTests">
