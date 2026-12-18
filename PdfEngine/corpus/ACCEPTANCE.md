@@ -98,6 +98,13 @@ compared after stripping the subset prefix (`ABCDEF+`).
 | `IPdfWrapper.CreationDate`/`LastModifiedDate` | The time zone offset of the PDF date is ignored (the date and time fields are returned as written). | The managed adapter does the same (`PdfDates`), so the reference still applies. |
 | `IPdfWrapper.GetLinks` | `GetLinks(PageCount)` returns no links for the last page of any document, including the only page of a one-page document; `GetLinks(0)` crashes native. Measured: `alphatrans`, `blendmode`, `shading_extend`, `smaskdim` (1 page each) and `standard_fonts` (page 14) lose their links; `TestPdfBuilder.BuildActions` returns 3 links on page 1 when the link page is first and 0 on page 2 when only the `/Kids` order is swapped. | Do not compare links on the last page; the new engine returns them. |
 | `IOutlineItem` without an action | Kind -1 (not a `LinkActionKind`) and destination page 1. | The managed adapter returns `ActionUnknown` and page 0. |
+| Function-based shading (type 1) | Not drawn (blank page; a few stray pixels). Files: `perf_shadings_function_based`, `function_based_shading_cmyk`. For `tiling_shading_ctm` the reference shows a fine aliased checkerboard instead of the 2 x 2 smooth periods of `sin` in degrees. | Keep the managed output; pinned by `ShadingPatternFidelityTests`. |
+| Mesh shadings (types 6/7) with `/Function` | The parametric value is used as a red component (black to red) instead of the function's colours. Files: `coons-allflags-withfunction`, `tensor-allflags-withfunction`. | Keep the managed output (the function's green-to-blue); pinned. |
+| Radial shadings, extend rules | Extension of cones (circle with r = 0 outside, tangent or contained circle with `/Extend [true ...]`) is not drawn as the spec describes. `radial_gradients` pages 2, 4, 5. | Keep the managed output (pdf.js and PDFium agree with it). |
+| Axial/radial shading patterns | The extension is limited and cut along a slanted line (`perf_shadings_axial_radial`: a star 318 pt beyond the start of a `/Extend [true false]` axis is cut), not along the axis normals. | Keep the managed output; pinned. |
+| Text filled with a pattern | Text with a shading or tiling pattern fill is painted black and is not clipped to the shading (`ShowText-ShadingPattern` lines 1 and 2, `perf_shadings_axial_radial` and `perf_patterns_tiling_colored` text rows). | Keep the managed output (text is filled with the pattern); pinned. |
+| Tiling pattern cells | The cell is rendered at a coarse resolution and magnified (blocky stars, a 0.5 unit line comes out about 3 px wide at 150 dpi). `perf_patterns_tiling_colored`. | Keep the managed output (pdf.js cell at device resolution). |
+| Mesh patch tessellation | Patches are flat shaded in coarse quads, so colour steps and the patch outline differ. `perf_shadings_mesh_patches`. | Keep the managed output (smooth). |
 
 Anything else that differs is a candidate regression. Record each accepted difference here with the file, the
 cause and who approved it.
@@ -720,3 +727,41 @@ Remaining failures (page text) and causes: `perf_text_cff/1`, `perf_text_standar
 `bug900822/1` (faux-bold overprint copies), `issue2948/1`, `issue6231_1/1`, `rotated/1` (graph labels, rotated vertical stacks). `perf_text_type3_vector/1`
 matches in the engine pipeline but differs in `PdfToText` (viewer conversion; not investigated). No reference file in this list shows garbage or missing
 native text, so no new known defect was added.
+
+## Shading and pattern fidelity (task shading-fix), 2026-12-18
+
+Question: do `tiling_shading_ctm`, `perf_patterns_tiling_colored`, `perf_shadings_function_based`, `function_based_shading_cmyk`,
+`coons-allflags-withfunction`, `tensor-allflags-withfunction`, `perf_shadings_mesh_patches`, `perf_shadings_axial_radial`,
+`radial_gradients`, `ShowText-ShadingPattern`, `tiling-pattern-box`, `shading_extend` fail because of an engine bug? Method: each file
+rendered through `PageRenderer` (the path of `ReferenceCompare run`/`render`; `ManagedEngine` calls it, so the earlier fixes are reached),
+reference, our render and the diff looked at side by side, then the spec, pdf.js and PDFium decide. Result: **no engine defect found,
+no render code changed**; every remaining failure is a defect of the reference (rows added to the known-defects table above) and our
+output is pinned by exact-pixel tests (`Rendering/Paint/ShadingPatternFidelityTests`, 14 tests, synthetic one-page PDFs plus the corpus
+files). The pass counts and hashes therefore stay as before (150 dpi no AA: 68/123 pages; `RenderSpeedRegressionTests` unchanged).
+
+Why the earlier gates did not "catch" them: the earlier gates (`GraphicsFidelityCorpusTests`, `ShadingPaintCorpusTests`) pin the managed
+output (its own checksums), not the reference, so they stay green while the image comparison against the reference stays red. The
+comparison cannot go green by fixing the engine because the reference is the wrong side.
+
+SSIM / % pixels over tolerance at 150 dpi no AA (unchanged), with the cause:
+
+| File | SSIM | Over | Cause (reference defect unless noted) |
+|---|---|---|---|
+| `tiling_shading_ctm` | 0.014 | 87.0 % | PostScript `sin` is in degrees: each 100 x 100 cell has 2 x 2 smooth periods (what we draw, in the cell, the form and the `sh`); the reference draws a fine checkerboard |
+| `perf_shadings_function_based` | 0.795 | 99.9 % | the reference draws no type 1 shading (blank) |
+| `function_based_shading_cmyk` | 0.913 | 67.5 % | same (2 pages) |
+| `coons-allflags-withfunction`, `tensor-allflags-withfunction` | 0.929, 0.938 | 17.2 % | the reference ignores `/Function` (red ramp); we apply it (green to blue) |
+| `perf_patterns_tiling_colored` | 0.711 | 18.9 % | reference paints the pattern text black and renders the cells at a coarse resolution; we fill the text with the pattern and draw the cell at device resolution |
+| `perf_shadings_axial_radial` | 0.874 | 6.0 % | reference text black; extension cut along a slanted line, not the axis normals |
+| `perf_shadings_mesh_patches` | 0.946 | 3.5 % | reference tessellates patches into coarse flat quads |
+| `radial_gradients` | 0.955 | 4.6 % | pages 2, 4, 5: reference does not draw the extended cones (pages 1 and 3 pass) |
+| `ShowText-ShadingPattern` | 0.980 | 1.6 % | lines 1 and 2 are filled with an axial shading that ends at x = 470 pt without extend: the text is clipped to it (reference: black text, all of it) |
+| `tiling-pattern-box`, `shading_extend` | 0.982, 0.993 | 0.41 %, 0.21 % | already pass at 150 dpi no AA; only the 72 dpi / AA rows are over tolerance (edges) |
+
+A last look for engine defects: the Coons patch edge of `coons-allflags-withfunction` has single-pixel ticks one row below the bottom
+edge (grid vertices at a pixel boundary; the reference covers that row). Less than 0.05 % of the page, not changed.
+
+Tests: `ShadingPatternFidelityTests` pins no-extend and extend-start axial pattern fills, radial `sh` with and without extend, type 1
+shadings (function and `/Matrix`), the function colours of Coons and tensor patches, the extended cone page of `radial_gradients`, pattern
+filled text (shading and tiling), exact tiling cell repetition and `/Matrix` scaling, the 318 pt extension star of
+`perf_shadings_axial_radial`, and that the two type 1 corpus files are not blank.
