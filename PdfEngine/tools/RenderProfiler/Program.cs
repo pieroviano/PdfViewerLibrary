@@ -47,6 +47,15 @@ namespace PdfEngine.RenderProfiler
             }
             string dir = Get(opt, "--dir", @"C:\CommonLibrary\_PortSources\pdf.js\test\pdfs");
             double dpi = double.Parse(Get(opt, "--dpi", "150"), CultureInfo.InvariantCulture);
+            if (mode == "ops")
+            {
+                PdfFile f = PdfFile.Open(File.ReadAllBytes(Path.Combine(dir, positional)), null);
+                OperatorList l = f.Catalog.GetPage(0).GetOperatorList();
+                foreach (var g in l.FnArray.GroupBy(x => x).OrderByDescending(g => g.Count()).Take(15)) Console.WriteLine("{0} x {1}", g.Key, g.Count());
+                var big = l.ArgsArray.Where(a => a != null && a.Length > 0 && a[0] is Array).Select(a => ((Array)a[0]).Length).OrderByDescending(x => x).Take(5);
+                Console.WriteLine("largest path buffers: " + string.Join(",", big));
+                return 0;
+            }
             if (mode == "sample") return Sample(Path.Combine(dir, positional), dpi, double.Parse(Get(opt, "--seconds", "8"), CultureInfo.InvariantCulture));
 
             string filesArg = Get(opt, "--files", "bench");
