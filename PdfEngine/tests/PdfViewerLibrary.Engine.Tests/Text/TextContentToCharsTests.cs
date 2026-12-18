@@ -93,11 +93,13 @@ namespace PdfViewerLibrary.Engine.Tests.Text
         }
 
         [Fact]
-        public void AStandardFont_GivesTheColumnPitchOfItsWidthTable()
+        public void AStandardFont_GivesThePitchOfItsLongestLine()
         {
+            // Five characters over 25 points: 5 points per column (radial_gradients: the title line decides, not the width table).
             var chars = TextContentToChars.Convert(Content(Item("Hello", 72, 700, 10, 25)), Flip);
 
-            Assert.Equal(0.5428 * 10, new TextPageLayout(chars).Pitch, 3);
+            Assert.Equal(0.5428, chars[0].FontAverageWidth, 4);
+            Assert.Equal(5.0, new TextPageLayout(chars).Pitch, 3);
         }
 
         [Fact]
@@ -106,7 +108,7 @@ namespace PdfViewerLibrary.Engine.Tests.Text
             var chars = TextContentToChars.Convert(Content(Item("Hello", 72, 700, 10, 25)), Flip, null, (item, style) => "Courier");
 
             Assert.Equal("Courier", chars[0].FontName);
-            Assert.Equal(0.6 * 10, new TextPageLayout(chars).Pitch, 3);
+            Assert.Equal(0.6, chars[0].FontAverageWidth, 3);
         }
 
         [Fact]

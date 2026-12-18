@@ -314,7 +314,7 @@ namespace PdfViewerLibrary.Engine.Tests.Text
                 if (fs < 2 && prev != null && prev.FontSize < 2 && Math.Abs(prev.Y - w.Y) <= 1)
                 {
                     // Sub-pixel text: the integer bounds cannot place it, lay the words out one after the other.
-                    w = new RefWord { Text = w0.Text, X = (int)(prev.X + prev.Width + 0.28 * fs - 0.5), Y = w0.Y, Width = w0.Width, Height = w0.Height, FontName = w0.FontName, FontSize = w0.FontSize, Length = w0.Length, Color = w0.Color };
+                    w = new RefWord { Text = w0.Text, X = (int)Math.Ceiling(prev.X + prev.Width + 0.28 * fs), Y = w0.Y, Width = w0.Width, Height = w0.Height, FontName = w0.FontName, FontSize = w0.FontSize, Length = w0.Length, Color = w0.Color };
                 }
                 int dir = Direction(w, ordinary);
                 double bx = w.X + 0.5, by = w.Y + 0.5, bw = w.Width + 0.5, bh = w.Height + 0.5;

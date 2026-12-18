@@ -9,7 +9,9 @@ namespace PdfViewerLibrary.Engine.Text
             WordBreakGap = 0.15;
             WordBackwardGap = 0.5;
             BaselineJoinTolerance = 0.3;
-            GlueGap = 0.7;
+            GlueGap = 0.66;
+            OverlapTolerance = 0.25;
+            TouchOverlap = 0.1;
             BlankLineOffset = 1.15;
             BlankLineUnit = 0.9;
             MaxBlankLines = 4;
@@ -44,6 +46,12 @@ namespace PdfViewerLibrary.Engine.Text
         public double GlueGap { get; set; }
 
         /// <summary>Blank lines between two rows = floor((baselineDistance / fontSize - Offset) / Unit), clamped.</summary>
+        /// <summary>Words of a row may overlap the previous word of their segment by this fraction of the font size and still join it.</summary>
+        public double OverlapTolerance { get; set; }
+
+        /// <summary>Words that overlap the previous one by more than this fraction of the font size are written without a space (measured: 1.1 and 1.6 points at 8 pt, probes and perf_text_cff).</summary>
+        public double TouchOverlap { get; set; }
+
         public double BlankLineOffset { get; set; }
 
         public double BlankLineUnit { get; set; }

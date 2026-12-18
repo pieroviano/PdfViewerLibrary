@@ -62,9 +62,11 @@ namespace PdfViewerLibrary.Engine.Text
             foreach (TextWord w in built) ComputeFrame(w, geometry, mainDirection);
             _pitch = double.IsNaN(_options.PitchOverride) ? ComputePitch(list, out _pitchFromFontTable) : _options.PitchOverride;
             _rows = BuildRows(built, _options);
-            if (double.IsNaN(_options.PitchOverride) && !_pitchFromFontTable)
+            if (double.IsNaN(_options.PitchOverride))
             {
-                double sp = SegmentPitch();
+                // Standard fonts: the line with the most characters gives the pitch (width / characters; radial_gradients/1..5).
+                // Embedded fonts: the mean over all segments.
+                double sp = _pitchFromFontTable ? LongestSegmentPitch() : SegmentPitch();
                 if (sp > 0) _pitch = sp;
             }
             _blocks = BuildBlocks(_rows, _options);
@@ -495,22 +497,35 @@ namespace PdfViewerLibrary.Engine.Text
         // Physical layout
         // ---------------------------------------------------------------------------------------------------
 
+        // Columns are counted from the left edge of the text, truncating (Courier probe: x = 200 over a pitch of 6 from x0 = 100 is column 16).
         private static int Col(double x, double x0, double pitch)
         {
-            return (int)Math.Floor((x - x0) / pitch + 0.5);
+            return (int)Math.Floor((x - x0) / pitch);
         }
 
-        // A run of words of a row closer than GlueGap: laid out with single spaces.
+        // A run of words of a row closer than GlueGap: laid out with single spaces. Words that overlap the previous one
+        // slightly (touching text) are joined without a space.
         private sealed class Segment
         {
             public readonly List<TextWord> Words = new List<TextWord>();
+            public readonly List<bool> Touching = new List<bool>();
             public double Left, Right;
             public int Length;
             public int Stripe;
+            public int Row;
 
             public string Render()
             {
-                return TextPageLayout.JoinWords(Words);
+                bool any = false;
+                foreach (bool t in Touching) any |= t;
+                if (!any) return TextPageLayout.JoinWords(Words);
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < Words.Count; i++)
+                {
+                    if (i > 0 && !Touching[i]) sb.Append(' ');
+                    sb.Append(Words[i].Text);
+                }
+                return sb.ToString();
             }
         }
 
@@ -574,44 +589,98 @@ namespace PdfViewerLibrary.Engine.Text
             return new string(a);
         }
 
+        // The words of a row are chained into segments: a word joins the first segment it can follow, i.e. when
+        // the gap is at most GlueGap (or the overlap at most OverlapTolerance, as for words that touch); a word that overlaps
+        // the text of every open segment starts a segment of its own (measured on probes and on the three column pages
+        // with mixed fonts, where a line of one column runs into the next). The segments are then packed into output lines:
+        // in order of their right edge, each goes on the last line when it starts after the end of that line, else on a new
+        // line below. Overlapping text therefore lands on an extra line above the main one (perf_text_cff, perf_text_standard14).
+        // Each element of the result is one output line; Segment.Row tells the row it comes from.
         private List<List<Segment>> BuildSegments()
         {
-            List<List<Segment>> rows = new List<List<Segment>>();
-            foreach (TextRow row in _rows)
+            List<List<Segment>> lines = new List<List<Segment>>();
+            for (int ri = 0; ri < _rows.Count; ri++)
             {
+                TextRow row = _rows[ri];
                 List<Segment> segs = new List<Segment>();
-                Segment cur = null;
-                TextWord prev = null;
+                List<TextWord> lastWord = new List<TextWord>();
                 foreach (TextWord w in row.Words)
                 {
-                    if (cur == null || (w.FrameLeft - prev.FrameRight) > _options.GlueGap * prev.FontSize)
+                    int best = -1;
+                    for (int k = 0; k < segs.Count; k++)
+                    {
+                        double gap = w.FrameLeft - segs[k].Right;
+                        double fs = Math.Max(lastWord[k].FontSize, 1.0);
+                        if (gap > _options.GlueGap * fs || gap < -Math.Max(_options.OverlapTolerance * fs, 1.0)) continue;
+                        best = k;
+                        break;
+                    }
+                    Segment cur;
+                    bool touching = false;
+                    if (best < 0)
                     {
                         cur = new Segment();
                         cur.Left = w.FrameLeft;
+                        cur.Row = ri;
                         segs.Add(cur);
+                        lastWord.Add(w);
                     }
                     else
                     {
-                        cur.Length++;
+                        cur = segs[best];
+                        touching = w.FrameLeft - cur.Right < -_options.TouchOverlap * Math.Max(lastWord[best].FontSize, 1.0);
+                        if (!touching) cur.Length++;
+                        lastWord[best] = w;
                     }
                     cur.Words.Add(w);
+                    cur.Touching.Add(touching);
                     cur.Length += w.Text.Length;
                     cur.Right = Math.Max(cur.Right, w.FrameRight);
-                    prev = w;
                 }
                 foreach (Segment sg in segs)
                 {
                     if (AllRightToLeft(sg.Words)) sg.Length += 2;
                 }
-                rows.Add(segs);
+                if (segs.Count == 1)
+                {
+                    lines.Add(segs);
+                    continue;
+                }
+                segs.Sort(delegate (Segment a, Segment b)
+                {
+                    int c = a.Right.CompareTo(b.Right);
+                    return c != 0 ? c : a.Left.CompareTo(b.Left);
+                });
+                List<List<Segment>> rowLines = new List<List<Segment>>();
+                foreach (Segment sg in segs)
+                {
+                    List<Segment> last = rowLines.Count > 0 ? rowLines[rowLines.Count - 1] : null;
+                    if (last != null && sg.Left >= last[last.Count - 1].Right - _options.OverlapTolerance * Math.Max(row.FontSize, 1.0))
+                    {
+                        last.Add(sg);
+                    }
+                    else
+                    {
+                        List<Segment> nl = new List<Segment>();
+                        nl.Add(sg);
+                        rowLines.Add(nl);
+                    }
+                }
+                lines.AddRange(rowLines);
             }
-            return rows;
+            return lines;
         }
 
         // The x extents of all segments of the page are merged into stripes (x ranges that no segment crosses). A stripe
         // cannot start before the text of the previous stripe has ended, even when the two are on different rows: three
         // corpus pages carry an invisible 32 character line in the bottom left corner and every other line starts at
         // column 35 (32 + StripeGap).
+        // The x extents of all segments of the page are merged into stripes (x ranges that no segment crosses). The first
+        // stripe starts at column 0, every other one StripeGap columns after the end of the text of the previous stripe, even
+        // when the two are on different rows (probe: a line of 30 characters, then a word far to the right on the next line
+        // sits at column 33, however far it is; three corpus pages carry an invisible 32 character line in the bottom left
+        // corner and every other line starts at column 35). A stripe that is crossed by a segment of an earlier one is
+        // merged with it, and its words are placed by x.
         private int[] StripeShifts(List<List<Segment>> rows, double x0, double pitch)
         {
             List<Segment> all = new List<Segment>();
@@ -650,19 +719,32 @@ namespace PdfViewerLibrary.Engine.Text
                 maxRight = Math.Max(maxRight, sg.Right);
                 maxLen = Math.Max(maxLen, sg.Length);
             }
-            // The push is bounded by the width of the text in columns plus the longest segment and one gap so the output stays linear in the glyph count.
+            // The shift is bounded by the width of the text in columns plus the longest segment and one gap so the output stays linear in the glyph count.
             int pageCols = (int)Math.Ceiling((maxRight - x0) / pitch) + maxLen + _options.StripeGap;
             int prevEnd = int.MinValue;
             for (int k = 0; k < stripeLeft.Count; k++)
             {
                 int natural = Col(stripeLeft[k], x0, pitch);
-                int shift = 0;
-                if (k > 0 && natural < prevEnd + _options.StripeGap) shift = prevEnd + _options.StripeGap - natural;
-                shift = Math.Max(0, Math.Min(shift, pageCols - natural));
+                int shift = k > 0 ? Math.Min(prevEnd + _options.StripeGap - natural, pageCols - natural) : 0;
                 shifts[k] = shift;
                 prevEnd = Math.Max(natural, rawEnd[k]) + shift;
             }
             return shifts;
+        }
+
+        internal List<double[]> SegmentStats()
+        {
+            List<double[]> r = new List<double[]>();
+            foreach (List<Segment> segs in BuildSegments())
+                foreach (Segment sg in segs) r.Add(new[] { (double)sg.Length, sg.Right - sg.Left });
+            return r;
+        }
+
+        private double LongestSegmentPitch()
+        {
+            double[] best = null;
+            foreach (double[] q in SegmentStats()) if (best == null || q[0] > best[0]) best = q;
+            return best != null && best[0] > 0 ? best[1] / best[0] : 0;
         }
 
         private double SegmentPitch()
@@ -688,13 +770,16 @@ namespace PdfViewerLibrary.Engine.Text
             List<List<Segment>> rows = BuildSegments();
             int[] shifts = StripeShifts(rows, x0, pitch);
             StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < _rows.Count; i++)
+            int prevRow = -1;
+            for (int i = 0; i < rows.Count; i++)
             {
-                if (i > 0)
+                int ri = rows[i][0].Row;
+                if (ri != prevRow && prevRow >= 0)
                 {
-                    int blanks = BlankLines(_rows[i - 1], _rows[i]);
+                    int blanks = BlankLines(_rows[prevRow], _rows[ri]);
                     for (int k = 0; k < blanks; k++) sb.Append("\r\n");
                 }
+                prevRow = ri;
                 StringBuilder line = new StringBuilder();
                 foreach (Segment sg in rows[i])
                 {

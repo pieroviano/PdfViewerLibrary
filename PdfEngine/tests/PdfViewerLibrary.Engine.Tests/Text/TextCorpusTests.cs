@@ -151,7 +151,7 @@ namespace PdfViewerLibrary.Engine.Tests.Text
             }
             _out.WriteLine("page text exact: " + ok + "/" + all.Count + "; failed: " + string.Join(", ", failed.ToArray()));
             _out.WriteLine("non-empty pages exact: " + nonEmptyOk + "/" + nonEmpty);
-            Assert.True(ok >= 83, "page text exact matches fell to " + ok + " of " + all.Count);
+            Assert.True(ok >= 84, "page text exact matches fell to " + ok + " of " + all.Count);
             Assert.True(nonEmptyOk >= 25, "non-empty page text exact matches fell to " + nonEmptyOk + " of " + nonEmpty);
         }
 
@@ -168,7 +168,7 @@ namespace PdfViewerLibrary.Engine.Tests.Text
             }
             _out.WriteLine("word lists: " + ok + "/" + all.Count + "; failed: " + string.Join(", ", failed.ToArray()));
             _out.WriteLine("non-empty word lists: " + nonEmptyOk + "/" + nonEmpty);
-            Assert.True(ok >= 82, "word lists matching fell to " + ok + " of " + all.Count);
+            Assert.True(ok >= 88, "word lists matching fell to " + ok + " of " + all.Count);
             Assert.True(nonEmptyOk >= 24, "non-empty word lists matching fell to " + nonEmptyOk + " of " + nonEmpty);
         }
 

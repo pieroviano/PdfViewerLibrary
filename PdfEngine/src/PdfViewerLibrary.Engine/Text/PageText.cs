@@ -128,7 +128,19 @@ namespace PdfViewerLibrary.Engine.Text
                 TranslatedFont translated;
                 if (item.FontName == null || !_objects.Fonts.TryGetValue(item.FontName, out translated)) return null;
                 Font font = translated.Font as Font;
-                if (font == null || font.MissingFile || font.IsType3Font || translated.Dict == null) return null;
+                if (font == null || font.IsType3Font) return null;
+                if (font.MissingFile)
+                {
+                    // Not embedded and drawn with a standard font: the reference uses the metrics of that font, not the descriptor
+                    // (TimesNewRomanPSMT, descriptor 891/-216, gives 10 at 12 pt = 12 * (683 + 217) / 1000 truncated).
+                    FontBasicMetrics basic;
+                    if (font.StandardFontName != null && FontMetrics.GetFontBasicMetrics().TryGetValue(font.StandardFontName, out basic))
+                    {
+                        return new[] { basic.Ascent / 1000.0, basic.Descent / 1000.0 };
+                    }
+                    return null;
+                }
+                if (translated.Dict == null) return null;
                 Dict descriptor = translated.Dict.Get("FontDescriptor") as Dict;
                 if (descriptor == null)
                 {

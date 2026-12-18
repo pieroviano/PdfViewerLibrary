@@ -124,3 +124,40 @@ non-embedded TrueType fonts.
   `perf_text_truetype`, `perf_text_cid_truetype`, `perf_text_type3_*`, all three-column pages). Applied only when each column averages at least 10 font sizes wide: narrower columns are table cells
   (`ShowText-ShadingPattern`, `perf_shadings_axial_radial`, `many_inferred_links`) and keep row order. A one-row block whose words are more than 2 font sizes apart is split into one block per group
   (`blendmode`, `radial_gradients`, `shading_extend`).
+
+## Text gaps pass (Phase 3 closing), 2026-12-18
+
+Every rule below was derived from several corpus files and from probes of the native engine as a black box (synthetic PDFs
+through `ReferenceRecorder one`; no source read).
+
+- **Column = floor((x - x0) / pitch)**, not round. Courier probe: x0 = 100, pitch 6, a word at x = 200 is column 16.
+- **Stripe start.** A stripe starts exactly 3 columns after the end of the previous stripe, in both directions (it also moves
+  left). Probe: `A` then `B` at x = 100, 300 or 500 on one line: `B` is always at column 4. Cap shown by `perf_text_truetype`,
+  `perf_text_cid_truetype`, type 3 pages. The shift is still bounded by the page width in columns plus the longest segment, so
+  the output stays linear in the glyph count.
+- **Pitch of a standard (table) font** = width / characters of the segment with the most characters (Helvetica `W*30` alone: 9.44,
+  `i*60`: 2.22). Fits `radial_gradients/1..5` (4.87, 5.01, 4.90, 4.70, 4.75). Embedded fonts keep the weighted segment mean.
+  The font table mean (0.5428 em) only remains as the fallback.
+- **Glue gap 0.66 em** (was 0.7): the 0.686 em gaps of `perf_text_truetype` / `perf_text_cid_truetype` break, 0.63 em glues.
+- **Overlapping words in a row** (`perf_text_cff`, `perf_text_type1`, probes `a_all3`, `b_L2L3`, `h_all3`): words are chained in x
+  order; a word joins the first chain whose end it follows within the glue gap and that it overlaps by at most 0.25 em
+  (probe: 1.6 pt accepted, 2.7 pt refused at 8 pt, with a 1 pt floor for tiny fonts). A join that overlaps by more than 0.1 em
+  has no space ("Meitalviallounka"). Chains that cannot join are packed into output lines sorted by right edge: each goes on the
+  last line if it starts after its end, else on a new line BELOW; the overflow chain therefore shows as an extra line directly
+  above the main line with no blank line between (the rows of `toritpholu`, `bertoor`).
+- **Word box height of a font that is not embedded** = (AFM Ascender - Descender) times size, truncated; top = baseline - Ascender
+  times size (Times-Roman 683/-217: 10.8 at 12 pt gives 10; Helvetica 718/-207, Courier 629/-157, Times-Bold 676/-205 agree).
+  `rotation/1` "This" y = 102.
+
+### Still open (page text), with the cause
+
+- `perf_text_cff/1`, `perf_text_standard14/1`: the pitch of pages whose rows merge chains is not derivable. Fitted pitches under
+  floor/round: cff 3.40, std14 3.615-3.625, truetype 3.43-3.46; the weighted mean gives 3.35, 3.606, 3.60, so the reference uses
+  something else (font program metrics instead of /Widths is a hypothesis, not verified). Columns are off by one on a few rows;
+  the overflow-line column of cff `luquada ka` (ours 56, reference 58) is also unexplained.
+- `shading_extend/1`: pitch fits 5.775-5.815, the longest line gives 5.56.
+- `standard_fonts/1..10`: nonlinear column tables.
+- `ArabicCIDTrueType/1`: one right-to-left line one column off. `XiaoBiaoSong/1`, `SimFang-variant`: GBK TrueType fonts.
+- `bug900822/1`: faux bold painted as several overprinted copies; our glyph items are not de-duplicated, the reference shows each
+  letter once.
+- `issue2948/1`, `issue6231_1/1`, `rotated/1`: graph labels and rotated vertical stacks with an unexplained column mapping.
