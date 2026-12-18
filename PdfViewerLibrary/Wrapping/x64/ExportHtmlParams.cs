@@ -1,5 +1,4 @@
-﻿using System;
-// ***********************************************************************
+﻿// ***********************************************************************
 // Assembly         : PdfViewerLibrary
 // Author           : Piero Viano
 // Created          : 07-27-2019
@@ -12,6 +11,8 @@
 // </copyright>
 // <summary></summary>
 // ***********************************************************************
+
+using System;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
