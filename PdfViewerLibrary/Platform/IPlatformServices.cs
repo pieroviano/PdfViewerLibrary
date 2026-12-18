@@ -57,6 +57,16 @@ namespace PdfViewerLibrary.Platform
         /// <summary>
         /// Returns whether the window that contains <paramref name="control" /> is the foreground window of the user.
         /// </summary>
+        /// <remarks>
+        /// The two implementations deliberately differ. The Windows one compares the foreground window with the handle
+        /// of <paramref name="control" /> itself, which is a child window and never the foreground window, so it has
+        /// always answered <c>false</c> and the global mouse hook handlers of <see cref="Controls.PdfViewerControl" />
+        /// do nothing there: the viewer works through the mouse events of <see cref="Controls.PageViewer" />. It is kept
+        /// as it is because answering correctly would switch those handlers on and make them act together with the
+        /// control events. The GTK implementation answers for the form (focus inside the control, or the form being the
+        /// active one), because on GTK the same handlers are fed from control-level pointer events, not from a global
+        /// hook, and need the answer to ignore pointer events while another window is in front.
+        /// </remarks>
         /// <param name="control">The control to check.</param>
         bool IsActive(Control control);
 
