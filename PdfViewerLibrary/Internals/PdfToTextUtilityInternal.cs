@@ -96,7 +96,8 @@ namespace PdfViewerLibrary
                             }
                             finally
                             {
-                                // After this the timeout cannot act any more, and a running callback has finished.
+                                // If Complete() returns true the timeout action never runs. If it returns false the timeout won: the abort may still
+                                // arrive after this block, and the caller reports a TimeoutException.
                                 guard.Complete();
                             }
                         }

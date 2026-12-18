@@ -19,7 +19,6 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
 {
     public class SubstituteFontTests
     {
-        // xunit 2.9 cannot skip dynamically: a missing font is reported on the console and the test returns.
         private static List<Font> PageFonts(string pdf)
         {
             PdfFile file = PdfFile.Open(Corpus.ReadPdf(pdf), null);

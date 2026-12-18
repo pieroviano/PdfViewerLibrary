@@ -49,18 +49,39 @@ namespace PdfViewerLibrary.Test
         [Fact]
         public void CompleteRacingTheTimeOut_NeverRunsTheActionAfterCompleteWon()
         {
+            int completeWon = 0, timeOutWon = 0;
             for (var i = 0; i < 200; i++)
             {
                 var guard = new TimeoutGuard();
                 var calls = 0;
-                guard.Start(1, () => Interlocked.Increment(ref calls));
-                Thread.Sleep(i % 3);
-                var won = guard.Complete();
-                Thread.Sleep(20);
-
-                Assert.Equal(won ? 0 : 1, calls);
-                Assert.Equal(!won, guard.TimedOut);
+                using (var fired = new ManualResetEvent(false))
+                {
+                    guard.Start(1, () =>
+                    {
+                        Interlocked.Increment(ref calls);
+                        fired.Set();
+                    });
+                    Thread.Sleep(i % 25);
+                    var won = guard.Complete();
+                    if (won)
+                    {
+                        completeWon++;
+                        Thread.Sleep(5);
+                        Assert.Equal(0, calls);
+                    }
+                    else
+                    {
+                        timeOutWon++;
+                        Assert.True(fired.WaitOne(5000));
+                        Assert.Equal(1, calls);
+                    }
+                    Assert.Equal(!won, guard.TimedOut);
+                }
             }
+
+            // Both outcomes must have been exercised, or the race was not tested.
+            Assert.True(completeWon > 0);
+            Assert.True(timeOutWon > 0);
         }
     }
 }
