@@ -90,6 +90,8 @@ namespace PdfViewerLibrary.Engine.Forms
     public sealed class AcroFormField
     {
         private readonly AcroForm _form;
+        private readonly RefSet _widgetRefs = new RefSet();
+        private readonly HashSet<object> _widgetDicts = new HashSet<object>(PdfViewerLibrary.Engine.Evaluator.ReferenceComparer.Instance);
 
         internal AcroFormField(AcroForm form, Ref reference, Dict dict, string fullName)
         {
@@ -156,6 +158,19 @@ namespace PdfViewerLibrary.Engine.Forms
 
         public AcroForm Form { get { return _form; } }
 
+        // Whether the widget (by reference, or by dictionary identity) is one of the widgets already added.
+        internal bool ContainsWidget(Ref r, Dict dict)
+        {
+            return _widgetDicts.Contains(dict) || (r != null && _widgetRefs.Has(r));
+        }
+
+        internal void AddWidget(FieldWidget widget)
+        {
+            Widgets.Add(widget);
+            _widgetDicts.Add(widget.Dict);
+            if (widget.Ref != null) _widgetRefs.Put(widget.Ref);
+        }
+
         internal static AcroFormFieldKind KindOf(string fieldType, int flags)
         {
             switch (fieldType)
@@ -187,7 +202,7 @@ namespace PdfViewerLibrary.Engine.Forms
         private readonly List<AcroFormField> _fields = new List<AcroFormField>();
         private readonly List<CollectedField> _collected = new List<CollectedField>();
         private readonly RefMap<Ref> _orphanFields = new RefMap<Ref>();
-        private readonly RefSet _visited = new RefSet();
+        private RefSet _visited = new RefSet();
         private Dictionary<string, IList<FieldObject>> _fieldObjects;
         private List<FieldWidget> _orphanWidgets;
         private Dictionary<string, int> _annotationPages;
@@ -302,6 +317,26 @@ namespace PdfViewerLibrary.Engine.Forms
         /// XFA data sometimes use /Fields for their signatures only.
         /// </summary>
         public bool HasAcroForm { get; private set; }
+
+        private XfaDatasets _xfaDatasets;
+        private bool _xfaDatasetsRead;
+
+        /// <summary>The values of the /XFA datasets packet (pdf.js xfaDatasets), or null when there is none or it cannot be read.</summary>
+        public XfaDatasets XfaDatasets
+        {
+            get
+            {
+                lock (_sync)
+                {
+                    if (!_xfaDatasetsRead)
+                    {
+                        _xfaDatasets = XfaDatasets.FromAcroForm(Dict, _catalog.Xref);
+                        _xfaDatasetsRead = true;
+                    }
+                    return _xfaDatasets;
+                }
+            }
+        }
 
         /// <summary>The /XFA entry is a non-empty array or stream (pdf.js formInfo.hasXfa).</summary>
         public bool HasXfa { get; private set; }
@@ -475,7 +510,7 @@ namespace PdfViewerLibrary.Engine.Forms
                     }
                     catch (MissingDataException)
                     {
-                        _treeRead = false;
+                        ResetTree();
                         throw;
                     }
                     catch (Exception ex)
@@ -491,9 +526,7 @@ namespace PdfViewerLibrary.Engine.Forms
                     }
                     catch (MissingDataException)
                     {
-                        _treeRead = false;
-                        _fields.Clear();
-                        _widgetParents.Clear();
+                        ResetTree();
                         throw;
                     }
                     catch (Exception ex)
@@ -502,6 +535,17 @@ namespace PdfViewerLibrary.Engine.Forms
                     }
                 }
             }
+        }
+
+        // A retry after missing data starts clean.
+        private void ResetTree()
+        {
+            _treeRead = false;
+            _fields.Clear();
+            _widgetParents.Clear();
+            _collected.Clear();
+            _orphanFields.Clear();
+            _visited = new RefSet();
         }
 
         // pdf.js #collectFieldObjects: every reference of the tree once, with the name collected on the way.
@@ -609,7 +653,7 @@ namespace PdfViewerLibrary.Engine.Forms
                     AcroFormField existing;
                     if (_widgetParents.TryGetValue(key, out existing))
                     {
-                        if (!ContainsWidget(existing, r, dict)) existing.Widgets.Add(new FieldWidget(this, existing, r, dict, -2));
+                        if (!existing.ContainsWidget(r, dict)) existing.AddWidget(new FieldWidget(this, existing, r, dict, -2));
                         return;
                     }
                     if (parentRef != null)
@@ -619,7 +663,7 @@ namespace PdfViewerLibrary.Engine.Forms
                     }
                     var parentField = new AcroFormField(this, parentRef, parentDict, fullName);
                     AddWidgets(parentField, parentDict, parentRef, seen);
-                    if (!ContainsWidget(parentField, r, dict)) parentField.Widgets.Add(new FieldWidget(this, parentField, r, dict, -2));
+                    if (!parentField.ContainsWidget(r, dict)) parentField.AddWidget(new FieldWidget(this, parentField, r, dict, -2));
                     _widgetParents[key] = parentField;
                     _fields.Add(parentField);
                     return;
@@ -653,15 +697,6 @@ namespace PdfViewerLibrary.Engine.Forms
             return false;
         }
 
-        private static bool ContainsWidget(AcroFormField field, Ref r, Dict dict)
-        {
-            foreach (FieldWidget w in field.Widgets)
-            {
-                if (ReferenceEquals(w.Dict, dict) || (r != null && w.Ref != null && Primitives.IsRefsEqual(w.Ref, r))) return true;
-            }
-            return false;
-        }
-
         // The kids of a terminal field are its widgets (marked as seen); a field without kids that is a widget is its own.
         private void AddWidgets(AcroFormField field, Dict dict, Ref r, RefSet seen)
         {
@@ -674,12 +709,12 @@ namespace PdfViewerLibrary.Engine.Forms
                     if (kd == null) continue;
                     var kr = k as Ref;
                     if (kr != null) seen.Put(kr);
-                    field.Widgets.Add(new FieldWidget(this, field, kr, kd, -2));
+                    field.AddWidget(new FieldWidget(this, field, kr, kd, -2));
                 }
             }
             else if (Primitives.IsName(dict.Get("Subtype"), "Widget"))
             {
-                field.Widgets.Add(new FieldWidget(this, field, r, dict, -2));
+                field.AddWidget(new FieldWidget(this, field, r, dict, -2));
             }
         }
 

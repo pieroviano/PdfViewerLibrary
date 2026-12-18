@@ -3,7 +3,7 @@
 // (getInheritableProperty) (PDF.js, commit 79cabe3657648676ceaeb76d3677fd1abff73e77), Apache-2.0.
 // Copyright Mozilla Foundation. Part of PdfViewerLibrary.Engine, the C# PDF engine.
 //
-// Left out: the field actions (/AA), XFA datasets values, generated appearances, annotation storage, saving and
+// Left out: the field actions (/AA), generated appearances, annotation storage, saving and
 // scripting. An explicit PDF null and a missing key are indistinguishable in <see cref="Dict"/>, so a /V null does not
 // stop the inheritance lookup the way it does in pdf.js.
 using System;
@@ -46,8 +46,17 @@ namespace PdfViewerLibrary.Engine.Forms
             }
             else
             {
-                // Some non-text fields rely on /DV when /V is missing (pdf.js issue 13823).
-                FieldValue = FieldType == "Tx" ? null : DefaultFieldValue;
+                XfaDatasets datasets = form != null ? form.XfaDatasets : null;
+                if (datasets != null && Title.Length > 0)
+                {
+                    // The value of an XFA form comes from its datasets, found by the /T of the widget (a string or a list).
+                    FieldValue = datasets.GetValue(Title);
+                }
+                else
+                {
+                    // Some non-text fields rely on /DV when /V is missing (pdf.js issue 13823).
+                    FieldValue = FieldType == "Tx" ? null : DefaultFieldValue;
+                }
             }
 
             AlternativeText = dict.Get("TU") is string ? PdfStringUtils.StringToPdfString((string)dict.Get("TU")) : string.Empty;

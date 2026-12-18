@@ -77,12 +77,18 @@ namespace PdfViewerLibrary.Engine.Forms
             var asValue = DecodeFormValue(Dict.Get("AS")) as string;
             if (asValue != null) FieldValue = asValue;
 
-            string value = FieldValue as string;
-            string yes = FieldValue != null && value != "Off" ? (value ?? "Yes") : "Yes";
+            // The value is the "on" state when it is set and not "Off", even when it is an array (JavaScript semantics:
+            // only a string can be found in the state list).
+            object fieldValue = FieldValue;
+            object yes = fieldValue != null && !(fieldValue is string && (string)fieldValue == "Off") ? fieldValue : "Yes";
+            string yesName = yes as string;
 
             // The keys are names: they are not decoded.
-            var exportValues = new List<string>();
-            if (normalAppearance != null) exportValues.AddRange(normalAppearance.GetKeys());
+            var exportValues = new List<object>();
+            if (normalAppearance != null)
+            {
+                foreach (string key in normalAppearance.GetKeys()) exportValues.Add(key);
+            }
             if (exportValues.Count == 0)
             {
                 exportValues.Add("Off");
@@ -90,10 +96,10 @@ namespace PdfViewerLibrary.Engine.Forms
             }
             else if (exportValues.Count == 1)
             {
-                if (exportValues[0] == "Off") exportValues.Add(yes);
+                if ((string)exportValues[0] == "Off") exportValues.Add(yes);
                 else exportValues.Insert(0, "Off");
             }
-            else if (exportValues.Contains(yes))
+            else if (yesName != null && exportValues.Contains(yesName))
             {
                 exportValues.Clear();
                 exportValues.Add("Off");
@@ -101,10 +107,10 @@ namespace PdfViewerLibrary.Engine.Forms
             }
             else
             {
-                string otherYes = null;
-                foreach (string v in exportValues)
+                object otherYes = null;
+                foreach (object v in exportValues)
                 {
-                    if (v != "Off")
+                    if ((string)v != "Off")
                     {
                         otherYes = v;
                         break;
@@ -115,15 +121,15 @@ namespace PdfViewerLibrary.Engine.Forms
                 exportValues.Add(otherYes);
             }
 
-            string onState = exportValues[1];
-            _onStateName = onState;
+            object onState = exportValues[1];
+            _onStateName = onState as string;
 
-            OptInfo optInfo = GetOptInfo(onState, Inherit("Opt"));
-            ExportValue = GetExportValue(onState, optInfo) as string;
+            OptInfo optInfo = GetOptInfo(_onStateName, Inherit("Opt"));
+            object exportValue = GetExportValue(onState, optInfo);
+            ExportValue = exportValue as string;
 
             // A /V that names a state without appearance is not used (pdf.js bug1720411.pdf: an empty name).
-            string current = FieldValue as string;
-            if ((current == null || !exportValues.Contains(current)) && current != ExportValue) FieldValue = "Off";
+            if (!exportValues.Contains(FieldValue) && !Equals(FieldValue, exportValue)) FieldValue = "Off";
             FieldValue = GetExportValue(FieldValue, optInfo);
             DefaultFieldValue = GetExportValue(DefaultFieldValue, optInfo);
             if (DefaultFieldValue == null) DefaultFieldValue = "Off";
