@@ -21,8 +21,6 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <DefineConstants>$(DefineConstants);GTK</DefineConstants>
         <NoWarn>$(NoWarn);NU1504</NoWarn>
-        <!-- First Gtk.* build with the Bitmap(width, height, stride, format, scan0) constructor that copies the pixels. Older ones return an empty bitmap, i.e. blank pages. -->
-        <GtkWindowsFormsMinBuild Condition="'$(GtkWindowsFormsMinBuild)'==''">26352</GtkWindowsFormsMinBuild>
     </PropertyGroup>
     <!-- Gtk.Windows.Forms.Base injects a global using for System.Windows.Forms; the shared sources carry their own usings. -->
     <ItemGroup>
@@ -35,10 +33,11 @@
         <EmbeddedResource Include="..\PdfViewerLibrary\**\*.resx" Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Gtk.Windows.Forms.Base" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
-        <PackageReference Include="Gtk.Drawing" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
+        <!-- Base 26352 contains the bitmap-copy API; Drawing 26353 is the first available compatible package. -->
+        <PackageReference Include="Gtk.Windows.Forms.Base" Version="[$(GtkWindowsFormsVersion).26352,)" />
+        <PackageReference Include="Gtk.Drawing" Version="[$(GtkWindowsFormsVersion).26353,)" />
         <!-- Gtk.Windows.Forms.Base declares this package in its build props, which a restore does not see (and which NU1504 flags on some hosts). It must flow to the consumers: it displaces Microsoft's System.Resources.Extensions in their output folder, so that the designer resources (bitmaps) are read by the GTK reader. -->
-        <PackageReference Include="Gtk.Resources.Extensions" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
+        <PackageReference Include="Gtk.Resources.Extensions" Version="[$(GtkWindowsFormsVersion).26352,)" />
         <PackageReference Include="Net4x.InputBoxLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.WindowsFormsLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.*" />
