@@ -96,17 +96,27 @@ namespace PdfViewerLibrary.Test
                         var form = Ui.Host(viewer);
                         var result = false;
 
+                        MouseEventHandler down = null, up = null, move = null;
+                        substitute
+                            .When(x => x.SubscribeMouseEvents(Arg.Any<Control>(), Arg.Any<MouseEventHandler>(),
+                                Arg.Any<MouseEventHandler>(), Arg.Any<MouseEventHandler>()))
+                            .Do(c =>
+                            {
+                                down = c.ArgAt<MouseEventHandler>(1);
+                                up = c.ArgAt<MouseEventHandler>(2);
+                                move = c.ArgAt<MouseEventHandler>(3);
+                            });
+
                         viewer.LoadPdf(files.PdfPath, true, ref result);
 
                         Assert.True(result);
-                        substitute.Received().SubscribeMouseEvents(viewer, Arg.Any<MouseEventHandler>(),
-                            Arg.Any<MouseEventHandler>(), Arg.Any<MouseEventHandler>());
+                        Assert.NotNull(down);
+                        substitute.Received().SubscribeMouseEvents(viewer, down, up, move);
 
                         Ui.Pump();
                         form.Close();
 
-                        substitute.Received().UnsubscribeMouseEvents(viewer, Arg.Any<MouseEventHandler>(),
-                            Arg.Any<MouseEventHandler>(), Arg.Any<MouseEventHandler>());
+                        substitute.Received().UnsubscribeMouseEvents(viewer, down, up, move);
                     }
                 });
             });
@@ -130,6 +140,37 @@ namespace PdfViewerLibrary.Test
 
                         substitute.Received(1).DrawRubberLine(pageViewer, System.Drawing.Color.Gray,
                             Arg.Any<System.Drawing.Point>(), Arg.Any<System.Drawing.Point>());
+                    }
+                    finally
+                    {
+                        form.Close();
+                    }
+                });
+            });
+        }
+
+        [Fact]
+        public void PageViewer_PaintsTheOverlayAndEndsTheRubberLineThroughThePlatformServices()
+        {
+            WithServices(substitute =>
+            {
+                Ui.Run(() =>
+                {
+                    var pageViewer = new PageViewer();
+                    var form = Ui.Host(pageViewer);
+                    try
+                    {
+                        pageViewer.Invalidate();
+                        pageViewer.Update();
+                        substitute.Received().PaintOverlay(pageViewer, Arg.Any<System.Drawing.Graphics>());
+
+                        var captured = typeof(PageViewer).GetField("_bMouseCaptured", BindingFlags.Instance | BindingFlags.NonPublic);
+                        Assert.NotNull(captured);
+                        captured.SetValue(pageViewer, true);
+                        var onMouseUp = typeof(PageViewer).GetMethod("OnMouseUp", BindingFlags.Instance | BindingFlags.NonPublic);
+                        onMouseUp.Invoke(pageViewer, new object[] { new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0) });
+
+                        substitute.Received(1).EndRubberLine(pageViewer);
                     }
                     finally
                     {

@@ -15,7 +15,7 @@ namespace PdfViewerLibrary
         /// <summary>
         /// Starts the process; replaced by tests.
         /// </summary>
-        internal static Action<ProcessStartInfo> StartProcess = info => Process.Start(info);
+        internal static Action<ProcessStartInfo> StartProcess = info => { using (Process.Start(info)) { } };
 
         /// <summary>
         /// Returns whether the link can be opened. A PDF is untrusted input, and the shell would also run programs and
@@ -57,7 +57,7 @@ namespace PdfViewerLibrary
 
             try
             {
-                StartProcess(CreateStartInfo(url.Trim()));
+                StartProcess(CreateStartInfo(new Uri(url.Trim()).AbsoluteUri));
                 return true;
             }
             catch (Exception ex)

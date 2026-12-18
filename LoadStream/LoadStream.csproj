@@ -44,7 +44,6 @@
 		</Compile>
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Net4x.PdfLibNetLibrary" Version="$(PdfLibNetVersion).$(VersionBuildSuffix)" PrivateAssets="All" />
 		<PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
 		<PackageReference Include="Net4x.InputBoxLibrary.WinForms" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
 		<PackageReference Include="Net4x.WindowsFormsLibrary" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />

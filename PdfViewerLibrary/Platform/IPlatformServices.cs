@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Drawing;
+using System.Drawing.Printing;
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -65,11 +66,29 @@ namespace PdfViewerLibrary.Platform
         void DrawRubberLine(Control control, Color color, Point start, Point end);
 
         /// <summary>
-        /// Sends the content of a file, as it is, to a printer. The file holds PostScript produced by the engine.
+        /// Called at the end of every paint of <see cref="Controls.PageViewer" />, after the page was rendered, so that an
+        /// implementation that cannot draw outside a paint event can draw its overlay (the rubber line) on
+        /// <paramref name="graphics" />. The Windows implementation does nothing.
         /// </summary>
-        /// <param name="printerName">The name of the printer or queue.</param>
-        /// <param name="fileName">The file to send.</param>
-        /// <returns><c>true</c> if the file was sent to the printer.</returns>
-        bool SendFileToPrinter(string printerName, string fileName);
+        /// <param name="control">The control being painted.</param>
+        /// <param name="graphics">The graphics of the paint.</param>
+        void PaintOverlay(Control control, Graphics graphics);
+
+        /// <summary>
+        /// Ends the rubber line started with <see cref="DrawRubberLine" />: the GTK implementation forgets the line and
+        /// invalidates the control. The Windows implementation does nothing.
+        /// </summary>
+        /// <param name="control">The control the line was drawn on.</param>
+        void EndRubberLine(Control control);
+
+        /// <summary>
+        /// Prints the whole document. The Windows implementation writes PostScript to a temporary file and sends it to the
+        /// spooler; the GTK implementation can use <c>PrintDocument</c>. Printing to a file is handled by the caller.
+        /// </summary>
+        /// <param name="owner">The control that asked to print.</param>
+        /// <param name="document">The document to print.</param>
+        /// <param name="settings">The settings chosen in the print dialog.</param>
+        /// <returns><c>true</c> if the document was sent to the printer.</returns>
+        bool Print(Control owner, IPdfWrapper document, PrinterSettings settings);
     }
 }

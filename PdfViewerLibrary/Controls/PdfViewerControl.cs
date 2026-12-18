@@ -857,8 +857,6 @@ namespace PdfViewerLibrary.Controls
 
             try
             {
-                var fileName = Path.GetTempPath() + Guid.NewGuid() + ".ps";
-
                 if (printDialog.ShowDialog() == DialogResult.OK)
                 {
                     using (var sb = new StatusBusy(this, UIStrings.StatusPrinting))
@@ -873,8 +871,7 @@ namespace PdfViewerLibrary.Controls
                         }
                         else
                         {
-                            PdfDocument.PrintToFile(fileName, 1, PdfDocument.PageCount);
-                            PlatformServices.Current.SendFileToPrinter(printDialog.PrinterSettings.PrinterName, fileName);
+                            PlatformServices.Current.Print(this, PdfDocument, printDialog.PrinterSettings);
                         }
                     }
                 }
@@ -1759,7 +1756,6 @@ namespace PdfViewerLibrary.Controls
                 pageViewControl1.Cursor = Cursors.Default;
             }
 
-            ReleaseRubberFrame();
             _bMouseCaptured = false;
         }
 
@@ -1805,7 +1801,7 @@ namespace PdfViewerLibrary.Controls
                             break;
                         case PdfViewerLibrary.Enums.LinkActionKind.ActionUri:
                             var uri = PageLinkUriHelper.GetInstance(link.Action.Item);
-                            if (MessageBox.Show("Ejecutar aplicaci�n externa?" + Environment.NewLine + uri.Url, Text,
+                            if (UriLauncher.IsAllowed(uri.Url) && MessageBox.Show("Ejecutar aplicaci�n externa?" + Environment.NewLine + uri.Url, Text,
                                     MessageBoxButtons.OKCancel) == DialogResult.OK)
                             {
                                 UriLauncher.Open(uri.Url);
@@ -2038,10 +2034,6 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         private readonly Point EmptyPoint = new Point(-1, -1);
         /// <summary>
-        /// The last point
-        /// </summary>
-        private Point _lastPoint = new Point(-1, -1);
-        /// <summary>
         /// The text
         /// </summary>
         private string _text;
@@ -2059,79 +2051,6 @@ namespace PdfViewerLibrary.Controls
         private int _millisecondsTimeout = ArgumentGetter.Instance.IntegerFromArguments["MillisecondsTimeout", 10000];
 
         private string _pdfFullPath;
-
-        /// <summary>
-        /// Draws the rubber frame.
-        /// </summary>
-        private void DrawRubberFrame()
-        {
-            if (!_lastPoint.Equals(EmptyPoint) ||
-                _bMouseCaptured && !_pointCurrent.Equals(EmptyPoint)
-            )
-
-            {
-                if (!_lastPoint.Equals(EmptyPoint))
-                {
-                    ReleaseRubberFrame();
-                }
-            }
-
-            _lastPoint = _pointCurrent;
-            DrawRubberFrame(_pointStart, _pointCurrent);
-        }
-
-        /// <summary>
-        /// Releases the rubber frame.
-        /// </summary>
-        private void ReleaseRubberFrame()
-        {
-            if (!_lastPoint.Equals(EmptyPoint))
-            {
-                DrawRubberFrame(_pointStart, _lastPoint);
-            }
-
-            _lastPoint = EmptyPoint;
-        }
-
-        /// <summary>
-        /// Draws the rubber frame.
-        /// </summary>
-        /// <param name="p1">The p1.</param>
-        /// <param name="p2">The p2.</param>
-        private void DrawRubberFrame(Point p1, Point p2)
-        {
-            var rc = new Rectangle();
-
-            // Convert the points to screen coordinates.
-            //p1 = PointToScreen(p1);
-            //p2 = PointToScreen(p2);
-            // Normalize the rectangle.
-            if (p1.X < p2.X)
-            {
-                rc.X = p1.X;
-                rc.Width = p2.X - p1.X;
-            }
-            else
-            {
-                rc.X = p2.X;
-                rc.Width = p1.X - p2.X;
-            }
-
-            if (p1.Y < p2.Y)
-            {
-                rc.Y = p1.Y;
-                rc.Height = p2.Y - p1.Y;
-            }
-            else
-            {
-                rc.Y = p2.Y;
-                rc.Height = p1.Y - p2.Y;
-            }
-
-            // Draw the reversible frame.
-            ControlPaint.DrawReversibleFrame(rc,
-                Color.Gray, FrameStyle.Dashed);
-        }
 
         #endregion
 

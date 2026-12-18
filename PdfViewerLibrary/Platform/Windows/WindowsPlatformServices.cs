@@ -1,5 +1,7 @@
 using System;
 using System.Drawing;
+using System.Drawing.Printing;
+using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -63,9 +65,37 @@ namespace PdfViewerLibrary.Platform.Windows
         }
 
         /// <inheritdoc />
-        public bool SendFileToPrinter(string printerName, string fileName)
+        public void PaintOverlay(Control control, Graphics graphics)
         {
-            return RawPrinterHelper.SendFileToPrinter(printerName, fileName);
+        }
+
+        /// <inheritdoc />
+        public void EndRubberLine(Control control)
+        {
+        }
+
+        /// <inheritdoc />
+        public bool Print(Control owner, IPdfWrapper document, PrinterSettings settings)
+        {
+            var fileName = Path.GetTempPath() + Guid.NewGuid() + ".ps";
+            try
+            {
+                document.PrintToFile(fileName, 1, document.PageCount);
+                return RawPrinterHelper.SendFileToPrinter(settings.PrinterName, fileName);
+            }
+            finally
+            {
+                try
+                {
+                    File.Delete(fileName);
+                }
+                catch (IOException)
+                {
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
+            }
         }
     }
 }
