@@ -36,7 +36,7 @@ namespace PdfEngine.ReferenceCompare.Runner
         public PixelImage RenderPage(int page, int dpi, bool antiAlias)
         {
             var options = new PageRenderOptions { Dpi = dpi, AntiAlias = antiAlias };
-            if (Shift != null) { options.TextOffsetX = Shift[0]; options.TextOffsetY = Shift[1]; }
+            if (Shift != null) { options.TextOffsetX = options.TextOffsetXNoAa = Shift[0]; options.TextOffsetY = Shift[1]; }
             DibBitmap bmp = PageRenderer.Render(Require(), page - 1, options);
             byte[] bgra = bmp.ToBgraBytes();
             var rgb = new byte[bmp.Width * bmp.Height * 3];

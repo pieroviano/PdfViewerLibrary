@@ -174,6 +174,8 @@ namespace PdfViewerLibrary.Engine.Rendering
             CanvasRenderServices services = CreateServices(page);
             services.TextOffsetX = options.TextOffsetX;
             services.TextOffsetY = options.TextOffsetY;
+            services.TextOffsetXNoAa = options.TextOffsetXNoAa;
+            services.TextSnapBaseline = options.TextSnapBaseline;
             try
             {
                 OperatorList list = page.GetOperatorList();

@@ -101,6 +101,12 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
 
         public double TextOffsetY { get; set; }
 
+        /// <summary>Replaces <see cref="TextOffsetX"/> when anti-aliasing is off.</summary>
+        public double TextOffsetXNoAa { get; set; }
+
+        /// <summary>Truncate the baseline of axis aligned text to the pixel row (see GlyphPlacement).</summary>
+        public bool TextSnapBaseline { get; set; }
+
         /// <summary>When true an operator error is rethrown instead of recorded in <see cref="Errors"/>.</summary>
         public bool ThrowOnError { get; set; }
     }

@@ -10,6 +10,15 @@ namespace PdfEngine.ReferenceCompare.Tests
 {
     public class RunnerTests
     {
+        [Fact]
+        public void FilterAcceptsAlternativesAndIgnoresEmptyOnes()
+        {
+            Assert.True(CompareRunner.MatchesFilter("Alpha.pdf", "beta|alpha"));
+            Assert.True(CompareRunner.MatchesFilter("beta.pdf", "alpha||beta"));
+            Assert.False(CompareRunner.MatchesFilter("gamma.pdf", "alpha||beta"));
+            Assert.False(CompareRunner.MatchesFilter("gamma.pdf", "|"));
+        }
+
         static RunConfig Setup(string root, out string refDir)
         {
             string pdfs = Path.Combine(root, "pdfs"); Directory.CreateDirectory(pdfs);
