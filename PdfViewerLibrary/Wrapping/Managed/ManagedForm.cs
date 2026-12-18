@@ -76,6 +76,21 @@ namespace PdfViewerLibrary.Wrapping.Managed
             return Read(form => form == null ? null : FieldWrappers(form).FirstOrDefault(f => f.FullNameCache == fullName), null);
         }
 
+        /// <summary>The /Tabs entry of a page (<c>R</c>, <c>C</c> or <c>S</c>), or <c>null</c> without one. The viewer follows it for Tab.</summary>
+        internal string GetPageTabOrder(int page)
+        {
+            return Read(form =>
+            {
+                if (_document == null || page < 1 || page > _document.PageCount)
+                {
+                    return null;
+                }
+
+                var name = _document.Catalog.GetPage(page - 1).PageDict.Get("Tabs") as Name;
+                return name == null ? null : name.Value;
+            }, null);
+        }
+
         public IList<IPdfFormWidget> GetWidgets(int page)
         {
             return Read(form => WidgetsOfPage(form, page), new List<IPdfFormWidget>());

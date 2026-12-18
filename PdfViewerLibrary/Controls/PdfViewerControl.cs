@@ -1793,6 +1793,10 @@ namespace PdfViewerLibrary.Controls
                         {
                             pageViewControl1.Cursor = Cursors.Hand;
                         }
+                        else if (UpdateFormCursor(pos))
+                        {
+                            // Over a form field: the cursor is set.
+                        }
                         else
                         {
                             pos = pageViewControl1.PointUserToPage(pos);
