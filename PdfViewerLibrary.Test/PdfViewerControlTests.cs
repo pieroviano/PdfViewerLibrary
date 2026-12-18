@@ -701,6 +701,50 @@ namespace PdfViewerLibrary.Test
             return viewer;
         }
 
+        [Fact]
+        public void Form_IsTheFormOfTheLoadedDocument_AndEmptyWhenItHasNone()
+        {
+            WithLoadedViewer((viewer, form, files) =>
+            {
+                Assert.NotNull(viewer.Form);
+                Assert.False(viewer.Form.HasForm);
+                Assert.Empty(viewer.Form.Fields);
+                Assert.Same(((IPdfFormDocument) viewer.PdfDocument).Form, viewer.Form);
+            });
+        }
+
+        [Fact]
+        public void Form_ListsTheFieldsOfALoadedFormDocument()
+        {
+            Ui.Run(() =>
+            {
+                using (var files = new TestFiles())
+                {
+                    var path = files.PathFor("form.pdf");
+                    File.WriteAllBytes(path, TestPdfBuilder.BuildForm());
+                    var viewer = NewViewer(out var form);
+                    var result = false;
+                    viewer.LoadPdf(path, true, ref result);
+                    Assert.True(result);
+                    Ui.Pump();
+                    try
+                    {
+                        Assert.True(viewer.Form.HasForm);
+                        Assert.Equal(7, viewer.Form.Fields.Count);
+                        Assert.Equal(TestPdfBuilder.FormTextValue, viewer.Form.GetField("text").Value);
+                    }
+                    finally
+                    {
+                        if (!form.IsDisposed)
+                        {
+                            Settle(viewer);
+                            CloseSettled(viewer, form);
+                        }
+                    }
+                }
+            });
+        }
+
         private static void WithLoadedViewer(Action<PdfViewerControl, Form, TestFiles> test)
         {
             Ui.Run(() =>

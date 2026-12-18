@@ -163,7 +163,18 @@ namespace PdfViewerLibrary.Test
         }
 
         /// <summary>
-        /// The objects of <see cref="BuildForm" />. The delegates write a string or a stream of the given object, so
+        /// <see cref="BuildForm()" /> after <paramref name="customize" /> changed its objects (the object number n is the
+        /// list index n - 1), for tests that need other flags, actions or fields. The list may grow.
+        /// </summary>
+        public static byte[] BuildForm(System.Action<IList<string>> customize)
+        {
+            var objects = FormObjects((objectNumber, text) => "(" + EscapeString(text) + ")", (objectNumber, content) => Stream(content));
+            customize(objects);
+            return Serialize(objects, 0);
+        }
+
+        /// <summary>
+        /// The objects of <see cref="BuildForm()" />. The delegates write a string or a stream of the given object, so
         /// that an encrypted variant can encrypt them with the key of that object.
         /// </summary>
         internal static IList<string> FormObjects(System.Func<int, string, string> writeString, System.Func<int, string, string> writeStream)

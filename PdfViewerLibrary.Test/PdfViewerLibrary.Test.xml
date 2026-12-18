@@ -179,6 +179,12 @@
             Engine creation, password handling, and the members the managed engine does not support yet.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.FlattenFactAttribute">
+            <summary>Marks tests that need the engine's flatten support (parallel branch); skipped while the engine lacks it.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PdfFormTests">
+            <summary>The form API (<see cref="T:PdfViewerLibrary.IPdfForm" />) of the managed wrapper over the form fixtures of <see cref="T:PdfViewerLibrary.Test.TestPdfBuilder" />.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.PdfImagesThumbViewTests">
             <summary>
             Tests of <see cref="T:PdfViewerLibrary.Controls.PdfImagesThumbView" />, which lists the images of a page as thumbnails.
@@ -269,6 +275,12 @@
             One page with an AcroForm that has one field of each kind: a text field, a check box (on), a radio group
             with two widgets (Second on), a push button, a combo box, a list box and an unsigned signature field.
             All but the push button and the signature field have a value and an appearance.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm(System.Action{System.Collections.Generic.IList{System.String}})">
+            <summary>
+            <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" /> after <paramref name="customize" /> changed its objects (the object number n is the
+            list index n - 1), for tests that need other flags, actions or fields. The list may grow.
             </summary>
         </member>
         <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.FormObjects(System.Func{System.Int32,System.String,System.String},System.Func{System.Int32,System.String,System.String})">
