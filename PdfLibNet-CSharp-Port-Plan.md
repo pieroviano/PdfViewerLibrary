@@ -24,7 +24,7 @@ needed.
   The people who worked on `PdfLibNet/` (including the defect fixes made in 2026) should review results, not write
   engine code from memory of xpdf.
 - **Attribution.** Keep the license headers of ported files and add a `NOTICE` file for pdf.js (Apache-2.0),
-  PDFium (BSD-3-Clause) and AGG.
+  PDFium (BSD-3-Clause), AGG and FreeType (FTL credit).
 - **Legal review.** Have the clean-room process and the `NOTICE` file reviewed before the first public release.
 
 ## Sources
@@ -36,6 +36,7 @@ needed.
 | Fonts: TrueType, CFF, Type 1, CMaps, encodings, glyph outlines | pdf.js (`fonts.js`, `cff_parser.js`, `type1_parser.js`, `cmap.js`, `glyphlist.js`) | Apache-2.0 |
 | Content-stream interpreter, graphics state, colour spaces, functions, shadings, images | pdf.js (`evaluator.js`, `colorspace.js`, `function.js`, `pattern.js`, `image.js`) | Apache-2.0 |
 | Rasterizer: anti-aliased paths, clipping, stroke adjustment, blend modes, soft masks | PDFium `core/fxge` with its bundled AGG 2.3 | BSD-3-Clause / AGG license |
+| Glyph hinting and glyph rasterization (autohinter, TrueType bytecode interpreter, PostScript hinter, smooth and mono glyph rasterizers) | FreeType 2.4.3 (`src/autofit`, `src/truetype`, `src/pshinter`, `src/smooth`, `src/raster`), the release today's engine bundles, taken from upstream (tag `VER-2-4-3`, commit `a5a32c15c594d57b9a512e3b50721caedb5697bc`), never from the copy under `PdfLibNet/` | FTL (FreeType is dual-licensed FTL/GPLv2; the FTL option is used, which requires a credit in the documentation) |
 | Text extraction, word list, search | pdf.js `text_layer` grouping, adapted to match today's word, line and page-break output | Apache-2.0 |
 | PostScript output (`PrintToFile`) | PDFium's PostScript renderer (`core/fxge/win32/cfx_psrenderer`) | BSD-3-Clause |
 | HTML export | Written new on top of the text and image extraction. No permissive equivalent exists. | Apache-2.0 |
@@ -91,6 +92,12 @@ Each phase ends with the engine-neutral functional tests passing on the new engi
     treat it as an intrinsic. Hot loops in the decoders and the rasterizer may need array or pointer paths
     behind `#if`.
 
+  **Finding (2026-12-17):** a net45-compiled assembly that uses the emulated `Span<T>` fails with
+  `TypeLoadException` in a .NET Framework 4.7.2+ process. There NuGet resolves `Net4x.BaseExtensions` to its net472
+  asset, which has no `ReadOnlySpan<T>` (it relies on System.Memory but does not type-forward to it). Until that
+  asset forwards the span types to System.Memory, the engine uses arrays and `ArraySegment<byte>` only, and no span
+  type appears in its code or API.
+
   Anything else that is missing on net40/net45 (`ValueTuple`, read-only collection interfaces) is covered by
   `Net4x.BaseTypes`.
 
@@ -126,7 +133,10 @@ setting or a static property), so both engines run side by side in tests and in 
 - Port PDFium's AGG-based rasterizer: anti-aliased fills and strokes, dashes, line joins and caps, clipping, and
   stroke adjustment.
 - Colour spaces, shadings (types 1–7), images with masks and soft masks, blend modes, transparency groups.
-- Glyph rendering from outlines (TrueType, CFF, Type 1; Type 3 through the interpreter), without hinting.
+- Glyph rendering from outlines (TrueType, CFF, Type 1; Type 3 through the interpreter), hinted like today's
+  output: a port of FreeType 2.4.3's hinters and glyph rasterizers. Decided on 2026-12-18 after unhinted
+  rendering measured well below the tolerance on dense text (for example SSIM 0.785 at 72 DPI on `perf_text_cff`).
+  Which hinting mode matches the reference per font type is found by measurement against the reference renders.
 - Output to a window's device context (HDC) and to bitmaps, thumbnails, zoom/DPI, coordinate conversion, and
   JPEG export through `System.Drawing`.
 - Asynchronous rendering on a worker thread, with the same `RenderFinished`/`RenderNotifyFinished` events and

@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using PdfViewerLibrary.Enums;
 using Xunit;
 
 namespace PdfViewerLibrary.Test
@@ -10,11 +11,12 @@ namespace PdfViewerLibrary.Test
     /// </summary>
     public class PdfWrapperNavigationTests
     {
-        [Fact]
-        public void NextAndPreviousPage_MoveTheCurrentPage()
+        [Theory]
+        [AllEngines]
+        public void NextAndPreviousPage_MoveTheCurrentPage(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 wrapper.NextPage();
                 Assert.Equal(2, wrapper.CurrentPage);
@@ -24,11 +26,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void CurrentPage_CanBeSetDirectly()
+        [Theory]
+        [AllEngines]
+        public void CurrentPage_CanBeSetDirectly(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 wrapper.CurrentPage = 2;
 
@@ -36,27 +39,32 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void ZoomInAndOut_StepTheZoomAndReturnToTheStart()
+        [Theory]
+        [AllEngines]
+        public void ZoomInAndOut_ScaleTheZoomByFourThirds(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var initial = wrapper.Zoom;
 
                 wrapper.ZoomIn();
-                Assert.True(wrapper.Zoom > initial);
+                Assert.Equal(96, wrapper.Zoom, 3);
 
                 wrapper.ZoomOut();
-                Assert.Equal(initial, wrapper.Zoom);
+                Assert.Equal(initial, wrapper.Zoom, 3);
+
+                wrapper.ZoomOut();
+                Assert.Equal(54, wrapper.Zoom, 3);
             }
         }
 
-        [Fact]
-        public void ViewSettings_RoundTrip()
+        [Theory]
+        [AllEngines]
+        public void ViewSettings_RoundTrip(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 wrapper.CurrentX = 5;
                 wrapper.CurrentY = 7;
@@ -68,11 +76,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void ZoomAndRenderDpi_AreTheSameSetting()
+        [Theory]
+        [AllEngines]
+        public void ZoomAndRenderDpi_AreTheSameSetting(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 wrapper.Zoom = 150;
                 Assert.Equal(150, wrapper.RenderDpi);
@@ -82,11 +91,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void PointUserToDev_FlipsTheVerticalAxisAtTheDefaultZoom()
+        [Theory]
+        [RenderingEngines]
+        public void PointUserToDev_FlipsTheVerticalAxisAtTheDefaultZoom(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 // The user-to-device transform is set up by rendering the page.
                 Assert.True(wrapper.RenderPage(IntPtr.Zero));
@@ -97,11 +107,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void PointDevToUser_IsTheInverseOfPointUserToDev()
+        [Theory]
+        [RenderingEngines]
+        public void PointDevToUser_IsTheInverseOfPointUserToDev(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.True(wrapper.RenderPage(IntPtr.Zero));
                 var user = new PointF(100, 500);
@@ -113,11 +124,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void FitToWidthAndHeight_ShrinkTheZoomToTheWindow()
+        [Theory]
+        [RenderingEngines]
+        public void FitToWidthAndHeight_ShrinkTheZoomToTheWindow(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             using (var form = new Form { Width = 400, Height = 300 })
             {
                 wrapper.FitToWidth(form.Handle);
@@ -131,11 +143,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void RenderPage_Succeeds_WithAndWithoutAWindow()
+        [Theory]
+        [RenderingEngines]
+        public void RenderPage_Succeeds_WithAndWithoutAWindow(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             using (var form = new Form())
             {
                 Assert.True(wrapper.RenderPage(IntPtr.Zero));
@@ -148,11 +161,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void DrawPageHdc_PaintsThePageText()
+        [Theory]
+        [RenderingEngines]
+        public void DrawPageHdc_PaintsThePageText(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             using (var bitmap = new Bitmap(TestPdfBuilder.Page1Width, TestPdfBuilder.Page1Height))
             {
                 Assert.True(wrapper.RenderPage(IntPtr.Zero));

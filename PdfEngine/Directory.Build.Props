@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+    <!--
+        Self-contained engine solution. It deliberately does NOT import the repository's root Directory.Build.Props
+        (which packs, adds SourceLink and versioning) nor anything from Net4x.NuGetUtility.
+    -->
+    <Import Project="..\Signing.props" />
+    <PropertyGroup>
+        <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+        <LangVersion>latest</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <SolutionDir Condition="'$(SolutionDir)'==''">$(MSBuildThisFileDirectory)</SolutionDir>
+        <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    </PropertyGroup>
+</Project>

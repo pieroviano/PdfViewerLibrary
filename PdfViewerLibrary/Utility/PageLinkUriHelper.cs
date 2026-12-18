@@ -14,6 +14,11 @@ namespace PdfViewerLibrary
         /// <returns>IPageLinkUri.</returns>
         public static IPageLinkUri GetInstance(object item)
         {
+            if (item is Wrapping.Managed.ManagedLinkTarget)
+            {
+                return new Wrapping.Managed.PageLinkUri(item);
+            }
+
             if (X64Detector.Is64BitProcess)
             {
                 return PageLinkUriX64(item);

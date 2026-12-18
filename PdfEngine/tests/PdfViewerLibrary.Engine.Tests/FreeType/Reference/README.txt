@@ -1,0 +1,1 @@
+Regenerates ../FtReference.Generated.cs: build.bat compiles the real FreeType 2.4.3 base (C:\CommonLibrary\_PortSources\freetype-2.4.3, MSVC x64) with ref.c and ref.exe writes the C# data. Not part of any build.

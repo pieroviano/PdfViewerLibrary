@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\BaseExtensions.props" />
+    <PropertyGroup>
+        <TargetFrameworks>net40;net45;net6.0-windows;net8.0-windows;net10.0-windows</TargetFrameworks>
+        <AssemblyName>PdfViewerLibrary.Engine</AssemblyName>
+        <RootNamespace>PdfViewerLibrary.Engine</RootNamespace>
+        <Nullable>disable</Nullable>
+        <ImplicitUsings>disable</ImplicitUsings>
+    </PropertyGroup>
+    <!-- net40/net45: Span<T>, ReadOnlySpan<T>, Memory<T> are emulated by Net4x.BaseExtensions; net6.0+ uses the BCL. -->
+    <ItemGroup Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'">
+        <PackageReference Include="Net4x.BaseExtensions" Version="$(BaseExtensionsVersion)" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'">
+        <Reference Include="System.Drawing" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(TargetFramework)'!='net40' and '$(TargetFramework)'!='net45'">
+        <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="PdfViewerLibrary.Engine.Tests" Key="$(PdfViewerLibraryPublicKey)" />
+        <InternalsVisibleTo Include="PdfViewerLibrary.Engine.Fuzz" Key="$(PdfViewerLibraryPublicKey)" />
+        <InternalsVisibleTo Include="PdfViewerLibrary.Engine.RenderProfiler" Key="$(PdfViewerLibraryPublicKey)" />
+    </ItemGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="Fonts\BCMaps\*.bcmap" LogicalName="PdfViewerLibrary.Engine.Fonts.BCMaps.%(Filename)%(Extension)" />
+        <EmbeddedResource Include="Fonts\Substitute\*.cff" LogicalName="PdfViewerLibrary.Engine.Fonts.Substitute.%(Filename)%(Extension)" />
+        <EmbeddedResource Include="Fonts\BCMaps\LICENSE" LogicalName="PdfViewerLibrary.Engine.Fonts.BCMaps.LICENSE" />
+    </ItemGroup>
+</Project>

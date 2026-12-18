@@ -37,6 +37,37 @@ namespace PdfViewerLibrary.Test
         public const int Page2Height = 842;
         public const int Page2Rotation = 90;
 
+        public const string RemoteFile = "other.pdf";
+        public const string LaunchFile = "run.exe";
+        public const string SchemeLessUri = "www.example.com";
+
+        /// <summary>
+        /// One page with a GoToR link, a Launch link and a URI link without scheme (in that order), and an outline
+        /// with one GoToR item.
+        /// </summary>
+        public static byte[] BuildActions(bool linkPageLast = false, string goToRAction = null, string launchAction = null)
+        {
+            var objects = new List<string>
+            {
+                "<< /Type /Catalog /Pages 2 0 R /Outlines 6 0 R >>",
+                "<< /Type /Pages /Kids " + (linkPageLast ? "[11 0 R 3 0 R]" : "[3 0 R 11 0 R]") + " /Count 2 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 10 0 R >> >> /Contents 9 0 R /Annots [4 0 R 5 0 R 8 0 R] >>",
+                "<< /Type /Annot /Subtype /Link /Rect [72 600 300 630] /Border [0 0 0] /A " +
+                (goToRAction ?? "<< /S /GoToR /F (" + RemoteFile + ") /D [1 /Fit] >>") + " >>",
+                "<< /Type /Annot /Subtype /Link /Rect [72 550 300 580] /Border [0 0 0] /A " +
+                (launchAction ?? "<< /S /Launch /F (" + LaunchFile + ") >>") + " >>",
+                "<< /Type /Outlines /First 7 0 R /Last 7 0 R /Count 1 >>",
+                "<< /Title (Remote) /Parent 6 0 R /A << /S /GoToR /F (" + RemoteFile + ") /D [1 /Fit] >> >>",
+                "<< /Type /Annot /Subtype /Link /Rect [72 500 300 530] /Border [0 0 0] /A << /S /URI /URI (" +
+                SchemeLessUri + ") >> >>",
+                Stream("BT /F1 24 Tf 72 700 Td (Actions) Tj ET"),
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 10 0 R >> >> /Contents 9 0 R >>"
+            };
+
+            return Serialize(objects, 0);
+        }
+
         public static byte[] Build()
         {
             var page1Content = "BT /F1 24 Tf 72 700 Td (" + Page1Line1 + ") Tj 0 -40 Td (" + Page1Line2 + ") Tj ET";
@@ -85,6 +116,29 @@ namespace PdfViewerLibrary.Test
             return Serialize(objects, 14);
         }
 
+        /// <summary>One page that draws a 2x2 RGB image (red, green, blue, white) <paramref name="draws"/> times.</summary>
+        public static byte[] BuildWithImage(int draws)
+        {
+            var content = new StringBuilder();
+            for (var i = 0; i < draws; i++)
+            {
+                content.Append("q 100 0 0 100 " + (50 + i * 120) + " 600 cm /Im1 Do Q ");
+            }
+
+            content.Append("BT /F1 24 Tf 72 500 Td (Images) Tj ET");
+            var objects = new List<string>
+            {
+                "<< /Type /Catalog /Pages 2 0 R >>",
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> /XObject << /Im1 5 0 R >> >> /Contents 6 0 R >>",
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+                "<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /ASCIIHexDecode /Length 28 >>\nstream\nFF0000 00FF00 0000FF FFFFFF>\nendstream",
+                Stream(content.ToString())
+            };
+
+            return Serialize(objects, 0);
+        }
+
         public static string WriteToTempFile()
         {
             var path = Path.Combine(Path.GetTempPath(), "PdfViewerLibraryTests_" + System.Guid.NewGuid().ToString("N") + ".pdf");
@@ -118,8 +172,8 @@ namespace PdfViewerLibrary.Test
                 builder.Append(offset.ToString("D10", CultureInfo.InvariantCulture)).Append(" 00000 n\r\n");
             }
 
-            builder.Append("trailer\n<< /Size ").Append(objects.Count + 1).Append(" /Root 1 0 R /Info ")
-                .Append(infoObject).Append(" 0 R >>\nstartxref\n").Append(xrefOffset).Append("\n%%EOF\n");
+            builder.Append("trailer\n<< /Size ").Append(objects.Count + 1).Append(" /Root 1 0 R")
+                .Append(infoObject > 0 ? " /Info " + infoObject + " 0 R" : "").Append(" >>\nstartxref\n").Append(xrefOffset).Append("\n%%EOF\n");
             return Encoding.ASCII.GetBytes(builder.ToString());
         }
     }

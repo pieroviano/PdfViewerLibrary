@@ -10,11 +10,12 @@ namespace PdfViewerLibrary.Test
     /// </summary>
     public class PdfWrapperOutlineAndLinkTests
     {
-        [Fact]
-        public void Outline_ListsTheTopLevelBookmarksWithTheirChildren()
+        [Theory]
+        [AllEngines]
+        public void Outline_ListsTheTopLevelBookmarksWithTheirChildren(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var outline = wrapper.Outline;
 
@@ -27,11 +28,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void Outline_ItemsAreGoToActionsWithTheirTargetPage()
+        [Theory]
+        [AllEngines]
+        public void Outline_ItemsAreGoToActionsWithTheirTargetPage(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var outline = wrapper.Outline;
 
@@ -43,23 +45,27 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void Outline_DoActionDoesNotReportAnError()
+        [Theory]
+        [AllEngines]
+        public void Outline_DoActionDoesNotReportAnErrorOrMoveThePage(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 // OutlineItem.DoAction returns -1 when the native action throws.
                 Assert.NotEqual(-1, wrapper.Outline[0].DoAction());
                 Assert.NotEqual(-1, wrapper.Outline[1].DoAction());
+                // The action only reports; it does not navigate.
+                Assert.Equal(1, wrapper.CurrentPage);
             }
         }
 
-        [Fact]
-        public void OutlineItemHelper_WrapsTheSameNativeItem()
+        [Theory]
+        [AllEngines]
+        public void OutlineItemHelper_WrapsTheSameNativeItem(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var copy = OutlineItemHelper.GetInstance(wrapper.Outline[0]);
 
@@ -68,11 +74,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void GetLinks_ReturnsTheLinkAnnotationsOfThePage()
+        [Theory]
+        [AllEngines]
+        public void GetLinks_ReturnsTheLinkAnnotationsOfThePage(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var links = wrapper.GetLinks(1);
 
@@ -85,11 +92,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void PageLinkUriHelper_ExposesTheUrl()
+        [Theory]
+        [AllEngines]
+        public void PageLinkUriHelper_ExposesTheUrl(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var uri = PageLinkUriHelper.GetInstance(wrapper.GetLinks(1)[0].Action.Item);
 
@@ -98,11 +106,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void PageLinkGoToHelper_ExposesTheNamedDestination()
+        [Theory]
+        [AllEngines]
+        public void PageLinkGoToHelper_ExposesTheNamedDestination(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var goTo = PageLinkGoToHelper.GetInstance(wrapper.GetLinks(1)[1].Action.Item);
 
@@ -112,11 +121,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void PageLinkAction_ItemCanBeReplaced()
+        [Theory]
+        [AllEngines]
+        public void PageLinkAction_ItemCanBeReplaced(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var links = wrapper.GetLinks(1);
                 var action = links[0].Action;
@@ -127,11 +137,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void FindDestination_ResolvesANamedDestination()
+        [Theory]
+        [AllEngines]
+        public void FindDestination_ResolvesANamedDestination(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var destination = wrapper.FindDestination(TestPdfBuilder.NamedDestination);
 
@@ -148,11 +159,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void FindDestination_ForAnUnknownName_ReturnsNoPage()
+        [Theory]
+        [AllEngines]
+        public void FindDestination_ForAnUnknownName_ReturnsNoPage(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(0, wrapper.FindDestination("does-not-exist").Page);
             }

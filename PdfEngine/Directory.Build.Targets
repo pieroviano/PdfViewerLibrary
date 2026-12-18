@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+    <!-- Intentionally empty: stops MSBuild from picking up parent Directory.Build.Targets. -->
+</Project>

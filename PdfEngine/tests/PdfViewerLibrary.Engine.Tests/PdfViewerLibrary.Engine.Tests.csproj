@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+        <AssemblyName>PdfViewerLibrary.Engine.Tests</AssemblyName>
+        <RootNamespace>PdfViewerLibrary.Engine.Tests</RootNamespace>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+        <Nullable>disable</Nullable>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+        <PackageReference Include="NSubstitute" Version="6.2.0" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(TargetFramework)'=='net48'">
+        <Reference Include="System.Drawing" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(TargetFramework)'!='net48'">
+        <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    </ItemGroup>
+    <ItemGroup>
+        <Content Include="Fuzz\Regressions\**\*" CopyToOutputDirectory="PreserveNewest" />
+        <Content Include="FreeType\Reference\af\AfReference.bin" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" />
+    </ItemGroup>
+</Project>

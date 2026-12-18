@@ -1,0 +1,82 @@
+PdfViewerLibrary.Engine
+=======================
+
+This engine is a clean-room C# port built only from the permissively licensed
+sources listed below. No GPL code (xpdf, Splash, poppler) was used.
+
+1. pdf.js - Apache License 2.0
+   Copyright Mozilla Foundation and the pdf.js contributors.
+   https://github.com/mozilla/pdf.js
+   Pinned commit: 79cabe3657648676ceaeb76d3677fd1abff73e77
+   The JBIG2, CCITT and JPX decoders (jbig2.js, ccitt.js, arithmetic_decoder.js,
+   jpx.js) come from tag v3.11.174, commit ce87167432819f85df49b6b16c7a78556e9a4ee0,
+   the last release in which they were written in JavaScript.
+   Ported files carry a header naming the source file and this commit.
+   Full license text: see LICENSE.
+
+2. PDFium - BSD 3-Clause License
+   Copyright (c) The PDFium Authors.
+   https://pdfium.googlesource.com/pdfium
+   Pinned commit: f9f6f9502c49545b9dc5b08d4a7f2a954d2f9ad2
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are met:
+     * Redistributions of source code must retain the above copyright notice,
+       this list of conditions and the following disclaimer.
+     * Redistributions in binary form must reproduce the above copyright
+       notice, this list of conditions and the following disclaimer in the
+       documentation and/or other materials provided with the distribution.
+     * Neither the name of the copyright holder nor the names of its
+       contributors may be used to endorse or promote products derived from
+       this software without specific prior written permission.
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+   ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+   LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+   CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+   SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+   INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+   CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+   POSSIBILITY OF SUCH DAMAGE.
+
+3. Anti-Grain Geometry (AGG) 2.3, as bundled by PDFium in third_party/agg23
+   Copyright (C) 2002-2005 Maxim Shemanarev (http://www.antigrain.com)
+   Permission to copy, use, modify, sell and distribute this software is
+   granted provided this copyright notice appears in all copies. This software
+   is provided "as is" without express or implied warranty, and with no claim
+   as to its suitability for any purpose.
+   PDFium's modified copy is at the pinned PDFium commit above.
+
+4. Adobe CMap resources (Fonts/BCMaps/*.bcmap, embedded in the engine assembly)
+   Copyright 1990-2009 Adobe Systems Incorporated. All rights reserved.
+   BSD 3-Clause License; the full text ships with them as Fonts/BCMaps/LICENSE.
+   The files are the binary CMaps distributed with pdf.js (external/bcmaps) at
+   the pinned pdf.js commit.
+
+5. Adobe Glyph List and standard-14 font metrics
+   The glyph-name tables (Fonts/GlyphList*) and the standard-14 widths
+   (Fonts/FontMetrics*) are generated from pdf.js src/core/glyphlist.js and
+   src/core/metrics.js (Apache-2.0), which derive from the Adobe Glyph List
+   (Copyright 2002-2019 Adobe, BSD 3-Clause) and Adobe's Core 14 AFM files
+   (Copyright Adobe Systems Incorporated; freely redistributable).
+
+6. Unicode Character Database data (Evaluator/BidiTables.cs)
+   Bidi classes and mirroring pairs, generated from pdf.js src/core/bidi_tables
+   (Apache-2.0), which derive from the Unicode Character Database.
+   Copyright (c) 1991-2025 Unicode, Inc. Unicode License v3
+   (https://www.unicode.org/license.txt).
+
+7. Foxit substitute fonts (Fonts/Substitute/Foxit*.cff, embedded in the engine assembly)
+   The CFF data of the Foxit fixed, sans, serif, symbol and dingbats fonts is copied
+   from PDFium core/fxge/fontdata/chromefontdata (pinned commit above).
+   "Original code copyright 2014 Foxit Software Inc. http://www.foxitsoftware.com"
+   Copyright 2014 The PDFium Authors. Used under the PDFium BSD 3-Clause License
+   quoted in item 2. They draw the fonts that a PDF does not embed, as PDFium does.
+7. FreeType 2.4.3 (FreeType/*), ported to C#
+   Portions of this software are copyright (c) 2010 The FreeType Project
+   (www.freetype.org). All rights reserved.
+   FreeType is dual-licensed; this port uses it under the FreeType License (FTL),
+   https://gitlab.freedesktop.org/freetype/freetype/-/blob/VER-2-4-3/docs/FTL.TXT
+   Source: upstream tag VER-2-4-3, commit a5a32c15c594d57b9a512e3b50721caedb5697bc.

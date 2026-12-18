@@ -27,7 +27,12 @@ namespace PdfViewerLibrary.Test
 
         public static IPdfWrapper Open(string pdfPath)
         {
-            var wrapper = new PdfWrapperCreator().GetPdfWrapper();
+            return Open(pdfPath, PdfViewerLibrary.Enums.PdfEngineKind.Native);
+        }
+
+        public static IPdfWrapper Open(string pdfPath, PdfViewerLibrary.Enums.PdfEngineKind engine)
+        {
+            var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine);
             Xunit.Assert.True(wrapper.LoadPdf(pdfPath));
             return wrapper;
         }
