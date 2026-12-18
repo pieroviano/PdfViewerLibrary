@@ -187,6 +187,40 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
+        public void GetPrintRectangle_APortraitA4Page_PrintsAtItsPhysicalSize()
+        {
+            var rectangle = GtkPlatformServices.GetPrintRectangle(595, 842, new Rectangle(0, 0, 827, 1169), 0, 0);
+
+            Assert.Equal(new Rectangle(0, 0, 826, 1169), rectangle);
+            Assert.False(GtkPlatformServices.IsLandscape(595, 842));
+        }
+
+        [Fact]
+        public void GetPrintRectangle_ALandscapePage_KeepsItsOrientationAndSize()
+        {
+            var rectangle = GtkPlatformServices.GetPrintRectangle(842, 595, new Rectangle(0, 0, 1169, 827), 0, 0);
+
+            Assert.Equal(new Rectangle(0, 0, 1169, 826), rectangle);
+            Assert.True(GtkPlatformServices.IsLandscape(842, 595));
+        }
+
+        [Fact]
+        public void GetPrintRectangle_StartsAtThePageOriginMinusTheHardMargin()
+        {
+            var rectangle = GtkPlatformServices.GetPrintRectangle(72, 72, new Rectangle(0, 0, 827, 1169), 20, 30);
+
+            Assert.Equal(new Rectangle(-20, -30, 100, 100), rectangle);
+        }
+
+        [Fact]
+        public void GetPrintRectangle_APageLargerThanThePaper_IsShrunkToFit()
+        {
+            var rectangle = GtkPlatformServices.GetPrintRectangle(1440, 720, new Rectangle(0, 0, 1000, 1000), 0, 0);
+
+            Assert.Equal(new Rectangle(0, 250, 1000, 500), rectangle);
+        }
+
+        [Fact]
         public void Padding_CanBeReadFromTheTextOfTheResources()
         {
             var converter = System.ComponentModel.TypeDescriptor.GetConverter(typeof(Padding));

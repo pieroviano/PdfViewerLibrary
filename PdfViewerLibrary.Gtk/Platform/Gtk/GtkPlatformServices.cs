@@ -134,6 +134,7 @@ namespace PdfViewerLibrary.Platform.Gtk
 
             var dpi = GetPrintDpi(settings);
             var page = 1;
+            var queried = 1;
             using (var printDocument = new PrintDocument())
             {
                 if (settings != null)
@@ -141,6 +142,16 @@ namespace PdfViewerLibrary.Platform.Gtk
                     printDocument.PrinterSettings = settings;
                 }
 
+                printDocument.QueryPageSettings += (sender, e) =>
+                {
+                    IPdfPage queryPage;
+                    if (document.Pages.TryGetValue(queried, out queryPage))
+                    {
+                        e.PageSettings.Landscape = IsLandscape(queryPage.Width, queryPage.Height);
+                    }
+
+                    queried++;
+                };
                 printDocument.PrintPage += (sender, e) =>
                 {
                     PrintPage(document, page, dpi, e);
@@ -186,6 +197,41 @@ namespace PdfViewerLibrary.Platform.Gtk
             return new Rectangle(bounds.X + (bounds.Width - w) / 2, bounds.Y + (bounds.Height - h) / 2, w, h);
         }
 
+        internal static bool IsLandscape(double width, double height)
+        {
+            return width > height;
+        }
+
+        /// <summary>
+        /// Units per inch of the print graphics. Gtk.Drawing's print layer currently reports 96-dpi pixels, not the hundredths
+        /// of an inch of Windows (to be settled in Gtk4.Windows.Forms, Phase 4), so a page prints at its physical size only
+        /// where the layer matches this value.
+        /// </summary>
+        internal const double PrintUnitsPerInch = 100;
+
+        /// <summary>
+        /// Where a page of the given size in points is drawn: its physical size at the page origin (the corner of the printable
+        /// area is the hard margin in from it), shrunk to fit the paper only when it is larger.
+        /// </summary>
+        internal static Rectangle GetPrintRectangle(double widthPoints, double heightPoints, Rectangle pageBounds, float hardMarginX, float hardMarginY)
+        {
+            var w = (int)Math.Round(widthPoints * PrintUnitsPerInch / 72);
+            var h = (int)Math.Round(heightPoints * PrintUnitsPerInch / 72);
+            if (w <= 0 || h <= 0)
+            {
+                return pageBounds;
+            }
+
+            var x = (int)Math.Round(-hardMarginX);
+            var y = (int)Math.Round(-hardMarginY);
+            if (pageBounds.Width <= 0 || pageBounds.Height <= 0 || (w <= pageBounds.Width && h <= pageBounds.Height))
+            {
+                return new Rectangle(x, y, w, h);
+            }
+
+            return FitRectangle(new Rectangle(x, y, pageBounds.Width, pageBounds.Height), w, h);
+        }
+
         private static void PrintPage(IPdfWrapper document, int pageNumber, double dpi, PrintPageEventArgs e)
         {
             IPdfPage pdfPage;
@@ -198,7 +244,9 @@ namespace PdfViewerLibrary.Platform.Gtk
             {
                 if (bitmap != null)
                 {
-                    e.Graphics.DrawImage(bitmap, FitRectangle(e.MarginBounds, bitmap.Width, bitmap.Height));
+                    var pageSettings = e.PageSettings;
+                    var rectangle = GetPrintRectangle(pdfPage.Width, pdfPage.Height, e.PageBounds, pageSettings == null ? 0 : pageSettings.HardMarginX, pageSettings == null ? 0 : pageSettings.HardMarginY);
+                    e.Graphics.DrawImage(bitmap, rectangle);
                 }
             }
         }

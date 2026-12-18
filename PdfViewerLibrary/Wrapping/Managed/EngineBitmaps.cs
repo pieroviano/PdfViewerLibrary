@@ -54,7 +54,15 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     Buffer.BlockCopy(raw.Data, y * raw.Stride, gray, y * grayStride, raw.Width);
                 }
 
-                return FromPixels(raw.Width, raw.Height, grayStride, PixelFormat.Format8bppIndexed, gray);
+                var grayBitmap = FromPixels(raw.Width, raw.Height, grayStride, PixelFormat.Format8bppIndexed, gray);
+                var palette = grayBitmap.Palette;
+                for (var i = 0; i < palette.Entries.Length && i < 256; i++)
+                {
+                    palette.Entries[i] = Color.FromArgb(i, i, i);
+                }
+
+                grayBitmap.Palette = palette;
+                return grayBitmap;
             }
 
             var stride = (raw.Width * 3 + 3) & ~3;
