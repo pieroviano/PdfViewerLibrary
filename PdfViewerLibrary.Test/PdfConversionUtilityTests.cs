@@ -68,7 +68,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
+#if GTK
+        [Fact(Skip = "PdfToTextUtility drives a PdfViewer form on a second thread, which GTK does not support (the host crashes); to be reworked in Phase 5 (exports).")]
+#else
         [Fact]
+#endif
         public void RecognizeFile_ReturnsTheTextOfEveryPage()
         {
             using (var files = new TestFiles())
@@ -82,7 +86,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
+#if GTK
+        [Fact(Skip = "PdfToTextUtility drives a PdfViewer form on a second thread, which GTK does not support (the host crashes); to be reworked in Phase 5 (exports).")]
+#else
         [Fact]
+#endif
         public void RecognizeFile_WithATimeout_CompletesWithinIt()
         {
             using (var files = new TestFiles())
@@ -93,7 +101,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
+#if GTK
+        [Fact(Skip = "PdfToTextUtility drives a PdfViewer form on a second thread, which GTK does not support (the host crashes); to be reworked in Phase 5 (exports).")]
+#else
         [Fact]
+#endif
         public void RecognizeFiles_ReturnsOneTextPerFile()
         {
             using (var first = new TestFiles())

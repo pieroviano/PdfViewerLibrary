@@ -117,7 +117,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
+#if GTK
+        [Fact(Skip = "The HDC and window handle members are Windows only (PlatformNotSupportedException on GTK); IPdfPortableRendering is tested in PortableRenderingGtkTests.")]
+#else
         [Fact]
+#endif
         public void FitToWidthAndHeight_ShrinkTheZoomToTheWindow()
         {
             using (var files = new TestFiles())
@@ -152,7 +156,11 @@ namespace PdfViewerLibrary.Test
             }
         }
 
+#if GTK
+        [Fact(Skip = "The HDC and window handle members are Windows only (PlatformNotSupportedException on GTK); IPdfPortableRendering is tested in PortableRenderingGtkTests.")]
+#else
         [Fact]
+#endif
         public void DrawPageHdc_PaintsThePageText()
         {
             using (var files = new TestFiles())
