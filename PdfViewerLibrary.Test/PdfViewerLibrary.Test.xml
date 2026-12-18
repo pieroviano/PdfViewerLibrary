@@ -177,6 +177,11 @@
             Tests of the export and rendering parameter wrappers.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.PdfPortableRenderingTests">
+            <summary>
+            Tests of the handle-free <see cref="T:PdfViewerLibrary.IPdfPortableRendering" /> API against the HDC and HWND members.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.PdfViewerControlTests">
             <summary>
             Functional tests of <see cref="T:PdfViewerLibrary.Controls.PdfViewerControl" />, driven through its public API, its tool strip
@@ -222,6 +227,11 @@
         <member name="T:PdfViewerLibrary.Test.PdfWrapperSearchTests">
             <summary>
             Functional tests of text search through the native wrapper. "Alpha" appears once on each page.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PlatformSeamTests">
+            <summary>
+            Tests of the platform seam: the default services and the controls calling them.
             </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.StringUtilityExtensionTests">
@@ -309,6 +319,11 @@
             closes it if <paramref name="handler" /> left it open. Call before the action that shows it.
             </summary>
             <returns>A function telling whether the dialog was seen.</returns>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.UriLauncherTests">
+            <summary>
+            Tests of <see cref="T:PdfViewerLibrary.UriLauncher" />, which opens link URIs with the registered handler.
+            </summary>
         </member>
     </members>
 </doc>

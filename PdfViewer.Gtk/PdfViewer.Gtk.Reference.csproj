@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
+		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+		<TargetFramework>net10.0</TargetFramework>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+		<AutoUniyAssemblyReferences>false</AutoUniyAssemblyReferences>
+		<NoWarn>MSB3270</NoWarn>
+		<IncludeSymbols>true</IncludeSymbols>
+	</PropertyGroup>
+	<PropertyGroup>
+		<AssemblyName>PdfViewer.Gtk</AssemblyName>
+		<RootNamespace>PdfViewer</RootNamespace>
+		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="Properties\**" />
+		<EmbeddedResource Remove="Properties\**" />
+		<None Remove="Properties\**" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Remove="Program.vb" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
+		<PackageReference Include="Net4x.InputBoxLibrary.BaseTypes" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
+		<PackageReference Include="Gtk.Windows.Forms.Base" Version="1.4.2464.*" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\PdfViewerLibrary.Gtk\PdfViewerLibrary.Gtk.csproj" />
+	</ItemGroup>
+	<Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
+</Project>
