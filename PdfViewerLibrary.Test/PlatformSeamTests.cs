@@ -180,6 +180,29 @@ namespace PdfViewerLibrary.Test
             });
         }
 
+        [Fact]
+        public void WindowsServices_SupportWindowHandles()
+        {
+            Assert.True(new WindowsPlatformServices().SupportsWindowHandles);
+        }
+
+        [Fact]
+        public void WrapperHandleMembers_ThrowPlatformNotSupported_WhenTheServicesDoNotSupportHandles()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath))
+            {
+                WithServices(services =>
+                {
+                    services.SupportsWindowHandles.Returns(false);
+
+                    Assert.Throws<PlatformNotSupportedException>(() => wrapper.FitToWidth(new IntPtr(1)));
+                    Assert.Throws<PlatformNotSupportedException>(() => wrapper.FitToHeight(new IntPtr(1)));
+                    Assert.Throws<PlatformNotSupportedException>(() => wrapper.DrawPageHdc(new IntPtr(1)));
+                });
+            }
+        }
+
         private static void WithServices(Action<IPlatformServices> test)
         {
             var original = PlatformServices.Current;
