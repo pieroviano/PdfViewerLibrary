@@ -44,7 +44,7 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
             return "unchanged";
         }
 
-        [Fact]
+        [Fact(Skip = "Report generator: remove the Skip and set PDFENGINE_WRITE_ANNOTATION_COMPARE=1 to regenerate corpus/ANNOTATIONS-COMPARE.md")]
         public void WriteComparisonTable()
         {
             if (Environment.GetEnvironmentVariable("PDFENGINE_WRITE_ANNOTATION_COMPARE") == null) return;
@@ -111,13 +111,14 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
             }
             sb.AppendLine();
             sb.AppendLine("Files without a drawn annotation on page 1 (" + noAnnots + ") render identically and are not listed.");
+            unchanged += noAnnots;
             sb.AppendLine();
-            sb.AppendLine("Summary (per file, worst variant): improved " + improved + ", regressed " + regressed + ", unchanged " + unchanged + ".");
+            sb.AppendLine("Summary (per file, worst variant): improved " + improved + ", regressed " + regressed + ", unchanged " + unchanged + " (of which " + noAnnots + " have no drawn annotation).");
             sb.AppendLine();
             sb.AppendLine("## Notes");
             sb.AppendLine();
             sb.AppendLine("* Only `issue17215.pdf` (two Caret annotations with appearance streams) has a drawn annotation on page 1 among the manifest files. Drawing it moves the");
-            sb.AppendLine("  SSIM up in all three variants (0.9980 to 0.9986 at 72 dpi) and the share of differing pixels does not change: the native reference draws the carets too,");
+            sb.AppendLine("  SSIM up slightly in all three variants (0.9980 to 0.9986 at 72 dpi; above the classification threshold only at 72-aa) and the share of differing pixels does not change: the native reference draws the carets too,");
             sb.AppendLine("  so the annotation is drawn where the reference has it. No regression, no reference that omits an annotation pdf.js draws.");
             sb.AppendLine("* `RenderSpeedRegressionTests` covers one more file with drawn annotations that is not in the manifest, so it has no reference render: `ZapfDingbats.pdf`");
             sb.AppendLine("  (AcroForm widgets with the red URL text and the page header, checked by eye). Its hash was re-recorded; no other recorded hash changed.");

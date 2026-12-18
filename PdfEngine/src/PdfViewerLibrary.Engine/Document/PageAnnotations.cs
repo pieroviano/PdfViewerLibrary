@@ -14,13 +14,15 @@ namespace PdfViewerLibrary.Engine.Document
         private List<Annotation> _parsedAnnotations;
 
         /// <summary>
-        /// The annotations of the page in /Annots order (parsed once). Entries that are not dictionaries or fail to
+        /// The annotations of the page in /Annots order, except that widgets follow the other annotations and popups come last as in pdf.js (parsed once). Entries that are not dictionaries or fail to
         /// parse are skipped with a warning. Link annotations are included (see <see cref="GetLinks"/> for their targets).
         /// </summary>
         public IList<Annotation> GetAnnotations()
         {
             if (_parsedAnnotations != null) return _parsedAnnotations;
-            var result = new List<Annotation>();
+            var others = new List<Annotation>();
+            var widgets = new List<Annotation>();
+            var popups = new List<Annotation>();
             int localId = 0;
             foreach (object annotRef in Annotations)
             {
@@ -29,7 +31,9 @@ namespace PdfViewerLibrary.Engine.Document
                     Annotation annotation = AnnotationFactory.Create(this, annotRef, localId + 1);
                     if (annotation == null) continue;
                     if (!(annotRef is Ref)) localId++;
-                    result.Add(annotation);
+                    if (annotation.Subtype == "Widget") widgets.Add(annotation);
+                    else if (annotation.Subtype == "Popup") popups.Add(annotation);
+                    else others.Add(annotation);
                 }
                 catch (MissingDataException)
                 {
@@ -40,6 +44,10 @@ namespace PdfViewerLibrary.Engine.Document
                     PdfLog.Warn("_parsedAnnotations: \"" + ex.Message + "\".");
                 }
             }
+            // pdf.js (issue 11362): widgets are drawn after the other annotations, popups last.
+            var result = new List<Annotation>(others);
+            result.AddRange(widgets);
+            result.AddRange(popups);
             _parsedAnnotations = result;
             return result;
         }

@@ -15,12 +15,12 @@ taking the worst variant; files whose render is byte-identical with and without 
 
 Files without a drawn annotation on page 1 (91) render identically and are not listed.
 
-Summary (per file, worst variant): improved 1, regressed 0, unchanged 0.
+Summary (per file, worst variant): improved 1, regressed 0, unchanged 91 (of which 91 have no drawn annotation).
 
 ## Notes
 
 * Only `issue17215.pdf` (two Caret annotations with appearance streams) has a drawn annotation on page 1 among the manifest files. Drawing it moves the
-  SSIM up in all three variants (0.9980 to 0.9986 at 72 dpi) and the share of differing pixels does not change: the native reference draws the carets too,
+  SSIM up slightly in all three variants (0.9980 to 0.9986 at 72 dpi; above the classification threshold only at 72-aa) and the share of differing pixels does not change: the native reference draws the carets too,
   so the annotation is drawn where the reference has it. No regression, no reference that omits an annotation pdf.js draws.
 * `RenderSpeedRegressionTests` covers one more file with drawn annotations that is not in the manifest, so it has no reference render: `ZapfDingbats.pdf`
   (AcroForm widgets with the red URL text and the page header, checked by eye). Its hash was re-recorded; no other recorded hash changed.

@@ -30,7 +30,7 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
         /// <param name="page">The page the annotation is on.</param>
         /// <param name="dict">The annotation dictionary.</param>
         /// <param name="annotRef">The annotation reference, or null when the dictionary is inlined.</param>
-        /// <param name="id">The id: the reference string, or "annot_N" for an inlined dictionary.</param>
+        /// <param name="id">The id: the reference string, or "annot_p{pageIndex}_N" for an inlined dictionary.</param>
         /// <param name="subtype">The /Subtype name, or null.</param>
         /// <param name="knownSubtype">Whether <paramref name="subtype"/> is a type pdf.js has a class for.</param>
         protected internal Annotation(Page page, Dict dict, Ref annotRef, string id, string subtype, bool knownSubtype)
@@ -69,6 +69,9 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             }
         }
 
+        /// <summary>True when the dictionary has neither /BS nor /Border (pdf.js _noBorderEntries).</summary>
+        protected bool NoBorderEntries { get; private set; }
+
         public Page Page { get; private set; }
 
         public Dict Dict { get; private set; }
@@ -76,7 +79,7 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
         /// <summary>The annotation reference, or null when the dictionary is inlined.</summary>
         public Ref Ref { get; private set; }
 
-        /// <summary>The reference string ("12R"), or "annot_N" for an inlined dictionary; unique on the page.</summary>
+        /// <summary>The reference string ("12R"), or "annot_p{pageIndex}_N" for an inlined dictionary; unique on the page.</summary>
         public string Id { get; private set; }
 
         /// <summary>The /Subtype name ("Link", "Widget", "Stamp", ...), or null when missing.</summary>
@@ -332,6 +335,7 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             else
             {
                 // No border entries: the spec says a solid border of width 1, Adobe Reader draws none (issue 6179).
+                NoBorderEntries = true;
                 BorderStyle.SetWidth(0, null);
             }
         }

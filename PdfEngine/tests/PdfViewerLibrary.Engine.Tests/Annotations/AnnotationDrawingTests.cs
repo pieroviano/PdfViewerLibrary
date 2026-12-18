@@ -370,11 +370,77 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
         [Fact]
         public void UnbalancedAnnotationStreamsDoNotLeakIntoTheNextAnnotation()
         {
-            // annotation_unbalanced_restore.pdf: an appearance that restores more than it saves.
-            PdfFile file = PdfFile.Open(File.ReadAllBytes(Path.Combine(Corpus.PdfsDir(), "annotation_unbalanced_restore.pdf")));
+            // The first appearance restores more than it saves; the second must still be drawn with a fresh state.
+            byte[] pdf = AnnotationTestPdf.Build("0 1 0 rg 0 0 100 100 re f", "", new[]
+            {
+                "/Subtype /Square /Rect [20 30 40 50] /AP << /N 10 0 R >>",
+                "/Subtype /Square /Rect [60 30 80 50] /AP << /N 11 0 R >>",
+            }, AnnotationTestPdf.Form("/BBox [0 0 1 1]", "Q Q 0 0 1 rg 0 0 1 1 re f"), RedForm);
+            int w;
+            byte[] on = Render(pdf, true, RenderingIntent.Display, out w), off = Render(pdf, false, RenderingIntent.Display, out w);
+            Assert.Equal(0x0000FFu, Px(on, w, 30, 60));
+            Assert.Equal(0xFF0000u, Px(on, w, 70, 60));
+            Assert.Equal(0x00FF00u, Px(off, w, 30, 60));
+            Assert.Equal(0x00FF00u, Px(off, w, 70, 60));
+            // The page outside the rects is unchanged.
+            foreach (int[] p in new[] { new[] { 50, 10 }, new[] { 50, 60 }, new[] { 10, 60 }, new[] { 90, 60 }, new[] { 30, 80 } })
+            {
+                Assert.Equal(Px(off, w, p[0], p[1]), Px(on, w, p[0], p[1]));
+            }
             var errors = new List<string>();
-            PageRenderer.Render(file, 0, new PageRenderOptions { Dpi = 72 }, errors);
+            PageRenderer.Render(PdfFile.Open(pdf), 0, new PageRenderOptions { Dpi = 72 }, errors);
             Assert.Empty(errors);
+        }
+
+        [Fact]
+        public void WidgetsAreOrderedAfterOtherAnnotationsAndPopupsLast()
+        {
+            byte[] pdf = AnnotationTestPdf.Build("", "", new[]
+            {
+                "/Subtype /Widget /Rect [0 0 50 50] /AP << /N 10 0 R >>",
+                "/Subtype /Square /Rect [0 0 50 50] /AP << /N 10 0 R >>",
+                "/Subtype /Popup /Rect [0 0 50 50] /AP << /N 10 0 R >>",
+                "/Subtype /Stamp /Rect [0 0 50 50] /AP << /N 10 0 R >>",
+            }, RedForm);
+            Page page = PageOf(pdf);
+            var subtypes = new List<string>();
+            foreach (Annotation a in page.GetAnnotations()) subtypes.Add(a.Subtype);
+            Assert.Equal(new[] { "Square", "Stamp", "Widget", "Popup" }, subtypes.ToArray());
+            var ids = new List<string>();
+            foreach (Annotation a in page.GetAnnotations()) ids.Add(a.Id);
+            Assert.Equal(new[] { "21R", "23R", "20R", "22R" }, ids.ToArray());
+            Assert.Equal(ids, BeginIds(page.GetOperatorList(RenderingIntent.Any, true)));
+        }
+
+        [Fact]
+        public void HtmlExportKeepsAnnotationText()
+        {
+            byte[] pdf = AnnotationTestPdf.Build("", "", new[] { "/Subtype /Widget /Rect [0 0 100 20] /AP << /N 10 0 R >>" },
+                AnnotationTestPdf.Form("/BBox [0 0 100 20] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>",
+                    "BT /F1 12 Tf 2 5 Td (FieldText) Tj ET"));
+            string dir = Path.Combine(Path.GetTempPath(), "AnnotHtml_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                HtmlExporter.Export(PdfFile.Open(pdf), Path.Combine(dir, "out.html"), 1, 1, new HtmlExportOptions());
+                int dark = 0;
+                using (var image = new System.Drawing.Bitmap(Path.Combine(dir, "out001.png")))
+                {
+                    for (int y = 0; y < image.Height; y++)
+                    {
+                        for (int x = 0; x < image.Width; x++)
+                        {
+                            System.Drawing.Color c = image.GetPixel(x, y);
+                            if (c.R < 128 && c.G < 128 && c.B < 128) dark++;
+                        }
+                    }
+                }
+                Assert.True(dark > 20, "the widget text is part of the background image");
+            }
+            finally
+            {
+                Directory.Delete(dir, true);
+            }
         }
     }
 }

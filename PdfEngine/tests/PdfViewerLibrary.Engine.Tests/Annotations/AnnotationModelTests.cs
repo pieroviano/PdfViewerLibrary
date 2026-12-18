@@ -54,7 +54,7 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
             Dict inline2 = xref.D("Type", N("Annot"), "Subtype", N("Link"));
             Ref r = xref.Add(30, xref.D("Type", N("Annot"), "Subtype", N("Link")));
             IList<Annotation> annots = MakePage(xref, inline1, r, inline2).GetAnnotations();
-            Assert.Equal(new[] { "annot_1", "30R", "annot_2" }, new[] { annots[0].Id, annots[1].Id, annots[2].Id });
+            Assert.Equal(new[] { "annot_p0_1", "30R", "annot_p0_2" }, new[] { annots[0].Id, annots[1].Id, annots[2].Id });
             Assert.Null(annots[0].Ref);
         }
 
@@ -259,6 +259,15 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
         public void NoBorderEntriesMeansNoBorder()
         {
             Assert.Equal(0, Make().BorderStyle.Width);
+            Assert.True(NoBorderEntries(Make()));
+            Assert.False(NoBorderEntries(Make("Border", L(0, 0, 1))));
+            Assert.False(NoBorderEntries(Make("BS", new FakeXRef().D("W", 1))));
+        }
+
+        private static bool NoBorderEntries(Annotation a)
+        {
+            return (bool)typeof(Annotation).GetProperty("NoBorderEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .GetValue(a, null);
         }
 
         [Fact]
@@ -356,13 +365,14 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
             }, AnnotationTestPdf.Form("/BBox [0 0 1 1]", "0 g"), AnnotationTestPdf.Form("/BBox [0 0 2 2]", "1 g"));
             IList<Annotation> a = PdfFile.Open(pdf).Catalog.GetPage(0).GetAnnotations();
             Assert.Equal(7, a.Count);
-            Assert.Equal("10R", a[0].Appearance.Dict.ObjId);
-            Assert.Equal("11R", a[1].Appearance.Dict.ObjId);
-            Assert.Null(a[2].Appearance);
-            Assert.Null(a[3].Appearance);
-            Assert.Equal("10R", a[4].Appearance.Dict.ObjId);
+            // Widgets (the first four) are ordered after the other annotations.
+            Assert.Equal("10R", a[3].Appearance.Dict.ObjId);
+            Assert.Equal("11R", a[4].Appearance.Dict.ObjId);
             Assert.Null(a[5].Appearance);
             Assert.Null(a[6].Appearance);
+            Assert.Equal("10R", a[0].Appearance.Dict.ObjId);
+            Assert.Null(a[1].Appearance);
+            Assert.Null(a[2].Appearance);
         }
 
         // ---- getTransformMatrix ----

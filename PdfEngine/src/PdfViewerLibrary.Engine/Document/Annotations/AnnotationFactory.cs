@@ -25,7 +25,7 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
         /// </summary>
         /// <param name="page">The page the annotation is on.</param>
         /// <param name="annotRef">The /Annots entry.</param>
-        /// <param name="localId">The number used for the id of an inlined dictionary ("annot_N").</param>
+        /// <param name="localId">The number used for the id of an inlined dictionary ("annot_p{pageIndex}_N").</param>
         public static Annotation Create(Page page, object annotRef, int localId)
         {
             if (page == null) throw new ArgumentNullException("page");
@@ -35,7 +35,7 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             var subtypeName = dict.Get("Subtype") as Name;
             string subtype = subtypeName != null ? subtypeName.Value : null;
             var reference = annotRef as Ref;
-            string id = reference != null ? reference.ToString() : "annot_" + localId;
+            string id = reference != null ? reference.ToString() : "annot_p" + page.PageIndex + "_" + localId;
             bool known = subtype != null && Array.IndexOf(KnownSubtypes, subtype) >= 0;
             if (subtype == null)
             {
