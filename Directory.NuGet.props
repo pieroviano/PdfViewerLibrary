@@ -12,7 +12,7 @@
         <InputBoxLibraryVersion>2.0.0</InputBoxLibraryVersion>
         <ObfuscarVersion>2.2.37</ObfuscarVersion>
         <PdfLibNetVersion>2.1.0</PdfLibNetVersion>
-        <PdfViewerLibraryVersion>2.2.0</PdfViewerLibraryVersion>
+        <PdfViewerLibraryVersion>3.0.0</PdfViewerLibraryVersion>
         <UtilityLibraryVersion>1.5.1</UtilityLibraryVersion>
     </PropertyGroup>
     <PropertyGroup>
