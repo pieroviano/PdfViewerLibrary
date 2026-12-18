@@ -99,6 +99,117 @@ and `Net4x.Configuration.Library`.
 **Exit:** the compile-error list, the resx answer and the bridge timing are written into this plan, and Phases 3–5 are
 re-estimated.
 
+#### Phase 0 findings (date 2026-12-18)
+
+Environment: Windows 11, .NET SDK 11.0.100 building `net10.0`, `Gtk.Windows.Forms.Base`/`Gtk.Drawing` 1.4.2464.26351
+from nuget.org, GTK 4.22.4 runtime under `%LOCALAPPDATA%\Gtk`. Branch `xplat/phase0`.
+
+**1. `PdfViewerLibrary.Gtk.csproj` and the compile-error inventory.** The project exists (net10.0, `GTK` define,
+`<Using Remove>`, linked sources and `.resx`, engine `ProjectReference`; not in the `.sln` yet). Restore works
+(`GtkWindowsFormsVersion` 1.4.2464 added to `Directory.NuGet.props`; `System.Configuration.ConfigurationManager` arrives
+transitively through `Net4x.InputBoxLibrary.Gtk`, a direct 10.0.0 reference gives NU1605). A build as specified fails
+with **20 errors**; the C# compiler stops at declaration level, so a second, throw-away build with stubs for the missing
+namespaces and `HiddenForm` and with the Win32 files re-included (not committed) exposed **23 more errors** in method
+bodies. Together:
+
+| Root cause | Count | Representative location | Fix owner |
+|---|---|---|---|
+| `Net4x.WindowsFormsLibrary` (`HiddenForm`, `MessageBoxUtility`) missing for net10.0 | 3 + 10 cascades (`CS0535` on `PdfViewer`, because the base class is unknown) + 1 | `Forms/PdfViewer.cs(6,7)`, `(18,38)`; `Controls/PdfViewerControl.cs(23,7)`, `(111,57)` | Phase 3, `WindowsFormsLibrary.Gtk` |
+| Dead native code: `using PdfViewerLibrary.Wrapping.x64` and `using PdfLibNetLibrary` | 5 + 1 | `Utility/PdfParamHelper.cs(2,33)` (also `ExportHtmlParamsHelper`, `OutlineItemHelper`, `PageLinkGoToHelper`, `PageLinkUriHelper`); `Controls/PdfViewerControl.cs(5,7)` | Phase 2 (the usings are unused, delete them) |
+| `PdfViewerLibrary.UserActivityMonitor` (excluded by design) still referenced | 1 | `Controls/PdfViewerControl.cs(11,24)` | Phase 2 seam (decision 5/6) |
+| Engine has no net10.0-compatible asset | 1 warning NU1702 + 2 errors | the `ProjectReference` resolves the **net45** engine (`.NETFramework,Version=v4.6.1`); `Wrapping/Managed/ManagedRendering.cs(81,24)`, `(98,24)`: `CS0012` `Bitmap` is in `System.Drawing.Common`, which is not referenced | Phase 1 (net10.0 TFM, decision 2) and `Bitmap` bridge |
+| Missing WinForms API in the Gtk layer | 20 | see below | Phase 4, Gtk4.Windows.Forms |
+| Win32 (`SetWindowsHookEx`, `GdiInterop`, `RawPrinterHelper`) | 0 when the files are re-included (the throw-away probe did that); **15 more** with the specified exclusions: `HookManager` x13 (`Controls/PdfViewerControl.cs(76-77,349-351,362-363,380-382,...)`), `GdiInterop` x1 (`Controls/PageViewer.cs(404)`), `RawPrinterHelper` x1 (`Controls/PdfViewerControl.cs(914)`) | the P/Invoke declarations compile on net10.0 and only fail at run time on Linux and macOS, but the callers are method-body errors once the files are excluded | Phase 2 seam |
+
+Missing Gtk-layer members (all in the shared sources, all real gaps in `Gtk.Windows.Forms.Base`):
+`ContainerControl.ParentForm` x5 (`PdfViewerControl` derives from `UserControl`; real WinForms has no public `Control.ParentForm`; implement it on `ContainerControl`) (`PdfViewerControl.cs(142,144,173,345,376)`); `ListView.TileSize` x3 (`PdfViewerControl.cs(259,1194,2402)`);
+`ControlPaint.DrawBorder3D` 4-argument overload x3 (`ColorControls/ColorPicker.cs(712,715,747)`);
+`TreeView.BeforeExpand` x2 and `NodeMouseClick` x2 (`PdfViewerControl.cs(342,343,373,374)`);
+`ControlPaint.DrawReversibleFrame` (`PdfViewerControl.cs(2172)`) and `ControlPaint.DrawComboButton` (`ColorPicker.cs(769)`);
+`ListView.DrawItem` and `TabControl.Selected` (`PdfViewerControl.Designer.cs(174,186)`);
+`Form.AutoScaleBaseSize` (`ColorControls/ColorPanelForm.cs(232)`). 22 warnings, none blocking: `CS0436` (type conflicts with
+the shim), `CA1416`, `SYSLIB0006/0012/0054`, `CA2200`.
+Net: the "guesses" in this plan hold. The surprise is smaller than feared: the WinForms surface the viewer needs is
+mostly present; the work is ten missing members plus behaviour (Phase 4), not wholesale porting.
+
+**2. `.resx` and the Gtk targets.** `PrepareBuild` runs `ResxProcessor.exe` on `$(MSBuildProjectDirectory)` only. Linked
+`.resx` files live in `PdfViewerLibrary/`, outside that tree, and `git status` after the build shows them untouched.
+So the answer is: **no copy step is needed as long as the Gtk project directory contains no `.resx` of its own** (the
+processor edits every `*.resx` it finds under the directory, adding a `this_FileName` entry). `GtkConvertProject`
+runs `ResxProcessor.dll --convert-project`: for a project that is already `net10.0` without `UseWindowsForms` it is a
+no-op (verified: the `.csproj` was unchanged after two builds). Other build side effects seen: NuGetUtility deleted
+`gtk.drawing` from the global cache after the build (restore again); `Directory.NuGet.props` was not rewritten.
+**Resource names:** the `.resx` links must not carry a `Shared\` prefix. With `Link="Shared\..."` MSBuild names
+`Properties\Resources.resx` `PdfViewerLibrary.Shared.Properties.Resources` and `UIStrings(.it/.es).resx`
+`PdfViewerLibrary.Shared.Resources.UIStrings[...]`, but the designers look up `PdfViewerLibrary.Properties.Resources` and
+`PdfViewerLibrary.Resources.UIStrings`, so every localized string would throw `MissingManifestResourceException`
+(forms and controls are named correctly through `DependentUpon`). The project now links `.resx` as
+`%(RecursiveDir)%(Filename)%(Extension)`, like `InputBox.Gtk`.
+The `Packages/` folder must exist or restore fails with NU1301 (`NuGet.config` `Local` source).
+
+**3. Bridge prototype (`PdfViewerLibrary.Gtk.Spike`, run with `dotnet ...Spike.dll [form]`).** A4 at 200% zoom
+(1587x2245 BGRA, 14 MB). Findings from reading `Gtk.Drawing`:
+`Bitmap(w, h, stride, format, scan0)` ignores `scan0`; `Bitmap(w, h, fmt)` allocates an RGBA Pixbuf and **PNG-encodes it
+(`Image.Pixbuf` setter)**; `LockBits` returns a pointer into the Pixbuf (RGBA, `Rowstride` 6348 = 4 bytes/px, no padding);
+`UnlockBits` only drops the cached PNG; and `Graphics.DrawImage` does `new Gdk.Pixbuf(image.PixbufData)`, i.e. it
+**re-encodes the bitmap to PNG once after every change and decodes the PNG on every draw**, then scales through a
+temporary Cairo surface. Measured:
+
+| Step | Time |
+|---|---|
+| `new Bitmap(1587, 2245)` (blank PNG encode) | 250-330 ms (first call 2.5 s: native load) |
+| `LockBits` | < 3 ms |
+| BGRA to RGBA swizzle, opaque, managed unsafe loop | 6-11 ms |
+| first `DrawImage` after `UnlockBits` (PNG encode of the whole page) | about 540-675 ms |
+| every later `DrawImage` in `Panel.OnPaint` (viewport 800x1000, 1:1 crop or scaled to fit) | 105-150 ms |
+| Cairo directly: wrap the BGRA buffer as `ImageSurface(Rgb24)` (zero copy), paint scaled to 800x1000 | 0.01 ms wrap, 90-110 ms paint with the default filter, **1.5-2 ms with `Filter.Fast`** (nearest neighbour: acceptable only for transient states such as live zoom, not for text in fit-to-page views) |
+
+The 'draw to Bitmap' timings include the eager PNG re-encode of the target when `Graphics` is disposed (`Graphics.cs:1748` sets `image.Pixbuf`, and the setter encodes). The 1:1 figure of about 2 ms per paint below is **extrapolated, not measured**: still to measure are a 1:1 integer-offset Cairo paint of an 800x1000 viewport and a scaled paint with `Good`/`Bilinear` filtering.
+
+The swizzle is correct for the current Gtk.Drawing RGBA `LockBits`, which deviates from GDI+ (see Phase 4) (pixel check against the synthetic pattern; Cairo `Rgb24`/`Argb32` is B,G,R,A bytes on
+little-endian, which is exactly the engine's `DibBitmap` layout, so no conversion and no premultiplication is needed
+for an opaque page). The fastest correct path is therefore **not** a `Gtk.Drawing.Bitmap` at all: wrap the `DibBitmap`
+buffer in a Cairo `ImageSurface` and paint it. **The spike's first version was unsafe**: `new Cairo.ImageSurface(byte[], ...)`
+(CairoSharp4 4.22.4) passes the array straight to `cairo_image_surface_create_for_data`, pinning it only for the duration
+of the P/Invoke, so the surface then holds a raw pointer into a movable managed array (the 14 MB page survives only
+because LOH arrays are not compacted; thumbnails and renders under 85 KB would corrupt or crash). Use
+`ImageSurface(IntPtr data, Format, w, h, stride)` over a buffer that stays pinned for the surface's lifetime
+(`GC.AllocateArray<byte>(n, pinned: true)`, a `GCHandle` freed when the surface is disposed, or native memory); the
+spike now does this. Require stride == the `Cairo.Format.Rgb24` stride for the width (4*W for the `DibBitmap` BGRA).
+`Rgb24` is correct only while `PageRenderOptions.Background` is opaque (default `0xFFFFFFFF`); a non-opaque background
+needs `Argb32` with premultiplied alpha. **A new Gtk.Drawing API is needed**:
+(a) `Bitmap(int w, int h, int stride, PixelFormat, IntPtr scan0)` must honour `scan0` (copy with swizzle into the Pixbuf,
+no PNG), (b) `Image` must keep the Pixbuf/surface as the source of truth and encode to `PixbufData` lazily, and
+`Graphics.DrawImage*` must paint from the Pixbuf/surface directly instead of `new Gdk.Pixbuf(image.PixbufData)`, and
+(c) ideally a `Graphics.DrawImage` fast path for an unscaled source rectangle (no temporary surface). With (a)-(c), a
+page costs about 10 ms to wrap/convert once per render and about 2 ms per paint at 1:1 (unmeasured, see above); without them every paint is
+about 110 ms (about 9 fps: dragging a rubber band or scrolling would feel sluggish) and every new page render pays
+about 800 ms. Until Gtk.Drawing is fixed, `PageViewer` can draw through `Graphics` on the GTK paint path by doing
+nothing more than `DrawImage`; the fix belongs to Phase 4 (and unblocks the Phase 5 exports).
+Side finding: a `Control` subclass that overrides `OnPaint` **never receives paint** in `Gtk.Windows.Forms` (no paint
+in 20 s); a `Panel` subclass paints at once. `PageViewer` derives from `UserControl`, so check that
+`UserControl.OnPaint` fires during Phase 4 step 1.
+
+**4. Runtime.** A `Gtk.Windows.Forms` form (`Application.Run`, `Panel` with `OnPaint`, a `Timer` and
+`BeginInvoke(Invalidate)`) **shows and paints on this Windows machine** and closes programmatically
+(`form.Close()`); 6 paints, exit code 0. Console noise to expect: `Gtk-CRITICAL gtk_overlay_add_overlay`, `GtkDialog mapped
+without a transient parent` (the form), `Cairo.Context is leaking` and three CRITICALs while the window is destroyed.
+Not run: WSL Ubuntu has no GTK 4 and no passwordless sudo; macOS unavailable. The Linux and macOS runtime remain
+unverified.
+
+**5. Re-estimate.**
+
+| Phase | Before | After | Reason |
+|---|---|---|---|
+| 1 Engine net10.0 | 2-3 weeks | 2-3 weeks | engine currently resolves as net45 from net10.0: confirmed need |
+| 2 Platform seam | 1-2 weeks | 1-2 weeks | five unused `x64` usings and one dead `using` disappear with the removal already planned |
+| 3 Gtk project | 1-2 weeks | 2-3 weeks | `WindowsFormsLibrary.Gtk` must be created (13 of the 20 first-build errors); `Packages/` bootstrap |
+| 4 Controls/forms + Gtk fixes | 4-6 weeks | 5-7 weeks | 20 concrete missing members, the `Gtk.Drawing` image pipeline (a)-(c) above, `Control.OnPaint` check |
+| 5 Exports | 1-2 weeks | 2-3 weeks | `LockBits` format conversion, JPEG quality and `PrintDocument` all depend on the same Gtk.Drawing image work |
+| 6 Tests, sample, docs | 2 weeks | 2 weeks | unchanged |
+
+Total: about **15-22 weeks** (was 13-19).
+
 ### 1. Engine on net10.0 (2–3 weeks)
 
 - Add `net10.0` to `PdfViewerLibrary.Engine`. Under a `ENGINE_NO_GDI` (net10.0) define, compile out `RenderToBitmap`,
@@ -135,7 +246,7 @@ outside `Platform/`.
 
 - `PdfViewerLibrary.Gtk.csproj`: references `Gtk.Windows.Forms.Base`, `Gtk.Drawing`, `Net4x.InputBoxLibrary.Gtk`,
   `Net4x.WindowsFormsLibrary.Gtk`, `System.Configuration.ConfigurationManager`, and the engine as a `ProjectReference`
-  (packed like today: `IncludeEngineInPackage`). Also signing (`Signing.props`), versioning from `Directory.NuGet.props`
+  (packed like today: `IncludeEngineInPackage`, already in the project; the `Net4x.NuGetUtility` reference, README pack and `InternalsVisibleTo` for `PdfViewerLibrary.Gtk.Tests` with `$(PdfViewerLibraryPublicKey)` are added here). Also signing (`Signing.props`), versioning from `Directory.NuGet.props`
   (`PdfViewerLibraryVersion`, plus a `GtkWindowsFormsVersion` property, set centrally per the NuGetUtility rule), and
   pack into `Packages/`.
 - In the InputBoxLibrary repo: create `WindowsFormsLibrary.Gtk`, compiled against the GTK layer.
@@ -168,6 +279,12 @@ Fixes already known to be needed or likely:
 
 - `Image.Save(Stream, ImageCodecInfo, EncoderParameters)` must encode with the codec and honour JPEG quality. The library
   no longer needs this after decision 3, but consumers of `PdfToImageHelper` returning `Bitmap`s do.
+- `LockBits` channel order for 32bppArgb/32bppRgb/32bppPArgb: `Bitmap.LockBits` (Gtk.Drawing `Bitmap.cs:642-660`) always
+  returns the raw RGBA Pixbuf, whereas GDI+ returns B,G,R,A bytes. Shared code written against GDI+
+  (`PrintingUtils.cs:65/94/131`, the engine's `ToBitmap` `Marshal.Copy` of BGRA in `OperatorListRenderer.cs:117-137`,
+  relied on by Phase 5) would swap red and blue. Present BGRA on lock (convert, write back on unlock, or keep a
+  BGRA-native backing store); fix (a) of the bridge must treat `scan0` as BGRA like GDI+. Record the current behaviour
+  in EMULATION-GAPS.
 - `LockBits` with an explicit `PixelFormat` (24bpp, 8bpp indexed, 1bpp): convert on lock and write back on unlock.
   `PrintingUtils.GrayScale`/`MonoChrome`/`RawToImage` depend on it.
 - `PrintDocument.Print()` end to end, with `PrinterSettings.PrinterName` taken from the GTK dialog (decision 8).
@@ -203,7 +320,7 @@ GTK test project (Phase 6).
 
 ## Estimate and risks
 
-About **13–19 weeks**, re-estimated after Phase 0. Phase 4 dominates and depends on how many Gtk4.Windows.Forms
+About **15–22 weeks**, re-estimated after Phase 0 (see "Phase 0 findings"). Phase 4 dominates and depends on how many Gtk4.Windows.Forms
 defects the viewer exposes.
 
 | Risk | Impact | Mitigation |

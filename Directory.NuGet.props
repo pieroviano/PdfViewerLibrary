@@ -9,6 +9,7 @@
         <VersionBuildSuffix Condition="'$(VersionBuildSuffix)'==''">*</VersionBuildSuffix>
         <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'==''">$(USERPROFILE)\.nuget\packages\</NuGetPackageRoot>
         <ConfigurationLibraryVersion>2.5.0</ConfigurationLibraryVersion>
+        <GtkWindowsFormsVersion>1.4.2464</GtkWindowsFormsVersion>
         <InputBoxLibraryVersion>2.0.0</InputBoxLibraryVersion>
         <ObfuscarVersion>2.2.37</ObfuscarVersion>
         <PdfLibNetVersion>2.1.0</PdfLibNetVersion>
