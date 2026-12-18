@@ -165,15 +165,27 @@ namespace PdfViewerLibrary.Engine.Tests.Text
         }
 
         [Fact]
-        public void Indentation_IsTheDistanceFromTheLeftmostTextInColumns()
+        public void TextBeyondTheEndOfTheLineAbove_StartsThreeColumnsAfterIt()
         {
+            // Probe on the reference engine: a word far to the right of a shorter line above sits 3 columns after that line
+            // (Courier 30 characters, then A and B at any x beyond its end: B in column 33), not at its natural column.
             List<TextChar> a = TextTestHelper.Run("abc", 50, 100, 10);
             List<TextChar> b = TextTestHelper.Run("abc", 50 + 5 * 10.0, 112, 10);
             TextPageLayout l = new TextPageLayout(TextTestHelper.Concat(a, b));
 
-            int indent = (int)Math.Round(50.0 / l.Pitch);
-            Assert.Equal("abc\r\n" + new string(' ', indent) + "abc\r\n\f", l.Text);
-            Assert.True(indent >= 8 && indent <= 12);
+            Assert.Equal("abc\r\n" + new string(' ', 6) + "abc\r\n\f", l.Text);
+        }
+
+        [Fact]
+        public void Indentation_WithinTheTextAbove_IsTheDistanceFromTheLeftmostTextInColumns()
+        {
+            List<TextChar> a = TextTestHelper.Run("abcdefghijklmnopqrstuvwxyz", 50, 100, 10);
+            List<TextChar> b = TextTestHelper.Run("abc", 50 + 5 * 10.0, 112, 10);
+            TextPageLayout l = new TextPageLayout(TextTestHelper.Concat(a, b));
+
+            int indent = (int)Math.Floor(50.0 / l.Pitch);
+            Assert.Equal("abcdefghijklmnopqrstuvwxyz\r\n" + new string(' ', indent) + "abc\r\n\f", l.Text);
+            Assert.True(indent >= 8 && indent <= 12, "indent " + indent);
         }
 
         [Fact]
@@ -218,16 +230,17 @@ namespace PdfViewerLibrary.Engine.Tests.Text
         }
 
         [Fact]
-        public void TwoTextColumns_StartAtTheirOwnPositionWhenThereIsRoom()
+        public void TwoTextColumns_StartThreeColumnsAfterTheEndOfTheFirstHoweverFarApart()
         {
-            // The second stripe is far enough right: no push.
-            List<TextChar> left = TextTestHelper.Run("ab", 10, 100, 10);
-            List<TextChar> right = TextTestHelper.Run("cd", 300, 100, 10);
-            string line = Layout(left, right).Split(new[] { "\r\n" }, StringSplitOptions.None)[0];
+            // Probe: "A" at x=100, "B" at x=200, 300 or 450 on the same line: B in column 4 every time.
+            foreach (double x in new[] { 100.0, 300.0, 500.0 })
+            {
+                List<TextChar> left = TextTestHelper.Run("ab", 10, 100, 10);
+                List<TextChar> right = TextTestHelper.Run("cd", x, 100, 10);
+                string line = Layout(left, right).Split(new[] { "\r\n" }, StringSplitOptions.None)[0];
 
-            Assert.StartsWith("ab", line);
-            Assert.EndsWith("cd", line);
-            Assert.True(line.Length > 40);
+                Assert.Equal("ab   cd", line);
+            }
         }
 
         [Fact]

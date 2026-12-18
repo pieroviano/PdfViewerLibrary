@@ -103,7 +103,7 @@ namespace PdfViewerLibrary.Test
 
             // Recorded in PdfEngine/corpus/ACCEPTANCE.md ("Text fidelity"); raise when the rate improves.
             Assert.True(total >= 120, "Too few pages were compared: " + total);
-            Assert.True(matching >= 98,
+            Assert.True(matching >= 103,
                 matching + " of " + total + " pages match the native text. Differing: " + string.Join(", ", different));
         }
 

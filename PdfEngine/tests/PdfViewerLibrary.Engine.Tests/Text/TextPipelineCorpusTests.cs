@@ -156,15 +156,15 @@ namespace PdfViewerLibrary.Engine.Tests.Text
             Tally t = Measure();
             Report(t);
             Assert.True(t.PagesTotal >= 120, "pages compared: " + t.PagesTotal);
-            Assert.True(t.PagesOk >= 100, "page text exact " + t.PagesOk + " of " + t.PagesTotal);
-            Assert.True(t.NonEmptyOk >= 59, "non-empty page text exact " + t.NonEmptyOk + " of " + t.NonEmptyTotal);
+            Assert.True(t.PagesOk >= 104, "page text exact " + t.PagesOk + " of " + t.PagesTotal);
+            Assert.True(t.NonEmptyOk >= 63, "non-empty page text exact " + t.NonEmptyOk + " of " + t.NonEmptyTotal);
         }
 
         [Fact]
         public void WordList_MatchesTheReference()
         {
             Tally t = Measure();
-            Assert.True(t.WordsOk >= 102, "word lists " + t.WordsOk + " of " + t.WordsTotal);
+            Assert.True(t.WordsOk >= 104, "word lists " + t.WordsOk + " of " + t.WordsTotal);
         }
 
         [Fact]
@@ -172,7 +172,7 @@ namespace PdfViewerLibrary.Engine.Tests.Text
         {
             Tally t = Measure();
             Assert.True(t.ExportPhysTotal >= 60, "documents compared: " + t.ExportPhysTotal);
-            Assert.True(t.ExportPhysOk >= 67, "physical layout export " + t.ExportPhysOk + " of " + t.ExportPhysTotal);
+            Assert.True(t.ExportPhysOk >= 70, "physical layout export " + t.ExportPhysOk + " of " + t.ExportPhysTotal);
             Assert.True(t.ExportReadOk >= 71, "reading order export " + t.ExportReadOk + " of " + t.ExportReadTotal);
         }
     }

@@ -707,3 +707,16 @@ Adapter benchmark after the work (`RenderBenchmark`, both engines, same method a
 | asciihexdecode.pdf | 101.8 | 9.6 | 0.09 | 3543/3445 |
 | colorspace_cos.pdf | 55.0 | 77.8 | 1.42 | 0/42831 (excluded) |
 | TrueType_without_cmap.pdf | 22.6 | 0.6 | 0.03 | 359/296 |
+## Text gaps pass, 2026-12-18
+
+`TextPipelineCorpusTests` (engine, PDF to `DocumentText`): page text exact 104 of 123 pages (63 of 82 non-empty; was 100/59), word list 104 of 123 (was 99),
+physical export 70 of 78 documents (was 67), reading order 71 of 78 (was 66). `TextCorpusTests` (rebuilt from recorded words): page text 84 of 106, word lists 88 of 106.
+`PdfToTextCorpusTests`: 103 of 124 pages equal the native text (was 98). The gates were raised to these numbers.
+The three formerly skipped tests have Managed-engine versions in `PdfWrapperPageTests` (`ManagedWordList_...`, `ManagedGetBitmap_...`,
+`ManagedExtractText_...`); they pass. `PdfViewerLibrary.Test` x64: 468 passed, 4 skipped. The rules: `TEXT-LAYOUT.md` ("Text gaps pass").
+
+Remaining failures (page text) and causes: `perf_text_cff/1`, `perf_text_standard14/1`, `shading_extend/1` (column pitch not derivable), `standard_fonts/1..10`
+(nonlinear column tables), `ArabicCIDTrueType/1` (one RTL line one column off), `XiaoBiaoSong/1` and `SimFang-variant` (GBK TrueType fonts),
+`bug900822/1` (faux-bold overprint copies), `issue2948/1`, `issue6231_1/1`, `rotated/1` (graph labels, rotated vertical stacks). `perf_text_type3_vector/1`
+matches in the engine pipeline but differs in `PdfToText` (viewer conversion; not investigated). No reference file in this list shows garbage or missing
+native text, so no new known defect was added.
