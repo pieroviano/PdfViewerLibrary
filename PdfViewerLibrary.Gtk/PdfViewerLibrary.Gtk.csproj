@@ -20,6 +20,9 @@
         <Nullable>disable</Nullable>
         <ImplicitUsings>disable</ImplicitUsings>
         <DefineConstants>$(DefineConstants);GTK</DefineConstants>
+        <NoWarn>$(NoWarn);NU1504</NoWarn>
+        <!-- First Gtk.* build with the Bitmap(width, height, stride, format, scan0) constructor that copies the pixels. Older ones return an empty bitmap, i.e. blank pages. -->
+        <GtkWindowsFormsMinBuild Condition="'$(GtkWindowsFormsMinBuild)'==''">26352</GtkWindowsFormsMinBuild>
     </PropertyGroup>
     <!-- Gtk.Windows.Forms.Base injects a global using for System.Windows.Forms; the shared sources carry their own usings. -->
     <ItemGroup>
@@ -29,16 +32,20 @@
     <!-- Shared sources of PdfViewerLibrary, minus the Win32-only pieces. -->
     <ItemGroup>
         <Compile Include="..\PdfViewerLibrary\**\*.cs"
-                 Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**;..\PdfViewerLibrary\Wrapping\x86\**;..\PdfViewerLibrary\Wrapping\x64\**;..\PdfViewerLibrary\UserActivityMonitor\**;..\PdfViewerLibrary\Utility\GdiInterop.cs;..\PdfViewerLibrary\Utility\RawPrinterHelper.cs"
+                 Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**;..\PdfViewerLibrary\Wrapping\x86\**;..\PdfViewerLibrary\Wrapping\x64\**;..\PdfViewerLibrary\UserActivityMonitor\**;..\PdfViewerLibrary\Platform\Windows\**;..\PdfViewerLibrary\Utility\GdiInterop.cs;..\PdfViewerLibrary\Utility\RawPrinterHelper.cs"
                  Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
         <EmbeddedResource Include="..\PdfViewerLibrary\**\*.resx"
                           Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**"
                           Link="%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Gtk.Windows.Forms.Base" Version="$(GtkWindowsFormsVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Gtk.Drawing" Version="$(GtkWindowsFormsVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Gtk.Windows.Forms.Base" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
+        <PackageReference Include="Gtk.Drawing" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
+        <!-- Gtk.Windows.Forms.Base declares this package in its build props, which a restore does not see (and which NU1504 flags on some hosts). It must flow to the consumers: it displaces Microsoft's System.Resources.Extensions in their output folder, so that the designer resources (bitmaps) are read by the GTK reader. -->
+        <PackageReference Include="Gtk.Resources.Extensions" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
         <PackageReference Include="Net4x.InputBoxLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.WindowsFormsLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.*" />
         <PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
     </ItemGroup>
     <PropertyGroup>
@@ -50,7 +57,20 @@
             <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' and '%(ReferenceCopyLocalPaths.Extension)' == '.dll'" />
         </ItemGroup>
     </Target>
-    <!-- Phase 3: Net4x.NuGetUtility reference, README pack, and InternalsVisibleTo for PdfViewerLibrary.Gtk.Tests ($(PdfViewerLibraryPublicKey)). -->
+    <!-- Windows only: the Linux host of NuGetUtility needs .NET 8 and hangs in -Prepare when it is rolled forward to .NET 10. -->
+    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
+    </ItemGroup>
+    <PropertyGroup>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="README.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="PdfViewerLibrary.Gtk.Tests" Key="$(PdfViewerLibraryPublicKey)" />
+        <InternalsVisibleTo Include="DynamicProxyGenAssembly2" Key="0024000004800000940000000602000000240000525341310004000001000100c547cac37abd99c8db225ef2f6c8a3602f3b3606cc9891605d02baa56104f4cfc0734aa39b93bf7852f7d9266654753cc297e7d2edfe0bac1cdcf9f717241550e0a7b191195b7667bb4f64bcb8e2121380fd1d9d46ad2d92d2d15605093924cceaf74c4861eff62abf69b9291ed0a340e113be11e6a7d3113e92484cf7045cc7" />
+    </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\PdfEngine\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" PrivateAssets="All" />
     </ItemGroup>

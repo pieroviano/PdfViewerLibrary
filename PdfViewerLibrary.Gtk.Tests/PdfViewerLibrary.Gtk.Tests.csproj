@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+        <AssemblyName>PdfViewerLibrary.Gtk.Tests</AssemblyName>
+        <RootNamespace>PdfViewerLibrary.Test</RootNamespace>
+        <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+        <LangVersion>latest</LangVersion>
+        <Nullable>disable</Nullable>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+        <UseWindowsForms>false</UseWindowsForms>
+        <DefineConstants>$(DefineConstants);GTK</DefineConstants>
+        <NoWarn>$(NoWarn);CA1416;CS0436;SYSLIB0012</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <Using Remove="System.Windows.Forms" />
+    </ItemGroup>
+    <!-- The platform-neutral tests of PdfViewerLibrary.Test, compiled against the GTK build of the library.
+         Left out, because they drive WinForms/GDI+ specifics (see the list in README.md of this project):
+         ColorControlsTests, DialogTests, DrawingUtilityTests, ManagedStressTests, ManagedUiTests, PageViewerTests,
+         PdfImagesThumbViewTests, PdfPortableRenderingTests (replaced by PortableRenderingGtkTests), PdfViewerControlTests, PdfViewerCtrlTests, PlatformSeamTests, Ui. -->
+    <ItemGroup>
+        <Compile Include="..\PdfViewerLibrary.Test\*.cs"
+                 Exclude="..\PdfViewerLibrary.Test\ColorControlsTests.cs;..\PdfViewerLibrary.Test\DialogTests.cs;..\PdfViewerLibrary.Test\DrawingUtilityTests.cs;..\PdfViewerLibrary.Test\ManagedStressTests.cs;..\PdfViewerLibrary.Test\ManagedUiTests.cs;..\PdfViewerLibrary.Test\PageViewerTests.cs;..\PdfViewerLibrary.Test\PdfImagesThumbViewTests.cs;..\PdfViewerLibrary.Test\PdfPortableRenderingTests.cs;..\PdfViewerLibrary.Test\PdfViewerControlTests.cs;..\PdfViewerLibrary.Test\PdfViewerCtrlTests.cs;..\PdfViewerLibrary.Test\Ui.cs;..\PdfViewerLibrary.Test\PlatformSeamTests.cs;..\PdfViewerLibrary.Test\TestCollectionBehavior.cs"
+                 Link="Shared\%(Filename)%(Extension)" />
+        <None Include="..\PdfViewerLibrary.Test\FilesToRecognize\stampeFineGiornata.pdf" Link="FilesToRecognize\stampeFineGiornata.pdf">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="6.0.4" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+        <PackageReference Include="NSubstitute" Version="6.2.0" />
+        <PackageReference Include="Gtk.Windows.Forms.Automation.Xunit" Version="$(GtkWindowsFormsVersion).$(VersionBuildSuffix)" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\PdfViewerLibrary.Gtk\PdfViewerLibrary.Gtk.csproj" />
+        <ProjectReference Include="..\PdfEngine\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" />
+    </ItemGroup>
+</Project>

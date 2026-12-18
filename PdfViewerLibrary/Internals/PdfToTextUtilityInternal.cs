@@ -102,7 +102,7 @@ namespace PdfViewerLibrary
                             }
                         }
                     });
-                    thread.SetApartmentState(ApartmentState.STA);
+                    ThreadApartment.SetStaIfSupported(thread);
                     thread.Start();
                     thread.Join();
                 });

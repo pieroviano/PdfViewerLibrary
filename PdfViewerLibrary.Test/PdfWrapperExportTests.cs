@@ -446,7 +446,7 @@ namespace PdfViewerLibrary.Test
             using (var files = new TestFiles())
             using (var wrapper = TestFiles.Open(files.PdfPath))
             {
-                Assert.Equal(2, wrapper.ExportText(files.PathFor(@"missing\dir\x.txt"), 1, 2, false, false));
+                Assert.Equal(2, wrapper.ExportText(files.PathFor(System.IO.Path.Combine("missing", "dir", "x.txt")), 1, 2, false, false));
             }
         }
 

@@ -78,7 +78,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 }
 
                 var options = new PageRenderOptions { Dpi = dpi, AntiAlias = antialias };
-                return PageRenderer.RenderToBitmap(_document.File, pageNumber - 1, options);
+                return EngineBitmaps.Render(_document.File, pageNumber - 1, options);
             }
         }
 
@@ -95,7 +95,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
         {
             lock (SyncRoot)
             {
-                return ImagesOf(pageNumber).GetImage(index);
+                return EngineBitmaps.GetImage(ImagesOf(pageNumber), index);
             }
         }
 

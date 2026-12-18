@@ -1096,7 +1096,7 @@ namespace PdfViewerLibrary.Controls
             {
                 pdfTryLoader.TryLoadPdf(pdfFileName);
             });
-            tryOpenPdfThread.SetApartmentState(ApartmentState.STA);
+            ThreadApartment.SetStaIfSupported(tryOpenPdfThread);
             tryOpenPdfThread.Start();
 
             pdfTryLoader.AutoEvent.WaitOne(_millisecondsTimeout);

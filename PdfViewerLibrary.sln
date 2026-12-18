@@ -11,7 +11,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Proof of concept", "Proof o
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Batches", "Batches", "{69B948C9-1694-4F4E-AE1C-1E4FC4DC17BF}"
 	ProjectSection(SolutionItems) = preProject
-		Directory.Build.Props = Directory.Build.Props
+		Directory.Build.props = Directory.Build.props
 		Directory.NuGet.props = Directory.NuGet.props
 		Signing.props = Signing.props
 	EndProjectSection
@@ -27,12 +27,16 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{00EE9B18-3EC0-4E3F-ACB6-872C4D1E5220}"
 	ProjectSection(SolutionItems) = preProject
 		.gitignore = .gitignore
-		Directory.Build.Props = Directory.Build.Props
+		Directory.Build.props = Directory.Build.props
 		Directory.NuGet.props = Directory.NuGet.props
 		NuGet.config = NuGet.config
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfViewerLibrary.Engine.Tests", "PdfEngine\tests\PdfViewerLibrary.Engine.Tests\PdfViewerLibrary.Engine.Tests.csproj", "{0AF2F265-C921-DF89-2022-6ED9AA4FEAC0}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Gtk", "PdfViewerLibrary.Gtk\PdfViewerLibrary.Gtk.csproj", "{30FEFF9A-4500-4014-AE86-FB29F0B31B75}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Gtk.Tests", "PdfViewerLibrary.Gtk.Tests\PdfViewerLibrary.Gtk.Tests.csproj", "{6FFB4424-B76D-4A91-8055-0A966E1489DE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -77,6 +81,18 @@ Global
 		{0AF2F265-C921-DF89-2022-6ED9AA4FEAC0}.Release|Any CPU.Build.0 = Release|Any CPU
 		{0AF2F265-C921-DF89-2022-6ED9AA4FEAC0}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
 		{0AF2F265-C921-DF89-2022-6ED9AA4FEAC0}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
+		{30FEFF9A-4500-4014-AE86-FB29F0B31B75}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{30FEFF9A-4500-4014-AE86-FB29F0B31B75}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{30FEFF9A-4500-4014-AE86-FB29F0B31B75}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{30FEFF9A-4500-4014-AE86-FB29F0B31B75}.Release|Any CPU.Build.0 = Release|Any CPU
+		{30FEFF9A-4500-4014-AE86-FB29F0B31B75}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
+		{30FEFF9A-4500-4014-AE86-FB29F0B31B75}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
+		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
+		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -86,6 +102,7 @@ Global
 		{5C6F72F2-28D3-49B6-AE60-6E92D9E2E3F2} = {37DFB730-CF45-4BA4-85A2-5403490CADD4}
 		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC} = {16528914-E696-40F1-B06A-BF64B94E891B}
 		{0AF2F265-C921-DF89-2022-6ED9AA4FEAC0} = {16528914-E696-40F1-B06A-BF64B94E891B}
+		{6FFB4424-B76D-4A91-8055-0A966E1489DE} = {16528914-E696-40F1-B06A-BF64B94E891B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {83611D88-28D7-4D37-908D-61DA542E5A40}

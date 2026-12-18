@@ -156,6 +156,19 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
+        /// Raised for every mouse button press on the viewer, before the viewer handles it. Unlike <c>MouseDown</c>,
+        /// the pointer events are not filtered by the page area. The GTK platform services use them in place of the
+        /// global mouse hooks of Windows.
+        /// </summary>
+        internal event MouseEventHandler PointerDown;
+
+        /// <summary>Raised for every mouse button release on the viewer (see <see cref="PointerDown" />).</summary>
+        internal event MouseEventHandler PointerUp;
+
+        /// <summary>Raised for every mouse move over the viewer (see <see cref="PointerDown" />).</summary>
+        internal event MouseEventHandler PointerMove;
+
+        /// <summary>
         /// Occurs when [next page].
         /// </summary>
         public event EventHandler<ReturnValueArgs<bool>> NextPage;
@@ -207,6 +220,7 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseDown(MouseEventArgs e)
         {
+            PointerDown?.Invoke(this, e);
             var pos = e.Location; // PointToClient(e.Location);
             if (MouseInPage(pos) && e.Button == MouseButtons.Left)
             {
@@ -225,6 +239,7 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseMove(MouseEventArgs e)
         {
+            PointerMove?.Invoke(this, e);
             var pos = e.Location; // PointToClient(e.Location);
 
             if (MouseInPage(pos) && _bMouseCaptured)
@@ -276,6 +291,7 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseUp(MouseEventArgs e)
         {
+            PointerUp?.Invoke(this, e);
             if (_bMouseCaptured)
             {
                 PlatformServices.Current.EndRubberLine(this);

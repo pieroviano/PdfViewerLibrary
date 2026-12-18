@@ -268,6 +268,66 @@ outside `Platform/`.
 
 **Exit:** the package builds on Windows and on Linux (`dotnet build`, no MSBuild/VS dependency).
 
+#### Phase 3 results (date 2026-12-18, branch `xplat/phase3`)
+
+`PdfViewerLibrary.Gtk` builds with 0 errors on Windows and in WSL Ubuntu with `dotnet build` (no MSBuild.exe), and
+`PdfViewerLibrary.Gtk.Tests` passes on both (224 passed, 6 skipped, 0 failed).
+
+- **Project.** References `Gtk.Windows.Forms.Base`, `Gtk.Drawing`, `Gtk.Resources.Extensions`, `Net4x.InputBoxLibrary.Gtk`,
+  `Net4x.WindowsFormsLibrary.Gtk`, `Net4x.UtilityLibrary` and the engine (its `net10.0` asset). `Net4x.NuGetUtility`, the README pack and
+  `InternalsVisibleTo` for `PdfViewerLibrary.Gtk.Tests` are in; the project and the tests are in `PdfViewerLibrary.sln`, the spike is not.
+  - `Gtk.Resources.Extensions` is referenced explicitly: `Gtk.Windows.Forms.Base` declares it in its build props, which restore does not
+    see, so without it the output folder keeps Microsoft's `System.Resources.Extensions` and every designer form dies with
+    "Cannot read resources that depend on serialization".
+  - `Net4x.NuGetUtility` is referenced on Windows only: its Linux host needs .NET 8 and hangs in `-Prepare` when rolled forward to .NET 10.
+  - The root `Directory.Build.Props` is now `Directory.Build.props`: MSBuild on Linux is case sensitive and ignored it, so the version, signing and
+    `GtkWindowsFormsVersion` properties were all undefined there.
+  - `Net4x.WindowsFormsLibrary.Gtk` 2.0.0.26352 depends on `Net4x.InputBoxLibrary.BaseTypes` and `.Common` 2.0.0.26352, which are not on nuget.org
+    (26350 is the newest). They were packed from the InputBoxLibrary repo (`dotnet pack -p:TargetFrameworks=netstandard2.0`) into the local feed.
+- **Platform services** (`PdfViewerLibrary.Gtk/Platform/Gtk/GtkPlatformServices.cs`): the rubber line is an overlay of the `PageViewer` paint
+  (`DrawRubberLine` remembers the line and invalidates, `PaintOverlay` draws it, `EndRubberLine` forgets it). The mouse events come from
+  new internal `PageViewer.PointerDown/PointerUp/PointerMove` events, raised before the viewer filters by page area (its public `MouseUp`/`MouseMove` are
+  raised only inside the page and while a drag is on, which would leave `PdfViewerControl._bMouseCaptured` set). The services convert the client
+  point to screen with `PointToScreen`, because the handlers of `PdfViewerControl` convert back with `pageViewControl1.PointToClient`; the pair is consistent
+  whatever the absolute origin is. Activity is `Form.ActiveForm == FindForm() || ContainsFocus`. Printing is a `PrintDocument` whose `PrintPage` draws
+  `IPdfPage.GetBitmap(dpi)` (dpi = printer resolution clamped to 150-300, default 300) fitted into `MarginBounds`; print to file stays PostScript.
+- **Bitmap bridge** (`Wrapping/Managed/EngineBitmaps.cs`, the only `#if GTK` in the shared library code besides the visible-slice clamp in
+  `PdfWrapper.DrawPage`): `DibBitmap` (BGRA) -> `new Bitmap(w, h, stride, Format32bppArgb, scan0)`, the new Gtk.Drawing constructor that copies once into the Pixbuf with the
+  channel swap; `RawImageData` Gray8 -> 8bppIndexed (rows padded to 4 bytes), Rgb24 -> 24bppRgb BGR. One conversion per render, stored as `_rendered`;
+  Gtk.Drawing keeps the Cairo surface cached until the pixels change, and `DrawPage` hands `Graphics.DrawImage` only the visible slice of the
+  page (clip = `VisibleClipBounds`). Not measured here: the per-paint cost (Phase 4 step 1).
+- **Shared-source fixes found by the tests on Linux:** `Thread.SetApartmentState` throws outside Windows (`Utility/ThreadApartment`), `ConvertPdfToFiles` required the `TEMP`
+  variable, and `ExportText_ToAnUnwritableTarget_ReturnsTwo` used a backslash path.
+- **Compatibility shim:** `Gtk.Windows.Forms` has no converter for `Padding`, which the `.resx` files store as text; `GtkResourceCompatibility` registers one at module load.
+  Remove it when the layer provides it.
+- **Tests.** The linked files are the `PdfWrapper*Tests`, `PdfConversionUtilityTests`, `TestRecognizePdf`, the model, parameter, engine-selection, hex, string, timeout and URI
+  tests, `ColorUtilityTests`, `ImageAssert`, `TestPdfBuilder`, `EncryptedPdfBuilder` and `TestFiles`. `AssemblyInfo.cs` selects `GtkTestFramework`, disables parallelization and
+  initializes GTK on the test thread before each test (without it a JPEG export, whose first `Image` is created by a pool thread, kills the host with "OleInitialize failed").
+  New GTK tests: `GtkPlatformServicesTests`, `EngineBitmapsTests`, `PortableRenderingGtkTests`.
+  - **Not linked** (they need WinForms or GDI+ specifics): `ColorControlsTests`, `DialogTests`, `ManagedStressTests`, `ManagedUiTests`, `PageViewerTests`, `PdfImagesThumbViewTests`,
+    `PdfViewerControlTests`, `PdfViewerCtrlTests` (real WinForms forms driven through `Ui`, STA, `Handle` and message pumping: Phase 4 ports them to `FormDriver`/`UiCapture`),
+    `Ui` (its helper), `DrawingUtilityTests` (uses `GdiInterop`, the Win32 GDI wrapper), `PdfPortableRenderingTests` (compares with `DrawPageHdc`/`FitToWidth(Handle)`; replaced by
+    `PortableRenderingGtkTests`), `PlatformSeamTests` (`WindowsPlatformServices` and `Ui`; replaced by `GtkPlatformServicesTests`), `TestCollectionBehavior` (the Gtk assembly has its own).
+  - **Skipped on GTK** (`#if GTK` `Skip` in the shared test files): `DrawPageHdc_PaintsThePageText` and `FitToWidthAndHeight_ShrinkTheZoomToTheWindow` (HDC and window handle members throw
+    `PlatformNotSupportedException` on GTK) and the four `PdfToTextUtility` tests (`RecognizeFile` x2, `RecognizeFiles`, `TestRecognize`): the utility builds a `PdfViewer` form on a
+    second thread, which crashes the host on GTK. Phase 5 has to extract the text without the form.
+
+##### Phase 3 review follow-ups
+
+- `NuGet.config` was stored as a symlink (mode 120000, also on `develop`), which is dangling in a Linux clone; it is now a regular file.
+- `Gtk.Windows.Forms.Base`, `Gtk.Drawing` and `Gtk.Resources.Extensions` require at least build 26352 (`GtkWindowsFormsMinBuild`): the `Bitmap(w, h, stride, format, scan0)`
+  constructor that copies the pixels is only there, and 26351 silently returns empty bitmaps. **Before releasing `Net4x.PdfViewerLibrary.Gtk`, publish** `Gtk.*` 26352,
+  `Net4x.InputBoxLibrary.BaseTypes`, `.Common` and `Net4x.WindowsFormsLibrary.Gtk` 26352 and `Net4x.InputBoxLibrary.Gtk`; as built, the package restores only from the local feed.
+- Printing: pages are drawn at physical size (points x 100/72) from the page origin minus the hard margin, shrunk only when larger than the paper, and `QueryPageSettings` sets
+  the orientation per page (`GetPrintRectangle`, unit-tested; not exercised end to end). Gtk4.Windows.Forms work for Phase 4: the print layer's `RunPrint` ignores `HasMorePages` and
+  reports 96-dpi pixel units instead of hundredths of an inch.
+- `IsActive` diverges: on Windows it compares the foreground top-level handle with the handle of a child control (always false, so `MouseInPage` is false and the hook handlers of
+  `PdfViewerControl` never act); on GTK it is true when the form is active, so link activation, zoom on mouse up (possibly doubled with `PageViewer`) and cursor changes run for the first
+  time. Phase 4 decides: fix the Windows check (compare with `FindForm().Handle`) or keep the handlers inert on GTK, and adds a `PdfViewerControl` link/zoom test.
+- Phase 5: `EngineBitmaps` creates `Gtk.Drawing` bitmaps on whatever thread renders; the first `Image` initializes GTK there (on Windows a non-STA thread dies with "OleInitialize failed").
+  Initialize GTK on the calling thread in `PdfWrapperCreator`, or fix the layer's `Image` static constructor, so console consumers of the exports are safe.
+- Open nits: `GtkPlatformServices._subscriptions` keeps controls alive until `LoadBegin`/`FormClosing` (same as the Windows static hook events); `NoWarn NU1504` is project wide.
+
 ### 4. Controls and forms on GTK; fixes in Gtk4.Windows.Forms (4–6 weeks, the main risk)
 
 Bring up every control and form against a real GTK session, one at a time, starting with the core control.
