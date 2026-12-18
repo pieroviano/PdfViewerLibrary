@@ -56,7 +56,7 @@ so the renders use the wrapper's HDC path, the one `PdfViewerControl` uses:
 4. A white 32 bpp `Bitmap` of that size; `RenderPage(hdc, true, false)` and then `DrawPageHdc(hdc)` on its HDC. Both
    calls are needed: either one alone draws nothing.
 
-A new engine is compared at the same pixel size: round(page points x dpi / 72), swapped for rotation 90/270.
+A new engine is compared at the same pixel size: floor(page points x dpi / 72) (measured on the reference renders; see the pipeline section below), swapped for rotation 90/270.
 
 ## Image comparison
 
@@ -182,3 +182,60 @@ The word list also fails on `alphatrans/1`, `blendmode/1`, `perf_text_truetype/1
 in the invisible 1 pt line and of tied rows), and on the pages above.
 Reading order export fails on the documents whose page text fails, plus `nested_outline` (reason: see the debug output of `TEXT_DEBUG=nested_outline`; not yet analysed), `blendmode` and `perf_text_truetype` (block ordering of the invisible line and of three text columns).
 Behaviour change for the orchestrator to decide: the new engine returns the first word of each page, which the recorded word lists lack, and does not emit the trailing empty word; the comparison skips the first word. Dehyphenation is off by default (no native evidence).
+
+## Managed engine through the full pipeline (`PageRenderer`, `PageText`), 2026-12-18
+
+Run: `dotnet tools/ReferenceCompare.Runner/bin/Release/net8.0-windows/ReferenceCompare.dll run --out <_PortCorpus>/compare`
+(92 corpus files, page 1 of each for images, all pages for text; thresholds as in "Image comparison").
+
+### Conventions found by comparing with the reference renders
+
+- **Bitmap size** is `floor(points x dpi / 72)`, not round: 150 dpi sizes disagreed on 150 checks before this fix.
+- **Glyph position**: the reference draws text about 0.375 px left and 0.5 px up of the exact outline position
+  (vector content is exact). `PageRenderOptions.TextOffsetX/Y` default to (-0.375, -0.5); measured with the `shiftscan`
+  debug command of the runner (type1 mean abs diff 9.4 -> 5.8 at 72 dpi, 5.5 -> 2.0 at 150 dpi). Set both to 0 for exact placement.
+- **Fonts that are not embedded** are drawn from the Foxit fonts bundled in `Fonts/Substitute` (PDFium's, BSD, see `NOTICE`):
+  Courier -> FoxitFixed, Times -> FoxitSerif, Helvetica/other -> FoxitSans, Symbol, ZapfDingbats, with bold/italic variants.
+- Reference glyphs are hinted and thinner than ours (AGG without hinting), which keeps many text pages below the SSIM
+  threshold even when every glyph is in the right place.
+
+### Pass rates (before = first full run, with round sizes and no offset / substitute fonts; after = this run)
+
+| Check | Before (pass/fail) | After (pass/fail) |
+|---|---|---|
+| open | 91/0 | 91/0 |
+| document data | 85/0 (6 skipped) | 85/0 (6 skipped) |
+| page text (all pages) | 87/37 | 87/37 |
+| words (new check) | - | 85/36 (4 skipped) |
+| export text, reading order (new) | - | 58/25 |
+| export text, physical layout (new) | - | 60/23 |
+| image 72 dpi AA | 37/87 | 49/75 |
+| image 150 dpi AA | 35/89 | 53/71 |
+| image 150 dpi no AA | 35/89 | 57/67 |
+
+Image SSIM over all 369 comparisons: median 0.983, p10 0.81, p90 0.999 (before: median 0.989 on the same-size subset,
+p10 0.668). 61 of 92 files have at least one failing image variant; most failures are glyph-hinting differences
+(SSIM 0.88-0.98), not missing content.
+
+### Worst files and causes
+
+- `tiling_shading_ctm.pdf` (SSIM 0.01): reference shows a fine checkerboard, ours large smooth blobs: the cell/shading
+  scale of a tiling pattern whose cell paints a shading under a non-trivial CTM. Not investigated.
+- `issue19326.pdf` (0.05): not investigated.
+- `jpx_subsampling.pdf` (0.43), `jpx_numcomps.pdf` (0.78): JPX component subsampling / component count colour handling.
+- `recursiveCompositGlyf.pdf` (0.55): composite glyph recursion draws differently.
+- `perf_transparency_soft_masks.pdf` (0.62), `knockout_smask.pdf`, `perf_transparency_blend_modes.pdf` (0.86): soft-mask and blend details.
+- `perf_text_type3_bitmap.pdf` (0.77): Type 3 bitmap glyph placement.
+- `perf_shadings_function_based.pdf` (0.80), `function_based_shading_cmyk.pdf`: function-based shading sampling.
+- `issue16278.pdf`: the reference render is Letter landscape (1650 x 1275) for a 172.8 x 353.46 pt page with /Rotate 90, a
+  reference oddity; size mismatch is expected. (3 size mismatches in total, all single files.)
+- Text/words/export failures are the lists of "Text pipeline" (RTL/CJK order, standard-14 pitch, tables of `standard_fonts`),
+  plus `paragraph_and_link.pdf`, `rotated.pdf`, `rotation.pdf`, `bug900822.pdf`, `Type3WordSpacing.pdf`, `simpletype3font.pdf`.
+- Word font names differ from the reference for most words (the reference reports the PDF base font name); only counted
+  in the metric `fontNameMismatches`, not as a failure.
+
+### Not done / known gaps
+
+- Shading-pattern fills do not call `IPatternShadingPainter.PaintShading(paintBackground)` and the canvas has its own tiling
+  painter (not `Rendering/Paint/TilingPatternPainter`); `needsIsolation` fallbacks are not wired.
+- No hinting; no horizontal compression of substitute glyphs to the PDF widths.
