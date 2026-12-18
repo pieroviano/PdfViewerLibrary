@@ -3,8 +3,8 @@
 // Portions of this software are copyright © 2010 The FreeType Project (www.freetype.org). All rights reserved.
 // Used under the FreeType License (FTL).
 //
-// Angles are FT_Angle (16.16 degrees, 32-bit). The 64-bit variant of ft_trig_downscale (FT_CONFIG_HAS_INT64, which the
-// 64-bit MSVC build defines) is ported; its unsigned 64-bit arithmetic is kept. Arithmetic wraps at 32 bits.
+// Angles are FT_Angle (16.16 degrees, 32-bit). ft_trig_downscale is the non-FT_CONFIG_HAS_INT64 variant (that macro is never defined by 2.4.3's
+// own headers), which differs from the 64-bit one in the last bit. Arithmetic wraps at 32 bits.
 using System;
 
 namespace PdfViewerLibrary.Engine.FreeType
@@ -27,14 +27,30 @@ namespace PdfViewerLibrary.Engine.FreeType
             57, 29, 14, 7, 4, 2, 1,
         };
 
+        // FT_CONFIG_HAS_INT64 is not defined anywhere in FreeType 2.4.3's headers, so the 32-bit variant of
+        // ft_trig_downscale is the one that is compiled (and the one ported here).
         private static int Downscale(int val)
         {
             unchecked
             {
                 int s = val;
                 val = val >= 0 ? val : -val;
-                ulong v = (ulong)((long)val * (long)FT_TRIG_SCALE) + 0x100000000UL;
-                val = (int)(v >> 32);
+
+                uint v1 = (uint)val >> 16;
+                uint v2 = (uint)(val & 0xFFFF);
+                uint k1 = FT_TRIG_SCALE >> 16;
+                uint k2 = FT_TRIG_SCALE & 0xFFFFu;
+
+                uint hi = k1 * v1;
+                uint lo1 = k1 * v2 + k2 * v1; // can't overflow
+                uint lo2 = (k2 * v2) >> 16;
+                uint lo3 = (lo1 >= lo2) ? lo1 : lo2;
+
+                lo1 += lo2;
+                hi += lo1 >> 16;
+                if (lo1 < lo3) hi += 0x10000u;
+
+                val = (int)hi;
                 return s >= 0 ? val : -val;
             }
         }
