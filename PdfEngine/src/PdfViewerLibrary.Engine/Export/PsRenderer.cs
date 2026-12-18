@@ -687,7 +687,7 @@ namespace PdfViewerLibrary.Engine.Export
         /// <summary>A float as C++ <c>ostream &lt;&lt;</c> writes it: six significant digits, "e-05" style exponents.</summary>
         internal static string Num(float value)
         {
-            if (float.IsNaN(value) || float.IsInfinity(value)) return "0";
+            if (float.IsNaN(value) || float.IsInfinity(value) || value == 0) return "0";
             string s = ((double)value).ToString("G6", CultureInfo.InvariantCulture);
             return s.IndexOf('E') >= 0 ? s.Replace('E', 'e') : s;
         }
