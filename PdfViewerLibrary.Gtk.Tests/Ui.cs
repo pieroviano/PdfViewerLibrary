@@ -93,6 +93,14 @@ namespace PdfViewerLibrary.Test
         public static Bitmap Capture(Control control)
         {
             Pump();
+            // The first window of a process can take a few frames to get its allocation.
+            if (control.GtkControl is Gtk.Widget widget)
+            {
+#pragma warning disable CS0612
+                PumpUntil(() => widget.AllocatedWidth > 0 && widget.AllocatedHeight > 0);
+#pragma warning restore CS0612
+            }
+
             return UiCapture.Capture(control);
         }
 
