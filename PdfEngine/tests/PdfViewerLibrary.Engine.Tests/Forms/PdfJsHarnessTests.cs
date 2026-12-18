@@ -192,6 +192,76 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         }
 
         [PdfJsHarnessFact]
+        public void CheckScriptFailsOnACorruptedChoiceAppearanceStream()
+        {
+            HarnessResult r = CheckModified(data =>
+            {
+                int i = LastIndexOf(data, "(two) Tj");
+                Assert.True(i > 0, "the fixture no longer has an uncompressed '(two) Tj' combo appearance");
+                var copy = (byte[])data.Clone();
+                copy[i + 6] = (byte)'X';
+                copy[i + 7] = (byte)'q';
+                return copy;
+            });
+            Assert.Equal(1, r.ExitCode);
+            Assert.False((bool)r.Json["ok"]);
+            Assert.Contains("Unknown command", r.Json["warnings"].ToString());
+        }
+
+        [PdfJsHarnessFact]
+        public void CheckScriptFailsOnAWrongStreamLength()
+        {
+            HarnessResult r = CheckModified(data =>
+            {
+                int i = LastIndexOf(data, "endstream");
+                Assert.True(i > 2);
+                var copy = (byte[])data.Clone();
+                var longer = new byte[copy.Length + 1];
+                Array.Copy(copy, longer, i);
+                longer[i] = (byte)' ';
+                longer[i + 1] = (byte)'x';
+                Array.Copy(copy, i + 1, longer, i + 2, copy.Length - i - 1);
+                return longer;
+            });
+            Assert.Equal(1, r.ExitCode);
+            Assert.False((bool)r.Json["ok"]);
+            Assert.Contains("does not end at", r.Json["errors"].ToString());
+        }
+
+        [PdfJsHarnessFact]
+        public void SaveScriptSetsAStringCheckBoxValueOnlyOnTheMatchingExportValue()
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "pdfjs-harness-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                var b = new FormPdfBuilder();
+                FormFixtures.BuildFull(b);
+                string pdf = Path.Combine(tmp, "full.pdf");
+                File.WriteAllBytes(pdf, b.Build());
+                foreach (string value in new[] { "Nope", "Choice1" })
+                {
+                    string values = Path.Combine(tmp, "values.json");
+                    File.WriteAllText(values, "{ \"check\": \"" + value + "\" }");
+                    string output = Path.Combine(tmp, "out-" + value + ".pdf");
+                    HarnessResult s = PdfJsHarness.Run("save.mjs", pdf, values, output);
+                    Assert.True(s.ExitCode == 0, s.StdErr);
+                    JObject app = JObject.Parse(File.ReadAllText(output + ".appearances.json"));
+                    JToken check = null;
+                    foreach (JToken w in (JArray)app["widgets"]) if ((string)w["fieldName"] == "check") check = w;
+                    Assert.NotNull(check);
+                    Assert.Equal(value == "Nope" ? "Off" : "Choice1", (string)check["as"]);
+                    JObject read = PdfJsHarness.Run("check.mjs", output).Json;
+                    Assert.Equal(value == "Nope" ? "Off" : "Choice1", (string)read["fields"]["check"]["value"]);
+                }
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        [PdfJsHarnessFact]
         public void CheckScriptReportsAnErrorForAFileThatIsNotAPdf()
         {
             string file = Path.GetTempFileName();

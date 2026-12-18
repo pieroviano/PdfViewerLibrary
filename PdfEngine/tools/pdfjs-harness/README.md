@@ -35,11 +35,15 @@ Every script prints its result as JSON on stdout. pdf.js warnings go to stderr. 
   textAlignment, defaultAppearance (the parsed /DA: fontName, fontSize, fontColor), fieldFlags (use `& 0x40000` for the
   editable combo flag), id, page and more. Choice field values are arrays of export values.
 - `check.mjs`: opens the file (verbosity 1, `stopAtErrors`), walks every page's operator list for the `display` and `print` intents with
-  `AnnotationMode.ENABLE_FORMS`, and prints `{ ok, numPages, pages[].operators, fields: { name: { type, value, widgets } },
+  `AnnotationMode.ENABLE` (not `ENABLE_FORMS`: that mode skips the appearance streams of widgets that have an HTML
+  counterpart, so text and choice appearances would never be evaluated), after a raw-byte pass that checks every
+  stream's `/Length` ends at `endstream` (pdf.js silently falls back to scanning when it is wrong). It prints `{ ok, numPages, pages[].operators, fields: { name: { type, value, widgets } },
   fieldObjectNames, warnings, errors }`. This is the independent reader check for files we save. pdf.js is lenient (it
   silently rebuilds a broken xref and skips bad content), so every `Warning:` line it logs is collected in `warnings`
   and makes `ok` false, except known environmental ones (no canvas/DOMMatrix/Path2D, wasm loader, unembedded fonts,
-  no ICC support, push buttons without actions).
+  no ICC support, no OffscreenCanvas for widget appearances, push buttons without actions). `ok` does not prove the last revision was read: if the final
+  incremental section (xref, trailer or startxref) is dropped, pdf.js reads the previous revision without a warning.
+  Callers must compare `fields[*].value` with the values written; `lastStartXRef` is the last `startxref` offset in the file.
 - `save.mjs`: sets values through `doc.annotationStorage.setValue(annotationId, { value })` exactly as the viewer does, then
   calls `PDFDocumentProxy.saveDocument()` (the worker's `SaveDocument` handler: `Page.save`, then `incrementalUpdate`
   in `writer.js`) and writes `<out.pdf>` plus `<out.pdf>.appearances.json`.
