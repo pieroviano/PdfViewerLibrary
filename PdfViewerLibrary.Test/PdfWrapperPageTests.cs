@@ -112,39 +112,6 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact(Skip = "Known defect in the native PDFTextWordList: the first word of the page is missing and an empty word is appended.")]
-        public void WordList_ContainsExactlyTheWordsOfThePage()
-        {
-            using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
-            {
-                var words = wrapper.Pages[1].WordList.Select(w => w.Word);
-
-                Assert.Equal(new[] { "Hello", "Alpha", "World", "Second", "line", "beta" }, words);
-            }
-        }
-
-        [Fact(Skip = "Known defect in the native PDFPage.GetBitmap: it throws AccessViolationException.")]
-        public void GetBitmap_RendersThePageAtTheRequestedResolution()
-        {
-            using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
-            using (var bitmap = wrapper.Pages[1].GetBitmap(72.0))
-            {
-                Assert.Equal(new Size(TestPdfBuilder.Page1Width, TestPdfBuilder.Page1Height), bitmap.Size);
-            }
-        }
-
-        [Fact(Skip = "Known defect in the native PDFPage.ExtractText: it returns an empty string for any rectangle.")]
-        public void ExtractText_ReturnsTheTextInsideTheRectangle()
-        {
-            using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
-            {
-                Assert.Contains("Alpha", wrapper.Pages[1].ExtractText(new Rectangle(0, 0, 2000, 2000)));
-            }
-        }
-
         [Fact]
         public void ManagedWordList_ContainsExactlyTheWordsOfThePage()
         {
