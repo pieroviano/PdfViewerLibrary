@@ -179,12 +179,6 @@
             Engine creation, password handling, and the members the managed engine does not support yet.
             </summary>
         </member>
-        <member name="T:PdfViewerLibrary.Test.FlattenFactAttribute">
-            <summary>Marks tests that need the engine's flatten support (parallel branch); skipped while the engine lacks it.</summary>
-        </member>
-        <member name="T:PdfViewerLibrary.Test.NoFlattenFactAttribute">
-            <summary>Marks tests that only apply while the engine lacks flatten support; skipped once it is merged.</summary>
-        </member>
         <member name="T:PdfViewerLibrary.Test.PdfFormTests">
             <summary>The form API (<see cref="T:PdfViewerLibrary.IPdfForm" />) of the managed wrapper over the form fixtures of <see cref="T:PdfViewerLibrary.Test.TestPdfBuilder" />.</summary>
         </member>

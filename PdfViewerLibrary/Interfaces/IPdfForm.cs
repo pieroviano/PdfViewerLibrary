@@ -65,7 +65,8 @@ namespace PdfViewerLibrary
 
         /// <summary>
         /// Resets every field to its default value (<c>/DV</c>), like a ResetForm action without fields.
-        /// Read-only fields, push buttons and signatures are left alone.
+        /// Read-only fields are reset too, as PDF 32000-1 12.7.5.3 and pdf.js do (the read-only flag only blocks user edits);
+        /// nothing changes when the document permissions forbid form filling.
         /// </summary>
         void Reset();
 

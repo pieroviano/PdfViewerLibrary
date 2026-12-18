@@ -13,32 +13,6 @@ using Xunit;
 
 namespace PdfViewerLibrary.Test
 {
-    /// <summary>Marks tests that need the engine's flatten support (parallel branch); skipped while the engine lacks it.</summary>
-    public sealed class FlattenFactAttribute : FactAttribute
-    {
-        public FlattenFactAttribute()
-        {
-            if (!FlattenAvailable)
-            {
-                Skip = "Needs the engine FormSaveOptions (flatten) from the af/flatten branch; run after the merge.";
-            }
-        }
-
-        public static bool FlattenAvailable => FormFlattenSeam.IsAvailable;
-    }
-
-    /// <summary>Marks tests that only apply while the engine lacks flatten support; skipped once it is merged.</summary>
-    public sealed class NoFlattenFactAttribute : FactAttribute
-    {
-        public NoFlattenFactAttribute()
-        {
-            if (FlattenFactAttribute.FlattenAvailable)
-            {
-                Skip = "The engine supports flatten.";
-            }
-        }
-    }
-
     /// <summary>The form API (<see cref="IPdfForm" />) of the managed wrapper over the form fixtures of <see cref="TestPdfBuilder" />.</summary>
     public class PdfFormTests : IDisposable
     {
@@ -637,12 +611,13 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
-        public void Reset_NullNames_IsRejected_AndReadOnlyFieldsAreKept()
+        public void Reset_NullNames_IsRejected_AndReadOnlyFieldsAreResetToo()
         {
             var form = Form(Fixture(Replace(8, "/FT /Tx", "/FT /Tx /Ff 1")));
             Assert.Throws<ArgumentNullException>(() => form.Reset(null, false));
-            form.Reset();
             Assert.Equal(TestPdfBuilder.FormTextValue, form.GetField("text").Value);
+            form.Reset();
+            Assert.Equal(string.Empty, form.GetField("text").Value);
             Assert.Equal("Off", form.GetField("radio").Value);
         }
 
@@ -863,9 +838,7 @@ namespace PdfViewerLibrary.Test
             Assert.Equal("two", form.GetField("text").Value);
         }
 
-        // Needs the engine flatten support of the af/flatten branch: skipped until both branches are merged.
-        [FlattenFact]
-        [Trait("Needs", "EngineFlatten")]
+        [Fact]
         public void Save_Flatten_RemovesTheFormAndKeepsTheLook()
         {
             var form = Form();
@@ -876,9 +849,7 @@ namespace PdfViewerLibrary.Test
             Assert.Contains("Flattened text", flat.Pages[1].ExtractText(new Rectangle(0, 0, 2000, 2000)));
         }
 
-        // Needs the engine flatten support of the af/flatten branch: skipped until both branches are merged.
-        [FlattenFact]
-        [Trait("Needs", "EngineFlatten")]
+        [Fact]
         public void Save_Flatten_KeepsSignatureFieldsUnlessAsked()
         {
             var keep = FormOf(Open(SaveToBytes(Form(), new PdfFormSaveOptions { Flatten = true }), "keep.pdf"));
@@ -893,16 +864,6 @@ namespace PdfViewerLibrary.Test
             var options = new PdfFormSaveOptions();
             Assert.False(options.Flatten);
             Assert.False(options.IncludeSignatures);
-        }
-
-        [NoFlattenFact]
-        public void Save_Flatten_WithoutEngineSupport_ThrowsNotSupported_AndKeepsTheChanges()
-        {
-            var form = Form();
-            form.GetField("text").Value = "kept";
-            Assert.Throws<NotSupportedException>(() => SaveToBytes(form, new PdfFormSaveOptions { Flatten = true }));
-            Assert.True(form.IsModified);
-            Assert.Equal("kept", form.GetField("text").Value);
         }
 
         // ---- rendering ----

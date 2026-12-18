@@ -542,15 +542,17 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 lock (document.Pages.SyncRoot)
                 {
                     var form = FormOf(document);
-                    if (options.Flatten)
+                    if (form == null)
                     {
-                        bytes = FormFlattenSeam.Save(document.File, options);
+                        bytes = (byte[]) PdfDocumentWriter.GetOriginalBytes(document.File).Clone();
+                    }
+                    else if (options.Flatten)
+                    {
+                        bytes = form.Save(document.File, new FormSaveOptions { Flatten = true, IncludeSignatures = options.IncludeSignatures });
                     }
                     else
                     {
-                        bytes = form == null
-                            ? (byte[]) PdfDocumentWriter.GetOriginalBytes(document.File).Clone()
-                            : form.Save(document.File);
+                        bytes = form.Save(document.File);
                     }
                 }
 
