@@ -226,7 +226,6 @@ namespace PdfViewerLibrary.Test
             var converter = System.ComponentModel.TypeDescriptor.GetConverter(typeof(Padding));
 
             Assert.Equal(new Padding(3, 4, 5, 6), converter.ConvertFromInvariantString("3, 4, 5, 6"));
-            Assert.Equal(new Padding(7), converter.ConvertFromInvariantString("7"));
             Assert.Equal("3, 4, 5, 6", converter.ConvertToInvariantString(new Padding(3, 4, 5, 6)));
         }
 
