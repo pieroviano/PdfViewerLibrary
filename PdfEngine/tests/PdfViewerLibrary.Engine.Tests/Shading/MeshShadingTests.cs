@@ -494,6 +494,29 @@ namespace PdfViewerLibrary.Engine.Tests.Shading
             Assert.Equal(49, mesh.Figures[1].Coords.Length);
         }
 
+        [Fact]
+        public void Type6_PatchSizeIsMeasuredInShadingSpaceUnits()
+        {
+            var x = new FakeXRef();
+            // Same shape as above, but coordinates in 0..1 (as if scaled up by a cm): the absolute size is in shading-space units, not
+            // device or user units, so the 0.1 x 0.1 patch gets only the minimum of 3 chunks (the share of the bounds gives 2).
+            var w = SquareCoons(new BitWriter(), 0);
+            w.Bits(0, 8);
+            Func<double, double> s = v => v / 10;
+            Pt(w, 0, 0); Pt(w, 0, s(A)); Pt(w, 0, s(B)); Pt(w, 0, 10);
+            Pt(w, s(A), 10); Pt(w, s(B), 10); Pt(w, 10, 10);
+            Pt(w, 10, s(B)); Pt(w, 10, s(A)); Pt(w, 10, 0);
+            Pt(w, s(B), 0); Pt(w, s(A), 0);
+            Color3(w, 0, 0, 0); Color3(w, 0, 0, 0); Color3(w, 0, 0, 0); Color3(w, 0, 0, 0);
+            // The flag of the second patch is 0, so it reads all 12 points and 4 colours.
+            MeshShading mesh = ParseMesh(x, MeshDict(x, 6, 16, 8, 8, new double[] { 0, 1, 0, 1, 0, 1, 0, 1, 0, 1 }), w.ToArray());
+            Assert.Equal(2, mesh.Figures.Count);
+            Assert.Equal(21, mesh.Figures[0].VerticesPerRow);
+            // max(ceil(0.1 * 20 / 1), ceil(0.1 / 2)) = 2, clamped to 3.
+            Assert.Equal(4, mesh.Figures[1].VerticesPerRow);
+            Assert.Equal(16, mesh.Figures[1].Coords.Length);
+        }
+
         public static IEnumerable<object[]> EdgeFlags
         {
             get

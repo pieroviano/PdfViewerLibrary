@@ -587,7 +587,8 @@ namespace PdfViewerLibrary.Engine.Shading
             double figureMinY = JsMath.Min(JsMath.Min(JsMath.Min(coords[pi[0]][1], coords[pi[3]][1]), coords[pi[12]][1]), coords[pi[15]][1]);
             double figureMaxX = JsMath.Max(JsMath.Max(JsMath.Max(coords[pi[0]][0], coords[pi[3]][0]), coords[pi[12]][0]), coords[pi[15]][0]);
             double figureMaxY = JsMath.Max(JsMath.Max(JsMath.Max(coords[pi[0]][1], coords[pi[3]][1]), coords[pi[12]][1]), coords[pi[15]][1]);
-            // Deviation from pdf.js: also split by absolute size (about 2 user units per chunk), so a small patch
+            // Deviation from pdf.js: also split by absolute size (about 2 shading-space coordinate units per chunk; this is not
+            // device or user space, so it depends on how the producer scales the coordinates), so a small patch
             // of a large shading keeps a curved outline instead of 3 straight segments per side.
             double splitXd = Math.Max(Math.Ceiling((figureMaxX - figureMinX) * TriangleDensity / (Bounds[2] - Bounds[0])),
                 Math.Ceiling((figureMaxX - figureMinX) / PatchChunkSize));

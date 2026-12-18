@@ -138,9 +138,51 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Paint
                     if (c == K.White || !Interior(bmp, x, y)) continue;
                     painted++;
                     Assert.True(K.Channel(c, 16) <= 3, "red " + K.Channel(c, 16) + " at " + x + "," + y);
+                    Assert.InRange(K.Channel(c, 8) + K.Channel(c, 0), 248, 262);
                 }
             }
             Assert.True(painted > 100 * 100, "painted " + painted);
+        }
+
+        [Fact]
+        public void TilingShadingCtm_SinTakesDegreesGivingTwoPeriodsPerCell()
+        {
+            // g = 0.5 + 0.5 sin(720u) sin(720v) in degrees: 1 at (1/8,1/8), 0 at (3/8,1/8), 1 at (5/8,1/8), 1 at (3/8,3/8).
+            // The same function is shown by the tiling cell (x 0..100), the form (100..200) and the direct shading (200..300).
+            DibBitmap bmp = Render(Corpus.ReadPdf("tiling_shading_ctm.pdf"));
+            foreach (int ox in new[] { 0, 200 })
+            {
+                Assert.InRange(K.Channel(Px(bmp, ox + 12, 87), 16), 235, 255);
+                Assert.InRange(K.Channel(Px(bmp, ox + 37, 87), 16), 0, 20);
+                Assert.InRange(K.Channel(Px(bmp, ox + 62, 87), 16), 235, 255);
+                Assert.InRange(K.Channel(Px(bmp, ox + 37, 62), 16), 235, 255);
+            }
+        }
+
+        [Fact]
+        public void RotatedTilingCell_KeepsTheCellAlphaWithoutAntiAliasing()
+        {
+            foreach (var c in new[] { new { Ca = "0.3", Min = 0 }, new { Ca = "0.2", Min = 0 } })
+            {
+                string body = "/G gs 1 0 0 rg 0 0 40 40 re f";
+                string objs = "10 0 obj\n<< /Type /Pattern /PatternType 1 /PaintType 1 /TilingType 1 /BBox [0 0 40 40] /XStep 40 /YStep 40 " +
+                    "/Matrix [0.866 0.5 -0.5 0.866 0 0] /Resources << /ExtGState << /G << /ca " + c.Ca + " >> >> >> /Length " + body.Length +
+                    " >>\nstream\n" + body + "\nendstream\nendobj\n";
+                DibBitmap bmp = Render("/Pattern cs /P scn 0 0 100 100 re f", "/Pattern << /P 10 0 R >>", objs, 150, false);
+                uint px = Px(bmp, 100, 100);
+                if (c.Ca == "0.3")
+                {
+                    // 0.3 red over white: 255, 178, 178 (the cell is not made opaque).
+                    Assert.InRange(K.Channel(px, 16), 253, 255);
+                    Assert.InRange(K.Channel(px, 8), 176, 180);
+                    Assert.InRange(K.Channel(px, 0), 176, 180);
+                }
+                else
+                {
+                    Assert.NotEqual(K.White, px);
+                    Assert.InRange(K.Channel(px, 8), 196, 214); // 0.2 red over white: 204
+                }
+            }
         }
 
         [Fact]

@@ -159,7 +159,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
             double wx = fx - x0, wy = fy - y0;
             if (wx < 1e-9) wx = 0;
             if (wy < 1e-9) wy = 0;
-            double sr = 0, sg = 0, sb = 0, sa = 0;
+            double sr = 0, sg = 0, sb = 0, sa = 0, maxA = 0;
             for (int j = 0; j < 2; j++)
             {
                 double wyy = j == 0 ? 1 - wy : wy;
@@ -171,6 +171,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
                     if (w2 == 0) continue;
                     int o = yy * pitch + Mod(x0 + i, w) * 4;
                     double ta = data[o + 3] * w2;
+                    if (data[o + 3] > maxA) maxA = data[o + 3];
                     sb += data[o] * ta;
                     sg += data[o + 1] * ta;
                     sr += data[o + 2] * ta;
@@ -187,7 +188,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
             a = (int)Math.Round(sa);
             if (thresholdAlpha && !smooth)
             {
-                a = a >= 64 ? 255 : 0;
+                a = sa >= 0.25 * maxA ? (int)maxA : 0; // keeps the cell's own alpha
             }
         }
 
