@@ -525,6 +525,8 @@ namespace PdfViewerLibrary.Test
             Assert.Throws<ArgumentException>(() => form.GetField("text").Value = null);
             Assert.Throws<ArgumentException>(() => form.GetField("text").Values = new[] { "a", "b" });
             Assert.Throws<ArgumentException>(() => form.GetField("combo").Checked = true);
+            Assert.Throws<ArgumentException>(() => form.GetField("push").Checked = true);
+            Assert.Throws<ArgumentException>(() => form.GetField("signature").Checked = true);
             Assert.Throws<ArgumentException>(() => form.GetField("check").Value = null);
             Assert.Equal(TestPdfBuilder.FormTextValue, form.GetField("text").Value);
             Assert.False(form.IsModified);
@@ -753,6 +755,27 @@ namespace PdfViewerLibrary.Test
             Assert.Equal("one", reopened.GetField("combo").Value);
             Assert.Equal("Second save", form.GetField("text").Value);
             Assert.Empty(Directory.GetFiles(_files.Directory, "*.tmp"));
+        }
+
+        [Fact]
+        public void Save_OverTheLoadedFile_KeepsTheCurrentPage()
+        {
+            var data = TestPdfBuilder.BuildForm(objects =>
+            {
+                objects.Add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>");
+                objects[1] = "<< /Type /Pages /Kids [3 0 R " + objects.Count + " 0 R] /Count 2 >>";
+            });
+            var wrapper = Open(data);
+            Assert.Equal(2, wrapper.PageCount);
+            wrapper.CurrentPage = 2;
+            var form = FormOf(wrapper);
+            form.GetField("text").Value = "Saved on page two";
+            form.Save(_files.PathFor("form.pdf"), null);
+            Assert.Equal(2, wrapper.PageCount);
+            Assert.Equal(2, wrapper.CurrentPage);
+            Assert.True(wrapper.RenderPage(IntPtr.Zero));
+            Assert.Equal(2, ((PdfWrapper) wrapper).RenderedPageNumber);
+            Assert.Equal("Saved on page two", form.GetField("text").Value);
         }
 
         [Fact]

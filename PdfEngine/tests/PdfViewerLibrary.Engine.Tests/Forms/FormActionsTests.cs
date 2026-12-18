@@ -29,6 +29,26 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         }
 
         [Fact]
+        public void ANonDictionaryDownActionBlocksTheMouseUpAction()
+        {
+            var b = new FormPdfBuilder();
+            FormField push = b.PushButton("push").With("AA", new PDict()
+                .Set("D", Name.Get("NotAnAction"))
+                .Set("U", new PDict().Set("S", Name.Get("ResetForm"))));
+            Assert.Equal(FormActionKind.None, Action(b, push).Kind);
+        }
+
+        [Fact]
+        public void ADestinationWidgetHasNoAction()
+        {
+            var b = new FormPdfBuilder();
+            FormField push = b.PushButton("push")
+                .With("Dest", new List<object> { 1, Name.Get("Fit") })
+                .With("AA", new PDict().Set("U", new PDict().Set("S", Name.Get("ResetForm"))));
+            Assert.Equal(FormActionKind.None, Action(b, push).Kind);
+        }
+
+        [Fact]
         public void ResetFormWithoutFieldsAppliesToEverything()
         {
             var b = new FormPdfBuilder();

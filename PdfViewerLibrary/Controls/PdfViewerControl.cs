@@ -178,6 +178,9 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        private bool _formRefreshPending;
+
+        // Coalesces the refresh: a Reset raises one event per field but the page is rendered once.
         private void Form_FieldChanged(object sender, PdfFormFieldChangedArgs e)
         {
             if (IsDisposed || !IsHandleCreated)
@@ -185,37 +188,34 @@ namespace PdfViewerLibrary.Controls
                 return;
             }
 
-            if (InvokeRequired)
+            if (_formRefreshPending)
             {
-                try
-                {
-                    BeginInvoke(new Action(() => RefreshAfterFormChange(e.Field)));
-                }
-                catch (InvalidOperationException)
-                {
-                    // The handle went away meanwhile.
-                }
-
                 return;
             }
 
-            RefreshAfterFormChange(e.Field);
+            _formRefreshPending = true;
+            try
+            {
+                BeginInvoke(new Action(RefreshAfterFormChange));
+            }
+            catch (InvalidOperationException)
+            {
+                // The handle went away meanwhile.
+                _formRefreshPending = false;
+            }
         }
 
-        private void RefreshAfterFormChange(IPdfFormField field)
+        private void RefreshAfterFormChange()
         {
+            _formRefreshPending = false;
             var document = PdfDocument;
             if (document == null || IsDisposed)
             {
                 return;
             }
 
-            var current = document.CurrentPage;
-            if (field.Widgets.Any(w => w.Page == current))
-            {
-                document.RenderPage(pageViewControl1.Handle, true);
-                pageViewControl1.Invalidate();
-            }
+            document.RenderPage(pageViewControl1.Handle);
+            pageViewControl1.Invalidate();
 
             // The thumbnails are owner-drawn from the page caches that the form already dropped.
             listView2.Invalidate();

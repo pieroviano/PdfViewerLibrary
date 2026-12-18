@@ -118,6 +118,11 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
             set
             {
+                if (_kind != PdfFormFieldKind.CheckBox && _kind != PdfFormFieldKind.RadioGroup)
+                {
+                    throw new ArgumentException("Only check boxes and radio groups can be checked.", nameof(value));
+                }
+
                 _owner.SetField(this, (form, engine) => form.SetValue(engine, value));
             }
         }
