@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Windows.Forms;
-using Timer = System.Threading.Timer;
 
 namespace PdfViewerLibrary
 {
@@ -17,9 +16,6 @@ namespace PdfViewerLibrary
         ///     The output
         /// </summary>
         private string _output;
-
-        private Thread _thread;
-        private Timer _timer;
 
         /// <summary>
         ///     recognize files as an asynchronous operation.
@@ -78,6 +74,7 @@ namespace PdfViewerLibrary
         /// <returns>Task&lt;System.String&gt;.</returns>
         private string DoRecognizeFile(string fileName, int timeOut)
         {
+            var guard = new TimeoutGuard();
             var task =
                 new Thread(() =>
                 {
@@ -85,16 +82,10 @@ namespace PdfViewerLibrary
                     {
                         using (var pdfViewer = PdfViewerUtility.CreateMainForm(true))
                         {
-                            _thread = Thread.CurrentThread;
+                            var worker = Thread.CurrentThread;
                             if (timeOut > 0)
                             {
-                                _timer = new Timer(p =>
-                                {
-                                    _timer.Dispose();
-                                    var worker = _thread;
-                                    _thread = null;
-                                    worker.Abort();
-                                }, null, TimeSpan.FromMilliseconds(timeOut), TimeSpan.FromMilliseconds(timeOut));
+                                guard.Start(timeOut, worker.Abort);
                             }
                             pdfViewer.OpenVisible = false;
                             pdfViewer.PdfFileName = fileName;
@@ -105,8 +96,9 @@ namespace PdfViewerLibrary
                             }
                             finally
                             {
-                                // A timer that outlives the recognition would abort a later one (or crash on .NET Core).
-                                _timer?.Dispose();
+                                // If Complete() returns true the timeout action never runs. If it returns false the timeout won: the abort may still
+                                // arrive after this block, and the caller reports a TimeoutException.
+                                guard.Complete();
                             }
                         }
                     });
@@ -115,17 +107,10 @@ namespace PdfViewerLibrary
                     thread.Join();
                 });
             task.Start();
-            if (timeOut > 0)
+            task.Join();
+            if (timeOut > 0 && guard.TimedOut)
             {
-                task.Join();
-                if (_thread == null)
-                {
-                    throw new TimeoutException("Timeout recognizing file");
-                }
-            }
-            else
-            {
-                task.Join();
+                throw new TimeoutException("Timeout recognizing file");
             }
 
             return _output;

@@ -275,6 +275,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
         /// </summary>
         public bool DrawPageHdc(IntPtr hdc)
         {
+            RequireWindowHandles();
             lock (_stateLock)
             {
                 if (_rendered == null)
@@ -1023,12 +1024,17 @@ namespace PdfViewerLibrary.Wrapping.Managed
             return order == PdfSearchOrder.PdfSearchFromBegin ? TextSearchStart.FromBegin : TextSearchStart.FromCurrent;
         }
 
+        private static void RequireWindowHandles()
+        {
+            if (!PdfViewerLibrary.Platform.PlatformServices.Current.SupportsWindowHandles)
+            {
+                throw new PlatformNotSupportedException("A window handle or device context is only supported on Windows; use IPdfPortableRendering.");
+            }
+        }
+
         private void Fit(IntPtr handler, bool byWidth)
         {
-            if (Environment.OSVersion.Platform != PlatformID.Win32NT)
-            {
-                throw new PlatformNotSupportedException("A window handle is only supported on Windows; use IPdfPortableRendering.");
-            }
+            RequireWindowHandles();
 
             NativeRect rect;
             if (handler == IntPtr.Zero || !GetClientRect(handler, out rect))

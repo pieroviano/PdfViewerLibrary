@@ -19,6 +19,12 @@ namespace PdfViewerLibrary.Platform.Windows
         private static extern int GetForegroundWindow();
 
         /// <inheritdoc />
+        public bool SupportsWindowHandles
+        {
+            get { return Environment.OSVersion.Platform == PlatformID.Win32NT; }
+        }
+
+        /// <inheritdoc />
         public IntPtr Hinstance
         {
             get { return HookManager.Hinstance; }

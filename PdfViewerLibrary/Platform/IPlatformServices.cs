@@ -14,6 +14,13 @@ namespace PdfViewerLibrary.Platform
     internal interface IPlatformServices
     {
         /// <summary>
+        /// Gets whether window handles and device contexts (the <see cref="IntPtr" /> members of
+        /// <see cref="IPdfWrapper" />) can be used. <c>true</c> on Windows; the GTK implementation returns <c>false</c> and
+        /// the members throw <see cref="PlatformNotSupportedException" />.
+        /// </summary>
+        bool SupportsWindowHandles { get; }
+
+        /// <summary>
         /// Gets or sets the module handle that the global mouse hooks are installed with. Windows only; the GTK
         /// implementation keeps the value and ignores it.
         /// </summary>
