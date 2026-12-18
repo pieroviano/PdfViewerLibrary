@@ -69,6 +69,11 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 holder = new FaceHolder();
                 SubstituteFaces.Add(sub, holder);
             }
+            if (sub.IsSystem)
+            {
+                holder.Face = FtFontFace.Open(sub.Data, FontDataFormat.TrueType, delegate { return EngineAfFace.FromSfnt(sub.Data); });
+                return holder.Face;
+            }
             holder.Face = FtFontFace.Open(sub.Data, FontDataFormat.Cff, delegate
             {
                 var cff = new CFFFont(new Core.Stream(sub.Data), new FontProperties());
@@ -105,7 +110,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// Returns false when the glyph cannot be drawn this way (the caller draws the plain outline).
         /// </summary>
         private bool TryPaintHinted(FtFontFace face, FtHintMode hint, int glyphId, double[] gm, bool fill, bool stroke,
-            bool addToPath, double lineWidth, double fontSize, bool substitute)
+            bool addToPath, double lineWidth, double fontSize, bool substitute, bool system = false)
         {
             GlyphHintingOptions h = HintingOptions;
             if (h == null || face == null || glyphId < 0) return false;
@@ -121,7 +126,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             double penX = gm[4] + h.OffsetX;
             double penY = gm[5] + h.OffsetY;
             int ix, iy, fx, fy;
-            if (_antiAlias) Quantize(penX, h.WholePixelPpem > 0 && Math.Max(sx, sy) >= h.WholePixelPpem ? 1 : h.XSteps, h.XMode, out ix, out fx);
+            double wpp = system ? h.SystemWholePixelPpem : h.WholePixelPpem;
+            if (_antiAlias) Quantize(penX, wpp > 0 && Math.Max(sx, sy) >= wpp ? 1 : h.XSteps, h.XMode, out ix, out fx);
             else Quantize(penX, h.XStepsNoAa, h.XModeNoAa, out ix, out fx);
             Quantize(penY, h.YSteps, h.YMode, out iy, out fy);
 
@@ -138,7 +144,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 Height26 = (int)Math.Round(hy * 64),
                 Matrix = new FtMatrix(ToFixed(a / rx), ToFixed(c / ry), ToFixed(-b / rx), ToFixed(-d / ry)),
                 Hint = hint,
-                Target = substitute ? h.SubstituteTarget : _antiAlias ? h.TargetAa : h.TargetNoAa,
+                Target = system ? h.SystemTarget : substitute ? h.SubstituteTarget : _antiAlias ? h.TargetAa : h.TargetNoAa,
                 MonoRaster = !_antiAlias && !h.NoAaThreshold,
                 Threshold = !_antiAlias && h.NoAaThreshold,
                 OriginX = fx,

@@ -15,8 +15,9 @@ namespace PdfViewerLibrary.Engine.Fonts
     {
         private static readonly Dictionary<string, SubstituteFont> Cache = new Dictionary<string, SubstituteFont>(StringComparer.Ordinal);
 
-        private readonly CompiledFont _renderer;
+        private CompiledFont _renderer;
         private readonly byte[] _data;
+        private FreeType.Autofit.EngineAfFace _sfnt;
         private readonly Dictionary<int, int> _glyphByUnicode = new Dictionary<int, int>();
         private readonly Dictionary<int, GlyphOutline> _outlines = new Dictionary<int, GlyphOutline>();
 
@@ -33,6 +34,66 @@ namespace PdfViewerLibrary.Engine.Fonts
                 if (name == null) continue;
                 int unicode = Unicode.GetUnicodeForGlyph(name, names);
                 if (unicode > 0 && !_glyphByUnicode.ContainsKey(unicode)) _glyphByUnicode[unicode] = gid;
+            }
+        }
+
+        /// <summary>True for an installed Windows TrueType font (see <see cref="ForSystem"/>), false for the bundled Foxit CFF.</summary>
+        internal bool IsSystem { get { return _sfnt != null; } }
+
+        private SubstituteFont(byte[] ttf)
+        {
+            _data = ttf;
+            _sfnt = FreeType.Autofit.EngineAfFace.FromSfnt(ttf);
+            _sfnt.SelectCharmap(FreeType.Autofit.AfEncoding.Unicode);
+        }
+
+        /// <summary>The auto-hinter's view of a system font.</summary>
+        internal FreeType.Autofit.EngineAfFace Sfnt { get { return _sfnt; } }
+
+        /// <summary>The installed Windows font that replaces the Foxit one (Arial, Times New Roman, Courier New); null when it is missing.</summary>
+        public static SubstituteFont ForSystem(Font font)
+        {
+            string resource = ResourceNameOf(font);
+            string file = SystemFontFile(resource);
+            if (file == null) return null;
+            string key = "sys:" + file;
+            lock (Cache)
+            {
+                SubstituteFont result;
+                if (Cache.TryGetValue(key, out result)) return result;
+                try
+                {
+                    string dir = Environment.GetEnvironmentVariable("windir");
+                    string path = string.IsNullOrEmpty(dir) ? null : Path.Combine(Path.Combine(dir, "Fonts"), file);
+                    result = path != null && File.Exists(path) ? new SubstituteFont(File.ReadAllBytes(path)) : null;
+                }
+                catch (Exception ex)
+                {
+                    PdfLog.Warn("Cannot load the system font " + file + ": " + ex.Message);
+                    result = null;
+                }
+                Cache[key] = result;
+                return result;
+            }
+        }
+
+        private static string SystemFontFile(string resource)
+        {
+            switch (resource)
+            {
+                case "FoxitSans": return "arial.ttf";
+                case "FoxitSansBold": return "arialbd.ttf";
+                case "FoxitSansItalic": return "ariali.ttf";
+                case "FoxitSansBoldItalic": return "arialbi.ttf";
+                case "FoxitSerif": return "times.ttf";
+                case "FoxitSerifBold": return "timesbd.ttf";
+                case "FoxitSerifItalic": return "timesi.ttf";
+                case "FoxitSerifBoldItalic": return "timesbi.ttf";
+                case "FoxitFixed": return "cour.ttf";
+                case "FoxitFixedBold": return "courbd.ttf";
+                case "FoxitFixedItalic": return "couri.ttf";
+                case "FoxitFixedBoldItalic": return "courbi.ttf";
+                default: return null;
             }
         }
 
@@ -98,6 +159,11 @@ namespace PdfViewerLibrary.Engine.Fonts
         internal int GetGlyphId(int unicode)
         {
             int gid;
+            if (_sfnt != null)
+            {
+                gid = _sfnt.GetCharIndex((uint)unicode);
+                return gid > 0 ? gid : -1;
+            }
             if (_glyphByUnicode.TryGetValue(unicode, out gid)) return gid;
             if (unicode == 0xA0 && _glyphByUnicode.TryGetValue(0x20, out gid)) return gid;
             return -1;

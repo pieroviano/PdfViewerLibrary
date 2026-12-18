@@ -214,7 +214,7 @@ namespace PdfViewerLibrary.Engine.Evaluator
                     return;
                 }
 
-                if (ParsingType3Font)
+                if (ParsingType3Font && _context.Options.CompileType3Masks)
                 {
                     // NOTE: Compared to other image resources we don't bother caching Type3-glyph image masks, since
                     // we've not come across any cases where that actually helps.

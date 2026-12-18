@@ -47,6 +47,10 @@ namespace PdfViewerLibrary.Engine.Rendering
             OpenTypeCff = FtHintMode.Native;
             Substitute = FtHintMode.Auto;
             SubstituteTarget = FtTarget.Light;
+            SystemFonts = true;
+            SystemHint = FtHintMode.Native;
+            SystemWholePixelPpem = 0;
+            SystemTarget = FtTarget.Normal;
             TargetAa = FtTarget.Normal;
             TargetNoAa = FtTarget.Normal;
             NoAaThreshold = false;
@@ -82,6 +86,16 @@ namespace PdfViewerLibrary.Engine.Rendering
 
         /// <summary>Hinting of the bundled substitute fonts of fonts that are not embedded.</summary>
         public FtHintMode Substitute { get; set; }
+
+        /// <summary>Use the installed Windows fonts as substitutes where there are some (Arial, Times New Roman, Courier New).</summary>
+        public bool SystemFonts { get; set; }
+
+        public FtHintMode SystemHint { get; set; }
+
+        /// <summary>As <see cref="WholePixelPpem"/> for the system substitutes.</summary>
+        public double SystemWholePixelPpem { get; set; }
+
+        public FtTarget SystemTarget { get; set; }
 
         /// <summary>The load target of the substitute fonts (both with and without anti-aliasing).</summary>
         public FtTarget SubstituteTarget { get; set; }
@@ -161,6 +175,10 @@ namespace PdfViewerLibrary.Engine.Rendering
                     case "cff": o.Cff = Hint(v); break;
                     case "otf": o.OpenTypeCff = Hint(v); break;
                     case "sub": o.Substitute = Hint(v); break;
+                    case "syswp": o.SystemWholePixelPpem = double.Parse(v, CultureInfo.InvariantCulture); break;
+                    case "sys": o.SystemFonts = v != "0"; break;
+                    case "syshint": o.SystemHint = Hint(v); break;
+                    case "systarget": o.SystemTarget = Target(v); break;
                     case "all": o.TrueType = o.Type1 = o.Cff = o.OpenTypeCff = o.Substitute = Hint(v); break;
                     case "subt": o.SubstituteTarget = Target(v); break;
                     case "aa": o.TargetAa = Target(v); break;
