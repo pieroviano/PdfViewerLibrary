@@ -25,6 +25,7 @@
     <ItemGroup>
         <Using Remove="System.Windows.Forms" />
     </ItemGroup>
+    <!-- Resx links must not get a prefix: it would change the manifest resource names (PdfViewerLibrary.Properties.Resources, PdfViewerLibrary.Resources.UIStrings) that the designers look up. -->
     <!-- Shared sources of PdfViewerLibrary, minus the Win32-only pieces. -->
     <ItemGroup>
         <Compile Include="..\PdfViewerLibrary\**\*.cs"
@@ -32,7 +33,7 @@
                  Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
         <EmbeddedResource Include="..\PdfViewerLibrary\**\*.resx"
                           Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**"
-                          Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+                          Link="%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Gtk.Windows.Forms.Base" Version="$(GtkWindowsFormsVersion).$(VersionBuildSuffix)" />
@@ -40,6 +41,16 @@
         <PackageReference Include="Net4x.InputBoxLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
     </ItemGroup>
+    <PropertyGroup>
+        <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
+        <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeEngineInPackage</TargetsForTfmSpecificBuildOutput>
+    </PropertyGroup>
+    <Target Name="IncludeEngineInPackage" DependsOnTargets="ResolveReferences">
+        <ItemGroup>
+            <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' and '%(ReferenceCopyLocalPaths.Extension)' == '.dll'" />
+        </ItemGroup>
+    </Target>
+    <!-- Phase 3: Net4x.NuGetUtility reference, README pack, and InternalsVisibleTo for PdfViewerLibrary.Gtk.Tests ($(PdfViewerLibraryPublicKey)). -->
     <ItemGroup>
         <ProjectReference Include="..\PdfEngine\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" PrivateAssets="All" />
     </ItemGroup>

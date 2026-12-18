@@ -7,7 +7,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <IsPackable>false</IsPackable>
         <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
-        <!-- Standalone spike: skip the repository's Net4x.NuGetUtility and Gtk project conversion. -->
+        <!-- Standalone spike: skip only the Gtk project conversion (GtkConvertProject). -->
         <SkipGtkConvert>true</SkipGtkConvert>
     </PropertyGroup>
     <ItemGroup>

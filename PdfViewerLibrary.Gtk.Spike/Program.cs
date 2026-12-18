@@ -34,7 +34,9 @@ internal static class Program
         for (int k = 0; k < 4; k++)
         {
             var sw = Stopwatch.StartNew();
-            using var src = new Cairo.ImageSurface(bgra, Cairo.Format.Rgb24, W, H, W * 4);
+            // The surface keeps a raw pointer: the buffer must stay pinned for the surface's lifetime.
+            var pin = System.Runtime.InteropServices.GCHandle.Alloc(bgra, System.Runtime.InteropServices.GCHandleType.Pinned);
+            using var src = new Cairo.ImageSurface(pin.AddrOfPinnedObject(), Cairo.Format.Rgb24, W, H, W * 4);
             double tWrap = Ms(sw); sw.Restart();
             using var dst = new Cairo.ImageSurface(Cairo.Format.Argb32, 800, 1000);
             using var cr = new Cairo.Context(dst);
@@ -43,6 +45,7 @@ internal static class Program
             if (k >= 2) ((Cairo.SurfacePattern)cr.GetSource()).Filter = Cairo.Filter.Fast;
             cr.Paint();
             dst.Flush();
+            src.Dispose(); pin.Free();
             Console.WriteLine($"[cairo direct {k}] wrap={tWrap:F2}ms paint scaled to 800x1000={Ms(sw):F1}ms");
         }
     }
