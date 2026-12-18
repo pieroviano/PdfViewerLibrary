@@ -70,6 +70,15 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             byte[] result = new byte[w * h * 4];
             byte[] buf = bitmap.GetBuffer();
             int bpp = bitmap.Bpp / 8;
+            if (bitmap.Format == FxDibFormat.Bgra)
+            {
+                // Whole rows are the same bytes: copy them instead of going pixel by pixel.
+                for (int y = 0; y < h; y++)
+                {
+                    Buffer.BlockCopy(buf, y * (int)bitmap.Pitch, result, y * w * 4, w * 4);
+                }
+                return result;
+            }
             for (int y = 0; y < h; y++)
             {
                 int s = y * (int)bitmap.Pitch;
@@ -107,7 +116,9 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// <summary>A 32 bpp ARGB System.Drawing bitmap with a copy of the pixels (the caller disposes it).</summary>
         public static Bitmap ToBitmap(this DibBitmap bitmap)
         {
-            byte[] bgra = bitmap.ToBgraBytes();
+            bool direct = bitmap.Format == FxDibFormat.Bgra;
+            byte[] bgra = direct ? bitmap.GetBuffer() : bitmap.ToBgraBytes();
+            int pitch = direct ? (int)bitmap.Pitch : bitmap.Width * 4;
             Bitmap result = new Bitmap(bitmap.Width, bitmap.Height, PixelFormat.Format32bppArgb);
             BitmapData data = result.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.WriteOnly,
                 PixelFormat.Format32bppArgb);
@@ -116,7 +127,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 int rowBytes = bitmap.Width * 4;
                 for (int y = 0; y < bitmap.Height; y++)
                 {
-                    Marshal.Copy(bgra, y * rowBytes, new IntPtr(data.Scan0.ToInt64() + (long)y * data.Stride), rowBytes);
+                    Marshal.Copy(bgra, y * pitch, new IntPtr(data.Scan0.ToInt64() + (long)y * data.Stride), rowBytes);
                 }
             }
             finally

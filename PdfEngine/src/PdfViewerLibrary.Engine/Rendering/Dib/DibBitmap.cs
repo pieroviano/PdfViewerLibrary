@@ -153,12 +153,17 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                     }
                 case FxDibFormat.Bgrx:
                 case FxDibFormat.Bgra:
-                    for (int row = 0; row < Height; row++)
                     {
-                        int p = row * (int)Pitch;
-                        for (int col = 0; col < Width; col++, p += 4)
+                        // First row pixel by pixel, the other rows are copies of it.
+                        int p0 = 0;
+                        for (int col = 0; col < Width; col++, p0 += 4)
                         {
-                            FxDib.SetDib(_buffer, p, color);
+                            FxDib.SetDib(_buffer, p0, color);
+                        }
+                        int pitch = (int)Pitch;
+                        for (int row = 1; row < Height; row++)
+                        {
+                            Buffer.BlockCopy(_buffer, 0, _buffer, row * pitch, Width * 4);
                         }
                     }
                     break;
@@ -167,9 +172,20 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
 
         private static void Fill(byte[] a, int start, int count, byte v)
         {
-            for (int i = 0; i < count; i++)
+            if (count <= 0)
+            {
+                return;
+            }
+            int filled = Math.Min(count, 16);
+            for (int i = 0; i < filled; i++)
             {
                 a[start + i] = v;
+            }
+            while (filled < count)
+            {
+                int n = Math.Min(filled, count - filled);
+                Buffer.BlockCopy(a, start, a, start + filled, n);
+                filled += n;
             }
         }
 
