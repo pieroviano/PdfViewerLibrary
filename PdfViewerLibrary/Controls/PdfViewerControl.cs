@@ -112,6 +112,7 @@ namespace PdfViewerLibrary.Controls
                 LoggerFactory.Instance.MessageBox = new MessageBoxUtility();
             }
             InitializeComponent();
+            InitializeFormSave();
 
             //Update path to xpdfrc
             if (ConfigurationManager.AppSettings.Get("xpdfrc") == "xpdfrc")
@@ -166,6 +167,7 @@ namespace PdfViewerLibrary.Controls
             if (_watchedForm != null)
             {
                 _watchedForm.FieldChanged += Form_FieldChanged;
+                _watchedForm.FieldChanged += FormSave_FieldChanged;
             }
         }
 
@@ -174,6 +176,7 @@ namespace PdfViewerLibrary.Controls
             if (_watchedForm != null)
             {
                 _watchedForm.FieldChanged -= Form_FieldChanged;
+                _watchedForm.FieldChanged -= FormSave_FieldChanged;
                 _watchedForm = null;
             }
         }
@@ -261,6 +264,7 @@ namespace PdfViewerLibrary.Controls
         /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public bool LoadStream(Stream fileStream)
         {
+            _formFileName = null;
             if (PdfDocument != null)
             {
                 UnwatchForm();
@@ -453,6 +457,7 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void PdfDocument_PDFLoadCompeted(object sender, EventArgs e)
         {
+            UpdateFormSaveState();
             tvwOutline.BeforeExpand += tvwOutline_BeforeExpand;
             tvwOutline.NodeMouseClick += tvwOutline_NodeMouseClick;
             Resize += frmPDFViewer_Resize;
@@ -1147,11 +1152,18 @@ namespace PdfViewerLibrary.Controls
             {
                 if (!string.IsNullOrEmpty(fileName))
                 {
+                    if (PromptToSaveOnLoad && !ConfirmUnsavedFormChanges())
+                    {
+                        result = false;
+                        return PdfFileName;
+                    }
+
                     PdfFileName = fileName;
                     TryLoad(out result);
                 }
                 else
                 {
+                    var previousOpenFileDialog = _openFileDialog;
                     _openFileDialog = new System.Windows.Forms.OpenFileDialog
                     {
                         InitialDirectory = PdfInitialDirectory,
@@ -1159,7 +1171,14 @@ namespace PdfViewerLibrary.Controls
                     };
                     if (_openFileDialog.ShowDialog() == DialogResult.OK)
                     {
-                        TryLoad(out result);
+                        if (ConfirmUnsavedFormChanges())
+                        {
+                            TryLoad(out result);
+                        }
+                        else
+                        {
+                            _openFileDialog = previousOpenFileDialog;
+                        }
                     }
                 }
             }
@@ -1241,6 +1260,7 @@ namespace PdfViewerLibrary.Controls
             result = true;
 
             PdfFullPath = pdfFileName;
+            _formFileName = Path.GetFullPath(pdfFileName);
             if (PdfFileName != pdfFileName)
             {
                 PdfFileName = Path.GetFileName(pdfFileName);
@@ -2420,6 +2440,7 @@ namespace PdfViewerLibrary.Controls
 
         public void ClosePdf()
         {
+            _formFileName = null;
             if (this.PdfDocument != null)
             {
                 this.UnwatchForm();
@@ -2432,6 +2453,7 @@ namespace PdfViewerLibrary.Controls
             }
             this.pageViewControl1.Invalidate();
             this.FileName = null;
+            UpdateFormSaveState();
         }
 
         private void PreparePdfLoad()
@@ -2448,6 +2470,7 @@ namespace PdfViewerLibrary.Controls
         {
             this.ClosePdf();
             this.PreparePdfLoad();
+            _formFileName = Path.GetFullPath(fileName);
             using (StatusBusy statusBusy = new StatusBusy(this, UIStrings.PdfViewerControl_OpenPdf_Loading_File))
             {
                 if (this.LoadFile(fileName, this.PdfDocument))

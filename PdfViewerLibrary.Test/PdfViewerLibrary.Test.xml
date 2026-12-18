@@ -46,6 +46,12 @@
             stream is encrypted with the key of its object, the /Encrypt dictionary is the last object.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.FormSaveUiTests">
+            <summary>The Save UI of the form support: toolbar buttons, Save/Save As API, dirty marker and unsaved-changes prompts.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormSaveUiTests.FakeInteraction">
+            <summary>Answers the questions from code and records them.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.FormTestPdfTests">
             <summary>
             The form fixtures of <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" /> and <see cref="M:PdfViewerLibrary.Test.EncryptedPdfBuilder.BuildForm" />

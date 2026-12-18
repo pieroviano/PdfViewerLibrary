@@ -698,6 +698,8 @@ namespace PdfViewerLibrary.Test
             form = Ui.Host(viewer);
             // The open button installs global mouse hooks; keep them out of the tests.
             viewer.OpenVisible = false;
+            // Tests that edit a form close the host without answering the unsaved-changes prompt.
+            viewer.PromptToSaveOnClose = false;
             return viewer;
         }
 
