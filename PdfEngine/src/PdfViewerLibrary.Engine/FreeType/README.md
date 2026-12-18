@@ -29,6 +29,8 @@ error = face.LoadGlyph(glyphIndex, PsLoadFlags.NoAutohint | PsLoadFlags.TargetLi
 Other members: `IsCff`, `IsCidKeyed`, `NumGlyphs`, `Info`, `SizeMetrics`, `GetGlyphName`, `GetGlyphIndex`.
 For CID-keyed CFF the glyph index is a CID. Load flags (`PsLoadFlags`): `NoScale`, `NoHinting`, `VerticalLayout`,
 `LinearDesign`, `NoAutohint`, `TargetNormal/Light/Mono/Lcd/LcdV`. Errors are FreeType error codes (0 = success).
+
+FreeType 2.4.3 `FT_Load_Glyph` uses the auto-hinter for `FT_LOAD_TARGET_LIGHT` unless `FT_LOAD_NO_AUTOHINT` is set (and always with `FT_LOAD_FORCE_AUTOHINT`). `PsFace.LoadGlyph` always uses the native PostScript hinter, so it only reproduces loads made with `FT_LOAD_NO_AUTOHINT` or in non-light modes. The glyph loader enforces the FreeType outline limit of 32767 points/contours (`FT_Err_Array_Too_Large`).
 Use one `PsHinterModule` per thread; its hint recorder is reused for every glyph, as FreeType does, and its mask
 buffers are deliberately not cleared (this is observable and reproduced).
 

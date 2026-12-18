@@ -332,7 +332,7 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
 
                                 _flexState = 1;
                                 _numFlexVectors = 0;
-                                if (StartPoint(x, y) != 0 || CheckPoints(6) != 0) return FtErr.Invalid_File_Format;
+                                if (StartPoint(x, y) != 0 || CheckPoints(6) != 0) return FtErr.Ok;
                                 break;
 
                             case 2:
@@ -502,10 +502,10 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                                 break;
 
                             case Op.HLineTo:
-                                if (StartPoint(x, y) != 0) return FtErr.Invalid_File_Format;
+                                if (StartPoint(x, y) != 0) return FtErr.Ok;
 
                                 x += _stack[top];
-                                if (AddPoint1(x, y) != 0) return FtErr.Invalid_File_Format;
+                                if (AddPoint1(x, y) != 0) return FtErr.Ok;
                                 break;
 
                             case Op.HMoveTo:
@@ -518,7 +518,7 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                                 break;
 
                             case Op.HvCurveTo:
-                                if (StartPoint(x, y) != 0 || CheckPoints(3) != 0) return FtErr.Invalid_File_Format;
+                                if (StartPoint(x, y) != 0 || CheckPoints(3) != 0) return FtErr.Ok;
 
                                 x += _stack[top];
                                 AddPoint(x, y, false);
@@ -532,11 +532,11 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                                 break;
 
                             case Op.RLineTo:
-                                if (StartPoint(x, y) != 0) return FtErr.Invalid_File_Format;
+                                if (StartPoint(x, y) != 0) return FtErr.Ok;
 
                                 x += _stack[top];
                                 y += _stack[top + 1];
-                                if (AddPoint1(x, y) != 0) return FtErr.Invalid_File_Format;
+                                if (AddPoint1(x, y) != 0) return FtErr.Ok;
                                 break;
 
                             case Op.RMoveTo:
@@ -551,7 +551,7 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                                 break;
 
                             case Op.RrCurveTo:
-                                if (StartPoint(x, y) != 0 || CheckPoints(3) != 0) return FtErr.Invalid_File_Format;
+                                if (StartPoint(x, y) != 0 || CheckPoints(3) != 0) return FtErr.Ok;
 
                                 x += _stack[top];
                                 y += _stack[top + 1];
@@ -567,7 +567,7 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                                 break;
 
                             case Op.VhCurveTo:
-                                if (StartPoint(x, y) != 0 || CheckPoints(3) != 0) return FtErr.Invalid_File_Format;
+                                if (StartPoint(x, y) != 0 || CheckPoints(3) != 0) return FtErr.Ok;
 
                                 y += _stack[top];
                                 AddPoint(x, y, false);
@@ -581,10 +581,10 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                                 break;
 
                             case Op.VLineTo:
-                                if (StartPoint(x, y) != 0) return FtErr.Invalid_File_Format;
+                                if (StartPoint(x, y) != 0) return FtErr.Ok;
 
                                 y += _stack[top];
-                                if (AddPoint1(x, y) != 0) return FtErr.Invalid_File_Format;
+                                if (AddPoint1(x, y) != 0) return FtErr.Ok;
                                 break;
 
                             case Op.VMoveTo:

@@ -31,24 +31,32 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
             CurContours = 0;
         }
 
-        /// <summary>FT_GLYPHLOADER_CHECK_POINTS: room for extra points and contours after the current ones.</summary>
+        private int _maxPoints;
+        private int _maxContours;
+
+        /// <summary>FT_GlyphLoader_CheckPoints: room for extra points and contours after the current ones.</summary>
         public int CheckPoints(int nPoints, int nContours)
         {
             int newMax = BasePoints + CurPoints + nPoints;
-            if (newMax > Points.Length)
+            if (newMax > _maxPoints)
             {
-                int n = Points.Length;
-                while (n < newMax) n += (n >> 1) + 8;
-                Array.Resize(ref Points, n);
-                Array.Resize(ref Tags, n);
+                newMax = (newMax + 7) & ~7;
+                if (newMax > 32767) return FtErr.Array_Too_Large;
+                if (newMax > Points.Length)
+                {
+                    Array.Resize(ref Points, newMax);
+                    Array.Resize(ref Tags, newMax);
+                }
+                _maxPoints = newMax;
             }
 
             newMax = BaseContours + CurContours + nContours;
-            if (newMax > Contours.Length)
+            if (newMax > _maxContours)
             {
-                int n = Contours.Length;
-                while (n < newMax) n += (n >> 1) + 4;
-                Array.Resize(ref Contours, n);
+                newMax = (newMax + 3) & ~3;
+                if (newMax > 32767) return FtErr.Array_Too_Large;
+                if (newMax > Contours.Length) Array.Resize(ref Contours, newMax);
+                _maxContours = newMax;
             }
             return FtErr.Ok;
         }
