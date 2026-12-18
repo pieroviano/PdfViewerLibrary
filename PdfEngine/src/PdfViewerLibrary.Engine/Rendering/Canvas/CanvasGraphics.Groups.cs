@@ -31,6 +31,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             public DibBitmap ParentBitmap;
             public AggDeviceDriver ParentDriver;
             public DibBitmap Layer;
+            public AggDeviceDriver LayerDriver;
             public int StateDepth;
             public bool Simple;
             public GroupOptions Options;
@@ -62,9 +63,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         {
             if (_layerPool.Count > 0)
             {
-                DibBitmap pooled = _layerPool.Pop();
-                pooled.Clear(0);
-                return pooled;
+                // Pooled layers are clear: ReturnLayer clears what was drawn.
+                return _layerPool.Pop();
             }
             DibBitmap layer = new DibBitmap();
             _layerAllocations++;
@@ -75,9 +75,13 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             return layer;
         }
 
-        private void ReturnLayer(DibBitmap layer)
+        /// <summary>Gives the layer back clear; <paramref name="dirty"/> is the part that may have been drawn on (null: all).</summary>
+        private void ReturnLayer(DibBitmap layer, FxRect? dirty = null)
         {
-            if (layer != null) _layerPool.Push(layer);
+            if (layer == null) return;
+            if (dirty.HasValue) layer.ClearRegion(dirty.Value);
+            else layer.Clear(0);
+            _layerPool.Push(layer);
         }
 
         // ---- Elements: one painting operation, composited as a unit when a blend mode or soft mask is active ----
@@ -91,6 +95,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             public BlendMode Blend;
             public bool Knockout;
             public double Alpha;
+            public FxRect Region;
         }
 
         private readonly Stack<ElementState> _elements = new Stack<ElementState>();
@@ -116,9 +121,13 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 Knockout = knockout,
                 Alpha = alpha,
             };
+            // The element is composited through the clip box of the parent only: draw nothing outside it.
+            e.Region = e.ParentDriver.GetClipBox();
+            e.Region.Intersect(new FxRect(0, 0, e.Layer.Width, e.Layer.Height));
             _elements.Push(e);
             _bmp = e.Layer;
             _drv = new AggDeviceDriver(e.Layer);
+            _drv.SetBaseClipBox(e.Region);
             _elementDepth++;
             return true;
         }
@@ -128,30 +137,39 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             if (!started) return;
             ElementState e = _elements.Pop();
             _elementDepth--;
+            // Only the part of the layer that was drawn on needs cutting out, compositing and clearing.
+            FxRect region = e.Region;
+            region.Intersect(_drv.DirtyBox);
             _bmp = e.ParentBitmap;
             _drv = e.ParentDriver;
             try
             {
-                if (e.Knockout) CutOutShape(_bmp, e.Layer, e.Alpha);
-                CompositeLayer(e.Layer, e.Mask, e.Blend, 1.0);
+                if (e.Knockout) CutOutShape(_bmp, e.Layer, e.Alpha, region);
+                CompositeLayer(e.Layer, e.Mask, e.Blend, 1.0, region);
             }
             finally
             {
-                ReturnLayer(e.Layer);
+                ReturnLayer(e.Layer, region);
             }
         }
 
         // Removes the element's shape from the group layer (the knockout mask of pdf.js destination-out).
         private void CutOutShape(DibBitmap target, DibBitmap element, double alpha)
         {
+            CutOutShape(target, element, alpha, new FxRect(0, 0, element.Width, element.Height));
+        }
+
+        private void CutOutShape(DibBitmap target, DibBitmap element, double alpha, FxRect region)
+        {
             if (!(alpha > 0)) return;
             int height = Math.Min(target.Height, element.Height), width = Math.Min(target.Width, element.Width);
-            for (int row = 0; row < height; row++)
+            region.Intersect(new FxRect(0, 0, width, height));
+            for (int row = region.Top; row < region.Bottom; row++)
             {
                 int eo, to;
                 byte[] src = element.GetScanline(row, out eo);
                 byte[] dst = target.GetScanline(row, out to);
-                for (int col = 0; col < width; col++)
+                for (int col = region.Left; col < region.Right; col++)
                 {
                     int a = src[eo + col * 4 + 3];
                     if (a == 0) continue;
@@ -162,10 +180,16 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             }
         }
 
-        private void CompositeLayer(DibBitmap layer, SoftMaskState softMask, BlendMode blend, double alpha)
+        private void CompositeLayer(DibBitmap layer, SoftMaskState softMask, BlendMode blend, double alpha, FxRect region)
         {
             DibBitmap mask = softMask != null ? softMask.Mask : null;
-            Compositor.CompositeGroup(_bmp, layer, 0, 0, mask, blend, alpha, _drv.GetClipRgn());
+            AggClipRgn clip = _drv.GetClipRgn();
+            FxRect box = clip.Box;
+            box.Intersect(region);
+            if (box.IsEmpty) return;
+            clip.IntersectRect(box);
+            _drv.MarkDirty(box);
+            Compositor.CompositeGroup(_bmp, layer, 0, 0, mask, blend, alpha, clip);
         }
 
         // ---- Groups ----
@@ -200,6 +224,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             frame.Layer = RentLayer();
             _bmp = frame.Layer;
             _drv = new AggDeviceDriver(frame.Layer);
+            frame.LayerDriver = _drv;
             if (group.BBox != null && group.BBox.Length >= 4) ClipRect(CanvasUtil.ToDoubles(group.BBox), clipMatrix);
             // The transparency group inherits all of the current graphics state except the blend mode, soft mask and
             // alpha constants.
@@ -227,6 +252,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 Restore();
                 return;
             }
+            FxRect dirty = frame.LayerDriver != null ? frame.LayerDriver.DirtyBox : new FxRect(0, 0, _width, _height);
             _bmp = frame.ParentBitmap;
             _drv = frame.ParentDriver;
             _elementDepth = frame.ElementDepth;
@@ -249,7 +275,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 }
                 finally
                 {
-                    ReturnLayer(frame.Layer);
+                    ReturnLayer(frame.Layer, dirty);
                 }
                 _tempSMask = state;
                 return;
@@ -257,12 +283,12 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             try
             {
                 if (group.IsGray) ConvertToGray(frame.Layer);
-                if (_knockoutLevel > 0 && _elementDepth == 0) CutOutShape(_bmp, frame.Layer, 1.0);
-                CompositeLayer(frame.Layer, _current.ActiveSMask, _current.BlendMode, _current.FillAlpha);
+                if (_knockoutLevel > 0 && _elementDepth == 0) CutOutShape(_bmp, frame.Layer, 1.0, dirty);
+                CompositeLayer(frame.Layer, _current.ActiveSMask, _current.BlendMode, _current.FillAlpha, dirty);
             }
             finally
             {
-                ReturnLayer(frame.Layer);
+                ReturnLayer(frame.Layer, dirty);
             }
         }
 
@@ -339,6 +365,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             if (t.PaintType != TilingPatternPainter.ColoredPaintType && t.PaintType != TilingPatternPainter.UncoloredPaintType) return;
             if (_drv.GetClipBox().IsEmpty) return;
             if (isFill && TryPaintTilingDirect(t, alpha)) return;
+            _drv.MarkDirty(_drv.GetClipBox());
             new TilingPatternPainter(RenderPatternCell).Paint(_bmp, t, CanvasUtil.ToCfx(_baseTransform), _drv.GetClipRgn(), alpha, _antiAlias);
         }
 
@@ -525,15 +552,18 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         public void CompositeGroup(DibBitmap target, DibBitmap group, int left, int top, DibBitmap softMask, BlendMode blendMode,
             double alpha, AggClipRgn clip)
         {
-            if (softMask != null) group.MultiplyAlphaMask(softMask);
-            if (alpha < 1) group.MultiplyAlpha((float)Math.Max(0, alpha));
             FxRect? clipRect = null;
             DibBitmap clipMask = null;
+            FxRect region = new FxRect(0, 0, group.Width, group.Height);
             if (clip != null)
             {
                 clipRect = clip.Box;
                 clipMask = clip.Mask;
+                region = new FxRect(Math.Max(0, clip.Box.Left - left), Math.Max(0, clip.Box.Top - top),
+                    Math.Min(group.Width, clip.Box.Right - left), Math.Min(group.Height, clip.Box.Bottom - top));
             }
+            if (softMask != null) group.MultiplyAlphaMask(softMask, region);
+            if (alpha < 1) group.MultiplyAlpha((float)Math.Max(0, alpha), region);
             target.CompositeBitmap(left, top, group.Width, group.Height, group, 0, 0, blendMode, clipRect, clipMask, false);
         }
     }

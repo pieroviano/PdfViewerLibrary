@@ -318,6 +318,38 @@ namespace PdfViewerLibrary.Engine.Rendering.Agg
                                                object2Device.HasValue ? object2Device.Value.ToAggMatrix() : null);
         }
 
+        private FxRect _dirty;
+
+        /// <summary>
+        /// The union of the areas this driver (and callers that report through <see cref="MarkDirty"/>) may have drawn on;
+        /// empty when nothing was drawn. Used to composite and clear layers only where something was drawn.
+        /// </summary>
+        public FxRect DirtyBox { get { return _dirty; } }
+
+        /// <summary>Adds <paramref name="rect"/> (clipped to the device) to <see cref="DirtyBox"/>.</summary>
+        public void MarkDirty(FxRect rect)
+        {
+            rect.Intersect(new FxRect(0, 0, PixelWidth, PixelHeight));
+            if (rect.IsEmpty)
+            {
+                return;
+            }
+            if (_dirty.IsEmpty)
+            {
+                _dirty = rect;
+                return;
+            }
+            _dirty = new FxRect(Math.Min(_dirty.Left, rect.Left), Math.Min(_dirty.Top, rect.Top),
+                Math.Max(_dirty.Right, rect.Right), Math.Max(_dirty.Bottom, rect.Bottom));
+        }
+
+        /// <summary>Restricts all drawing of this driver to <paramref name="box"/> (a base clip below the saved states).</summary>
+        public void SetBaseClipBox(FxRect box)
+        {
+            EnsureClip();
+            _clipRgn.IntersectRect(box);
+        }
+
         public bool SetClipPathFill(CfxPath path, CfxMatrix? object2Device, CfxFillRenderOptions fillOptions)
         {
             if (fillOptions.FillType == CfxFillType.NoFill)
@@ -359,22 +391,29 @@ namespace PdfViewerLibrary.Engine.Rendering.Agg
 
         public bool MultiplyAlpha(float alpha)
         {
+            MarkDirty(new FxRect(0, 0, PixelWidth, PixelHeight));
             return _bitmap.MultiplyAlpha(alpha);
         }
 
         public bool MultiplyAlphaMask(DibBitmap mask)
         {
+            MarkDirty(new FxRect(0, 0, PixelWidth, PixelHeight));
             return _bitmap.MultiplyAlphaMask(mask);
         }
 
         public void Clear(uint color)
         {
+            MarkDirty(new FxRect(0, 0, PixelWidth, PixelHeight));
             _bitmap.Clear(color);
         }
 
         private void RenderRasterizer(RasterizerScanlineAa rasterizer, uint color, bool fullCover, bool groupKnockout)
         {
             DibBitmap pt = groupKnockout ? _backdropBitmap : null;
+            if (rasterizer.MinX <= rasterizer.MaxX && rasterizer.MinY <= rasterizer.MaxY)
+            {
+                MarkDirty(new FxRect(rasterizer.MinX, rasterizer.MinY, rasterizer.MaxX + 1, rasterizer.MaxY + 1));
+            }
             AggRenderer render = new AggRenderer(_bitmap, pt, _clipRgn, color, fullCover, _rgbByteOrder);
             AggRenderScanlines.RenderScanlines(rasterizer, new ScanlineU8(), render, _fillOptions.AliasedPath);
         }
@@ -440,6 +479,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Agg
             {
                 return true;
             }
+            MarkDirty(drawRect);
             if (_clipRgn != null && _clipRgn.Mask != null)
             {
                 _bitmap.CompositeMask(drawRect.Left, drawRect.Top, drawRect.Width, drawRect.Height, _clipRgn.Mask,
@@ -505,6 +545,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Agg
                 clipRect = _clipRgn.Box;
                 clipMask = _clipRgn.Mask;
             }
+            MarkDirty(new FxRect(left, top, left + srcRect.Width, top + srcRect.Height));
             if (bitmap.IsMaskFormat)
             {
                 return _bitmap.CompositeMask(left, top, srcRect.Width, srcRect.Height, bitmap, argb, srcRect.Left,
@@ -528,6 +569,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Agg
             }
             FxRect destRect = new FxRect(destLeft, destTop, destLeft + destWidth, destTop + destHeight);
             destRect.Normalize();
+            MarkDirty(destRect);
             FxRect destClip = destRect;
             destClip.Intersect(clipRect);
             AggBitmapComposer composer = new AggBitmapComposer();
@@ -549,6 +591,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Agg
             {
                 return null;
             }
+            MarkDirty(matrix.GetUnitRect().GetOuterRect());
             return new AggImageRenderer(_bitmap, _clipRgn, bitmap, alpha, argb, matrix, options, _rgbByteOrder);
         }
 

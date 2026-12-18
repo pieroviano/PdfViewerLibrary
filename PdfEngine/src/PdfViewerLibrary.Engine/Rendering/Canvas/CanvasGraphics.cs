@@ -835,9 +835,11 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             Paint.IPatternShadingPainter patternPainter = _services.ShadingPainter as Paint.IPatternShadingPainter;
             if (paintBackground && patternPainter != null)
             {
+                _drv.MarkDirty(_drv.GetClipBox());
                 patternPainter.PaintShading(_bmp, ir, CanvasUtil.ToCfx(userToDevice), _drv.GetClipRgn(), alpha, _antiAlias, true);
                 return;
             }
+            _drv.MarkDirty(_drv.GetClipBox());
             _services.ShadingPainter.PaintShading(_bmp, ir, CanvasUtil.ToCfx(userToDevice), _drv.GetClipRgn(), alpha, _antiAlias);
         }
 
