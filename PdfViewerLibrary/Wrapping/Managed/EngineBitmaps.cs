@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using System.Threading;
 using PdfViewerLibrary.Engine.Rendering;
 using PdfViewerLibrary.Engine.Rendering.Canvas;
 using PdfViewerLibrary.Engine.Rendering.Dib;
@@ -16,6 +17,72 @@ namespace PdfViewerLibrary.Wrapping.Managed
     internal static class EngineBitmaps
     {
 #if GTK
+        private static readonly object InitLock = new object();
+        private static bool _initialized;
+
+        /// <summary>
+        /// Initializes GTK once per process, from a thread on which that works. Gtk.Drawing otherwise initializes it in the
+        /// static constructor of <c>Image</c>, on whichever thread creates the first image. GDK on Windows needs a
+        /// single-threaded apartment for that (<c>OleInitialize</c>): on the multithreaded main thread of a console application or on a
+        /// pool thread the host dies with "OleInitialize failed". When the calling thread is not an STA thread, the
+        /// initialization runs on a dedicated STA background thread that stays alive for the process; the exports only need
+        /// pixbufs and Cairo surfaces, which any thread can use afterwards. Called by <see cref="PdfWrapperCreator" />.
+        /// </summary>
+        public static void EnsureInitialized()
+        {
+            if (_initialized)
+            {
+                return;
+            }
+
+            lock (InitLock)
+            {
+                if (_initialized)
+                {
+                    return;
+                }
+
+                if (Environment.OSVersion.Platform == PlatformID.Win32NT
+                    && Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
+                {
+                    Exception error = null;
+                    var ready = new ManualResetEventSlim();
+                    var thread = new Thread(() =>
+                    {
+                        try
+                        {
+                            global::System.Windows.Forms.Application.Init();
+                        }
+                        catch (Exception ex)
+                        {
+                            error = ex;
+                        }
+                        finally
+                        {
+                            ready.Set();
+                        }
+
+                        // The apartment lives as long as the thread.
+                        Thread.Sleep(Timeout.Infinite);
+                    })
+                    { IsBackground = true, Name = "GTK initialization" };
+                    thread.SetApartmentState(ApartmentState.STA);
+                    thread.Start();
+                    ready.Wait();
+                    if (error != null)
+                    {
+                        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+                    }
+                }
+                else
+                {
+                    global::System.Windows.Forms.Application.Init();
+                }
+
+                _initialized = true;
+            }
+        }
+
         /// <summary>Renders the page (0-based) as a 32 bpp ARGB bitmap. The caller disposes it.</summary>
         public static Bitmap Render(PdfViewerLibrary.Engine.Core.PdfFile file, int pageIndex, PageRenderOptions options)
         {
@@ -95,6 +162,10 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
         }
 #else
+        public static void EnsureInitialized()
+        {
+        }
+
         public static Bitmap Render(PdfViewerLibrary.Engine.Core.PdfFile file, int pageIndex, PageRenderOptions options)
         {
             return PageRenderer.RenderToBitmap(file, pageIndex, options);
