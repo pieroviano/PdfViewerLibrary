@@ -183,34 +183,5 @@ namespace PdfViewerLibrary.Engine.Tests.Text
             Assert.True(_exportReadOk >= 58, "reading order exports: " + _exportReadOk);
         }
 
-        [Fact(Skip = "diagnostic: set TEXT_SCAN")]
-        public void ScanPitch()
-        {
-            string dbg = Environment.GetEnvironmentVariable("TEXT_SCAN");
-            if (dbg == null) return;
-            foreach (string doc in ReferenceText.Documents())
-            {
-                foreach (RefPage p in ReferenceText.Pages(doc))
-                {
-                    if (p.Words.Count == 0 || !(doc + "/" + p.Number).StartsWith(dbg, StringComparison.Ordinal)) continue;
-                    ReferenceText.RepairFirstWord(p);
-                    List<TextChar> chars = ReferenceText.ToChars(p);
-                    string[] want = p.Text.Split(new[] { "\r\n" }, StringSplitOptions.None);
-                    int best = -1; double lo = 0, hi = 0;
-                    for (double pitch = 2.0; pitch < 12.0; pitch += 0.02)
-                    {
-                        TextLayoutOptions o = new TextLayoutOptions();
-                        o.PitchOverride = pitch;
-                        string[] got = new TextPageLayout(chars, p.Geometry, o).Text.Split(new[] { "\r\n" }, StringSplitOptions.None);
-                        int sc = 0;
-                        for (int i = 0; i < Math.Min(got.Length, want.Length); i++) if (got[i] == want[i]) sc++;
-                        if (sc > best) { best = sc; lo = hi = pitch; }
-                        else if (sc == best) hi = pitch;
-                    }
-                    double def = new TextPageLayout(chars, p.Geometry).Pitch;
-                    _out.WriteLine(doc + "/" + p.Number + " lines=" + want.Length + " best=" + best + " pitch=[" + lo.ToString("0.00", CultureInfo.InvariantCulture) + "," + hi.ToString("0.00", CultureInfo.InvariantCulture) + "] ours=" + def.ToString("0.000", CultureInfo.InvariantCulture));
-                }
-            }
-        }
     }
 }

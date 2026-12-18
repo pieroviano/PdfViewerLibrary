@@ -374,9 +374,5 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             }
         }
 
-        [Fact(Skip = "TODO: needs the evaluator (PdfPage.GetOperatorList) from the parallel evaluator task; once merged render a corpus page with OperatorListRenderer.Render(page.GetOperatorList(), page, options, services) and compare it with the reference PNG.")]
-        public void RendersAnOperatorListFromThePageEvaluator()
-        {
-        }
     }
 }
