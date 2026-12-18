@@ -1,6 +1,5 @@
 using System;
 using System.Threading;
-using System.Windows.Forms;
 using CoreLibrary.Logging;
 
 namespace PdfViewerLibrary
@@ -30,10 +29,8 @@ namespace PdfViewerLibrary
             IPdfWrapper pdfDoc = new PdfWrapperCreator().GetPdfWrapper();
             try
             {
-                Control control = new Control();
-
                 pdfDoc.LoadPdf(pdfFileName);
-                pdfDoc.RenderPage(control.Handle);
+                pdfDoc.Portable().RenderPage(false, false);
                 TryLoadPdfOk = true;
                 AutoEvent.Set();
             }

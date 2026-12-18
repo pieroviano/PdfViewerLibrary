@@ -1,5 +1,6 @@
 using PdfViewerLibrary.Args;
 using PdfViewerLibrary.Enums;
+using PdfViewerLibrary.Platform;
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -275,6 +276,11 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">A <see cref="T:System.Windows.Forms.MouseEventArgs" /> that contains the event data.</param>
         protected override void OnMouseUp(MouseEventArgs e)
         {
+            if (_bMouseCaptured)
+            {
+                PlatformServices.Current.EndRubberLine(this);
+            }
+
             var pos = e.Location; // PointToClient(e.Location);
             if (MouseInPage(pos) && _bMouseCaptured)
             {
@@ -290,7 +296,6 @@ namespace PdfViewerLibrary.Controls
                 base.OnMouseUp(e);
             }
 
-            //ReleaseRubberFrame();
         }
 
         /// <summary>
@@ -399,11 +404,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         private void DrawRubberFrame()
         {
-            using (var g = Graphics.FromHwndInternal(Handle))
-            {
-                var gdi = new GdiInterop(g);
-                gdi.DrawLine(Color.Gray, _pointStart, _pointCurrent);
-            }
+            PlatformServices.Current.DrawRubberLine(this, Color.Gray, _pointStart, _pointCurrent);
         }
 
         /// <summary>
@@ -849,18 +850,22 @@ namespace PdfViewerLibrary.Controls
                 case DoubleBufferMethod.NoDoubleBuffer:
                     base.OnPaint(e);
                     Render(e.Graphics);
+                    PlatformServices.Current.PaintOverlay(this, e.Graphics);
                     break;
 
                 case DoubleBufferMethod.BuiltInDoubleBuffer:
                     Render(e.Graphics);
+                    PlatformServices.Current.PaintOverlay(this, e.Graphics);
                     break;
 
                 case DoubleBufferMethod.BuiltInOptimizedDoubleBuffer:
                     Render(e.Graphics);
+                    PlatformServices.Current.PaintOverlay(this, e.Graphics);
                     break;
 
                 case DoubleBufferMethod.ManualDoubleBuffer20:
                     PaintDoubleBuffer20(e.Graphics);
+                    PlatformServices.Current.PaintOverlay(this, e.Graphics);
                     break;
             }
         }

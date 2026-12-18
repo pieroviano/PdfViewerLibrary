@@ -78,22 +78,14 @@ namespace PdfViewerLibrary
             doc.CurrentX = 0;
             doc.CurrentY = 0;
 
-            doc.RenderPage(IntPtr.Zero);
+            doc.Portable().RenderPage(false, false);
 
             // create an image to draw the page into
             var buffer = new Bitmap(doc.PageWidth, doc.PageHeight);
             doc.ClientBounds = new Rectangle(0, 0, doc.PageWidth, doc.PageHeight);
             using (var g = Graphics.FromImage(buffer))
             {
-                var hdc = g.GetHdc();
-                try
-                {
-                    doc.DrawPageHdc(hdc);
-                }
-                finally
-                {
-                    g.ReleaseHdc();
-                }
+                doc.Portable().DrawPage(g);
 
                 g.FillRectangle(new SolidBrush(Color.FromKnownColor(KnownColor.White)),
                     new Rectangle(0, 0, (int) (doc.PageWidth * borderWidthHeight), doc.PageHeight));

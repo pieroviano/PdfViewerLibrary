@@ -23,7 +23,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
     /// bookkeeping (current page, zoom, client bounds) works as in the native wrapper. Differences from the native
     /// wrapper are listed in DIFFERENCES.md.
     /// </summary>
-    public class PdfWrapper : IPdfWrapper
+    public class PdfWrapper : IPdfWrapper, IPdfPortableRendering
     {
         private const double DefaultZoom = 72;
         // Measured on the native engine: each step scales the zoom by 4/3 or 3/4, without limits.
@@ -287,6 +287,31 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     return true;
                 }
 
+                using (var graphics = Graphics.FromHdc(hdc))
+                {
+                    return DrawPage(graphics);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Draws the page rendered by the last render on the graphics, exactly as <see cref="DrawPageHdc" /> does on its
+        /// device context. Returns <c>false</c> if nothing has been rendered.
+        /// </summary>
+        public bool DrawPage(Graphics graphics)
+        {
+            if (graphics == null)
+            {
+                throw new ArgumentNullException(nameof(graphics));
+            }
+
+            lock (_stateLock)
+            {
+                if (_rendered == null)
+                {
+                    return false;
+                }
+
                 var sourceX = Math.Max(0, CurrentX);
                 var sourceY = Math.Max(0, CurrentY);
                 var width = _rendered.Width - sourceX;
@@ -296,15 +321,11 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     return true;
                 }
 
-                using (var graphics = Graphics.FromHdc(hdc))
-                {
-                    graphics.DrawImage(
-                        _rendered,
-                        new Rectangle(ClientBounds.X, ClientBounds.Y, width, height),
-                        new Rectangle(sourceX, sourceY, width, height),
-                        GraphicsUnit.Pixel);
-                }
-
+                graphics.DrawImage(
+                    _rendered,
+                    new Rectangle(ClientBounds.X, ClientBounds.Y, width, height),
+                    new Rectangle(sourceX, sourceY, width, height),
+                    GraphicsUnit.Pixel);
                 return true;
             }
         }
@@ -600,6 +621,27 @@ namespace PdfViewerLibrary.Wrapping.Managed
         public void FitToWidth(IntPtr handler)
         {
             Fit(handler, true);
+        }
+
+        /// <summary>Sets the zoom so that the displayed page is as high as <paramref name="clientSize" />.</summary>
+        public void FitToHeight(Size clientSize)
+        {
+            Fit(clientSize, false);
+        }
+
+        /// <summary>Sets the zoom so that the displayed page is as wide as <paramref name="clientSize" />.</summary>
+        public void FitToWidth(Size clientSize)
+        {
+            Fit(clientSize, true);
+        }
+
+        /// <summary>
+        /// Renders the current page, on a worker thread if <paramref name="enableThread" />. Same as
+        /// <c>RenderPage(IntPtr, bool, bool)</c>, which ignores its window handle.
+        /// </summary>
+        public bool RenderPage(bool force, bool enableThread)
+        {
+            return enableThread ? RenderPageThread(IntPtr.Zero, force) : RenderCurrentPage(force);
         }
 
         /// <summary>
@@ -983,18 +1025,32 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
         private void Fit(IntPtr handler, bool byWidth)
         {
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+            {
+                throw new PlatformNotSupportedException("A window handle is only supported on Windows; use IPdfPortableRendering.");
+            }
+
             NativeRect rect;
+            if (handler == IntPtr.Zero || !GetClientRect(handler, out rect))
+            {
+                return;
+            }
+
+            Fit(new Size(rect.Right - rect.Left, rect.Bottom - rect.Top), byWidth);
+        }
+
+        private void Fit(Size clientSize, bool byWidth)
+        {
             double width, height, originX, originY;
             int rotation;
-            if (handler == IntPtr.Zero || !GetClientRect(handler, out rect)
-                || !PageGeometry(out width, out height, out originX, out originY, out rotation))
+            if (!PageGeometry(out width, out height, out originX, out originY, out rotation))
             {
                 return;
             }
 
             var swap = rotation % 180 != 0;
             var pageSize = byWidth ? (swap ? height : width) : (swap ? width : height);
-            var client = byWidth ? rect.Right - rect.Left : rect.Bottom - rect.Top;
+            var client = byWidth ? clientSize.Width : clientSize.Height;
             if (pageSize > 0 && client > 0)
             {
                 _zoom = client * 72.0 / pageSize;

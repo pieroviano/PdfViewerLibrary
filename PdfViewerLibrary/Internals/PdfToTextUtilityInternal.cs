@@ -99,7 +99,15 @@ namespace PdfViewerLibrary
                             pdfViewer.OpenVisible = false;
                             pdfViewer.PdfFileName = fileName;
                             pdfViewer.HandleAvailable += PdfViewer_Load;
-                            ((Form)pdfViewer).ShowDialog();
+                            try
+                            {
+                                ((Form)pdfViewer).ShowDialog();
+                            }
+                            finally
+                            {
+                                // A timer that outlives the recognition would abort a later one (or crash on .NET Core).
+                                _timer?.Dispose();
+                            }
                         }
                     });
                     thread.SetApartmentState(ApartmentState.STA);

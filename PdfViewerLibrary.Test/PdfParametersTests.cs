@@ -1,5 +1,4 @@
-#pragma warning disable CS0618 // checks the deprecated native wrappers
-using System;
+﻿using System;
 using Xunit;
 
 namespace PdfViewerLibrary.Test
@@ -23,25 +22,6 @@ namespace PdfViewerLibrary.Test
             Assert.False(parameters.NoFrames);
             Assert.False(parameters.IgnoreImages);
             Assert.False(parameters.OutputHiddenText);
-        }
-
-        [Fact]
-        public void ExportHtmlParams_WrapsAnExistingNativeInstance()
-        {
-            var native = new PdfLibNetLibrary.ExportHtmlParams { JpegQuality = 12 };
-
-            IExportHtmlParams x64 = new Wrapping.x64.ExportHtmlParams(native);
-            IExportHtmlParams x86 = new Wrapping.x86.ExportHtmlParams(native);
-
-            Assert.Equal(12, x64.JpegQuality);
-            Assert.Equal(12, x86.JpegQuality);
-        }
-
-        [Fact]
-        public void ExportHtmlParams_RejectsANullNativeInstance()
-        {
-            Assert.Throws<ArgumentNullException>(() => new Wrapping.x64.ExportHtmlParams(null));
-            Assert.Throws<ArgumentNullException>(() => new Wrapping.x86.ExportHtmlParams(null));
         }
 
         [Fact]

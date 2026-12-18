@@ -58,7 +58,7 @@ namespace PdfViewerLibrary.Controls
             set
             {
                 PdfParamHelper.GetInstance().AntiAlias = value;
-                _pdfDoc.RenderPage(Handle, true);
+                _pdfDoc.Portable().RenderPage(true, false);
                 Invalidate();
             }
         }
@@ -74,7 +74,7 @@ namespace PdfViewerLibrary.Controls
             set
             {
                 PdfParamHelper.GetInstance().VectorAntiAlias = value;
-                _pdfDoc.RenderPage(Handle, true);
+                _pdfDoc.Portable().RenderPage(true, false);
                 Invalidate();
             }
         }
@@ -138,7 +138,7 @@ namespace PdfViewerLibrary.Controls
         {
             CheckStatus();
             _pdfDoc.CurrentPage = page;
-            _pdfDoc.RenderPage(Handle);
+            _pdfDoc.Portable().RenderPage(false, false);
             Invalidate();
         }
 
@@ -172,8 +172,8 @@ namespace PdfViewerLibrary.Controls
                 FileLoaded?.Invoke(this, new EventArgs());
 
                 _pdfDoc.CurrentPage = 1;
-                _pdfDoc.FitToWidth(Handle);
-                _pdfDoc.RenderPage(Handle);
+                _pdfDoc.Portable().FitToWidth(ClientSize);
+                _pdfDoc.Portable().RenderPage(false, false);
 
                 PageSize = new Size(_pdfDoc.PageWidth, _pdfDoc.PageHeight);
 
@@ -188,7 +188,7 @@ namespace PdfViewerLibrary.Controls
         {
             CheckStatus();
             _pdfDoc.NextPage();
-            _pdfDoc.RenderPage(Handle);
+            _pdfDoc.Portable().RenderPage(false, false);
             Invalidate();
         }
 
@@ -199,7 +199,7 @@ namespace PdfViewerLibrary.Controls
         {
             CheckStatus();
             _pdfDoc.PreviousPage();
-            _pdfDoc.RenderPage(Handle);
+            _pdfDoc.Portable().RenderPage(false, false);
             Invalidate();
         }
 
@@ -225,7 +225,7 @@ namespace PdfViewerLibrary.Controls
         {
             CheckStatus();
             _pdfDoc.ZoomIn();
-            _pdfDoc.RenderPage(Handle);
+            _pdfDoc.Portable().RenderPage(false, false);
             Invalidate();
         }
 
@@ -236,7 +236,7 @@ namespace PdfViewerLibrary.Controls
         {
             CheckStatus();
             _pdfDoc.ZoomOut();
-            _pdfDoc.RenderPage(Handle);
+            _pdfDoc.Portable().RenderPage(false, false);
             Invalidate();
         }
 
