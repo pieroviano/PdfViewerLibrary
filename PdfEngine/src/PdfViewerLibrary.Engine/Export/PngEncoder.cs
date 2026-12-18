@@ -25,6 +25,7 @@ namespace PdfViewerLibrary.Engine.Export
             if (stride < width * bpp) throw new ArgumentOutOfRangeException("stride");
             if (pixels.Length < (long)(height - 1) * stride + (long)width * bpp) throw new ArgumentException("The buffer is too small.", "pixels");
 
+            if ((long)width * bpp > int.MaxValue / 2 || ((long)width * bpp + 1) * height > int.MaxValue) throw new ArgumentOutOfRangeException("width", "The image is too large.");
             int rowBytes = width * bpp;
             byte colorType = format == RawImageFormat.Gray8 ? (byte)0 : format == RawImageFormat.Rgb24 ? (byte)2 : (byte)6;
             byte[] raw = new byte[(rowBytes + 1) * height];

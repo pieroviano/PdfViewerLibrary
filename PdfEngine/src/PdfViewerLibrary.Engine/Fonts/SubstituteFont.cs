@@ -70,13 +70,17 @@ namespace PdfViewerLibrary.Engine.Fonts
             bool hangul = (unicode >= 0xAC00 && unicode <= 0xD7AF) || (unicode >= 0x1100 && unicode <= 0x11FF) || (unicode >= 0x3130 && unicode <= 0x318F);
             if (hangul)
             {
-                SubstituteFont h = LoadSystem("malgun.ttf");
-                if (h != null && h.GetGlyphId(unicode) > 0) return h;
+                foreach (SubstituteFont h in LoadSystemAll("malgun.ttf"))
+                {
+                    if (h.GetGlyphId(unicode) > 0) return h;
+                }
             }
             foreach (string file in CjkFiles)
             {
-                SubstituteFont f = LoadSystem(file);
-                if (f != null && f.GetGlyphId(unicode) > 0) return f;
+                foreach (SubstituteFont f in LoadSystemAll(file))
+                {
+                    if (f.GetGlyphId(unicode) > 0) return f;
+                }
             }
             return null;
         }
@@ -147,23 +151,36 @@ namespace PdfViewerLibrary.Engine.Fonts
             return roots.ToArray();
         }
 
-        /// <summary>The installed file (searched by file name, case-insensitive, in the font directories of Linux and macOS) that stands in for the Windows font file.</summary>
-        private static string FindUnixFont(string windowsFile)
+        /// <summary>The installed files (searched by file name, case-insensitive, in the font directories of Linux and macOS) that stand in for the Windows font file, best first.</summary>
+        private static List<string> FindUnixFonts(string windowsFile)
         {
             Dictionary<string, string> index = _unixFonts;
             if (index == null)
             {
-                index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                foreach (string root in UnixFontRoots()) IndexFonts(root, index, 0);
+                index = IndexFontRoots(UnixFontRoots());
                 _unixFonts = index;
             }
+            return UnixCandidates(index, windowsFile);
+        }
+
+        internal static Dictionary<string, string> IndexFontRoots(IEnumerable<string> roots)
+        {
+            Dictionary<string, string> index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string root in roots) IndexFonts(root, index, 0);
+            return index;
+        }
+
+        /// <summary>The Windows name first, then each fallback name, for those present in the index.</summary>
+        internal static List<string> UnixCandidates(Dictionary<string, string> index, string windowsFile)
+        {
+            List<string> result = new List<string>();
             string found;
-            if (index.TryGetValue(windowsFile, out found)) return found;
+            if (index.TryGetValue(windowsFile, out found)) result.Add(found);
             foreach (string name in UnixFallbackNames(windowsFile))
             {
-                if (index.TryGetValue(name, out found)) return found;
+                if (index.TryGetValue(name, out found) && !result.Contains(found)) result.Add(found);
             }
-            return null;
+            return result;
         }
 
         private static void IndexFonts(string directory, Dictionary<string, string> index, int depth)
@@ -185,31 +202,45 @@ namespace PdfViewerLibrary.Engine.Fonts
             }
         }
 
+        private static readonly Dictionary<string, List<SubstituteFont>> SystemCache = new Dictionary<string, List<SubstituteFont>>(StringComparer.Ordinal);
+
         private static SubstituteFont LoadSystem(string file)
         {
-            string key = "sys:" + file;
+            List<SubstituteFont> all = LoadSystemAll(file);
+            return all.Count > 0 ? all[0] : null;
+        }
+
+        /// <summary>Every installed font that can stand in for the Windows font file and loads, best first (cached).</summary>
+        private static List<SubstituteFont> LoadSystemAll(string file)
+        {
             lock (Cache)
             {
-                SubstituteFont result;
-                if (Cache.TryGetValue(key, out result)) return result;
-                try
+                List<SubstituteFont> result;
+                if (SystemCache.TryGetValue(file, out result)) return result;
+                result = new List<SubstituteFont>();
+                List<string> paths = new List<string>();
+                string dir = Environment.GetEnvironmentVariable("windir");
+                string win = string.IsNullOrEmpty(dir) ? null : Path.Combine(Path.Combine(dir, "Fonts"), file);
+                if (win != null && File.Exists(win)) paths.Add(win);
+                else if (Environment.OSVersion.Platform == PlatformID.Unix) paths = FindUnixFonts(file);
+                foreach (string path in paths)
                 {
-                    string dir = Environment.GetEnvironmentVariable("windir");
-                    string path = string.IsNullOrEmpty(dir) ? null : Path.Combine(Path.Combine(dir, "Fonts"), file);
-                    if (path == null || !File.Exists(path)) path = Environment.OSVersion.Platform == PlatformID.Unix ? FindUnixFont(file) : null;
-                    if (path == null) result = null;
-                    else if (!PathCache.TryGetValue(path, out result))
+                    try
                     {
-                        result = new SubstituteFont(FirstFace(File.ReadAllBytes(path)));
-                        PathCache[path] = result;
+                        SubstituteFont font;
+                        if (!PathCache.TryGetValue(path, out font))
+                        {
+                            font = new SubstituteFont(FirstFace(File.ReadAllBytes(path)));
+                            PathCache[path] = font;
+                        }
+                        result.Add(font);
+                    }
+                    catch (Exception ex)
+                    {
+                        PdfLog.Warn("Cannot load the system font " + path + ": " + ex.Message);
                     }
                 }
-                catch (Exception ex)
-                {
-                    PdfLog.Warn("Cannot load the system font " + file + ": " + ex.Message);
-                    result = null;
-                }
-                Cache[key] = result;
+                SystemCache[file] = result;
                 return result;
             }
         }

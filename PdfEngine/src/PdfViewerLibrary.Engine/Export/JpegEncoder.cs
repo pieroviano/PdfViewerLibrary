@@ -149,7 +149,7 @@ namespace PdfViewerLibrary.Engine.Export
             int[] lumaQ = ScaleTable(LumaBase, quality);
             int[] chromaQ = ScaleTable(ChromaBase, quality);
 
-            MemoryStream output = new MemoryStream(width * height / 4 + 1024);
+            MemoryStream output = new MemoryStream((int)Math.Min(int.MaxValue / 2, (long)width * height / 4 + 1024));
             WriteMarker(output, 0xD8);
             WriteJfif(output);
             WriteQuantTable(output, 0, lumaQ);
@@ -191,41 +191,41 @@ namespace PdfViewerLibrary.Engine.Export
             {
                 int mcuW = (width + 15) / 16, mcuH = (height + 15) / 16;
                 int pw = mcuW * 16, ph = mcuH * 16;
-                // Full resolution planes of the padded image (edge samples replicated).
-                double[] yPlane = new double[pw * ph], cbPlane = new double[pw * ph], crPlane = new double[pw * ph];
-                for (int y = 0; y < ph; y++)
-                {
-                    int sy = Math.Min(y, height - 1);
-                    for (int x = 0; x < pw; x++)
-                    {
-                        int s = sy * stride + Math.Min(x, width - 1) * bytesPerPixel;
-                        double r, g, b;
-                        if (bgr)
-                        {
-                            b = pixels[s];
-                            g = pixels[s + 1];
-                            r = pixels[s + 2];
-                        }
-                        else
-                        {
-                            r = pixels[s];
-                            g = pixels[s + 1];
-                            b = pixels[s + 2];
-                        }
-                        int i = y * pw + x;
-                        yPlane[i] = 0.299 * r + 0.587 * g + 0.114 * b - 128;
-                        cbPlane[i] = -0.168736 * r - 0.331264 * g + 0.5 * b;
-                        crPlane[i] = 0.5 * r - 0.418688 * g - 0.081312 * b;
-                    }
-                }
+                // One MCU row at a time: full resolution planes of a 16 row band (edge samples replicated).
+                double[] yPlane = new double[pw * 16], cbPlane = new double[pw * 16], crPlane = new double[pw * 16];
                 int predY = 0, predCb = 0, predCr = 0;
                 for (int my = 0; my < mcuH; my++)
                 {
+                    for (int y = 0; y < 16; y++)
+                    {
+                        int sy = Math.Min(my * 16 + y, height - 1);
+                        for (int x = 0; x < pw; x++)
+                        {
+                            int s = sy * stride + Math.Min(x, width - 1) * bytesPerPixel;
+                            double r, g, b;
+                            if (bgr)
+                            {
+                                b = pixels[s];
+                                g = pixels[s + 1];
+                                r = pixels[s + 2];
+                            }
+                            else
+                            {
+                                r = pixels[s];
+                                g = pixels[s + 1];
+                                b = pixels[s + 2];
+                            }
+                            int i = y * pw + x;
+                            yPlane[i] = 0.299 * r + 0.587 * g + 0.114 * b - 128;
+                            cbPlane[i] = -0.168736 * r - 0.331264 * g + 0.5 * b;
+                            crPlane[i] = 0.5 * r - 0.418688 * g - 0.081312 * b;
+                        }
+                    }
                     for (int mx = 0; mx < mcuW; mx++)
                     {
                         for (int q = 0; q < 4; q++)
                         {
-                            int ox = mx * 16 + (q & 1) * 8, oy = my * 16 + (q >> 1) * 8;
+                            int ox = mx * 16 + (q & 1) * 8, oy = (q >> 1) * 8;
                             for (int y = 0; y < 8; y++)
                             {
                                 for (int x = 0; x < 8; x++) block[y * 8 + x] = yPlane[(oy + y) * pw + ox + x];
@@ -239,7 +239,7 @@ namespace PdfViewerLibrary.Engine.Export
                             {
                                 for (int x = 0; x < 8; x++)
                                 {
-                                    int i = (my * 16 + y * 2) * pw + mx * 16 + x * 2;
+                                    int i = (y * 2) * pw + mx * 16 + x * 2;
                                     block[y * 8 + x] = (plane[i] + plane[i + 1] + plane[i + pw] + plane[i + pw + 1]) * 0.25;
                                 }
                             }
@@ -253,6 +253,9 @@ namespace PdfViewerLibrary.Engine.Export
             WriteMarker(output, 0xD9);
             return output.ToArray();
         }
+
+        [ThreadStatic]
+        private static double[] _tmp;
 
         private static double[,] CreateBasis()
         {
@@ -281,7 +284,7 @@ namespace PdfViewerLibrary.Engine.Export
             ref int pred)
         {
             // Separable forward DCT: rows, then columns.
-            double[] tmp = new double[64];
+            double[] tmp = _tmp ?? (_tmp = new double[64]);
             for (int y = 0; y < 8; y++)
             {
                 for (int u = 0; u < 8; u++)

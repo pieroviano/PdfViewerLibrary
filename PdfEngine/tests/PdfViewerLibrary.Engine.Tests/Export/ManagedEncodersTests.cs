@@ -207,6 +207,9 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             Assert.Equal(png.Length, pos);
             byte[] zlib = idat.ToArray();
             byte[] raw = new FlateStream(new Stream(zlib), 0).GetBytes();
+            int n = zlib.Length;
+            uint adler = (uint)((zlib[n - 4] << 24) | (zlib[n - 3] << 16) | (zlib[n - 2] << 8) | zlib[n - 1]);
+            Assert.Equal(PsEncoders.Adler32(raw), adler);
             return raw;
         }
 
