@@ -38,6 +38,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Gtk", "Pdf
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Gtk.Tests", "PdfViewerLibrary.Gtk.Tests\PdfViewerLibrary.Gtk.Tests.csproj", "{6FFB4424-B76D-4A91-8055-0A966E1489DE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfViewer.Gtk", "PdfViewer.Gtk\PdfViewer.Gtk.csproj", "{075CAF44-2A0D-43AC-B075-847F56AEB2BD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -93,6 +95,12 @@ Global
 		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.Release|Any CPU.Build.0 = Release|Any CPU
 		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
 		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
+		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
+		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
