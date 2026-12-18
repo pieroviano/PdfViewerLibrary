@@ -331,6 +331,23 @@ namespace PdfViewerLibrary.Test
             }
         }
 
+        [Theory]
+        [RenderingEngines]
+        public void PrintToFile_WithAReversedRange_WritesADocumentWithoutPages(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            {
+                var output = files.PathFor("empty.ps");
+
+                Assert.Equal(0, wrapper.PrintToFile(output, 2, 1));
+
+                var text = Encoding.ASCII.GetString(File.ReadAllBytes(output));
+                Assert.StartsWith("%!PS", text);
+                Assert.Contains("%%Pages: 0", text);
+            }
+        }
+
         [Fact]
         public void PerfomLinkAction_WithAnUnknownHandle_DoesNothing_OnTheManagedEngine()
         {

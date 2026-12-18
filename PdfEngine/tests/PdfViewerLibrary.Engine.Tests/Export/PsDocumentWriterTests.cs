@@ -68,6 +68,87 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             Assert.Equal(1, PsSyntaxChecker.Check(data).ImageCount);
         }
 
+        private static byte[] SinglePagePdf(string content)
+        {
+            StringBuilder sb = new StringBuilder("%PDF-1.4\n");
+            sb.Append("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+            sb.Append("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+            sb.Append("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Contents 4 0 R ");
+            sb.Append("/Resources << /Font << /F1 5 0 R >> /Pattern << /P1 6 0 R >> >> >>\nendobj\n");
+            sb.Append("4 0 obj\n<< /Length ").Append(content.Length).Append(" >>\nstream\n").Append(content).Append("\nendstream\nendobj\n");
+            sb.Append("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n");
+            sb.Append("6 0 obj\n<< /PatternType 2 /Shading << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 300 0] ");
+            sb.Append("/Function << /FunctionType 2 /Domain [0 1] /C0 [1 0 0] /C1 [0 0 1] /N 1 >> >> >>\nendobj\n");
+            sb.Append("trailer\n<< /Root 1 0 R /Size 7 >>\n%%EOF\n");
+            return Encoding.ASCII.GetBytes(sb.ToString());
+        }
+
+        private static PsExportResult ExportContent(string content)
+        {
+            using (MemoryStream output = new MemoryStream())
+            {
+                return PsDocumentWriter.Write(PdfFile.Open(SinglePagePdf(content)), output, 1, 1, null);
+            }
+        }
+
+        [Fact]
+        public void Write_ClippingTextRenderModeForcesTheRasterFallback()
+        {
+            PsExportResult result = ExportContent("BT /F1 40 Tf 7 Tr 20 200 Td (Hello) Tj ET 1 0 0 rg 0 0 300 400 re f");
+            Assert.Equal(new[] { 1 }, result.RasterPages.ToArray());
+            Assert.Contains("text clipping", result.Errors[0]);
+        }
+
+        [Fact]
+        public void Write_StrokedTextForcesTheRasterFallback()
+        {
+            PsExportResult result = ExportContent("BT /F1 40 Tf 1 Tr 20 200 Td (Hello) Tj ET");
+            Assert.Equal(new[] { 1 }, result.RasterPages.ToArray());
+            Assert.Contains("stroked text", result.Errors[0]);
+        }
+
+        [Fact]
+        public void Write_FilledTextAndRectanglesStayVector()
+        {
+            PsExportResult result = ExportContent("BT /F1 40 Tf 20 200 Td (Hello) Tj ET 1 0 0 rg 10 10 50 50 re f");
+            Assert.Empty(result.RasterPages);
+        }
+
+        [Fact]
+        public void Write_PatternColourThatIsNeverUsedStaysVector()
+        {
+            PsExportResult result = ExportContent("/Pattern cs /P1 scn 0 0 1 rg 10 10 50 50 re f");
+            Assert.Empty(result.RasterPages);
+        }
+
+        [Fact]
+        public void Write_PatternColourUsedForPaintingForcesTheRasterFallback()
+        {
+            PsExportResult result = ExportContent("/Pattern cs /P1 scn 10 10 50 50 re f");
+            Assert.Equal(new[] { 1 }, result.RasterPages.ToArray());
+        }
+
+        [Theory]
+        [InlineData("smask_alpha_bc.pdf")]
+        [InlineData("perf_images_smask.pdf")]
+        [InlineData("colorkeymask.pdf")]
+        public void Write_ImagesWithRealAlphaForceTheRasterFallback(string pdf)
+        {
+            PsExportResult result;
+            Export(pdf, 1, 1, out result);
+            Assert.Equal(new[] { 1 }, result.RasterPages.ToArray());
+        }
+
+        [Fact]
+        public void Write_TheBoundingBoxCoversPagesOfDifferentSizes()
+        {
+            PsExportResult result;
+            string text = Encoding.ASCII.GetString(Export("basicapi.pdf", 1, 3, out result));
+            Assert.Equal(3, result.PagesWritten);
+            Assert.Contains("%%Pages: 3", text);
+            Assert.True(text.IndexOf("%%EndComments", StringComparison.Ordinal) < text.IndexOf("%%Page: 1 1", StringComparison.Ordinal));
+        }
+
         [Fact]
         public void Write_TextPagesAreVectorWithType3GlyphsAndNoImages()
         {
@@ -82,7 +163,7 @@ namespace PdfViewerLibrary.Engine.Tests.Export
         }
 
         [Fact]
-        public void Write_RangeIsClampedAndAnEmptyRangeWritesNothing()
+        public void Write_RangeIsClampedAndAnEmptyRangeWritesADocumentWithoutPages()
         {
             PsExportResult result;
             byte[] data = Export("tracemonkey.pdf", 0, 99, out result);
@@ -90,8 +171,17 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             Assert.Contains("%%Pages: 14", Encoding.ASCII.GetString(data));
 
             data = Export("tracemonkey.pdf", 3, 2, out result);
-            Assert.Empty(data);
             Assert.Equal(0, result.PagesWritten);
+            PsSyntaxChecker checker = PsSyntaxChecker.Check(data);
+            Assert.Empty(checker.Errors);
+            Assert.Equal(0, checker.DeclaredPages);
+            Assert.Equal(0, checker.ShowPageCount);
+            Assert.Contains("%%Pages: 0\n", Encoding.ASCII.GetString(data));
+
+            // A range past the end is empty too (the replaced engine crashes there).
+            data = Export("tracemonkey.pdf", 20, 30, out result);
+            Assert.Equal(0, result.PagesWritten);
+            Assert.Contains("%%Pages: 0\n", Encoding.ASCII.GetString(data));
         }
 
         [Fact]

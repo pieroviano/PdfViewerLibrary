@@ -341,6 +341,10 @@ namespace PdfViewerLibrary.Wrapping.Managed
             {
                 return -1;
             }
+            catch (Exception ex) when (ManagedDocument.IsRecoverable(ex))
+            {
+                return -1;
+            }
         }
 
         private static List<PdfViewerLibrary.Engine.Export.HtmlOutlineEntry> ToHtmlOutline(IList<IOutlineItem> items)
@@ -669,6 +673,10 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 return -1;
             }
             catch (UnauthorizedAccessException)
+            {
+                return -1;
+            }
+            catch (Exception ex) when (ManagedDocument.IsRecoverable(ex))
             {
                 return -1;
             }

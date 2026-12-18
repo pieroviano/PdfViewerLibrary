@@ -5,8 +5,8 @@
 // canvas renderer draws through a bitmap driver.
 //
 // What PostScript cannot say is reported through Unsupported (translucency, blend modes, soft masks, shadings, patterns,
-// isolated groups): the page writer then rasterises the whole page. Stroked text is painted filled; text clipping modes
-// paint nothing. Type 3 glyph procedures are run as ordinary content.
+// isolated groups, pattern colours that paint, images with real alpha, stroked text and text clipping modes): the page
+// writer then rasterises the whole page. Type 3 glyph procedures are run as ordinary content.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -79,6 +79,7 @@ namespace PdfViewerLibrary.Engine.Export
             public double[] Ctm;
             public uint FillColor = 0xFF000000;
             public uint StrokeColor = 0xFF000000;
+            public bool FillPattern, StrokePattern;
             public double LineWidth = 1;
             public int LineCap;
             public int LineJoin;
@@ -240,14 +241,12 @@ namespace PdfViewerLibrary.Engine.Export
                 }
                 case Ops.NextLine: MoveText(0, _state.Leading); break;
                 case Ops.ShowText: ShowText(At(a, 0) as IList); break;
-                case Ops.SetStrokeColorN:
-                case Ops.SetFillColorN:
-                    MarkUnsupported("pattern colour");
-                    break;
-                case Ops.SetStrokeRGBColor: _state.StrokeColor = CanvasUtil.ParseColor(At(a, 0)); break;
-                case Ops.SetFillRGBColor: _state.FillColor = CanvasUtil.ParseColor(At(a, 0)); break;
-                case Ops.SetStrokeTransparent: _state.StrokeColor = 0; break;
-                case Ops.SetFillTransparent: _state.FillColor = 0; break;
+                case Ops.SetStrokeColorN: _state.StrokePattern = true; break;
+                case Ops.SetFillColorN: _state.FillPattern = true; break;
+                case Ops.SetStrokeRGBColor: _state.StrokeColor = CanvasUtil.ParseColor(At(a, 0)); _state.StrokePattern = false; break;
+                case Ops.SetFillRGBColor: _state.FillColor = CanvasUtil.ParseColor(At(a, 0)); _state.FillPattern = false; break;
+                case Ops.SetStrokeTransparent: _state.StrokeColor = 0; _state.StrokePattern = false; break;
+                case Ops.SetFillTransparent: _state.FillColor = 0; _state.FillPattern = false; break;
                 case Ops.ShadingFill:
                     if (_contentVisible) MarkUnsupported("shading");
                     break;
@@ -451,6 +450,7 @@ namespace PdfViewerLibrary.Engine.Export
             }
             if ((fill || stroke) && _contentVisible && path.Count > 0)
             {
+                if ((fill && _state.FillPattern) || (stroke && _state.StrokePattern)) MarkUnsupported("pattern colour");
                 uint fillColor = fill ? _state.FillColor : 0;
                 uint strokeColor = stroke ? _state.StrokeColor : 0;
                 if ((fillColor >> 24) != 0 || (strokeColor >> 24) != 0)
@@ -510,6 +510,7 @@ namespace PdfViewerLibrary.Engine.Export
         private void FillUnitSquare(double[] m)
         {
             if (!_contentVisible || (_state.FillColor >> 24) == 0) return;
+            if (_state.FillPattern) MarkUnsupported("pattern colour");
             CfxPath p = new CfxPath();
             p.AppendRect(0, 0, 1, 1);
             _renderer.DrawPath(p, CanvasUtil.ToCfx(m), null, _state.FillColor, 0, FillOptions(false));
@@ -577,7 +578,11 @@ namespace PdfViewerLibrary.Engine.Export
             bool vertical = font.Vertical;
             double spacingDir = vertical ? 1 : -1;
             double widthAdvanceScale = fontSize * s.FontMatrix[0];
-            bool draw = _contentVisible && (s.TextRenderingMode & TextRenderingMode.FillStrokeMask) != TextRenderingMode.Invisible;
+            int fillStroke = s.TextRenderingMode & TextRenderingMode.FillStrokeMask;
+            bool draw = _contentVisible && fillStroke != TextRenderingMode.Invisible;
+            if (_contentVisible && (s.TextRenderingMode & TextRenderingMode.AddToPathFlag) != 0) MarkUnsupported("text clipping");
+            if (draw && (fillStroke == 1 || fillStroke == 2)) MarkUnsupported("stroked text");
+            if (draw && s.FillPattern) MarkUnsupported("pattern colour");
 
             // The run matrix: user space of the text with the glyph y axis up (the canvas version flips it twice).
             double[] m = s.Ctm;
@@ -684,6 +689,7 @@ namespace PdfViewerLibrary.Engine.Export
             double[] fontMatrix = s.FontMatrix;
             bool isTextVisible = s.TextRenderingMode != TextRenderingMode.Invisible;
             if (fontSize == 0) return;
+            if (_contentVisible && (s.TextRenderingMode & TextRenderingMode.AddToPathFlag) != 0) MarkUnsupported("text clipping");
 
             double[] saved = s.Ctm;
             try
@@ -757,8 +763,10 @@ namespace PdfViewerLibrary.Engine.Export
         private void PaintImage(ImageData image, double[] m)
         {
             if (!_contentVisible || image == null) return;
-            DibBitmap dib = PsImageConversion.ToDib(image);
+            bool hasAlpha;
+            DibBitmap dib = PsImageConversion.ToDib(image, out hasAlpha);
             if (dib == null) return;
+            if (hasAlpha) MarkUnsupported("image with alpha");
             FxDibResampleOptions options = new FxDibResampleOptions();
             options.InterpolateBilinear = image.Interpolate;
             _renderer.DrawDIBits(dib, 0xFF000000, CanvasUtil.ToCfx(m), options);
@@ -769,8 +777,10 @@ namespace PdfViewerLibrary.Engine.Export
             if (!_contentVisible) return;
             ImageData image = id != null && _objects != null ? _objects.Get(id) as ImageData : null;
             if (image == null) return;
-            DibBitmap dib = PsImageConversion.ToDib(image);
+            bool hasAlpha;
+            DibBitmap dib = PsImageConversion.ToDib(image, out hasAlpha);
             if (dib == null) return;
+            if (hasAlpha) MarkUnsupported("image with alpha");
             FxDibResampleOptions options = new FxDibResampleOptions();
             options.InterpolateBilinear = image.Interpolate;
             for (int i = 0; positions != null && i + 1 < positions.Length; i += 2)
@@ -783,8 +793,10 @@ namespace PdfViewerLibrary.Engine.Export
         private void PaintInlineImageGroup(ImageData atlas, IList map)
         {
             if (!_contentVisible || atlas == null || map == null) return;
-            DibBitmap whole = PsImageConversion.ToDib(atlas);
+            bool hasAlpha;
+            DibBitmap whole = PsImageConversion.ToDib(atlas, out hasAlpha);
             if (whole == null) return;
+            if (hasAlpha) MarkUnsupported("image with alpha");
             foreach (object o in map)
             {
                 InlineImageGroupItem entry = o as InlineImageGroupItem;
@@ -811,6 +823,7 @@ namespace PdfViewerLibrary.Engine.Export
         private void DrawMask(byte[] data, int width, int height, bool interpolate, double[] m)
         {
             if ((_state.FillColor >> 24) == 0) return;
+            if (_state.FillPattern) MarkUnsupported("pattern colour");
             DibBitmap dib = PsImageConversion.ToMaskDib(data, width, height);
             if (dib == null) return;
             FxDibResampleOptions options = new FxDibResampleOptions();
@@ -848,8 +861,9 @@ namespace PdfViewerLibrary.Engine.Export
     internal static class PsImageConversion
     {
         /// <summary>1 bit gray stays 1 bit; colour becomes 24 bit BGR (translucent pixels are laid over white).</summary>
-        public static DibBitmap ToDib(ImageData img)
+        public static DibBitmap ToDib(ImageData img, out bool hasAlpha)
         {
+            hasAlpha = false;
             int w = img.Width, h = img.Height;
             if (w <= 0 || h <= 0 || img.Data == null) return null;
             byte[] data = img.Data;
@@ -875,6 +889,7 @@ namespace PdfViewerLibrary.Engine.Export
                     if (bytes == 4)
                     {
                         int a = data[s + 3];
+                        if (a < 255) hasAlpha = true;
                         r = (r * a + 255 * (255 - a)) / 255;
                         g = (g * a + 255 * (255 - a)) / 255;
                         b = (b * a + 255 * (255 - a)) / 255;

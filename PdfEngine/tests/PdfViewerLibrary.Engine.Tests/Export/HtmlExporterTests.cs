@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Export;
 using Xunit;
@@ -155,6 +156,20 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             Assert.Contains("<a name=\"1\"></a>", all);
             Assert.Contains("Red: stroke=1, fill=1.", all);
             Assert.False(File.Exists(Path.Combine(_dir, "out_ind.html")));
+        }
+
+        [Fact]
+        public void NoFrames_ComplexMode_DefinesEachFontClassOnceOverAllPages()
+        {
+            Export("tracemonkey.pdf", 1, 2, new HtmlExportOptions { NoFrames = true, IgnoreImages = true });
+            string all = Read("out.html");
+            MatchCollection definitions = Regex.Matches(all, @"^\t\.ft(\d+)\{", RegexOptions.Multiline);
+            Assert.True(definitions.Count > 1);
+            HashSet<string> ids = new HashSet<string>();
+            foreach (Match m in definitions) Assert.True(ids.Add(m.Groups[1].Value), ".ft" + m.Groups[1].Value + " is defined twice");
+            // Every class that is used is defined.
+            foreach (Match m in Regex.Matches(all, "<span class=\"ft(\\d+)\"")) Assert.Contains(m.Groups[1].Value, ids);
+            Assert.Contains("<!-- Page 2 -->", all);
         }
 
         [Fact]

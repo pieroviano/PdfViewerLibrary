@@ -76,45 +76,38 @@ namespace PdfViewerLibrary.Engine.Export
             int count = file.Catalog.NumPages;
             int first = Math.Max(1, firstPage);
             int last = Math.Min(count, lastPage);
-            if (first > last) return result;
+            if (first > last)
+            {
+                // The replaced engine writes a valid document without pages for a reversed range.
+                Write(output, Header(file.DocumentInfo, options, 612, 792, 612, 792, 0));
+                Write(output, "%%Trailer\n%%EOF\n");
+                output.Flush();
+                return result;
+            }
 
             PsEncoderInterface encoders = options.Encoders ?? PsEncoderInterface.CreateDefault();
             PsFontTracker tracker = new PsFontTracker();
             Dictionary<object, EnginePsFont> fontCache = new Dictionary<object, EnginePsFont>();
             DocumentInfo info = file.DocumentInfo;
 
-            // The pages are rendered first: the header carries the bounding box over all of them.
-            List<byte[]> pages = new List<byte[]>();
-            List<double[]> sizes = new List<double[]>();
+            // The sizes come first (they need no rendering): the header carries the bounding box over all pages, and each page
+            // is then rendered and written at once, so the output is never held in memory.
+            int total = last - first + 1;
+            double[][] sizes = new double[total][];
             double maxW = 0, maxH = 0;
-            for (int number = first; number <= last; number++)
+            for (int i = 0; i < total; i++)
             {
-                Page page = file.Catalog.GetPage(number - 1);
-                double[] size;
-                byte[] body = WritePage(page, number, options, encoders, tracker, fontCache, result, out size);
-                pages.Add(body);
-                sizes.Add(size);
-                maxW = Math.Max(maxW, size[0]);
-                maxH = Math.Max(maxH, size[1]);
-                result.PagesWritten++;
+                double[] baseMatrix;
+                sizes[i] = PageGeometry(file.Catalog.GetPage(first - 1 + i), out baseMatrix);
+                maxW = Math.Max(maxW, sizes[i][0]);
+                maxH = Math.Max(maxH, sizes[i][1]);
             }
 
-            StringBuilder header = new StringBuilder();
-            string w0 = Round(sizes[0][0]), h0 = Round(sizes[0][1]);
-            header.Append("%!PS-Adobe-3.0\n");
-            header.Append("%%Creator: ").Append(Clean(info != null && !string.IsNullOrEmpty(info.Creator) ? info.Creator : "PdfViewerLibrary")).Append('\n');
-            if (info != null && !string.IsNullOrEmpty(info.Title)) header.Append("%%Title: ").Append(Clean(info.Title)).Append('\n');
-            header.Append("%%LanguageLevel: ").Append(options.Level == PsRenderingLevel.Level2 ? "2" : "3").Append('\n');
-            header.Append("%%DocumentMedia: plain ").Append(w0).Append(' ').Append(h0).Append(" 0 () ()\n");
-            header.Append("%%BoundingBox: 0 0 ").Append(Round(Math.Ceiling(maxW))).Append(' ').Append(Round(Math.Ceiling(maxH))).Append('\n');
-            header.Append("%%Pages: ").Append(pages.Count.ToString(CultureInfo.InvariantCulture)).Append('\n');
-            header.Append("%%EndComments\n");
-            header.Append("%%BeginDefaults\n%%PageMedia: plain\n%%EndDefaults\n");
-            header.Append("%%BeginProlog\n%%EndProlog\n");
-            header.Append("%%BeginSetup\n%%EndSetup\n");
-            Write(output, header.ToString());
-            for (int i = 0; i < pages.Count; i++)
+            Write(output, Header(info, options, sizes[0][0], sizes[0][1], maxW, maxH, total));
+            for (int i = 0; i < total; i++)
             {
+                int number = first + i;
+                Page page = file.Catalog.GetPage(number - 1);
                 string n = (i + 1).ToString(CultureInfo.InvariantCulture);
                 StringBuilder pageHeader = new StringBuilder();
                 pageHeader.Append("%%Page: ").Append(n).Append(' ').Append(n).Append('\n');
@@ -124,22 +117,41 @@ namespace PdfViewerLibrary.Engine.Export
                     .Append("] /ImagingBBox null >> setpagedevice } if\n");
                 pageHeader.Append("%%EndPageSetup");
                 Write(output, pageHeader.ToString());
-                output.Write(pages[i], 0, pages[i].Length);
+                byte[] body = WritePage(page, number, options, encoders, tracker, fontCache, result);
+                output.Write(body, 0, body.Length);
                 Write(output, "showpage\n%%PageTrailer\n");
+                result.PagesWritten++;
             }
             Write(output, "%%Trailer\n%%EOF\n");
             output.Flush();
             return result;
         }
 
-        private static byte[] WritePage(Page page, int number, PsExportOptions options, PsEncoderInterface encoders,
-            PsFontTracker tracker, Dictionary<object, EnginePsFont> fontCache, PsExportResult result, out double[] size)
+        private static string Header(DocumentInfo info, PsExportOptions options, double firstW, double firstH, double maxW, double maxH, int total)
+        {
+            StringBuilder header = new StringBuilder();
+            string w0 = Round(firstW), h0 = Round(firstH);
+            header.Append("%!PS-Adobe-3.0\n");
+            header.Append("%%Creator: ").Append(Clean(info != null && !string.IsNullOrEmpty(info.Creator) ? info.Creator : "PdfViewerLibrary")).Append('\n');
+            if (info != null && !string.IsNullOrEmpty(info.Title)) header.Append("%%Title: ").Append(Clean(info.Title)).Append('\n');
+            header.Append("%%LanguageLevel: ").Append(options.Level == PsRenderingLevel.Level2 ? "2" : "3").Append('\n');
+            header.Append("%%DocumentMedia: plain ").Append(w0).Append(' ').Append(h0).Append(" 0 () ()\n");
+            header.Append("%%BoundingBox: 0 0 ").Append(Round(Math.Ceiling(maxW))).Append(' ').Append(Round(Math.Ceiling(maxH))).Append('\n');
+            header.Append("%%Pages: ").Append(total.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            header.Append("%%EndComments\n");
+            header.Append("%%BeginDefaults\n%%PageMedia: plain\n%%EndDefaults\n");
+            header.Append("%%BeginProlog\n%%EndProlog\n");
+            header.Append("%%BeginSetup\n%%EndSetup\n");
+            return header.ToString();
+        }
+
+        /// <summary>The page size in points (rotation and UserUnit applied) and the matrix from default user space to it.</summary>
+        private static double[] PageGeometry(Page page, out double[] baseMatrix)
         {
             double[] view = page.View;
             int rotate = page.Rotate;
             double x0 = view[0], y0 = view[1], x1 = view[2], y1 = view[3];
             double width = x1 - x0, height = y1 - y0;
-            double[] baseMatrix;
             switch (rotate)
             {
                 case 90:
@@ -168,7 +180,15 @@ namespace PdfViewerLibrary.Engine.Export
                 width *= userUnit;
                 height *= userUnit;
             }
-            size = new[] { width, height };
+            return new[] { width, height };
+        }
+
+        private static byte[] WritePage(Page page, int number, PsExportOptions options, PsEncoderInterface encoders,
+            PsFontTracker tracker, Dictionary<object, EnginePsFont> fontCache, PsExportResult result)
+        {
+            double[] baseMatrix;
+            double[] size = PageGeometry(page, out baseMatrix);
+            double width = size[0], height = size[1];
 
             byte[] vector = null;
             string reason = null;
@@ -176,7 +196,7 @@ namespace PdfViewerLibrary.Engine.Export
             {
                 try
                 {
-                    vector = WriteVector(page, options, encoders, tracker, fontCache, baseMatrix, width, height, out reason);
+                    vector = WriteVector(page, options, encoders, tracker, fontCache, baseMatrix, width, height, number, result, out reason);
                 }
                 catch (Exception ex)
                 {
@@ -195,11 +215,29 @@ namespace PdfViewerLibrary.Engine.Export
 
             result.RasterPages.Add(number);
             result.Errors.Add("page " + number + " written as an image: " + reason);
-            return WriteRaster(page, options, encoders, tracker, width, height);
+            try
+            {
+                return WriteRaster(page, options, encoders, tracker, width, height);
+            }
+            catch (Exception ex)
+            {
+                // A page that cannot be drawn at all is written blank, so one bad page does not abort the export.
+                result.Errors.Add("page " + number + " written blank: " + ex.GetType().Name + ": " + ex.Message);
+                MemoryStream blank = new MemoryStream();
+                PsRenderer renderer = new PsRenderer(tracker, encoders);
+                renderer.Init(blank, options.Level, (int)Math.Ceiling(width), (int)Math.Ceiling(height));
+                renderer.EndRendering();
+                return blank.ToArray();
+            }
+            finally
+            {
+                page.CleanupObjects();
+            }
         }
 
         private static byte[] WriteVector(Page page, PsExportOptions options, PsEncoderInterface encoders, PsFontTracker tracker,
-            Dictionary<object, EnginePsFont> fontCache, double[] baseMatrix, double width, double height, out string reason)
+            Dictionary<object, EnginePsFont> fontCache, double[] baseMatrix, double width, double height, int number, PsExportResult result,
+            out string reason)
         {
             reason = null;
             OperatorList list = page.GetOperatorList();
@@ -214,6 +252,7 @@ namespace PdfViewerLibrary.Engine.Export
             renderer.SaveState();
             renderer.SetClipPathFill(paper, null, new CfxFillRenderOptions(CfxFillType.Winding));
             walker.Execute(list);
+            foreach (string error in walker.Errors) result.Errors.Add("page " + number + ": " + error);
             if (walker.Unsupported)
             {
                 reason = walker.UnsupportedReason;

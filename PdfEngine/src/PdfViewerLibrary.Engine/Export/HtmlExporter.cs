@@ -111,6 +111,8 @@ namespace PdfViewerLibrary.Engine.Export
             private readonly string _imageExtension;
             private readonly Dictionary<char, string> _escapes = new Dictionary<char, string>();
             private readonly CultureInfo _inv = CultureInfo.InvariantCulture;
+            private readonly List<string> _styles = new List<string>();
+            private readonly Dictionary<string, int> _styleIds = new Dictionary<string, int>();
 
             public Session(PdfFile file, string fileName, HtmlExportOptions options, Encoding encoding)
             {
@@ -294,14 +296,39 @@ namespace PdfViewerLibrary.Engine.Export
                 }
                 int width = (int)(w * zoom), height = (int)(h * zoom);
 
-                PageText text = PageText.Extract(page, null);
-                List<Line> lines = BuildLines(text, zoom, page);
+                // A corrupt page loses its text or its background, not the whole export.
+                List<Line> lines;
+                try
+                {
+                    lines = BuildLines(PageText.Extract(page, null), zoom, page);
+                }
+                catch (Exception ex)
+                {
+                    if (!IsRecoverable(ex)) throw;
+                    lines = new List<Line>();
+                }
                 string pngName = _baseName + pageNumber.ToString("000", _inv) + ".png";
-                WriteBackground(page, zoom, _basePath + pageNumber.ToString("000", _inv) + ".png", false);
+                bool background = true;
+                try
+                {
+                    WriteBackground(page, zoom, _basePath + pageNumber.ToString("000", _inv) + ".png", false);
+                }
+                catch (Exception ex)
+                {
+                    if (!IsRecoverable(ex)) throw;
+                    background = false;
+                }
 
-                // Classes by first use.
-                List<string> styles = new List<string>();
-                Dictionary<string, int> styleIds = new Dictionary<string, int>();
+                // Classes by first use. In one file (NoFrames) the class ids are unique over the document, because CSS class
+                // rules are global; page files each start from ft0.
+                if (!singleFile)
+                {
+                    _styles.Clear();
+                    _styleIds.Clear();
+                }
+                int firstNewStyle = _styles.Count;
+                List<string> styles = _styles;
+                Dictionary<string, int> styleIds = _styleIds;
                 StringBuilder body = new StringBuilder();
                 foreach (Line line in lines)
                 {
@@ -328,10 +355,13 @@ namespace PdfViewerLibrary.Engine.Export
                 sb.Append("<!-- Page ").Append(pageNumber.ToString(_inv)).Append(" -->\n");
                 sb.Append("<a name=\"").Append(pageNumber.ToString(_inv)).Append("\"></a>\n");
                 sb.Append("<div style=\"position:relative;width:").Append(width.ToString(_inv)).Append(";height:").Append(height.ToString(_inv)).Append(";\">\n");
-                sb.Append("<style type=\"text/css\">\n<!--\n");
-                for (int i = 0; i < styles.Count; i++) sb.Append("\t.ft").Append(i.ToString(_inv)).Append('{').Append(styles[i]).Append("}\n");
-                sb.Append("-->\n</style>\n");
-                if (!_options.IgnoreImages)
+                if (styles.Count > firstNewStyle)
+                {
+                    sb.Append("<style type=\"text/css\">\n<!--\n");
+                    for (int i = firstNewStyle; i < styles.Count; i++) sb.Append("\t.ft").Append(i.ToString(_inv)).Append('{').Append(styles[i]).Append("}\n");
+                    sb.Append("-->\n</style>\n");
+                }
+                if (!_options.IgnoreImages && background)
                 {
                     sb.Append("<img width=\"").Append(width.ToString(_inv)).Append("\" height=\"").Append(height.ToString(_inv)).Append("\" src=\"")
                         .Append(Escape(pngName)).Append("\" alt=\"background image\">\n");
@@ -464,6 +494,11 @@ namespace PdfViewerLibrary.Engine.Export
                 {
                     page.CleanupObjects();
                 }
+            }
+
+            private static bool IsRecoverable(Exception ex)
+            {
+                return !(ex is OutOfMemoryException || ex is StackOverflowException || ex is System.Threading.ThreadAbortException);
             }
 
             private static bool IsImageOp(int fn)

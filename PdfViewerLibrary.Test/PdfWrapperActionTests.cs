@@ -134,6 +134,23 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
+        public void ExportHtmlParams_DefaultsAreTheSameOnBothEngines()
+        {
+            var managed = ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Managed);
+            var native = ExportHtmlParamsHelper.GetInstance(PdfEngineKind.Native);
+
+            Assert.Equal(native.ImageExtension, managed.ImageExtension);
+            Assert.Equal(native.EncodeName, managed.EncodeName);
+            Assert.Equal(native.OutputHiddenText, managed.OutputHiddenText);
+            Assert.Equal(native.IgnoreImages, managed.IgnoreImages);
+            Assert.Equal(native.HtmlLinks, managed.HtmlLinks);
+            Assert.Equal(native.ComplexMode, managed.ComplexMode);
+            Assert.Equal(native.NoFrames, managed.NoFrames);
+            Assert.Equal(native.Zoom, managed.Zoom);
+            Assert.Equal(native.JpegQuality, managed.JpegQuality);
+        }
+
+        [Fact]
         public void ParamHelpers_FollowTheRequestedEngine()
         {
             Assert.IsType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance(PdfEngineKind.Managed));

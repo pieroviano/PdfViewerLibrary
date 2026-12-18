@@ -8,6 +8,10 @@ Behaviour of the replaced engine was observed as a black box (outputs of its pub
 
 Observed in the replaced engine's `PrintToFile(file, first, last)`: DSC 3.0 header (`%%Creator`, `%%Title`, `%%LanguageLevel`, `%%DocumentMedia`, `%%BoundingBox`, `%%Pages`, `%%EndComments`), one `showpage` per page, `%%Trailer`, `%%EOF`; the range is clamped to the document and `%%Pages` is the clamped count; the return value is 0.
 
+Observed range edge cases: a reversed range (`first > last`) returns 0 and writes a valid DSC file with `%%Pages: 0`, the prolog and no page (the managed writer does the same, with no prolog). A range past the end of the document crashes the replaced engine (access violation); the managed writer clamps it, which is empty for a range wholly past the end, and writes `%%Pages: 0`. `PerfomLinkAction` only acts on handles returned by the internal link lookup, so for callers of the public interface there is no source of a valid handle and it is a no-op returning 0.
+
+Pages the PostScript renderer cannot express are written as one image of the rendered page (`PsExportResult.RasterPages`): transparency (alpha, blend mode, soft mask, groups), shadings, pattern colours that paint, images with real alpha (SMask, stencil or colour-key masks), stroked text (render modes 1 and 2) and text clipping (modes 4 to 7). A page that fails in the vector writer, or cannot even be rendered, is written as an image or blank, with the reason in `PsExportResult.Errors`. Page sizes are computed first for the `%%BoundingBox`, then each page is rendered and written at once, so memory does not grow with the output.
+
 Differences, on purpose:
 
 * The paper is the page's own size (via a guarded `setpagedevice`), not always Letter. Rotation and UserUnit are applied. `%%Page:` and `%%PageBoundingBox` are written.
