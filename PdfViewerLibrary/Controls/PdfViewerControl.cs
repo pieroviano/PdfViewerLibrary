@@ -154,6 +154,23 @@ namespace PdfViewerLibrary.Controls
         /// <value>The PDF document.</value>
         public IPdfWrapper PdfDocument { get; private set; }
 
+        private IPdfForm _emptyForm;
+
+        /// <summary>
+        /// Gets the interactive form of the loaded document. Never <c>null</c>: without a document, or with a wrapper that
+        /// does not implement <see cref="IPdfFormDocument" />, it is an empty form (<see cref="IPdfForm.HasForm" /> is
+        /// <c>false</c>). The form object belongs to the loaded document: read this property again after loading another one.
+        /// </summary>
+        /// <value>The form.</value>
+        public IPdfForm Form
+        {
+            get
+            {
+                var form = (PdfDocument as IPdfFormDocument)?.Form;
+                return form ?? (_emptyForm ?? (_emptyForm = new Wrapping.Managed.ManagedForm(null)));
+            }
+        }
+
         /// <summary>
         /// Gets or sets the current tab.
         /// </summary>
