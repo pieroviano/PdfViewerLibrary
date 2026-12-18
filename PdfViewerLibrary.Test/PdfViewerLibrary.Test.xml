@@ -72,6 +72,85 @@
         <member name="M:PdfViewerLibrary.Test.ImageAssert.IsUniform(System.Drawing.Bitmap,System.Drawing.Rectangle,System.Drawing.Color)">
             <summary>True when every pixel of <paramref name="area" /> is within a small tolerance of <paramref name="expected" />.</summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.ManagedStressTests">
+            <summary>
+            Stress tests of the managed adapter: open, render, zoom and close in loops, renders and thumbnails racing
+            with dispose and reload, and many viewers one after the other. A failure shows as an exception, a hang or
+            an unhandled exception on a worker thread.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.Dispose">
+            <summary>Lets the finalizers of what a test left behind run before the next test starts.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.ManagedStressTests.UnhandledWatch">
+            <summary>Collects the exceptions that reach no handler on any thread while it is alive.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.OpenRenderZoomClose_InALoop">
+            <summary>Opens, zooms, renders (both ways) and disposes in a loop.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.RenderDuringDispose_DoesNotFailOrHang">
+            <summary>Threaded renders that are still queued or running when the wrapper is disposed.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.ManyRenderRequests_AreCoalescedAndEndNotBusy">
+            <summary>Requests made while a render waits to start join it, and the busy flag ends clear.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.ThumbnailsDuringReload_AreSafeAndStopAfterDispose">
+            <summary>The managed counterpart of the native thumbnails-during-reload regression.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.Thumbnail_IsCachedAndOwnedByThePage(PdfViewerLibrary.Enums.PdfEngineKind)">
+            <summary>The page owns its cached thumbnail, as the native engine does: repeated loads return the same bitmap.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.ReloadWhileRenderingAndExporting_DoesNotFail">
+            <summary>Loading another document while threaded renders and an export run.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.ManyViewers_OneAfterTheOther">
+            <summary>Many viewers one after the other, some closed while their renders are still running.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.ManagedEngineScope">
+            <summary>Selects the managed engine for the duration of a test; the controls create their wrapper through <see cref="P:PdfViewerLibrary.PdfWrapperCreator.Engine" />.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedEngineScope.Quiesce">
+            <summary>
+            Runs the finalizers of the objects the test left behind now, so they cannot run in the middle of a later test
+            that uses the process-wide native state.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.ManagedPdfViewerControlTests">
+            <summary>The <see cref="T:PdfViewerLibrary.Test.PdfViewerControlTests" /> on the managed engine.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedPdfViewerControlTests.#ctor">
+            <summary>Selects the managed engine.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedPdfViewerControlTests.Dispose">
+            <summary>Restores the engine selection.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.ManagedPdfViewerCtrlTests">
+            <summary>The <see cref="T:PdfViewerLibrary.Test.PdfViewerCtrlTests" /> on the managed engine.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedPdfViewerCtrlTests.#ctor">
+            <summary>Selects the managed engine.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedPdfViewerCtrlTests.Dispose">
+            <summary>Restores the engine selection.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.ManagedDialogTests">
+            <summary>The <see cref="T:PdfViewerLibrary.Test.DialogTests" /> on the managed engine.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedDialogTests.#ctor">
+            <summary>Selects the managed engine.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedDialogTests.Dispose">
+            <summary>Restores the engine selection.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.ManagedPdfViewerFormTests">
+            <summary>The <see cref="T:PdfViewerLibrary.Test.PdfViewerFormTests" /> on the managed engine.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedPdfViewerFormTests.#ctor">
+            <summary>Selects the managed engine.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.ManagedPdfViewerFormTests.Dispose">
+            <summary>Restores the engine selection.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.ModelArgsTests">
             <summary>
             Tests of the event argument types raised by the viewer.
@@ -141,6 +220,9 @@
             Functional tests of the text, HTML, JPEG and PostScript exports.
             </summary>
         </member>
+        <member name="M:PdfViewerLibrary.Test.PdfWrapperExportTests.ExportText_RawOrder_Managed_PinsTheCurrentOutput">
+            <summary>Pins the managed raw-order output (documented difference in Wrapping/Managed/DIFFERENCES.md).</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.PdfWrapperNavigationTests">
             <summary>
             Functional tests of paging, zoom, coordinates and rendering through the native wrapper.
@@ -160,6 +242,25 @@
             <summary>
             Functional tests of text search through the native wrapper. "Alpha" appears once on each page.
             </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.BenchmarkFactAttribute">
+            <summary>A fact that only runs when the environment variable <c>PDFVIEWER_BENCHMARK</c> is set to 1.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.BenchmarkFactAttribute.#ctor">
+            <summary>Skips the test unless the benchmark was asked for.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.RenderBenchmark">
+            <summary>
+            Renders page 1 of a set of corpus files at 150 dpi on both engines and prints the median times. Run with
+            <c>PDFVIEWER_BENCHMARK=1 dotnet test --filter Category=Benchmark</c>. The corpus folder is the pdf.js test PDFs
+            (override with <c>PDFVIEWER_BENCHMARK_DIR</c>); the table also goes to <c>PDFVIEWER_BENCHMARK_OUT</c> when set.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.RenderBenchmark.#ctor(Xunit.Abstractions.ITestOutputHelper)">
+            <summary>Creates the test.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.RenderBenchmark.RenderPageAt150Dpi_ManagedVersusNative">
+            <summary>Measures both engines.</summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.StringUtilityExtensionTests">
             <summary>

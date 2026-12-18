@@ -190,7 +190,7 @@ namespace PdfViewerLibrary.Test
 
                 // Page 2 is 595 x 842 points; the /Rotate of the page is not applied.
                 wrapper.CurrentPage = 2;
-                Assert.Equal(1240, wrapper.PageWidth);
+                Assert.Equal(1239, wrapper.PageWidth);
                 Assert.Equal(1754, wrapper.PageHeight);
             }
         }

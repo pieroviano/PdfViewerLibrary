@@ -211,5 +211,89 @@ namespace PdfViewerLibrary.Test
                 Assert.True(image.Width > 0 && image.Height > 0);
             }
         }
+    
+        [Theory]
+        [RenderingEngines]
+        public void ExportJpg_ReplacesThePageNumberPlaceholderInTheFileName(PdfEngineKind engine)
+        {
+            // The export dialog names its files "name-page%d.jpg".
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var finished = new ManualResetEventSlim())
+            {
+                wrapper.ExportJpgProgress += (s, e) => e.ReturnValue = true;
+                wrapper.ExportJpgFinished += (s, e) => finished.Set();
+
+                Assert.Equal(0, wrapper.ExportJpg(files.PathFor("o-page%d.jpg"), 1, 2, 30, 50));
+                Assert.True(finished.Wait(ExportTimeout));
+
+                Assert.True(File.Exists(files.PathFor("o-page1.jpg")));
+                Assert.True(File.Exists(files.PathFor("o-page2.jpg")));
+            }
+        }
+
+        [Theory]
+        [RenderingEngines]
+        public void ExportJpg_PadsThePageNumberWhenAskedTo(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var finished = new ManualResetEventSlim())
+            {
+                wrapper.ExportJpgFinished += (s, e) => finished.Set();
+
+                Assert.Equal(0, wrapper.ExportJpg(files.PathFor("p%03d.jpg"), 2, 2, 30, 50));
+                Assert.True(finished.Wait(ExportTimeout));
+
+                Assert.True(File.Exists(files.PathFor("p002.jpg")));
+            }
+        }
+
+        [Theory]
+        [RenderingEngines]
+        public void ExportJpg_DoesNotStopWhenTheProgressHandlerLeavesTheReturnValueFalse(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            using (var finished = new ManualResetEventSlim())
+            {
+                var progress = 0;
+                wrapper.ExportJpgProgress += (s, e) => progress++;
+                wrapper.ExportJpgFinished += (s, e) => finished.Set();
+
+                Assert.Equal(0, wrapper.ExportJpg(files.PathFor("c%d.jpg"), 1, 2, 30, 50));
+                Assert.True(finished.Wait(ExportTimeout));
+
+                Assert.Equal(2, progress);
+                Assert.True(File.Exists(files.PathFor("c2.jpg")));
+            }
+        }
+
+        [Theory]
+        [RenderingEngines]
+        public void ExportText_ToAnUnwritableTarget_ReturnsTwo(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            {
+                Assert.Equal(2, wrapper.ExportText(files.PathFor(@"missing\dir\x.txt"), 1, 2, false, false));
+            }
+        }
+
+        /// <summary>Pins the managed raw-order output (documented difference in Wrapping/Managed/DIFFERENCES.md).</summary>
+        [Fact]
+        public void ExportText_RawOrder_Managed_PinsTheCurrentOutput()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            {
+                var output = files.PathFor("raw.txt");
+
+                Assert.Equal(0, wrapper.ExportText(output, 2, 2, true, true));
+
+                // Raw order: lines in content-stream order, CR LF line ends and a form feed after the page.
+                Assert.Equal(TestPdfBuilder.Page2Line1 + "\r\n" + TestPdfBuilder.Page2Line2 + "\r\n\f", File.ReadAllText(output));
+            }
+        }
     }
 }

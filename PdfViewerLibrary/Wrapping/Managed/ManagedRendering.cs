@@ -72,6 +72,11 @@ namespace PdfViewerLibrary.Wrapping.Managed
         {
             lock (SyncRoot)
             {
+                if (Closed)
+                {
+                    throw new ObjectDisposedException("The document was closed.");
+                }
+
                 var options = new PageRenderOptions { Dpi = dpi, AntiAlias = antialias };
                 return PageRenderer.RenderToBitmap(_document.File, pageNumber - 1, options);
             }

@@ -482,3 +482,45 @@ fixed. Run-time of the regression test: under 10 s. Reproduce: `dotnet run --pro
 **Rotated text is unmeasured.** The snap floors in device space for 90/180/270 degree text (the baseline moves toward -x or -y whatever the
 text direction), so for 180 and 270 degrees it moves toward the descender side. The corpus has no rotated reference page, so this was
 not measured and may be wrong for those directions; only upright text is backed by the measurements above.
+## Managed adapter: render speed (Phase 4 budget)
+
+`PdfViewerLibrary.Test/RenderBenchmark.cs` (skipped unless `PDFVIEWER_BENCHMARK=1`, category `Benchmark`): page 1 of 24
+pdf.js corpus files rendered at 150 dpi through `IPdfWrapper.RenderPage(..., force)` on both engines, median of 5 renders
+after a warm-up, net48 x64, Release. Each file is also exported once as JPEG per engine and its dark pixels counted, to
+check that the page was really drawn; a file that is empty on one engine only is excluded from the statistics.
+Result of the last run, on an idle machine (23 files compared, colorspace_cos excluded): median managed/native ratio 0.63,
+geometric mean 0.49, worst 3.65 (simpletype3font, 14 ms native against 52 ms managed). Budget: 2x. Over 2x: simpletype3font
+(3.65), gradientfill (2.43) and devicen (2.01, borderline); blendmode (1.97) and cmykjpeg (1.77) are just under. The absolute
+differences are 20-35 ms for the small files; the adapter adds one lock and one bitmap conversion per render, the time is in
+the engine (operator list evaluation, Type3 glyph, shading, CMYK/DeviceN conversion, blend-mode compositing), so it is left
+to the engine tuning task. Pages whose ink differs (alphatrans, issue1002, extgstate) are an engine fidelity matter, not an
+adapter one; colorspace_cos is empty on the native engine (a native defect).
+
+| file | native ms | managed ms | ratio | dark pixels native/managed |
+| --- | --- | --- | --- | --- |
+| tracemonkey.pdf | 731.4 | 282.3 | 0.39 | 121220/118455 |
+| TAMReview.pdf | 375.4 | 93.1 | 0.25 | 82805/84300 |
+| alphatrans.pdf | 143.3 | 90.9 | 0.63 | 296875/227163 |
+| rotation.pdf | 124.3 | 44.1 | 0.35 | 3148/2979 |
+| helloworld-bad.pdf | 78.2 | 3.8 | 0.05 | 576/564 |
+| simpletype3font.pdf | 14.2 | 51.9 | 3.65 | 1623/1634 |
+| gradientfill.pdf | 18.4 | 44.7 | 2.43 | 186143/185918 |
+| blendmode.pdf | 276.4 | 543.3 | 1.97 | 278382/277261 |
+| smaskdim.pdf | 196.9 | 41.3 | 0.21 | 1217/1226 |
+| clippath.pdf | 1.8 | 1.6 | 0.89 | 31500/31626 |
+| cmykjpeg.pdf | 24.1 | 42.7 | 1.77 | 52042/48765 |
+| devicen.pdf | 17.0 | 34.2 | 2.01 | 81182/80395 |
+| extgstate.pdf | 63.4 | 42.7 | 0.67 | 2199/7911 |
+| tiling-pattern-box.pdf | 4027.4 | 5439.8 | 1.35 | 3720/4607 |
+| shading_extend.pdf | 176.1 | 127.1 | 0.72 | 735044/734889 |
+| arial_unicode_en_cidfont.pdf | 114.5 | 52.9 | 0.46 | 18435/18281 |
+| ZapfDingbats.pdf | 556.3 | 151.3 | 0.27 | 102604/108955 |
+| glyph_accent.pdf | 30.9 | 2.1 | 0.07 | 1480/1415 |
+| pdfjs_wikipedia.pdf | 450.8 | 130.7 | 0.29 | 157338/166250 |
+| S2.pdf | 671.6 | 650.7 | 0.97 | 566975/570534 |
+| issue1002.pdf | 272.2 | 64.9 | 0.24 | 28335/3136 |
+| asciihexdecode.pdf | 63.9 | 55.2 | 0.86 | 3543/3442 |
+| colorspace_cos.pdf | 54.3 | 55.8 | 1.03 | 0/42831 |
+| TrueType_without_cmap.pdf | 39.7 | 0.8 | 0.02 | 359/296 |
+
+Not measured: x86, net8, larger documents.

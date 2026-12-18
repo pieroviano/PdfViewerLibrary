@@ -18,10 +18,9 @@ using PdfViewerLibrary.Enums;
 namespace PdfViewerLibrary.Wrapping.Managed
 {
     /// <summary>
-    /// <see cref="IPdfWrapper" /> backed by the managed PDF engine. Loading, metadata, page sizes, outline,
-    /// links and named destinations are implemented; rendering, text, search, export and printing throw
-    /// <see cref="NotSupportedException" /> until the engine can do them. The view bookkeeping (current page,
-    /// zoom, client bounds) works as in the native wrapper.
+    /// <see cref="IPdfWrapper" /> backed by the managed PDF engine: loading, metadata, rendering, text, search,
+    /// outline, links and the text and JPEG exports. PostScript and HTML export and link actions throw
+    /// <see cref="NotSupportedException" />. Differences from the native wrapper are listed in DIFFERENCES.md.
     /// </summary>
     public class PdfWrapper : IPdfWrapper
     {
@@ -47,6 +46,13 @@ namespace PdfViewerLibrary.Wrapping.Managed
         private volatile bool _cancelJpg;
         private TextSearcher _searcher;
         private string _searchText;
+        private bool _searchWholeWord;
+        // Hits of the navigable search (FindFirst/FindNext/FindPrevious): null before any, empty when exhausted.
+        private List<TextSearchHit> _hits;
+        private int _hitIndex;
+        private List<IPdfSearchResult> _results = new List<IPdfSearchResult>();
+        private int _renderQueued;
+        private int _renderQueuedForce;
         private Dictionary<int, IPdfPage> _pages = new Dictionary<int, IPdfPage>();
 
         public event EventHandler ExportJpgFinished;
@@ -75,10 +81,10 @@ namespace PdfViewerLibrary.Wrapping.Managed
         {
             get
             {
-                var searcher = _searcher;
-                return searcher == null
-                    ? new List<IPdfSearchResult>()
-                    : searcher.Results.Select(hit => (IPdfSearchResult) new ManagedSearchResult(hit)).ToList();
+                lock (_stateLock)
+                {
+                    return new List<IPdfSearchResult>(_results);
+                }
             }
         }
 
@@ -232,6 +238,13 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 _document = null;
                 _info = null;
                 _searcher = null;
+                _hits = null;
+                _results = new List<IPdfSearchResult>();
+                foreach (var page in _pages.Values)
+                {
+                    page.Dispose();
+                }
+
                 _pages = new Dictionary<int, IPdfPage>();
                 if (_rendered != null)
                 {
@@ -264,9 +277,14 @@ namespace PdfViewerLibrary.Wrapping.Managed
         {
             lock (_stateLock)
             {
-                if (_rendered == null || hdc == IntPtr.Zero)
+                if (_rendered == null)
                 {
                     return false;
+                }
+
+                if (hdc == IntPtr.Zero)
+                {
+                    return true;
                 }
 
                 var sourceX = Math.Max(0, CurrentX);
@@ -317,12 +335,13 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
             var first = Math.Max(1, fromPage);
             var last = Math.Min(document.PageCount, toPage);
-            if (first > last || Interlocked.CompareExchange(ref _jpgBusy, 1, 0) != 0)
+            if (Interlocked.CompareExchange(ref _jpgBusy, 1, 0) != 0)
             {
                 return -1;
             }
 
             _cancelJpg = false;
+            // As the native engine does, an empty range is not an error: nothing is written and the export finishes.
             ThreadPool.QueueUserWorkItem(state => RunJpgExport(document, fileName, first, last, renderDpi, quality));
             return 0;
         }
@@ -353,7 +372,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 var builder = new StringBuilder();
                 for (var page = first; page <= last; page++)
                 {
-                    builder.Append(document.Pages.GetText(page).ExportText(physLayout));
+                    // The raw order of the native engine keeps the lines of the physical layout.
+                    builder.Append(document.Pages.GetText(page).ExportText(physLayout || rawOrder));
                 }
 
                 File.WriteAllText(fileName, builder.ToString(), new UTF8Encoding(false));
@@ -361,14 +381,18 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
             catch (IOException)
             {
-                return -1;
+                return 2;
             }
             catch (UnauthorizedAccessException)
             {
-                return -1;
+                return 2;
             }
         }
 
+        /// <summary>
+        /// Starts a navigable search. As the native engine does, the direction is ignored: the first hit from the first
+        /// page, or from the current page, is the only entry of <see cref="SearchResults" />; the current page does not change.
+        /// </summary>
         public int FindFirst(string sText, PdfSearchOrder searchOrder, bool backward, bool bWholeWord)
         {
             var searcher = Searcher();
@@ -379,39 +403,73 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
             searcher.CaseSensitive = SearchCaseSensitive;
             _searchText = sText;
-            return GoToHit(searcher, searcher.FindFirst(sText, _currentPage, ToStart(searchOrder), backward, bWholeWord));
+            _searchWholeWord = bWholeWord;
+            var start = ToStart(searchOrder);
+            var count = searcher.FindText(sText, start == TextSearchStart.FromBegin ? 1 : Math.Max(1, _currentPage), start,
+                SearchCaseSensitive, false, true, true, bWholeWord, false);
+            lock (_stateLock)
+            {
+                _hits = count > 0 ? searcher.Results.ToList() : new List<TextSearchHit>();
+                _hitIndex = 0;
+                SetCurrentHit();
+                return _hits.Count > 0 ? 1 : 0;
+            }
         }
 
         public int FindNext(string sText)
         {
-            var searcher = Searcher();
-            if (searcher == null)
-            {
-                return 0;
-            }
-
-            if (!string.Equals(sText, _searchText, StringComparison.Ordinal))
-            {
-                return FindFirst(sText, PdfSearchOrder.PdfSearchFromCurrent, false, false);
-            }
-
-            return GoToHit(searcher, searcher.FindNext());
+            return Step(sText, 1);
         }
 
         public int FindPrevious(string sText)
         {
-            var searcher = Searcher();
-            if (searcher == null)
+            return Step(sText, -1);
+        }
+
+        // Moves to the neighbour hit; there is no wrapping: at the end the results are emptied and the search is over.
+        private int Step(string sText, int direction)
+        {
+            if (Searcher() == null)
             {
                 return 0;
             }
 
-            if (!string.Equals(sText, _searchText, StringComparison.Ordinal))
+            bool restart;
+            bool wholeWord;
+            lock (_stateLock)
             {
-                return FindFirst(sText, PdfSearchOrder.PdfSearchFromCurrent, true, false);
+                wholeWord = _searchWholeWord;
+                restart = !string.Equals(sText, _searchText, StringComparison.Ordinal) || _hits == null;
+                if (!restart)
+                {
+                    return StepLocked(direction);
+                }
             }
 
-            return GoToHit(searcher, searcher.FindPrevious());
+            return FindFirst(sText, PdfSearchOrder.PdfSearchFromCurrent, false, wholeWord);
+        }
+
+        private int StepLocked(int direction)
+        {
+            var index = _hitIndex + direction;
+            if (_hits.Count == 0 || index < 0 || index >= _hits.Count)
+            {
+                _hits = new List<TextSearchHit>();
+                SetCurrentHit();
+                return 0;
+            }
+
+            _hitIndex = index;
+            SetCurrentHit();
+            return 1;
+        }
+
+        // Publishes the current hit of the navigable search as the only search result.
+        private void SetCurrentHit()
+        {
+            _results = _hits.Count == 0
+                ? new List<IPdfSearchResult>()
+                : new List<IPdfSearchResult> { new ManagedSearchResult(_hits[_hitIndex]) };
         }
 
         public int FindText(string sText, int iPage, PdfSearchOrder searchOrder, bool bCaseSensitive, bool bBackward,
@@ -436,8 +494,22 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
 
             _searchText = sText;
-            return searcher.FindText(sText, iPage, ToStart(searchOrder), bCaseSensitive, bBackward, bMarkAll, bWholeDoc,
+            var found = searcher.FindText(sText, iPage, ToStart(searchOrder), bCaseSensitive, bBackward, bMarkAll, bWholeDoc,
                 bWholeWord, stopOnFirstPageResults);
+            lock (_stateLock)
+            {
+                // A backward search lists its hits from the last one, as the native engine does.
+                var hits = searcher.Results.ToList();
+                if (bBackward)
+                {
+                    hits.Reverse();
+                }
+
+                _results = hits.Select(hit => (IPdfSearchResult) new ManagedSearchResult(hit)).ToList();
+                _hits = null;
+            }
+
+            return found;
         }
 
         /// <summary>Sets the zoom so that the displayed page is as high as the client area of the window.</summary>
@@ -553,7 +625,10 @@ namespace PdfViewerLibrary.Wrapping.Managed
             return RenderCurrentPage(false);
         }
 
-        /// <summary>Renders on a worker thread and raises <see cref="RenderNotifyFinished" /> and <see cref="RenderFinished" /> from it.</summary>
+        /// <summary>
+        /// Renders on a worker thread and raises <see cref="RenderNotifyFinished" /> and <see cref="RenderFinished" /> from it.
+        /// A request made while an earlier one is still waiting to start joins it: one render of the latest page and zoom.
+        /// </summary>
         public bool RenderPageThread(IntPtr hwndHandle, bool bForce)
         {
             if (_document == null || _currentPage < 1)
@@ -561,25 +636,48 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 return false;
             }
 
+            if (bForce)
+            {
+                Interlocked.Exchange(ref _renderQueuedForce, 1);
+            }
+
+            if (Interlocked.CompareExchange(ref _renderQueued, 1, 0) != 0)
+            {
+                return true;
+            }
+
             Interlocked.Increment(ref _busy);
             ThreadPool.QueueUserWorkItem(state =>
             {
+                // From here on a new request queues a new render, which sees the state set before it.
+                Interlocked.Exchange(ref _renderQueued, 0);
+                var force = Interlocked.Exchange(ref _renderQueuedForce, 0) != 0;
                 try
                 {
-                    RenderCurrentPage(bForce, false);
+                    RenderCurrentPage(force, false);
+                }
+                catch (Exception)
+                {
+                    // A failed render is reported through RenderNotifyFinished.
+                }
+                finally
+                {
+                    // The native engine is idle by the time it raises RenderFinished.
+                    Interlocked.Decrement(ref _busy);
+                }
+
+                try
+                {
                     RenderFinished?.Invoke(this, EventArgs.Empty);
                 }
                 catch (Exception)
                 {
                     // A handler that fails must not end the process from a pool thread.
                 }
-                finally
-                {
-                    Interlocked.Decrement(ref _busy);
-                }
             });
             return true;
         }
+
         private bool RenderCurrentPage(bool force, bool countBusy = true)
         {
             var document = _document;
@@ -660,16 +758,13 @@ namespace PdfViewerLibrary.Wrapping.Managed
                         if (handlers != null)
                         {
                             var args = new ExportJpgProgressArgs(last - first + 1, page - first + 1);
+                            // The native engine ignores the handler's return value; only CancelJpgExport stops the export.
                             handlers(this, args);
-                            if (!args.ReturnValue)
-                            {
-                                break;
-                            }
                         }
 
                         using (var bitmap = document.Pages.Render(page, dpi, true))
                         {
-                            bitmap.Save(JpgPath(fileName, page, first), codec, parameters);
+                            bitmap.Save(JpgPath(fileName, page), codec, parameters);
                         }
                     }
                 }
@@ -693,16 +788,15 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
         }
 
-        private static string JpgPath(string fileName, int page, int first)
+        private static string JpgPath(string fileName, int page)
         {
-            if (page == first)
+            // printf style: %d and %0Nd are replaced by the page number; without one every page goes to the same file.
+            return System.Text.RegularExpressions.Regex.Replace(fileName, "%(0?)(\\d*)d", match =>
             {
-                return fileName;
-            }
-
-            var directory = Path.GetDirectoryName(fileName);
-            var name = Path.GetFileNameWithoutExtension(fileName) + "-" + page + Path.GetExtension(fileName);
-            return string.IsNullOrEmpty(directory) ? name : Path.Combine(directory, name);
+                var width = match.Groups[2].Value.Length == 0 ? 0 : int.Parse(match.Groups[2].Value);
+                var digits = page.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                return match.Groups[1].Length > 0 ? digits.PadLeft(width, '0') : digits.PadLeft(width);
+            });
         }
 
         private TextSearcher Searcher()
@@ -735,18 +829,6 @@ namespace PdfViewerLibrary.Wrapping.Managed
         private static TextSearchStart ToStart(PdfSearchOrder order)
         {
             return order == PdfSearchOrder.PdfSearchFromBegin ? TextSearchStart.FromBegin : TextSearchStart.FromCurrent;
-        }
-
-        // Moves to the page of the current hit.
-        private int GoToHit(TextSearcher searcher, int found)
-        {
-            var hit = found > 0 ? searcher.Current : null;
-            if (hit != null)
-            {
-                CurrentPage = hit.Page;
-            }
-
-            return found;
         }
 
         private void Fit(IntPtr handler, bool byWidth)
@@ -884,7 +966,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 return 0;
             }
 
-            return (int) Math.Round(points(new PdfPage(_document, _currentPage)) * _zoom / 72.0);
+            // The native engine truncates the size in pixels.
+            return (int) (points(new PdfPage(_document, _currentPage)) * _zoom / 72.0);
         }
     }
 }

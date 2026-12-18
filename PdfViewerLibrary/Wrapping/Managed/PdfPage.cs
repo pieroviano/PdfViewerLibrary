@@ -24,6 +24,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
         private readonly ManagedDocument _document;
         private readonly int _pageNumber;
         private readonly Dictionary<Size, Bitmap> _thumbnails = new Dictionary<Size, Bitmap>();
+        private bool _disposed;
         private readonly HashSet<Size> _pendingThumbnails = new HashSet<Size>();
         private PdfViewerLibrary.Engine.Document.Page _page;
 
@@ -123,6 +124,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 Bitmap ready;
                 if (_thumbnails.TryGetValue(size, out ready))
                 {
+                    // As in the native engine, the page owns the cached bitmap: callers must not dispose it.
                     return ready;
                 }
 
@@ -141,8 +143,19 @@ namespace PdfViewerLibrary.Wrapping.Managed
             return blank;
         }
 
+        /// <summary>Releases the cached thumbnails.</summary>
         public void Dispose()
         {
+            lock (_thumbnails)
+            {
+                _disposed = true;
+                foreach (var bitmap in _thumbnails.Values)
+                {
+                    bitmap.Dispose();
+                }
+
+                _thumbnails.Clear();
+            }
         }
 
         private void RenderThumbnail(Size size)
@@ -155,10 +168,22 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     var bitmap = ManagedPages.Fit(_document.Pages.Render(_pageNumber, DpiForWidth(size.Width), true), size.Width, size.Height);
                     lock (_thumbnails)
                     {
-                        _thumbnails[size] = bitmap;
-                    }
+                        if (_disposed)
+                        {
+                            bitmap.Dispose();
+                        }
+                        else
+                        {
+                            Bitmap old;
+                            if (_thumbnails.TryGetValue(size, out old))
+                            {
+                                old.Dispose();
+                            }
 
-                    success = true;
+                            _thumbnails[size] = bitmap;
+                            success = true;
+                        }
+                    }
                 }
             }
             catch (Exception)

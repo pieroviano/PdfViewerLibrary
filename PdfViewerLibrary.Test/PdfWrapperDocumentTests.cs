@@ -1,3 +1,4 @@
+using System.Drawing;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -178,6 +179,86 @@ namespace PdfViewerLibrary.Test
 
                 Assert.False(loader.TryLoadPdfOk);
                 Assert.False(loader.AutoEvent.WaitOne(0));
+            }
+        }
+    
+        [Theory]
+        [RenderingEngines]
+        public void PageSize_IsTruncatedAtAFractionalZoom(PdfEngineKind engine)
+        {
+            // 792 pt at 100.5 dpi is 1105.5 pixels: the native engine reports 1105.
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            {
+                wrapper.Zoom = 100.5;
+                Assert.True(wrapper.RenderPage(IntPtr.Zero));
+
+                Assert.Equal(854, wrapper.PageWidth);
+                Assert.Equal(1105, wrapper.PageHeight);
+
+                // Page 2 is 595 pt wide: 830.5 pixels.
+                wrapper.CurrentPage = 2;
+                Assert.True(wrapper.RenderPage(IntPtr.Zero));
+                Assert.Equal(830, wrapper.PageWidth);
+            }
+        }
+
+        [Theory]
+        [RenderingEngines]
+        public void DrawPageHdc_PaintsTheRenderedPageSize(PdfEngineKind engine)
+        {
+            // Both sizes have a fractional part above .5 at these zooms; page 2 is turned by 90 degrees.
+            // The native engine paints the rounded size, the managed engine the truncated one (DIFFERENCES.md).
+            var native = engine == PdfEngineKind.Native;
+            AssertPaintedExtent(engine, 1, 100.07, native ? 851 : 850, native ? 1101 : 1100);
+            AssertPaintedExtent(engine, 2, 100.02, native ? 1170 : 1169, native ? 827 : 826);
+        }
+
+        private static void AssertPaintedExtent(PdfEngineKind engine, int page, double zoom, int expectedWidth, int expectedHeight)
+        {
+            var magenta = Color.FromArgb(255, 0, 255);
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            {
+                wrapper.Zoom = zoom;
+                wrapper.CurrentPage = page;
+                Assert.True(wrapper.RenderPage(IntPtr.Zero));
+
+                using (var bitmap = new Bitmap(expectedWidth + 3, expectedHeight + 3))
+                {
+                    wrapper.ClientBounds = new Rectangle(0, 0, bitmap.Width, bitmap.Height);
+                    using (var graphics = Graphics.FromImage(bitmap))
+                    {
+                        graphics.Clear(magenta);
+                        var hdc = graphics.GetHdc();
+                        try
+                        {
+                            Assert.True(wrapper.DrawPageHdc(hdc));
+                        }
+                        finally
+                        {
+                            graphics.ReleaseHdc(hdc);
+                        }
+                    }
+
+                    // The page is white: it covers exactly the rendered size, the extra rows and columns stay untouched.
+                    int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1;
+                    for (var y = 0; y < bitmap.Height; y++)
+                    {
+                        for (var x = 0; x < bitmap.Width; x++)
+                        {
+                            if (bitmap.GetPixel(x, y).ToArgb() != magenta.ToArgb())
+                            {
+                                minX = Math.Min(minX, x);
+                                minY = Math.Min(minY, y);
+                                maxX = Math.Max(maxX, x);
+                                maxY = Math.Max(maxY, y);
+                            }
+                        }
+                    }
+
+                    Assert.Equal(new Rectangle(0, 0, expectedWidth, expectedHeight), Rectangle.FromLTRB(minX, minY, maxX + 1, maxY + 1));
+                }
             }
         }
     }
