@@ -114,7 +114,7 @@ namespace PdfViewerLibrary.Engine.Tests.Writing
             return Latin1(saved, original.Length);
         }
 
-        /// <summary>Structural equality of two parsed values (streams compare dictionaries and decoded bytes).</summary>
+        /// <summary>Structural equality of two parsed values (streams compare dictionaries and raw bytes).</summary>
         public static bool DeepEqual(object a, object b, int depth = 0)
         {
             if (depth > 12) return true;
@@ -143,6 +143,9 @@ namespace PdfViewerLibrary.Engine.Tests.Writing
                 var sa = (BaseStream)a;
                 var sb = (BaseStream)b;
                 if (!DeepEqual(sa.Dict, sb.Dict, depth + 1)) return false;
+                // The raw (still filter-encoded) bytes: decoding is not what the writer is about.
+                sa = sa.GetOriginalStream();
+                sb = sb.GetOriginalStream();
                 sa.Reset();
                 sb.Reset();
                 return CoreUtils.BytesToString(sa.GetBytes()) == CoreUtils.BytesToString(sb.GetBytes());
