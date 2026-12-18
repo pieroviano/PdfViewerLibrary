@@ -156,6 +156,12 @@
             Tests of the event argument types raised by the viewer.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.NativeLazyLoadingTests">
+            <summary>
+            The native assemblies are only extracted and loaded when the native engine is used. The check runs in a fresh
+            AppDomain, because other tests of the process legitimately load the native engine.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.PageViewerTests">
             <summary>
             Functional tests of <see cref="T:PdfViewerLibrary.Controls.PageViewer" />: layout, scrolling, zoom, painting and mouse navigation.

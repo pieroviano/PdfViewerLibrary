@@ -1,4 +1,5 @@
 ﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -14,6 +15,7 @@ namespace PdfViewerLibrary.Wrapping.x64
     /// PdfWrapper class
     /// </summary>
     /// <seealso cref="IPdfWrapper" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class PdfWrapper : IPdfWrapper
     {
         /// <summary>

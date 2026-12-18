@@ -1,3 +1,4 @@
+#pragma warning disable CS0618 // checks the deprecated native wrappers
 using System;
 using Xunit;
 
@@ -27,7 +28,7 @@ namespace PdfViewerLibrary.Test
         [Fact]
         public void ExportHtmlParams_PropertiesRoundTripToTheNativeParameters()
         {
-            var parameters = ExportHtmlParamsHelper.GetInstance();
+            var parameters = ExportHtmlParamsHelper.GetInstance(Enums.PdfEngineKind.Native);
 
             parameters.ImageExtension = "jpg";
             parameters.EncodeName = "Latin1";

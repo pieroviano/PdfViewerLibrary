@@ -1,3 +1,4 @@
+#pragma warning disable CS0618 // checks the deprecated native wrappers
 using System.Drawing;
 using System;
 using System.Collections.Generic;
@@ -15,7 +16,7 @@ namespace PdfViewerLibrary.Test
         [Fact]
         public void GetPdfWrapper_ReturnsTheWrapperMatchingTheProcessBitness()
         {
-            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(PdfEngineKind.Native))
             {
                 var expected = X64Detector.Is64BitProcess
                     ? typeof(Wrapping.x64.PdfWrapper)

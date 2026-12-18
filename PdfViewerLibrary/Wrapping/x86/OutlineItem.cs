@@ -1,4 +1,5 @@
 ﻿using System;
+using System;
 using System.Collections.Generic;
 using CoreLibrary.Logging;
 using PdfViewerLibrary.Enums;
@@ -9,6 +10,7 @@ namespace PdfViewerLibrary.Wrapping.x86
     /// OutlineItem class
     /// </summary>
     /// <seealso cref="IOutlineItem" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class OutlineItem : IOutlineItem
     {
         /// <summary>

@@ -1,4 +1,5 @@
-﻿using PDFLibNet32;
+﻿using System;
+using PDFLibNet32;
 
 namespace PdfViewerLibrary.Wrapping.x86
 {
@@ -6,6 +7,7 @@ namespace PdfViewerLibrary.Wrapping.x86
     /// PdfParam class
     /// </summary>
     /// <seealso cref="IPdfParam" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class PdfParam
         : IPdfParam
     {

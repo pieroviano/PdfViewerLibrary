@@ -1,3 +1,4 @@
+#pragma warning disable CS0618 // the native engine is deprecated but still selectable
 using System;
 using System.Configuration;
 using System.Linq;
@@ -48,8 +49,8 @@ namespace PdfViewerLibrary
 
         /// <summary>
         /// Gets or sets the engine used by <see cref="GetPdfWrapper()" />. When it has not been assigned the
-        /// <c>PdfViewerLibrary.Engine</c> application setting decides; without it the engine is
-        /// <see cref="PdfEngineKind.Native" />. An assigned value wins over the setting.
+        /// <c>PdfViewerLibrary.Engine</c> application setting decides; without it (or with an unknown value) the engine is
+        /// <see cref="PdfEngineKind.Managed" />. An assigned value wins over the setting.
         /// </summary>
         public static PdfEngineKind Engine
         {
@@ -73,7 +74,12 @@ namespace PdfViewerLibrary
                 return PdfEngineKind.Managed;
             }
 
-            return PdfEngineKind.Native;
+            if (string.Equals(name, nameof(PdfEngineKind.Native), StringComparison.OrdinalIgnoreCase))
+            {
+                return PdfEngineKind.Native;
+            }
+
+            return PdfEngineKind.Managed;
         }
 
         private static PdfEngineKind ReadEngineSetting()

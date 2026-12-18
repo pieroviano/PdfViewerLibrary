@@ -1,4 +1,5 @@
-﻿// ***********************************************************************
+﻿using System;
+// ***********************************************************************
 // Assembly         : PdfViewerLibrary
 // Author           : Piero Viano
 // Created          : 07-27-2019
@@ -19,6 +20,7 @@ namespace PdfViewerLibrary.Wrapping.x86
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Wrapping.x86.PageLinkAction" />
     /// <seealso cref="IPageLinkGoTo" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class PageLinkGoTo : PageLinkAction, IPageLinkGoTo
     {
         /// <summary>

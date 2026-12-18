@@ -1,4 +1,5 @@
-﻿using PdfViewerLibrary.Enums;
+﻿using System;
+using PdfViewerLibrary.Enums;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
@@ -6,6 +7,7 @@ namespace PdfViewerLibrary.Wrapping.x64
     /// PageLinkAction class
     /// </summary>
     /// <seealso cref="IPageLinkAction" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class PageLinkAction : IPageLinkAction
     {
         /// <summary>

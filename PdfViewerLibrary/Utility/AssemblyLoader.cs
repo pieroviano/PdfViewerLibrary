@@ -7,8 +7,9 @@ using Win32Library.Win32;
 namespace PdfViewerLibrary
 {
     /// <summary>
-    ///     AssemblyLoader class
+    ///     Extracts and loads the native engine assemblies, lazily: only when the native engine is used.
     /// </summary>
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public static class AssemblyLoader
     {
 
@@ -37,32 +38,62 @@ namespace PdfViewerLibrary
         internal static extern bool MoveFileEx(string lpExistingFileName, string lpNewFileName,
             MoveFileFlags dwFlags);
 
+        private static readonly object LoadLock = new object();
+        private static bool _loaded;
+        private static Assembly _assembly;
+        private static Assembly _pdfLibNetLibraryAssembly;
+
         /// <summary>
-        ///     Initializes the <see cref="AssemblyLoader" /> class.
+        ///     Gets a value indicating whether the native assemblies have been extracted and loaded. Nothing is
+        ///     extracted or loaded until <see cref="Assembly" /> or <see cref="PdfLibNetLibraryAssembly" /> is first used,
+        ///     which only happens when the native engine is selected.
         /// </summary>
-        static AssemblyLoader()
+        internal static bool IsLoaded => _loaded;
+
+        private static void EnsureLoaded()
         {
-            PdfLibNetLibraryAssembly = LoadFrom(ExtractResource("PdfViewerLibrary.PdfLibNetLibrary.dll"));
-            if (X64Detector.Is64BitProcess)
+            if (_loaded)
             {
-#if NET5_0 || NET6_0
-                ExtractResource("PdfViewerLibrary.ijwhost64.dll", "64");
-                Assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet64.NetCore.dll"));
-#else
-                Assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet64.dll"));
-#endif
+                return;
             }
-            else
+
+            lock (LoadLock)
             {
+                if (_loaded)
+                {
+                    return;
+                }
+
+                var library = LoadFrom(ExtractResource("PdfViewerLibrary.PdfLibNetLibrary.dll"));
+                Assembly assembly;
+                if (X64Detector.Is64BitProcess)
+                {
 #if NET5_0 || NET6_0
-                ExtractResource("PdfViewerLibrary.ijwhost32.dll", "32");
-                Assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet32.NetCore.dll"));
+                    ExtractResource("PdfViewerLibrary.ijwhost64.dll", "64");
+                    assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet64.NetCore.dll"));
 #else
-                Assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet32.dll"));
+                    assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet64.dll"));
 #endif
+                }
+                else
+                {
+#if NET5_0 || NET6_0
+                    ExtractResource("PdfViewerLibrary.ijwhost32.dll", "32");
+                    assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet32.NetCore.dll"));
+#else
+                    assembly = LoadFrom(ExtractResource("PdfViewerLibrary.PDFLibNet32.dll"));
+#endif
+                }
+
+                if (_pdfLibNetLibraryAssembly == null)
+                {
+                    _pdfLibNetLibraryAssembly = library;
+                }
+
+                _assembly = assembly;
+                AppDomain.CurrentDomain.AssemblyResolve += CurrentDomain_AssemblyResolve;
+                _loaded = true;
             }
-            AppDomain.CurrentDomain.AssemblyResolve +=
-                new ResolveEventHandler(CurrentDomain_AssemblyResolve);
         }
 
         static Assembly CurrentDomain_AssemblyResolve(object sender,
@@ -70,9 +101,9 @@ namespace PdfViewerLibrary
         {
             var assemblyname = new AssemblyName(args.Name).Name;
             if ("PdfLibNet64" == assemblyname || "PdfLibNet32" == assemblyname || "PdfLibNet64.NetCore" == assemblyname || "PdfLibNet32.NetCore" == assemblyname)
-                return Assembly;
+                return _assembly;
             if ("PdfLibNetLibrary" == assemblyname)
-                return PdfLibNetLibraryAssembly;
+                return _pdfLibNetLibraryAssembly;
             return null;
         }
 
@@ -85,9 +116,27 @@ namespace PdfViewerLibrary
         ///     Gets the assembly.
         /// </summary>
         /// <value>The assembly.</value>
-        public static Assembly Assembly { get; }
+        public static Assembly Assembly
+        {
+            get
+            {
+                EnsureLoaded();
+                return _assembly;
+            }
+        }
 
-        public static Assembly PdfLibNetLibraryAssembly { get; set; }
+        /// <summary>
+        ///     Gets or sets the PdfLibNetLibrary assembly.
+        /// </summary>
+        public static Assembly PdfLibNetLibraryAssembly
+        {
+            get
+            {
+                EnsureLoaded();
+                return _pdfLibNetLibraryAssembly;
+            }
+            set => _pdfLibNetLibraryAssembly = value;
+        }
 
         private static string ExtractResource(string resourceName, string replaceWithEmpty = null)
         {

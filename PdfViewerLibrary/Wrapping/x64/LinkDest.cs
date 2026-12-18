@@ -1,4 +1,5 @@
-﻿// ***********************************************************************
+﻿using System;
+// ***********************************************************************
 // Assembly         : PdfViewerLibrary
 // Author           : Piero Viano
 // Created          : 07-27-2019
@@ -18,6 +19,7 @@ namespace PdfViewerLibrary.Wrapping.x64
     /// LinkDest class
     /// </summary>
     /// <seealso cref="ILinkDest" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class LinkDest : ILinkDest
     {
         /// <summary>

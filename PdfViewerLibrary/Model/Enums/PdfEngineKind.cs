@@ -5,10 +5,13 @@ namespace PdfViewerLibrary.Enums
     /// </summary>
     public enum PdfEngineKind
     {
-        /// <summary>The native xpdf-based engine (the default).</summary>
+        /// <summary>
+        /// The native xpdf-based engine. Deprecated: it is kept selectable as a fallback for one release and will be
+        /// removed in the next major version.
+        /// </summary>
         Native,
 
-        /// <summary>The managed C# engine. It does not render, search or extract text yet.</summary>
+        /// <summary>The managed C# engine (the default). It never loads the native assemblies.</summary>
         Managed
     }
 }

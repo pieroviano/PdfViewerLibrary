@@ -14,11 +14,40 @@ namespace PdfViewerLibrary.Test
     {
 
         [Fact]
-        public void Engine_IsNativeUnlessAssigned()
+        public void Engine_IsManagedUnlessAssigned()
         {
             PdfWrapperCreator.ResetEngine();
 
-            Assert.Equal(PdfEngineKind.Native, PdfWrapperCreator.Engine);
+            Assert.Equal(PdfEngineKind.Managed, PdfWrapperCreator.Engine);
+        }
+
+        [Fact]
+        public void GetPdfWrapper_ByDefault_ReturnsTheManagedWrapper()
+        {
+            PdfWrapperCreator.ResetEngine();
+
+            using (var wrapper = new PdfWrapperCreator().GetPdfWrapper())
+            {
+                Assert.IsType<Wrapping.Managed.PdfWrapper>(wrapper);
+            }
+
+            Assert.IsType<Wrapping.Managed.PdfParam>(PdfParamHelper.GetInstance());
+            Assert.IsType<Wrapping.Managed.ExportHtmlParams>(ExportHtmlParamsHelper.GetInstance());
+        }
+
+        [Fact]
+        public void Engine_AssignedNative_WinsOverTheDefault()
+        {
+            try
+            {
+                PdfWrapperCreator.Engine = PdfEngineKind.Native;
+
+                Assert.Equal(PdfEngineKind.Native, PdfWrapperCreator.Engine);
+            }
+            finally
+            {
+                PdfWrapperCreator.ResetEngine();
+            }
         }
 
         [Theory]
@@ -26,13 +55,13 @@ namespace PdfViewerLibrary.Test
         [InlineData("managed", PdfEngineKind.Managed)]
         [InlineData("Native", PdfEngineKind.Native)]
         [InlineData(" Managed ", PdfEngineKind.Managed)]
-        [InlineData("7", PdfEngineKind.Native)]
-        [InlineData("1", PdfEngineKind.Native)]
-        [InlineData("+1", PdfEngineKind.Native)]
-        [InlineData(" +1", PdfEngineKind.Native)]
-        [InlineData("", PdfEngineKind.Native)]
-        [InlineData(null, PdfEngineKind.Native)]
-        public void ParseEngineSetting_AcceptsTheEngineNamesAndFallsBackToNative(string setting, PdfEngineKind expected)
+        [InlineData("7", PdfEngineKind.Managed)]
+        [InlineData("1", PdfEngineKind.Managed)]
+        [InlineData("+1", PdfEngineKind.Managed)]
+        [InlineData(" +1", PdfEngineKind.Managed)]
+        [InlineData("", PdfEngineKind.Managed)]
+        [InlineData(null, PdfEngineKind.Managed)]
+        public void ParseEngineSetting_AcceptsTheEngineNamesAndFallsBackToManaged(string setting, PdfEngineKind expected)
         {
             Assert.Equal(expected, PdfWrapperCreator.ParseEngineSetting(setting));
         }
