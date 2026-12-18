@@ -968,3 +968,10 @@ colour, `CompileType3Masks` default), and corpus gates (`perf_text_standard14`, 
 `xref_command_missing`, `many_inferred_links`, `perf_text_type3_*`, the two CJK pages). The gates return early when the Windows fonts
 are not installed. `RenderSpeedRegressionTests` renders with `SystemFonts = false` so its pixel hashes do not depend on the machine's
 fonts; only `simpletype3font.pdf` was re-recorded (Type 3 origin floor).
+
+### Type 3 glyph masks and the image reference mapping (merge of images-fix and fonts-fix)
+
+images-fix draws upright images onto an outer rectangle (`GetReferenceRect`, one extra pixel on integer edges). fonts-fix already
+snaps Type 3 image-mask glyphs to whole pixels (`SnapMaskToPixels`), so after the merge the snapped integer edges grew by a pixel
+(red box one pixel too large; corpus Type 3 page mean difference 36). `DrawDib` now leaves `ReferenceMapping` off for masks drawn
+inside a Type 3 glyph (`_type3Depth > 0`); ordinary images and ordinary masks keep the reference mapping. No hash was re-recorded.
