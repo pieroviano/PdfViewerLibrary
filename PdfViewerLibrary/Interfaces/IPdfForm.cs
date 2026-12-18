@@ -57,7 +57,7 @@ namespace PdfViewerLibrary
         IPdfFormField GetField(string fullName);
 
         /// <summary>
-        /// Gets the widgets (the places where fields are drawn) of a page, in the order of the page's /Annots array (the page's /Tabs tab order is not applied yet; Phase 6).
+        /// Gets the widgets (the places where fields are drawn) of a page, in the order of the page's /Annots array (the page's /Tabs tab order is not applied here; the viewer applies it for the Tab key).
         /// </summary>
         /// <param name="page">The page number, 1-based.</param>
         /// <returns>The widgets; empty for a page without widgets or an invalid page number.</returns>
