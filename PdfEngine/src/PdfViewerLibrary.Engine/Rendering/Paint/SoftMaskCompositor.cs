@@ -81,13 +81,16 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
             {
                 throw new InvalidOperationException("Cannot convert the group to ARGB.");
             }
+            // Only the part of the group that is composited needs the mask and alpha.
+            FxRect region = new FxRect(Math.Max(0, clip.Box.Left - left), Math.Max(0, clip.Box.Top - top),
+                Math.Min(group.Width, clip.Box.Right - left), Math.Min(group.Height, clip.Box.Bottom - top));
             if (softMask != null)
             {
-                group.MultiplyAlphaMask(softMask);
+                group.MultiplyAlphaMask(softMask, region);
             }
             if (alpha < 1)
             {
-                group.MultiplyAlpha((float)alpha);
+                group.MultiplyAlpha((float)alpha, region);
             }
             target.CompositeBitmap(left, top, group.Width, group.Height, group, 0, 0, blendMode, clip.Box, clip.Mask, false);
         }

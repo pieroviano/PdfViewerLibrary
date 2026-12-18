@@ -170,6 +170,25 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
             }
         }
 
+        /// <summary>Sets the pixels of <paramref name="region"/> to zero (any format with whole bytes per pixel).</summary>
+        public void ClearRegion(FxRect region)
+        {
+            if (_buffer == null || Bpp < 8)
+            {
+                return;
+            }
+            region.Intersect(new FxRect(0, 0, Width, Height));
+            if (region.IsEmpty)
+            {
+                return;
+            }
+            int bytesPerPixel = Bpp / 8;
+            for (int row = region.Top; row < region.Bottom; row++)
+            {
+                Array.Clear(_buffer, row * (int)Pitch + region.Left * bytesPerPixel, region.Width * bytesPerPixel);
+            }
+        }
+
         private static void Fill(byte[] a, int start, int count, byte v)
         {
             if (count <= 0)
@@ -310,22 +329,29 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
 
         public bool MultiplyAlphaMask(DibBitmap mask)
         {
+            return MultiplyAlphaMask(mask, new FxRect(0, 0, Width, Height));
+        }
+
+        /// <summary>As <see cref="MultiplyAlphaMask(DibBitmap)"/> for the pixels of <paramref name="region"/> only.</summary>
+        public bool MultiplyAlphaMask(DibBitmap mask, FxRect region)
+        {
             if (Width != mask.Width || Height != mask.Height || mask.Format != FxDibFormat.Mask8bpp || _buffer == null)
             {
                 throw new ArgumentException("The mask must be an 8 bpp mask of the same size.");
             }
+            region.Intersect(new FxRect(0, 0, Width, Height));
             if (Format == FxDibFormat.Bgrx)
             {
                 if (!ConvertFormat(FxDibFormat.Bgra))
                 {
                     return false;
                 }
-                for (int row = 0; row < Height; row++)
+                for (int row = region.Top; row < region.Bottom; row++)
                 {
                     int d, m;
                     byte[] dest = GetScanline(row, out d);
                     byte[] ms = mask.GetScanline(row, out m);
-                    for (int col = 0; col < Width; col++)
+                    for (int col = region.Left; col < region.Right; col++)
                     {
                         dest[d + col * 4 + 3] = ms[m + col];
                     }
@@ -336,12 +362,12 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
             {
                 throw new InvalidOperationException("A BGRA or BGRx bitmap is required.");
             }
-            for (int row = 0; row < Height; row++)
+            for (int row = region.Top; row < region.Bottom; row++)
             {
                 int d, m;
                 byte[] dest = GetScanline(row, out d);
                 byte[] ms = mask.GetScanline(row, out m);
-                for (int col = 0; col < Width; col++)
+                for (int col = region.Left; col < region.Right; col++)
                 {
                     int a = d + col * 4 + 3;
                     dest[a] = (byte)(dest[a] * ms[m + col] / 255);
@@ -351,6 +377,12 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
         }
 
         public bool MultiplyAlpha(float alpha)
+        {
+            return MultiplyAlpha(alpha, new FxRect(0, 0, Width, Height));
+        }
+
+        /// <summary>As <see cref="MultiplyAlpha(float)"/> for the pixels of <paramref name="region"/> only.</summary>
+        public bool MultiplyAlpha(float alpha, FxRect region)
         {
             if (!(alpha >= 0.0f && alpha <= 1.0f) || IsMaskFormat)
             {
@@ -369,10 +401,11 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
                 return false;
             }
             byte bitmapAlpha = (byte)(alpha * 255.0f);
-            for (int row = 0; row < Height; row++)
+            region.Intersect(new FxRect(0, 0, Width, Height));
+            for (int row = region.Top; row < region.Bottom; row++)
             {
-                int p = row * (int)Pitch + 3;
-                for (int col = 0; col < Width; col++, p += 4)
+                int p = row * (int)Pitch + region.Left * 4 + 3;
+                for (int col = region.Left; col < region.Right; col++, p += 4)
                 {
                     _buffer[p] = (byte)(_buffer[p] * bitmapAlpha / 255);
                 }

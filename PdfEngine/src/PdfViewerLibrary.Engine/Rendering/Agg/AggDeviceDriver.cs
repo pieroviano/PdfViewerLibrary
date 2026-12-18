@@ -318,6 +318,13 @@ namespace PdfViewerLibrary.Engine.Rendering.Agg
                                                object2Device.HasValue ? object2Device.Value.ToAggMatrix() : null);
         }
 
+        /// <summary>Restricts all drawing of this driver to <paramref name="box"/> (a base clip below the saved states).</summary>
+        public void SetBaseClipBox(FxRect box)
+        {
+            EnsureClip();
+            _clipRgn.IntersectRect(box);
+        }
+
         public bool SetClipPathFill(CfxPath path, CfxMatrix? object2Device, CfxFillRenderOptions fillOptions)
         {
             if (fillOptions.FillType == CfxFillType.NoFill)

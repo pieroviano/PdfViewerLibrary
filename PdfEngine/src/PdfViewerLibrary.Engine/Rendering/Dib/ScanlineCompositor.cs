@@ -514,69 +514,88 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
             }
         }
 
-        private void CompositeRowBgra2Bgra(byte[] src, int so, byte[] clip, int co, byte[] dest, int d, int width)
+        private unsafe void CompositeRowBgra2Bgra(byte[] src, int so, byte[] clip, int co, byte[] dest, int d, int width)
         {
-            bool nonSeparable = IsNonSeparableBlendMode(_blendType);
-            for (int i = 0; i < width; i++, so += 4, d += 4)
+            if (width <= 0)
             {
-                int c = clip == null ? 255 : clip[co + i];
-                byte srcAlpha = (byte)(src[so + 3] * c / 255);
-                // CompositePixelBgra2BgraCommon
-                if (dest[d + 3] == 0)
+                return;
+            }
+            if (so < 0 || d < 0 || (long)so + (long)width * 4 > src.Length || (long)d + (long)width * 4 > dest.Length ||
+                (clip != null && (co < 0 || (long)co + width > clip.Length)))
+            {
+                throw new ArgumentException("The row is outside the buffers.");
+            }
+            bool nonSeparable = IsNonSeparableBlendMode(_blendType);
+            bool blendIt = nonSeparable || _blendType != BlendMode.Normal;
+            BlendMode blendType = _blendType;
+            int bi = _bi, ri = _ri;
+            fixed (byte* srcBase = src, destBase = dest, clipBase = clip)
+            {
+                byte* ps = srcBase + so;
+                byte* pd = destBase + d;
+                byte* pc = clip == null ? null : clipBase + co;
+                for (int i = 0; i < width; i++, ps += 4, pd += 4)
                 {
-                    dest[d + _bi] = src[so];
-                    dest[d + 1] = src[so + 1];
-                    dest[d + _ri] = src[so + 2];
-                    dest[d + 3] = srcAlpha;
-                    continue;
-                }
-                if (srcAlpha == 0)
-                {
-                    continue;
-                }
-                if (nonSeparable || _blendType != BlendMode.Normal)
-                {
-                    byte destAlpha = AlphaUnion(dest[d + 3], srcAlpha);
-                    int alphaRatio = srcAlpha * 255 / destAlpha;
-                    RgbI blended;
-                    if (nonSeparable)
+                    int c = pc == null ? 255 : pc[i];
+                    byte srcAlpha = c == 255 ? ps[3] : (byte)(ps[3] * c / 255);
+                    // CompositePixelBgra2BgraCommon
+                    if (pd[3] == 0)
                     {
-                        blended = RgbBlend(_blendType, SrcBgr(src, so), DestRgb(dest, d));
+                        pd[bi] = ps[0];
+                        pd[1] = ps[1];
+                        pd[ri] = ps[2];
+                        pd[3] = srcAlpha;
+                        continue;
+                    }
+                    if (srcAlpha == 0)
+                    {
+                        continue;
+                    }
+                    if (blendIt)
+                    {
+                        byte destAlpha = AlphaUnion(pd[3], srcAlpha);
+                        int alphaRatio = srcAlpha * 255 / destAlpha;
+                        int blendedR, blendedG, blendedB;
+                        if (nonSeparable)
+                        {
+                            RgbI blended = RgbBlend(blendType, new RgbI { B = ps[0], G = ps[1], R = ps[2] },
+                                new RgbI { B = pd[bi], G = pd[1], R = pd[ri] });
+                            blendedR = blended.R;
+                            blendedG = blended.G;
+                            blendedB = blended.B;
+                        }
+                        else
+                        {
+                            blendedR = FxBlend.Blend(blendType, pd[ri], ps[2]);
+                            blendedG = FxBlend.Blend(blendType, pd[1], ps[1]);
+                            blendedB = FxBlend.Blend(blendType, pd[bi], ps[0]);
+                        }
+                        int backAlpha = pd[3];
+                        blendedB = FxDib.AlphaMerge(ps[0], blendedB, backAlpha);
+                        blendedG = FxDib.AlphaMerge(ps[1], blendedG, backAlpha);
+                        blendedR = FxDib.AlphaMerge(ps[2], blendedR, backAlpha);
+                        pd[bi] = (byte)FxDib.AlphaMerge(pd[bi], blendedB, alphaRatio);
+                        pd[1] = (byte)FxDib.AlphaMerge(pd[1], blendedG, alphaRatio);
+                        pd[ri] = (byte)FxDib.AlphaMerge(pd[ri], blendedR, alphaRatio);
+                        pd[3] = destAlpha;
+                        continue;
+                    }
+                    if (srcAlpha == 255)
+                    {
+                        pd[bi] = ps[0];
+                        pd[1] = ps[1];
+                        pd[ri] = ps[2];
+                        pd[3] = 255;
                     }
                     else
                     {
-                        blended = new RgbI
-                        {
-                            R = FxBlend.Blend(_blendType, dest[d + _ri], src[so + 2]),
-                            G = FxBlend.Blend(_blendType, dest[d + 1], src[so + 1]),
-                            B = FxBlend.Blend(_blendType, dest[d + _bi], src[so])
-                        };
+                        byte destAlpha = AlphaUnion(pd[3], srcAlpha);
+                        int alphaRatio = srcAlpha * 255 / destAlpha;
+                        pd[bi] = (byte)FxDib.AlphaMerge(pd[bi], ps[0], alphaRatio);
+                        pd[1] = (byte)FxDib.AlphaMerge(pd[1], ps[1], alphaRatio);
+                        pd[ri] = (byte)FxDib.AlphaMerge(pd[ri], ps[2], alphaRatio);
+                        pd[3] = destAlpha;
                     }
-                    int backAlpha = dest[d + 3];
-                    blended.B = FxDib.AlphaMerge(src[so], blended.B, backAlpha);
-                    blended.G = FxDib.AlphaMerge(src[so + 1], blended.G, backAlpha);
-                    blended.R = FxDib.AlphaMerge(src[so + 2], blended.R, backAlpha);
-                    dest[d + _bi] = (byte)FxDib.AlphaMerge(dest[d + _bi], blended.B, alphaRatio);
-                    dest[d + 1] = (byte)FxDib.AlphaMerge(dest[d + 1], blended.G, alphaRatio);
-                    dest[d + _ri] = (byte)FxDib.AlphaMerge(dest[d + _ri], blended.R, alphaRatio);
-                    dest[d + 3] = destAlpha;
-                    continue;
-                }
-                if (srcAlpha == 255)
-                {
-                    dest[d + _bi] = src[so];
-                    dest[d + 1] = src[so + 1];
-                    dest[d + _ri] = src[so + 2];
-                    dest[d + 3] = 255;
-                }
-                else
-                {
-                    byte destAlpha = AlphaUnion(dest[d + 3], srcAlpha);
-                    int alphaRatio = srcAlpha * 255 / destAlpha;
-                    dest[d + _bi] = (byte)FxDib.AlphaMerge(dest[d + _bi], src[so], alphaRatio);
-                    dest[d + 1] = (byte)FxDib.AlphaMerge(dest[d + 1], src[so + 1], alphaRatio);
-                    dest[d + _ri] = (byte)FxDib.AlphaMerge(dest[d + _ri], src[so + 2], alphaRatio);
-                    dest[d + 3] = destAlpha;
                 }
             }
         }
