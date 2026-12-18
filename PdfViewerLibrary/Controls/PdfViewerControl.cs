@@ -1,13 +1,12 @@
 using ConfigurationLibrary.Arguments;
 using CoreLibrary.Logging;
 using CoreLibrary.StringManipulation;
-using Microsoft.Win32;
 using PdfViewerLibrary.Args;
 using PdfViewerLibrary.Enums;
 using PdfViewerLibrary.Forms;
 using PdfViewerLibrary.Model;
 using PdfViewerLibrary.Resources;
-using PdfViewerLibrary.UserActivityMonitor;
+using PdfViewerLibrary.Platform;
 using System;
 using System.ComponentModel;
 using System.Configuration;
@@ -72,8 +71,8 @@ namespace PdfViewerLibrary.Controls
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public IntPtr Hinstance
         {
-            get { return HookManager.Hinstance; }
-            set { HookManager.Hinstance = value; }
+            get { return PlatformServices.Current.Hinstance; }
+            set { PlatformServices.Current.Hinstance = value; }
         }
 
         /// <summary>
@@ -345,9 +344,7 @@ namespace PdfViewerLibrary.Controls
 
             if (OpenVisible)
             {
-                HookManager.MouseDown -= HookManager_MouseDown;
-                HookManager.MouseUp -= HookManager_MouseUp;
-                HookManager.MouseMove -= HookManager_MouseMove;
+                PlatformServices.Current.UnsubscribeMouseEvents(this, HookManager_MouseDown, HookManager_MouseUp, HookManager_MouseMove);
             }
         }
 
@@ -358,8 +355,8 @@ namespace PdfViewerLibrary.Controls
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Assembly EntryAssembly
         {
-            get { return HookManager.EntryAssembly; }
-            set { HookManager.EntryAssembly = value; }
+            get { return PlatformServices.Current.EntryAssembly; }
+            set { PlatformServices.Current.EntryAssembly = value; }
         }
 
         /// <summary>
@@ -376,9 +373,7 @@ namespace PdfViewerLibrary.Controls
 
             if (OpenVisible)
             {
-                HookManager.MouseDown += HookManager_MouseDown;
-                HookManager.MouseUp += HookManager_MouseUp;
-                HookManager.MouseMove += HookManager_MouseMove;
+                PlatformServices.Current.SubscribeMouseEvents(this, HookManager_MouseDown, HookManager_MouseUp, HookManager_MouseMove);
             }
 
             UpdateParamsUI();
@@ -608,9 +603,7 @@ namespace PdfViewerLibrary.Controls
             {
                 if (OpenVisible)
                 {
-                    HookManager.MouseDown -= HookManager_MouseDown;
-                    HookManager.MouseUp -= HookManager_MouseUp;
-                    HookManager.MouseMove -= HookManager_MouseMove;
+                    PlatformServices.Current.UnsubscribeMouseEvents(this, HookManager_MouseDown, HookManager_MouseUp, HookManager_MouseMove);
                 }
             }
             catch (Exception exception)
@@ -635,26 +628,6 @@ namespace PdfViewerLibrary.Controls
                 }
             }
         }
-
-        /// <summary>
-        /// Gets the default browser path.
-        /// </summary>
-        /// <returns>System.String.</returns>
-        private static string GetDefaultBrowserPath()
-        {
-            var key = @"htmlfile\shell\open\command";
-            var registryKey =
-                Registry.ClassesRoot.OpenSubKey(key, false);
-            // get default browser path
-            return ((string)registryKey.GetValue(null, null)).Split('"')[1];
-        }
-
-        /// <summary>
-        /// Gets the foreground window.
-        /// </summary>
-        /// <returns>System.Int32.</returns>
-        [DllImport("user32.dll")]
-        private static extern int GetForegroundWindow();
 
         /// <summary>
         /// Handles the SelectedIndexChanged event of the listView1 control.
@@ -901,7 +874,7 @@ namespace PdfViewerLibrary.Controls
                         else
                         {
                             PdfDocument.PrintToFile(fileName, 1, PdfDocument.PageCount);
-                            RawPrinterHelper.SendFileToPrinter(printDialog.PrinterSettings.PrinterName, fileName);
+                            PlatformServices.Current.SendFileToPrinter(printDialog.PrinterSettings.PrinterName, fileName);
                         }
                     }
                 }
@@ -1655,7 +1628,7 @@ namespace PdfViewerLibrary.Controls
         /// Gets a value indicating whether this instance is active.
         /// </summary>
         /// <value><c>true</c> if this instance is active; otherwise, <c>false</c>.</value>
-        private bool IsActive => GetForegroundWindow() == Handle.ToInt32();
+        private bool IsActive => PlatformServices.Current.IsActive(this);
 
         /// <summary>
         /// Mouses the in page.
@@ -1835,10 +1808,7 @@ namespace PdfViewerLibrary.Controls
                             if (MessageBox.Show("Ejecutar aplicaci�n externa?" + Environment.NewLine + uri.Url, Text,
                                     MessageBoxButtons.OKCancel) == DialogResult.OK)
                             {
-                                var p = new Process();
-                                p.StartInfo.FileName = GetDefaultBrowserPath();
-                                p.StartInfo.Arguments = uri.Url;
-                                p.Start();
+                                UriLauncher.Open(uri.Url);
                             }
 
                             break;

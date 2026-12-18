@@ -1,5 +1,6 @@
 using PdfViewerLibrary.Args;
 using PdfViewerLibrary.Enums;
+using PdfViewerLibrary.Platform;
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -399,11 +400,7 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         private void DrawRubberFrame()
         {
-            using (var g = Graphics.FromHwndInternal(Handle))
-            {
-                var gdi = new GdiInterop(g);
-                gdi.DrawLine(Color.Gray, _pointStart, _pointCurrent);
-            }
+            PlatformServices.Current.DrawRubberLine(this, Color.Gray, _pointStart, _pointCurrent);
         }
 
         /// <summary>

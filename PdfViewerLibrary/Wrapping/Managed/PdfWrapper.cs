@@ -1025,6 +1025,11 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
         private void Fit(IntPtr handler, bool byWidth)
         {
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+            {
+                throw new PlatformNotSupportedException("A window handle is only supported on Windows; use IPdfPortableRendering.");
+            }
+
             NativeRect rect;
             if (handler == IntPtr.Zero || !GetClientRect(handler, out rect))
             {
