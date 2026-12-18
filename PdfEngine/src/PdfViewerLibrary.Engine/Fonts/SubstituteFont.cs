@@ -15,9 +15,9 @@ namespace PdfViewerLibrary.Engine.Fonts
     {
         private static readonly Dictionary<string, SubstituteFont> Cache = new Dictionary<string, SubstituteFont>(StringComparer.Ordinal);
 
-        private CompiledFont _renderer;
+        private readonly CompiledFont _renderer;
         private readonly byte[] _data;
-        private FreeType.Autofit.EngineAfFace _sfnt;
+        private readonly FreeType.Autofit.EngineAfFace _sfnt;
         private readonly Dictionary<int, int> _glyphByUnicode = new Dictionary<int, int>();
         private readonly Dictionary<int, GlyphOutline> _outlines = new Dictionary<int, GlyphOutline>();
 
@@ -85,7 +85,7 @@ namespace PdfViewerLibrary.Engine.Fonts
         public static bool IsCjk(int c)
         {
             return (c >= 0x2E80 && c <= 0x9FFF) || (c >= 0xAC00 && c <= 0xD7AF) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE30 && c <= 0xFE4F)
-                || (c >= 0xFF00 && c <= 0xFFEF) || (c >= 0x1100 && c <= 0x11FF) || (c >= 0x2000 && c <= 0x2BFF) || (c >= 0x20000 && c <= 0x2FFFF);
+                || (c >= 0xFF00 && c <= 0xFFEF) || (c >= 0x1100 && c <= 0x11FF) || (c >= 0x20000 && c <= 0x2FFFF);
         }
 
         private static SubstituteFont LoadSystem(string file)

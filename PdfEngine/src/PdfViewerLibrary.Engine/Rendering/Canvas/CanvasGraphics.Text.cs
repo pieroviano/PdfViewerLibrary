@@ -247,6 +247,12 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 int code = char.IsHighSurrogate(fontChar[0]) && fontChar.Length > 1 ? char.ConvertToUtf32(fontChar[0], fontChar[1]) : fontChar[0];
                 SubstituteFont sub = (h.SystemFonts ? SubstituteFont.ForSystem(font) : null) ?? SubstituteFont.For(font);
                 int gid = sub == null ? -1 : sub.GetGlyphId(code);
+                if (gid < 0 && sub != null && sub.IsSystem)
+                {
+                    // The system font lacks the glyph: the Foxit font, hinted as before.
+                    sub = SubstituteFont.For(font);
+                    gid = sub == null ? -1 : sub.GetGlyphId(code);
+                }
                 if (gid < 0 && h.SystemFonts && SubstituteFont.IsCjk(code))
                 {
                     sub = SubstituteFont.ForCjk(code);
@@ -255,7 +261,10 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 if (gid >= 0)
                 {
                     double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
-                    if (TryPaintHinted(SubstituteFace(sub), sub.IsSystem ? h.SystemHint : h.Substitute, gid, gm, fill, stroke, addToPath, lineWidth, fontSize, true, sub.IsSystem)) return;
+                    FtFontFace face = SubstituteFace(sub);
+                    if (TryPaintHinted(face, sub.IsSystem ? h.SystemHint : h.Substitute, gid, gm, fill, stroke, addToPath, lineWidth, fontSize, true, sub.IsSystem)) return;
+                    // Too large or too small to hint: keep the chosen font, unhinted.
+                    if (sub.IsSystem && TryPaintUnhinted(face, gid, gm, fill, stroke, addToPath, lineWidth, fontSize)) return;
                 }
             }
             PaintGlyphPath(GetSubstitutePath(font, glyph), m, x, y, fontSize, fill, stroke, addToPath, lineWidth);
