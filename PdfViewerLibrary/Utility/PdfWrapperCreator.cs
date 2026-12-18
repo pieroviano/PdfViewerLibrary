@@ -1,11 +1,3 @@
-using System;
-using System.Configuration;
-using System.Linq;
-using System.Reflection;
-using PDFLibNet64;
-using PdfViewerLibrary.Enums;
-using PdfViewerLibrary.Wrapping.x86;
-
 namespace PdfViewerLibrary
 {
     /// <summary>
@@ -21,6 +13,5 @@ namespace PdfViewerLibrary
         {
             return new Wrapping.Managed.PdfWrapper();
         }
-
     }
 }

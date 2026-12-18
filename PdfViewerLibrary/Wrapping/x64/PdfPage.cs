@@ -11,6 +11,7 @@ namespace PdfViewerLibrary.Wrapping.x64
     /// PdfPage class
     /// </summary>
     /// <seealso cref="IPdfPage" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class PdfPage : IPdfPage
     {
         /// <summary>

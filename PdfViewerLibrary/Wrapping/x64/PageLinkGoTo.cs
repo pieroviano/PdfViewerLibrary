@@ -12,6 +12,8 @@
 // <summary></summary>
 // ***********************************************************************
 
+using System;
+
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
@@ -19,6 +21,7 @@ namespace PdfViewerLibrary.Wrapping.x64
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Wrapping.x64.PageLinkAction" />
     /// <seealso cref="IPageLinkGoTo" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class PageLinkGoTo : PageLinkAction, IPageLinkGoTo
     {
         /// <summary>

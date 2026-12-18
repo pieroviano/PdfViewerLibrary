@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Security;
-using PdfViewerLibrary.Enums;
 using Xunit;
 
 namespace PdfViewerLibrary.Test

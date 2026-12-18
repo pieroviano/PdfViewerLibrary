@@ -12,12 +12,15 @@
 // <summary></summary>
 // ***********************************************************************
 
+using System;
+
 namespace PdfViewerLibrary.Wrapping.x64
 {
     /// <summary>
     /// ExportHtmlParams class
     /// </summary>
     /// <seealso cref="IExportHtmlParams" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class ExportHtmlParams : IExportHtmlParams
     {
         /// <summary>

@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 using PDFLibNet32;
 
 namespace PdfViewerLibrary.Wrapping.x86
@@ -7,6 +8,7 @@ namespace PdfViewerLibrary.Wrapping.x86
     /// PdfTextWord class
     /// </summary>
     /// <seealso cref="IPdfTextWord" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class PdfTextWord : IPdfTextWord
     {
         /// <summary>

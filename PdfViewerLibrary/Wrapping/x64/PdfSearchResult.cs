@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
@@ -6,6 +7,7 @@ namespace PdfViewerLibrary.Wrapping.x64
     /// PdfSearchResult class
     /// </summary>
     /// <seealso cref="IPdfSearchResult" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class PdfSearchResult : IPdfSearchResult
     {
         /// <summary>

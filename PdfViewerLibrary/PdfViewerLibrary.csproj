@@ -9,7 +9,7 @@
         <AssemblyTitle>PdfViewerLibrary</AssemblyTitle>
         <Company>Piero Viano</Company>
         <Product>PdfViewerLibrary</Product>
-        <Description>Pdf Viewer for Windows based on xpdf (http://www.foolabs.com/xpdf/). Written in C++ and C#. Released under GPL</Description>
+        <Description>Pdf Viewer for Windows with a managed C# PDF engine.</Description>
         <Copyright>Copyright (c) Piero Viano. All rights reserved.</Copyright>
         <Version>$(VersionPrefix).$(VersionSuffix)</Version>
         <FileVersion>1.0.26.10</FileVersion>

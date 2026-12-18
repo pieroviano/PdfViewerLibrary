@@ -12,12 +12,15 @@
 // <summary></summary>
 // ***********************************************************************
 
+using System;
+
 namespace PdfViewerLibrary.Wrapping.x86
 {
     /// <summary>
     /// LinkDest class
     /// </summary>
     /// <seealso cref="ILinkDest" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class LinkDest : ILinkDest
     {
         /// <summary>

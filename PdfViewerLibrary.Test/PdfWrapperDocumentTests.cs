@@ -1,3 +1,4 @@
+#pragma warning disable CS0618 // checks the deprecated native wrappers
 using System.Drawing;
 using System;
 using System.Collections.Generic;

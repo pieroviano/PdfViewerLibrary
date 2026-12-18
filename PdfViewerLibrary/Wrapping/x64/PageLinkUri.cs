@@ -1,4 +1,5 @@
-﻿using PDFLibNet64;
+﻿using System;
+using PDFLibNet64;
 
 namespace PdfViewerLibrary.Wrapping.x64
 {
@@ -7,6 +8,7 @@ namespace PdfViewerLibrary.Wrapping.x64
     /// </summary>
     /// <seealso cref="PdfViewerLibrary.Wrapping.x64.PageLinkAction" />
     /// <seealso cref="IPageLinkUri" />
+    [Obsolete("The native engine will be removed in the next major version; use the managed engine.")]
     public class PageLinkUri : PageLinkAction, IPageLinkUri
     {
         /// <summary>
