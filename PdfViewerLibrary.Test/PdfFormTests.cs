@@ -870,7 +870,7 @@ namespace PdfViewerLibrary.Test
         {
             var form = Form();
             form.GetField("text").Value = "Flattened text";
-            var saved = SaveToBytes(form, new PdfFormSaveOptions { Flatten = true });
+            var saved = SaveToBytes(form, new PdfFormSaveOptions { Flatten = true, IncludeSignatures = true });
             var flat = Open(saved, "flat.pdf");
             Assert.False(FormOf(flat).HasForm);
             Assert.Contains("Flattened text", flat.Pages[1].ExtractText(new Rectangle(0, 0, 2000, 2000)));
