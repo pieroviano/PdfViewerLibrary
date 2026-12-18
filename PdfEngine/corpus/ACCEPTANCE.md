@@ -259,6 +259,17 @@ p10 0.668). 61 of 92 files have at least one failing image variant; most failure
   scale of a tiling pattern whose cell paints a shading under a non-trivial CTM. Not investigated.
 - `issue19326.pdf` (0.05): not investigated.
 - `jpx_subsampling.pdf` (0.43), `jpx_numcomps.pdf` (0.78): JPX component subsampling / component count colour handling.
+- `perf_transparency_blend_modes.pdf`, `blendmode.pdf`: the reference draws garbage for the non-separable blend modes Hue, Saturation,
+  Color and Luminosity (blocky cyan/blue patches; `blendmode.pdf` Luminosity tile mean difference 38/255). Hand check of the page pixel
+  (200,20): Saturation, shape (7,186,95) at 0.85 over the photo pixel (133,136,206): spec result (125,131,248), managed (127,131,245),
+  reference (26,191,203). For the separable modes of `perf_transparency_blend_modes.pdf` (isolated single-shape pixels, spec formulas
+  with alpha 0.85) the mean error is 0.5-1.3 for managed and 2.1-5.9 for the reference.
+- `alphatrans.pdf`: the reference draws the `sh` gradient (ca 0.5) opaque and banded (stripes); managed applies the fill alpha as the
+  spec, pdf.js and PDFium do (left edge (251,128,130), reference (248,63,68)). All of the 11 % over tolerance is that rectangle.
+- `issue8565.pdf`: the reference ignores the luminosity soft mask (solid orange); managed fades to white in the centre.
+- `perf_transparency_groups.pdf`: the reference ignores `/K true` (knockout groups) and accumulates the star alphas.
+- `issue17679.pdf`, `issue17679_2.pdf` (0.74 %): one column (x = 55) where the reference's green edge covers 1/8 of the pixel
+  (R 223 against 255); managed is exact. Rasteriser edge difference, not a transparency defect.
 - `recursiveCompositGlyf.pdf` (0.55): composite glyph recursion draws differently.
 - `perf_transparency_soft_masks.pdf` (0.62), `knockout_smask.pdf`, `perf_transparency_blend_modes.pdf` (0.86): soft-mask and blend details.
 - `perf_text_type3_bitmap.pdf` (0.77): Type 3 bitmap glyph placement.
@@ -720,3 +731,28 @@ Remaining failures (page text) and causes: `perf_text_cff/1`, `perf_text_standar
 `bug900822/1` (faux-bold overprint copies), `issue2948/1`, `issue6231_1/1`, `rotated/1` (graph labels, rotated vertical stacks). `perf_text_type3_vector/1`
 matches in the engine pipeline but differs in `PdfToText` (viewer conversion; not investigated). No reference file in this list shows garbage or missing
 native text, so no new known defect was added.
+
+
+## Transparency (task transparency-fix)
+
+Every transparency file that fails at whole-corpus level was inspected against the reference PNG, the diff and a spec calculation.
+No engine change was needed: the failures are defects of the native reference (listed under "Reference defects" above). Before and
+after are identical (72-aa / 150-noaa: SSIM, % over tolerance, pages passing):
+
+| File | Before = after (72-aa) | Before = after (150-noaa) | Cause |
+|---|---|---|---|
+| perf_transparency_soft_masks | 0.4525, 94.15 %, 0/1 | 0.6190, 92.59 %, 0/1 | reference ignores the ExtGState `/SMask` |
+| knockout_smask | 0.8086, 25.72 %, 0/1 | 0.8240, 25.44 %, 0/1 | reference ignores soft mask and knockout |
+| perf_transparency_blend_modes | 0.8417, 19.75 %, 0/1 | 0.7315, 26.92 %, 0/1 | reference: non-separable blend modes are garbage |
+| blendmode | 0.9568, 9.56 %, 0/1 | 0.9494, 7.46 %, 0/1 | same, plus image resampling differences in every tile |
+| alphatrans | 0.9352, 11.35 %, 0/1 | 0.9077, 5.95 %, 0/1 | reference ignores the fill alpha of `sh` |
+| perf_transparency_groups | 0.9776, 7.28 %, 0/1 | 0.9757, 7.67 %, 0/1 | reference ignores knockout groups |
+| issue8565 | 0.9765, 68.69 %, 0/1 | 0.9857, 68.68 %, 0/1 | reference ignores the luminosity soft mask |
+| issue17679, issue17679_2 | 0.9972, 1.00 %, 0/1 | 0.9733, 0.74 %, 0/1 | one-column rasteriser edge difference |
+| transparent, smaskdim | pass | pass | no change |
+
+Corpus totals are unchanged (150-noaa pages passing 68/123). The earlier claims were checked: these files are rendered through
+`PageRenderer` (the runner path) and the groups, soft masks and blend modes there are the ones the unit tests cover. The gates
+that were missing are `TransparencyCorpusTests` (spec-derived pixels of the soft-mask, blend-mode, alpha-shading, luminosity-mask and
+knockout files through `PageRenderer`). Not verified: the knockout result itself (ported from pdf.js; non-isolated knockout groups
+are drawn as isolated, see `CanvasGraphics.Groups.cs`).
