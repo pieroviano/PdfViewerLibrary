@@ -23,7 +23,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
     /// bookkeeping (current page, zoom, client bounds) works as in the native wrapper. Differences from the native
     /// wrapper are listed in DIFFERENCES.md.
     /// </summary>
-    public class PdfWrapper : IPdfWrapper
+    public class PdfWrapper : IPdfWrapper, IPdfFormDocument
     {
         private const double DefaultZoom = 72;
         // Measured on the native engine: each step scales the zoom by 4/3 or 3/4, without limits.
@@ -54,6 +54,33 @@ namespace PdfViewerLibrary.Wrapping.Managed
         private int _renderQueued;
         private int _renderQueuedForce;
         private Dictionary<int, IPdfPage> _pages = new Dictionary<int, IPdfPage>();
+        private readonly ManagedForm _form;
+        // Incremented when form changes make the rendered page stale; a render that started before it must not be reused.
+        private int _renderEpoch;
+
+        /// <summary>Initializes a new instance of the <see cref="PdfWrapper" /> class.</summary>
+        public PdfWrapper()
+        {
+            _form = new ManagedForm(this);
+        }
+
+        /// <summary>
+        /// The interactive form of the loaded document; never null (see <see cref="IPdfFormDocument" />). The object is the
+        /// same for the life of the wrapper.
+        /// </summary>
+        public IPdfForm Form => _form;
+
+        /// <summary>The page the cached rendering (<see cref="DrawPageHdc" />) shows and that is still current; 0 when it must be rendered again. For tests.</summary>
+        internal int RenderedPageNumber
+        {
+            get
+            {
+                lock (_stateLock)
+                {
+                    return _rendered == null ? 0 : _renderedPage;
+                }
+            }
+        }
 
         public event EventHandler ExportJpgFinished;
 
@@ -250,6 +277,87 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 {
                     _rendered.Dispose();
                     _rendered = null;
+                }
+            }
+
+            _form.Rebind(null, false);
+        }
+
+        /// <summary>
+        /// Replaces the loaded document with the saved bytes of the same document (form save): the current page, zoom and
+        /// page objects stay, the rendered page and the thumbnails are dropped, the form is rebound.
+        /// </summary>
+        internal void ReloadSaved(byte[] data)
+        {
+            var fresh = Open(data);
+            ManagedDocument old;
+            lock (_stateLock)
+            {
+                old = _document;
+            }
+
+            if (old == null)
+            {
+                return;
+            }
+
+            old.Pages.Closed = true;
+            // Wait for a render or export that is inside the engine.
+            lock (old.Pages.SyncRoot)
+            {
+            }
+
+            lock (_stateLock)
+            {
+                if (_document != old)
+                {
+                    // Closed or loaded again meanwhile: the reload of the old file must not replace it.
+                    return;
+                }
+
+                _document = fresh;
+                _searcher = null;
+                _hits = null;
+                _info = null;
+                _currentPage = Clamp(_currentPage);
+                _renderEpoch++;
+                _renderedPage = 0;
+                foreach (var page in _pages.Values.OfType<PdfPage>())
+                {
+                    page.Rebind(fresh);
+                }
+            }
+
+            _form.Rebind(fresh, true);
+        }
+
+        /// <summary>
+        /// Drops what was rendered of the pages (1-based numbers) after their form fields changed: the next
+        /// <see cref="RenderPage(IntPtr)" /> renders them again, and the thumbnails are rendered again when asked for.
+        /// </summary>
+        internal void InvalidatePages(IEnumerable<int> pageNumbers)
+        {
+            var numbers = new HashSet<int>(pageNumbers);
+            if (numbers.Count == 0)
+            {
+                return;
+            }
+
+            lock (_stateLock)
+            {
+                _renderEpoch++;
+                if (numbers.Contains(_renderedPage))
+                {
+                    _renderedPage = 0;
+                }
+
+                foreach (var number in numbers)
+                {
+                    IPdfPage page;
+                    if (_pages.TryGetValue(number, out page))
+                    {
+                        (page as PdfPage)?.InvalidateThumbnails();
+                    }
                 }
             }
         }
@@ -846,8 +954,10 @@ namespace PdfViewerLibrary.Wrapping.Managed
             try
             {
                 var zoom = _zoom;
+                int epoch;
                 lock (_stateLock)
                 {
+                    epoch = _renderEpoch;
                     if (!force && _rendered != null && _renderedPage == pageNumber && _renderedZoom == zoom)
                     {
                         success = true;
@@ -867,7 +977,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
                             }
 
                             _rendered = bitmap;
-                            _renderedPage = pageNumber;
+                            // A form change during the render made it stale: draw it, but render again next time.
+                            _renderedPage = epoch == _renderEpoch ? pageNumber : 0;
                             _renderedZoom = zoom;
                             success = true;
                         }
@@ -1052,6 +1163,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
             Close();
             _document = Open(data);
             _currentPage = _document.PageCount > 0 ? 1 : 0;
+            _form.Rebind(_document, false);
             PdfLoadCompeted?.Invoke(this, EventArgs.Empty);
             return true;
         }

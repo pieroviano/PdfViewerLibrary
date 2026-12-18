@@ -20,10 +20,12 @@ namespace PdfViewerLibrary.Wrapping.Managed
         // 1 point = 1/72 inch = 254/72 tenths of a millimetre.
         private const double TenthsOfMillimetrePerPoint = 254.0 / 72.0;
 
-        private readonly ManagedDocument _document;
+        private volatile ManagedDocument _document;
         private readonly int _pageNumber;
         private readonly Dictionary<Size, Bitmap> _thumbnails = new Dictionary<Size, Bitmap>();
         private bool _disposed;
+        // Incremented when the cached thumbnails are dropped: a render that started before must not store its result.
+        private int _thumbnailVersion;
         private readonly HashSet<Size> _pendingThumbnails = new HashSet<Size>();
         private PdfViewerLibrary.Engine.Document.Page _page;
 
@@ -146,6 +148,31 @@ namespace PdfViewerLibrary.Wrapping.Managed
             return blank;
         }
 
+        /// <summary>
+        /// Forgets the cached thumbnails (without disposing them: a caller may still draw the bitmap it got), so the next
+        /// <see cref="LoadThumbnail" /> renders them again.
+        /// </summary>
+        internal void InvalidateThumbnails()
+        {
+            lock (_thumbnails)
+            {
+                _thumbnailVersion++;
+                _thumbnails.Clear();
+            }
+        }
+
+        /// <summary>Moves the page to the reloaded document of the same file: the thumbnails and the parsed page are dropped.</summary>
+        internal void Rebind(ManagedDocument document)
+        {
+            lock (_thumbnails)
+            {
+                _thumbnailVersion++;
+                _thumbnails.Clear();
+                _document = document;
+                _page = null;
+            }
+        }
+
         /// <summary>Releases the cached thumbnails.</summary>
         public void Dispose()
         {
@@ -166,13 +193,20 @@ namespace PdfViewerLibrary.Wrapping.Managed
             var success = false;
             try
             {
+                int version;
+                lock (_thumbnails)
+                {
+                    version = _thumbnailVersion;
+                }
+
                 if (!_document.Pages.Closed)
                 {
                     var bitmap = ManagedPages.Fit(_document.Pages.Render(_pageNumber, DpiForWidth(size.Width), true), size.Width, size.Height);
                     lock (_thumbnails)
                     {
-                        if (_disposed)
+                        if (_disposed || version != _thumbnailVersion)
                         {
+                            // Disposed, or a form change made the page stale while it rendered: the next request renders again.
                             bitmap.Dispose();
                         }
                         else

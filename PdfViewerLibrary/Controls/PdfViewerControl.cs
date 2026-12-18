@@ -15,6 +15,7 @@ using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
@@ -154,6 +155,86 @@ namespace PdfViewerLibrary.Controls
         /// <value>The PDF document.</value>
         public IPdfWrapper PdfDocument { get; private set; }
 
+        private IPdfForm _emptyForm;
+        private IPdfForm _watchedForm;
+
+        // Follows FieldChanged of the loaded document, so a value set through Form shows without navigating.
+        private void WatchForm()
+        {
+            UnwatchForm();
+            _watchedForm = (PdfDocument as IPdfFormDocument)?.Form;
+            if (_watchedForm != null)
+            {
+                _watchedForm.FieldChanged += Form_FieldChanged;
+            }
+        }
+
+        private void UnwatchForm()
+        {
+            if (_watchedForm != null)
+            {
+                _watchedForm.FieldChanged -= Form_FieldChanged;
+                _watchedForm = null;
+            }
+        }
+
+        private int _formRefreshPending;
+
+        // Coalesces the refresh: a Reset raises one event per field but the page is rendered once.
+        private void Form_FieldChanged(object sender, PdfFormFieldChangedArgs e)
+        {
+            if (IsDisposed || !IsHandleCreated)
+            {
+                return;
+            }
+
+            if (System.Threading.Interlocked.CompareExchange(ref _formRefreshPending, 1, 0) != 0)
+            {
+                return;
+            }
+
+            try
+            {
+                BeginInvoke(new Action(RefreshAfterFormChange));
+            }
+            catch (InvalidOperationException)
+            {
+                // The handle went away meanwhile.
+                System.Threading.Interlocked.Exchange(ref _formRefreshPending, 0);
+            }
+        }
+
+        private void RefreshAfterFormChange()
+        {
+            System.Threading.Interlocked.Exchange(ref _formRefreshPending, 0);
+            var document = PdfDocument;
+            if (document == null || IsDisposed)
+            {
+                return;
+            }
+
+            document.RenderPage(pageViewControl1.Handle);
+            pageViewControl1.Invalidate();
+
+            // The thumbnails are owner-drawn from the page caches that the form already dropped.
+            listView2.Invalidate();
+        }
+
+        /// <summary>
+        /// Gets the interactive form of the loaded document. Never <c>null</c>: without a document, or with a wrapper that
+        /// does not implement <see cref="IPdfFormDocument" />, it is an empty form (<see cref="IPdfForm.HasForm" /> is
+        /// <c>false</c>). The form object belongs to the loaded document: read this property again after loading another one.
+        /// </summary>
+        /// <value>The form.</value>
+        public IPdfForm Form
+        {
+            get
+            {
+                var form = (PdfDocument as IPdfFormDocument)?.Form;
+                return form ?? (_emptyForm ?? (_emptyForm = new Wrapping.Managed.ManagedForm(null)));
+            }
+        }
+
         /// <summary>
         /// Gets or sets the current tab.
         /// </summary>
@@ -182,6 +263,7 @@ namespace PdfViewerLibrary.Controls
         {
             if (PdfDocument != null)
             {
+                UnwatchForm();
                 PdfDocument?.Dispose();
                 PdfDocument = null;
             }
@@ -192,6 +274,7 @@ namespace PdfViewerLibrary.Controls
             PdfDocument.RenderNotifyFinished += PdfDocument_RenderNotifyFinished;
             PdfDocument.PdfLoadCompeted += PdfDocument_PDFLoadCompeted;
             PdfDocument.PdfLoadBegin += PdfDocument_PDFLoadBegin;
+            WatchForm();
 
             try
             {
@@ -600,6 +683,7 @@ namespace PdfViewerLibrary.Controls
         {
             if (PdfDocument != null)
             {
+                UnwatchForm();
                 PdfDocument?.Dispose();
                 PdfDocument = null;
             }
@@ -972,6 +1056,7 @@ namespace PdfViewerLibrary.Controls
             listView2.Items.Clear();
             if (PdfDocument != null)
             {
+                UnwatchForm();
                 PdfDocument?.Dispose();
                 PdfDocument = null;
             }
@@ -1163,6 +1248,7 @@ namespace PdfViewerLibrary.Controls
             PdfInitialDirectory = Path.GetDirectoryName(pdfFileName);
             if (PdfDocument != null)
             {
+                UnwatchForm();
                 PdfDocument?.Dispose();
                 PdfDocument = null;
             }
@@ -1172,6 +1258,7 @@ namespace PdfViewerLibrary.Controls
             PdfDocument.PdfLoadCompeted += PdfDocument_PDFLoadCompeted;
             PdfDocument.PdfLoadBegin += PdfDocument_PDFLoadBegin;
             PdfDocument.PdfLoadCompeted += PdfDocument_PdfLoadCompeted;
+            WatchForm();
             var ts = Environment.TickCount;
             using (var sb = new StatusBusy(this, UIStrings.StatusLoadingFile))
             {
@@ -2335,6 +2422,7 @@ namespace PdfViewerLibrary.Controls
         {
             if (this.PdfDocument != null)
             {
+                this.UnwatchForm();
                 this.PdfDocument.Dispose();
                 this.PdfDocument = null;
                 if (this.PdfClosed != null)
@@ -2352,6 +2440,7 @@ namespace PdfViewerLibrary.Controls
             this.PdfDocument.RenderNotifyFinished += this.PdfDocument_RenderNotifyFinished;
             this.PdfDocument.PdfLoadCompeted += this.PdfDocument_PDFLoadCompeted;
             this.PdfDocument.PdfLoadBegin += this.PdfDocument_PDFLoadBegin;
+            this.WatchForm();
             int tickCount = Environment.TickCount;
         }
 
