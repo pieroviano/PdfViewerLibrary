@@ -223,6 +223,10 @@ Total: about **15-22 weeks** (was 13-19).
 - Engine tests: add `net10.0` to `PdfViewerLibrary.Engine.Tests`. Replace the `System.Drawing` use in the
   10 test files that use it with `DibBitmap` comparisons, or keep it on the Windows TFMs only. Run the suite on Linux.
 
+- **ICU requirement:** `net10.0` consumers need ICU. The password handling (SaslPrep, NFKC normalisation) fails with
+  `InvariantGlobalization=true` (and on hosts without libicu), so the Gtk package and its sample must not enable
+  invariant globalization and the documentation must list `libicu` as a Linux prerequisite. Documented in
+  `PdfEngine/README.md`.
 
 **Exit:** the engine tests pass on `net10.0` on Windows and Linux with the same reference outputs (the system-font
 cases may be skipped when no substitute is present, and are listed). The Windows TFMs are unchanged and their tests
