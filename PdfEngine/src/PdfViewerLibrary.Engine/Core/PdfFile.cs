@@ -62,9 +62,31 @@ namespace PdfViewerLibrary.Engine.Core
                 {
                     var factory = Xref.Encrypt as CipherTransformFactory;
                     bool encryptMetadata = factory == null || factory.EncryptMetadata;
-                    _catalog = new Catalog(Root, Xref, encryptMetadata, null);
+                    _catalog = new Catalog(Root, Xref, encryptMetadata, null, Permissions);
                 }
                 return _catalog;
+            }
+        }
+
+        /// <summary>The interactive form of the document (<see cref="Catalog.AcroForm"/>), or null when it has none.</summary>
+        public Forms.AcroForm AcroForm { get { return Catalog.AcroForm; } }
+
+        /// <summary>
+        /// The /P permission bits of the /Encrypt dictionary (pdf.js Catalog.permissions), or null when the document
+        /// is not encrypted or /P is missing or not a number.
+        /// </summary>
+        public int? Permissions
+        {
+            get
+            {
+                var encrypt = Xref.Trailer.Get("Encrypt") as Dict;
+                if (encrypt == null) return null;
+                object flags = encrypt.Get("P");
+                if (!PdfNumber.IsNumber(flags)) return null;
+                // The unsigned form (4294967292) and the signed form (-4) are the same 32 bits.
+                double d = PdfNumber.ToDouble(flags);
+                if (double.IsNaN(d) || double.IsInfinity(d) || Math.Abs(d) >= 9.0e18) return null;
+                return unchecked((int)(long)d);
             }
         }
 

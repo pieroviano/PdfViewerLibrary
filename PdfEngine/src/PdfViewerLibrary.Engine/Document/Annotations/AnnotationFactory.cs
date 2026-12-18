@@ -3,10 +3,12 @@
 // (PDF.js, commit 79cabe3657648676ceaeb76d3677fd1abff73e77), Apache-2.0. Copyright Mozilla Foundation.
 // Part of PdfViewerLibrary.Engine, the C# PDF engine.
 //
-// Left out: the per-type subclasses (every type is modelled by <see cref="Annotation"/>), generated appearances,
-// field collection and orphan fields, new/edited annotations, the async worker plumbing.
+// Widgets are dispatched to the field classes of Forms/ (pdf.js: TextWidget, ButtonWidget, ChoiceWidget, SignatureWidget).
+// Left out: the other per-type subclasses (every other type is modelled by <see cref="Annotation"/>), generated appearances,
+// new/edited annotations, the async worker plumbing (field collection is in Forms/AcroForm).
 using System;
 using PdfViewerLibrary.Engine.Core;
+using PdfViewerLibrary.Engine.Forms;
 
 namespace PdfViewerLibrary.Engine.Document.Annotations
 {
@@ -44,6 +46,11 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             else if (!known)
             {
                 PdfLog.Warn("Unimplemented annotation type \"" + subtype + "\", falling back to base annotation.");
+            }
+            if (subtype == "Widget")
+            {
+                Catalog catalog = page.Catalog;
+                return WidgetAnnotation.Create(page, dict, reference, id, catalog != null ? catalog.AcroForm : null);
             }
             return new Annotation(page, dict, reference, id, subtype, known);
         }

@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using PdfViewerLibrary.Engine.Core;
+using PdfViewerLibrary.Engine.Forms;
 
 namespace PdfViewerLibrary.Engine.Document
 {
@@ -50,13 +51,15 @@ namespace PdfViewerLibrary.Engine.Document
         /// <param name="xref">The cross-reference table.</param>
         /// <param name="encryptMetadata">False when the encryption dictionary has /EncryptMetadata false.</param>
         /// <param name="docBaseUrl">Base URL of the document itself, used to resolve relative links (may be null).</param>
-        public Catalog(Dict catDict, IXRef xref, bool encryptMetadata = true, string docBaseUrl = null)
+        /// <param name="permissions">The /P permission bits of the encryption dictionary, or null when the document is not encrypted.</param>
+        public Catalog(Dict catDict, IXRef xref, bool encryptMetadata = true, string docBaseUrl = null, int? permissions = null)
         {
             if (catDict == null) throw new FormatError("Catalog object is not a dictionary.");
             _catDict = catDict;
             Xref = xref;
             _encryptMetadata = encryptMetadata;
             _docBaseUrl = docBaseUrl;
+            Permissions = permissions;
             // Validates /Pages up front, like the pdf.js constructor.
             Dict unused = ToplevelPagesDict;
         }
@@ -64,6 +67,45 @@ namespace PdfViewerLibrary.Engine.Document
         public IXRef Xref { get; private set; }
 
         public Dict CatalogDict { get { return _catDict; } }
+
+        /// <summary>The /P permission bits of the encryption dictionary (see <c>PermissionFlag</c>), or null for an unencrypted document.</summary>
+        public int? Permissions { get; private set; }
+
+        private readonly object _acroFormSync = new object();
+        private bool _acroFormRead;
+        private AcroForm _acroForm;
+
+        /// <summary>
+        /// The interactive form (/AcroForm of the catalog), created on first use; null when the entry is absent, empty
+        /// or not a dictionary (pdf.js Catalog.acroForm).
+        /// </summary>
+        public AcroForm AcroForm
+        {
+            get
+            {
+                lock (_acroFormSync)
+                {
+                    if (_acroFormRead) return _acroForm;
+                    AcroForm form = null;
+                    try
+                    {
+                        var obj = _catDict.Get("AcroForm") as Dict;
+                        if (obj != null && obj.Size > 0) form = new AcroForm(this, obj, _catDict.GetRaw("AcroForm") as Ref, Permissions);
+                    }
+                    catch (MissingDataException)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        PdfLog.Information("Cannot fetch AcroForm entry; assuming no forms are present: \"" + ex.Message + "\".");
+                    }
+                    _acroForm = form;
+                    _acroFormRead = true;
+                    return form;
+                }
+            }
+        }
 
         public Dict ToplevelPagesDict
         {

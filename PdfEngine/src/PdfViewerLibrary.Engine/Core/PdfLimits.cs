@@ -26,6 +26,9 @@ namespace PdfViewerLibrary.Engine.Core
         /// <summary>Deepest nesting of arrays and dictionaries in the object parser. PDFium: <c>kParserMaxRecursionDepth</c> = 64.</summary>
         public static int MaxNesting = 64;
 
+        /// <summary>Deepest nesting of the /Fields tree of an AcroForm that is followed (pdf.js has no limit; it only skips visited references).</summary>
+        public static int MaxFieldTreeDepth = 128;
+
         /// <summary>
         /// Largest number of code mappings of the ranges of one CMap: pdf.js MAX_MAP_RANGE (2^24 - 1). A filled map costs about
         /// 1 GiB in .NET, so a memory constrained host may lower it.
