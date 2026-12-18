@@ -172,6 +172,8 @@ namespace PdfViewerLibrary.Engine.Rendering
             if (page == null) throw new ArgumentNullException("page");
             if (options == null) options = new PageRenderOptions();
             CanvasRenderServices services = CreateServices(page);
+            services.TextOffsetX = options.TextOffsetX;
+            services.TextOffsetY = options.TextOffsetY;
             try
             {
                 OperatorList list = page.GetOperatorList();

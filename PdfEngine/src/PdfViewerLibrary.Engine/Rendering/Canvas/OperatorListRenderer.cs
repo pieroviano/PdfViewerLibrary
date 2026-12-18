@@ -18,7 +18,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
     {
         /// <summary>
         /// Renders <paramref name="operatorList"/> for a page with the given view box (the crop box), /Rotate and
-        /// /UserUnit. The bitmap is BGRA, <c>round(width * dpi / 72)</c> by <c>round(height * dpi / 72)</c> pixels (swapped
+        /// /UserUnit. The bitmap is BGRA, <c>floor(width * dpi / 72)</c> by <c>floor(height * dpi / 72)</c> pixels (swapped
         /// for a rotation of 90 or 270 degrees), cleared with <see cref="PageRenderOptions.Background"/>.
         /// </summary>
         public static DibBitmap Render(OperatorList operatorList, double[] view, int pageRotate, double userUnit,

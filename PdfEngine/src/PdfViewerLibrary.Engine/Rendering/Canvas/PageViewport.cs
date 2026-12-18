@@ -75,7 +75,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         public static PageViewport Create(double[] view, int pageRotate, double userUnit, PageRenderOptions options)
         {
             if (options == null) options = new PageRenderOptions();
-            return new PageViewport(view, userUnit <= 0 ? 1 : userUnit, options.Dpi / 72.0, pageRotate + options.Rotation);
+            return new PageViewport(view, userUnit <= 0 ? 1 : userUnit, options.Dpi / 72.0, pageRotate + options.Rotation,
+                options.OffsetX, options.OffsetY);
         }
 
         public double[] ViewBox { get; private set; }
@@ -91,10 +92,10 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         public double Width { get; private set; }
         public double Height { get; private set; }
 
-        /// <summary>The bitmap width: the page width in pixels, rounded (at least 1).</summary>
-        public int PixelWidth { get { return Math.Max(1, (int)Math.Round(Width, MidpointRounding.AwayFromZero)); } }
+        /// <summary>The bitmap width: the page width in pixels, truncated as the reference engine does (at least 1).</summary>
+        public int PixelWidth { get { return Math.Max(1, (int)Math.Floor(Width + 1e-6)); } }
 
-        /// <summary>The bitmap height: the page height in pixels, rounded (at least 1).</summary>
-        public int PixelHeight { get { return Math.Max(1, (int)Math.Round(Height, MidpointRounding.AwayFromZero)); } }
+        /// <summary>The bitmap height: the page height in pixels, truncated as the reference engine does (at least 1).</summary>
+        public int PixelHeight { get { return Math.Max(1, (int)Math.Floor(Height + 1e-6)); } }
     }
 }

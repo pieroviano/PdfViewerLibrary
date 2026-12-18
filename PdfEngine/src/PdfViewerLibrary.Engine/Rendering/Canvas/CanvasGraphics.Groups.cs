@@ -251,6 +251,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
 
         private static uint BackdropArgb(object backdrop)
         {
+            if (backdrop is string) return CanvasUtil.ParseColor(backdrop);
             double[] c = CanvasUtil.ToDoubles(backdrop);
             if (c == null || c.Length < 3) return 0xFF000000u;
             return CanvasUtil.ArgbEncode(255, CanvasUtil.ToByte(c[0]), CanvasUtil.ToByte(c[1]), CanvasUtil.ToByte(c[2]));

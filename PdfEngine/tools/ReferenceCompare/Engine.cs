@@ -9,6 +9,28 @@ namespace PdfEngine.ReferenceCompare
         public EngineFeatureNotSupportedException(string feature) : base(feature + " is not supported yet") { }
     }
 
+    /// <summary>A word of a page: text and bounds in points from the top left of the displayed page.</summary>
+    public sealed class WordData
+    {
+        public string Text { get; set; }
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Width { get; set; }
+        public double Height { get; set; }
+        public string FontName { get; set; }
+        public double FontSize { get; set; }
+    }
+
+    /// <summary>Optional: an engine that also provides word lists and export text (checked when implemented).</summary>
+    public interface ITextEngineUnderTest
+    {
+        /// <summary>The words of a 1-based page (<c>IPdfPage.WordList</c> equivalent).</summary>
+        System.Collections.Generic.IList<WordData> GetWords(int page);
+
+        /// <summary>The text of the whole document (<c>IPdfWrapper.ExportText</c> equivalent).</summary>
+        string GetExportText(bool physicalLayout);
+    }
+
     /// <summary>The engine the harness checks against the reference. One document is open at a time.</summary>
     public interface IEngineUnderTest : IDisposable
     {

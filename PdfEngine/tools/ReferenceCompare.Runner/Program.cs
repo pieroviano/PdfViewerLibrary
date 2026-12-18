@@ -39,6 +39,8 @@ Exit code: 0 when nothing failed, 1 on failures, 2 on usage errors.";
 
         static int Run(string[] args)
         {
+            if (args.Length > 0 && args[0] == "render") return RenderOne(args);
+            if (args.Length > 0 && args[0] == "shiftscan") return ShiftScan(args);
             string mode = "run";
             int i = 0;
             if (args.Length > 0 && !args[0].StartsWith("--", StringComparison.Ordinal)) { mode = args[0]; i = 1; }
@@ -83,6 +85,41 @@ Exit code: 0 when nothing failed, 1 on failures, 2 on usage errors.";
             if (mode == "validate") return Validate(config, jobs);
             if (mode != "run") throw new ArgumentException("Unknown command " + mode);
             return RunCompare(config);
+        }
+
+        // render <pdf> <page> <dpi> <aa|noaa> <out.png> [password]: writes our render of one page (debugging aid).
+        static int RenderOne(string[] a)
+        {
+            if (a.Length < 6) throw new ArgumentException("render <pdf> <page> <dpi> <aa|noaa> <out.png> [password]");
+            using (var engine = new ManagedEngine())
+            {
+                engine.Load(File.ReadAllBytes(a[1]), a.Length > 6 ? a[6] : null);
+                PixelImage img = engine.RenderPage(int.Parse(a[2], CultureInfo.InvariantCulture), int.Parse(a[3], CultureInfo.InvariantCulture), a[4] == "aa");
+                img.SavePng(a[5]);
+            }
+            return 0;
+        }
+
+        // shiftscan <pdf> <page> <dpi> <aa|noaa> <ref.png>: mean absolute difference for page translations (debugging aid).
+        static int ShiftScan(string[] a)
+        {
+            double[] steps = { -0.75, -0.625, -0.5, -0.375, -0.25, -0.125, 0 };
+            PixelImage reference = PixelImage.Load(a[5]);
+            using (var engine = new ManagedEngine())
+            {
+                engine.Load(File.ReadAllBytes(a[1]), null);
+                foreach (double dy in steps)
+                    foreach (double dx in steps)
+                    {
+                        engine.Shift = new[] { dx, dy };
+                        PixelImage img = engine.RenderPage(int.Parse(a[2], CultureInfo.InvariantCulture), int.Parse(a[3], CultureInfo.InvariantCulture), a[4] == "aa");
+                        if (img.Width != reference.Width || img.Height != reference.Height) { Console.WriteLine("size differs"); return 1; }
+                        double sum = 0;
+                        for (int i = 0; i < img.Rgb.Length; i++) sum += Math.Abs(img.Rgb[i] - reference.Rgb[i]);
+                        Console.WriteLine("dx {0,5} dy {1,5}: mean abs diff {2:F4}", dx, dy, sum / img.Rgb.Length);
+                    }
+            }
+            return 0;
         }
 
         static int RunCompare(RunConfig config)

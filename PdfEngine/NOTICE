@@ -67,3 +67,10 @@ sources listed below. No GPL code (xpdf, Splash, poppler) was used.
    (Apache-2.0), which derive from the Unicode Character Database.
    Copyright (c) 1991-2025 Unicode, Inc. Unicode License v3
    (https://www.unicode.org/license.txt).
+
+7. Foxit substitute fonts (Fonts/Substitute/Foxit*.cff, embedded in the engine assembly)
+   The CFF data of the Foxit fixed, sans, serif, symbol and dingbats fonts is copied
+   from PDFium core/fxge/fontdata/chromefontdata (pinned commit above).
+   "Original code copyright 2014 Foxit Software Inc. http://www.foxitsoftware.com"
+   Copyright 2014 The PDFium Authors. Used under the PDFium BSD 3-Clause License
+   quoted in item 2. They draw the fonts that a PDF does not embed, as PDFium does.

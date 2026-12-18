@@ -193,8 +193,14 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                         scaledY = 0;
                     }
 
+                    if (_contentVisible && font.MissingFile && (needsFill || needsStroke || addToPath))
+                    {
+                        // No font program: the outline comes from the bundled substitute font, by Unicode.
+                        PaintGlyphPath(GetSubstitutePath(font, glyph), m, scaledX, scaledY, fontSize, needsFill, needsStroke,
+                            addToPath, lineWidth);
+                    }
                     // Only draw the glyph if it is actually in the embedded font file.
-                    if (_contentVisible && glyph.IsInFont && (needsFill || needsStroke || addToPath))
+                    else if (_contentVisible && glyph.IsInFont && (needsFill || needsStroke || addToPath))
                     {
                         PaintChar(font, glyph.GlyphId, m, scaledX, scaledY, fontSize, needsFill, needsStroke, addToPath, lineWidth);
                         if (glyph.Accent != null && glyph.Accent.Offset != null)
@@ -222,7 +228,34 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         private void PaintChar(Font font, int glyphId, double[] m, double x, double y, double fontSize, bool fill,
             bool stroke, bool addToPath, double lineWidth)
         {
-            CfxPath path = GetGlyphPath(font, glyphId);
+            PaintGlyphPath(GetGlyphPath(font, glyphId), m, x, y, fontSize, fill, stroke, addToPath, lineWidth);
+        }
+
+        private static readonly ConditionalWeakTable<Font, Dictionary<int, CfxPath>> SubstitutePathCache =
+            new ConditionalWeakTable<Font, Dictionary<int, CfxPath>>();
+
+        /// <summary>The outline of a glyph of a font without a program, from the bundled substitute font.</summary>
+        private static CfxPath GetSubstitutePath(Font font, Glyph glyph)
+        {
+            string fontChar = glyph.FontChar;
+            if (string.IsNullOrEmpty(fontChar)) return null;
+            int code = char.IsHighSurrogate(fontChar[0]) && fontChar.Length > 1 ? char.ConvertToUtf32(fontChar[0], fontChar[1]) : fontChar[0];
+            Dictionary<int, CfxPath> cache = SubstitutePathCache.GetOrCreateValue(font);
+            lock (cache)
+            {
+                CfxPath path;
+                if (cache.TryGetValue(code, out path)) return path;
+                SubstituteFont sub = SubstituteFont.For(font);
+                GlyphOutline outline = sub == null ? null : sub.GetOutline(code);
+                path = outline == null ? null : BuildPath(outline.GetPath());
+                cache[code] = path;
+                return path;
+            }
+        }
+
+        private void PaintGlyphPath(CfxPath path, double[] m, double x, double y, double fontSize, bool fill,
+            bool stroke, bool addToPath, double lineWidth)
+        {
             if (path == null || path.Count == 0)
             {
                 if (addToPath)
@@ -233,6 +266,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             }
             // translate(x, y), scale(fontSize, -fontSize)
             double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
+            gm[4] += _services.TextOffsetX;
+            gm[5] += _services.TextOffsetY;
             if (fill) DrawFill(path, gm, false);
             if (stroke) DrawStrokeCore(path, gm, MakeGraphState(lineWidth / fontSize, 1));
             if (addToPath)

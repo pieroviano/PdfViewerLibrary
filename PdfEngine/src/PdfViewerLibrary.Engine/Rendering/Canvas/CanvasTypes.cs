@@ -96,6 +96,11 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// </summary>
         public IList<string> Errors { get; private set; }
 
+        /// <summary>Translation of every glyph in device pixels (see PageRenderOptions.TextOffsetX).</summary>
+        public double TextOffsetX { get; set; }
+
+        public double TextOffsetY { get; set; }
+
         /// <summary>When true an operator error is rethrown instead of recorded in <see cref="Errors"/>.</summary>
         public bool ThrowOnError { get; set; }
     }
