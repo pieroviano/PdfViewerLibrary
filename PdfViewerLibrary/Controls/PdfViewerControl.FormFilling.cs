@@ -62,7 +62,8 @@ namespace PdfViewerLibrary.Controls
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            var attach = FormFill;
+            // Creates the form filling, which listens to the page viewer.
+            var unused = FormFill;
         }
 
         // Shows another page, as the page buttons do.

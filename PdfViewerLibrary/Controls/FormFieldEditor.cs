@@ -316,7 +316,6 @@ namespace PdfViewerLibrary.Controls
             control.PreviewKeyDown -= Control_PreviewKeyDown;
             control.LostFocus -= Control_LostFocus;
             _control = null;
-            var widget = _widget;
             _widget = null;
             _host.Controls.Remove(control);
             var font = _font;

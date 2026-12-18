@@ -46,6 +46,15 @@
             stream is encrypted with the key of its object, the /Encrypt dictionary is the last object.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.FormFillingUiTests">
+            <summary>
+            Filling a form on the page of a <see cref="T:PdfViewerLibrary.Controls.PdfViewerControl" />, off-screen: the mouse and keyboard events are
+            raised on the page viewer and on the floating editor as the window system would.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormHitTesterTests">
+            <summary>The geometry of the form filling: user space to device space, hit testing and the tab order.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.FormTestPdfTests">
             <summary>
             The form fixtures of <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" /> and <see cref="M:PdfViewerLibrary.Test.EncryptedPdfBuilder.BuildForm" />

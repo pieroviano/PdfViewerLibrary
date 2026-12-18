@@ -34,7 +34,9 @@ namespace PdfViewerLibrary.Controls
         private int _editorPage;
         private int _editorGeneration;
         private FormWidgetInfo _focus;
-        private Point _downScroll;
+        private Point _downPoint;
+        private FormWidgetInfo _downWidget;
+        private bool _downRecorded;
         private bool _cursorSet;
         private string _tipText;
         private bool _disposed;
@@ -262,36 +264,48 @@ namespace PdfViewerLibrary.Controls
 
         private void Viewer_MouseDown(object sender, MouseEventArgs e)
         {
-            _downScroll = _viewer.ScrollPosition;
+            // The widget is found where the button went down: the page viewer may scroll before the click is raised.
+            _downPoint = e.Location;
+            _downWidget = e.Button == MouseButtons.Left ? HitTest(e.Location) : null;
+            _downRecorded = e.Button == MouseButtons.Left;
         }
 
         private void Viewer_MouseClick(object sender, MouseEventArgs e)
         {
-            // The hand tool pans the page on a drag: only a click that did not scroll is a click on a field.
-            if (e.Button == MouseButtons.Left && _viewer.ScrollPosition == _downScroll)
+            if (e.Button != MouseButtons.Left)
+            {
+                return;
+            }
+
+            if (!_downRecorded)
             {
                 HandleClick(e.Location);
+                return;
+            }
+
+            _downRecorded = false;
+
+            // The hand tool pans the page on a drag: only a click that stayed in place is a click on a field.
+            if (Math.Abs(e.X - _downPoint.X) <= 4 && Math.Abs(e.Y - _downPoint.Y) <= 4)
+            {
+                HandleWidgetClick(_downWidget);
             }
         }
 
         /// <summary>Handles a left click at a point of the page viewer's client area. Returns whether a widget used it.</summary>
         internal bool HandleClick(Point client)
         {
+            return Ready && HandleWidgetClick(HitTest(client));
+        }
+
+        private bool HandleWidgetClick(FormWidgetInfo widget)
+        {
             if (!Ready)
             {
                 return false;
             }
 
-            var widget = HitTest(client);
-            if (widget == null)
-            {
-                _editor.Commit();
-                _focus = null;
-                _viewer.Invalidate();
-                return false;
-            }
-
-            if (!widget.IsInteractive)
+            if (widget == null || !widget.IsInteractive)
             {
                 _editor.Commit();
                 _focus = null;
