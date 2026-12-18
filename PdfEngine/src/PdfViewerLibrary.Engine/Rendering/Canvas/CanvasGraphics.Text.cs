@@ -266,8 +266,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             }
             // translate(x, y), scale(fontSize, -fontSize)
             double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
-            gm[4] += _services.TextOffsetX;
-            gm[5] += _services.TextOffsetY;
+            GlyphPlacement.Place(gm, _services.TextSnapBaseline,
+                _antiAlias ? _services.TextOffsetX : _services.TextOffsetXNoAa, _services.TextOffsetY);
             if (fill) DrawFill(path, gm, false);
             if (stroke) DrawStrokeCore(path, gm, MakeGraphState(lineWidth / fontSize, 1));
             if (addToPath)

@@ -310,6 +310,16 @@ namespace PdfEngine.ReferenceCompare
             return new CheckResult { Kind = kind, Status = CheckStatus.Skip, Message = message };
         }
 
+        /// <summary>The filter is a case-insensitive substring; several alternatives are separated by '|'.</summary>
+        static bool MatchesFilter(string file, string filter)
+        {
+            foreach (string part in filter.Split('|'))
+            {
+                if (part.Length > 0 && file.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            }
+            return false;
+        }
+
         static List<ManifestEntry> ReadManifest(string path, string filter)
         {
             var list = new List<ManifestEntry>();
@@ -317,7 +327,7 @@ namespace PdfEngine.ReferenceCompare
             foreach (JObject f in (JArray)root["files"])
             {
                 string file = (string)f["file"];
-                if (!string.IsNullOrEmpty(filter) && file.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (!string.IsNullOrEmpty(filter) && !MatchesFilter(file, filter)) continue;
                 list.Add(new ManifestEntry { File = file, Password = (string)f["password"] });
             }
             return list;

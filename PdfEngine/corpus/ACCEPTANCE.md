@@ -191,9 +191,9 @@ Run: `dotnet tools/ReferenceCompare.Runner/bin/Release/net8.0-windows/ReferenceC
 ### Conventions found by comparing with the reference renders
 
 - **Bitmap size** is `floor(points x dpi / 72)`, not round: 150 dpi sizes disagreed on 150 checks before this fix.
-- **Glyph position**: the reference draws text about 0.375 px left and 0.5 px up of the exact outline position
-  (vector content is exact). `PageRenderOptions.TextOffsetX/Y` default to (-0.375, -0.5); measured with the `shiftscan`
-  debug command of the runner (type1 mean abs diff 9.4 -> 5.8 at 72 dpi, 5.5 -> 2.0 at 150 dpi). Set both to 0 for exact placement.
+- **Glyph position**: the reference draws text about 0.375 px left of the exact outline position and puts the baseline of upright
+  text on the pixel row above (floor); see "Glyph fidelity" below. `PageRenderOptions.TextOffsetX/Y` default to (-0.375, 0),
+  `TextOffsetXNoAa` (-0.625), `TextSnapBaseline` true. Set the offsets to 0 and the snap to false for exact placement.
 - **Fonts that are not embedded** are drawn from the Foxit fonts bundled in `Fonts/Substitute` (PDFium's, BSD, see `NOTICE`):
   Courier -> FoxitFixed, Times -> FoxitSerif, Helvetica/other -> FoxitSans, Symbol, ZapfDingbats, with bold/italic variants.
 - Reference glyphs are hinted and thinner than ours (AGG without hinting), which keeps many text pages below the SSIM
@@ -239,6 +239,62 @@ p10 0.668). 61 of 92 files have at least one failing image variant; most failure
 - Shading-pattern fills do not call `IPatternShadingPainter.PaintShading(paintBackground)` and the canvas has its own tiling
   painter (not `Rendering/Paint/TilingPatternPainter`); `needsIsolation` fallbacks are not wired.
 - No hinting; no horizontal compression of substitute glyphs to the PDF widths.
+## Glyph fidelity (unhinted glyph rendering), 2026-12-18
+
+Task: get the managed glyph rendering as close to the reference as possible without a hinter. Measured with the runner (`run`,
+`render`, `shiftscan`); the corpus runs are in `_PortCorpus/compare/glyph-fidelity/{base,after3}`. The runner filter now accepts
+alternatives separated by `|` (a convenience for scanning parameters on a file set).
+
+**What the reference does** (observed on the renders, not from source): stems are snapped to whole pixels (1 px, fully black, at
+72 dpi it is heavier than ours: 31.7 vs 24.2 mean ink on `perf_text_cff`, at 150 dpi lighter: 19.2 vs 24.4), horizontal edges
+(baseline, x-height) are crisp. That is hinting, not placement; it cannot be reproduced without a hinter. What can be reproduced:
+
+| Experiment (set: 8 `perf_text_*` files plus 8 more text pages; mean SSIM / mean channel difference) | Result |
+|---|---|
+| Round glyph origin x and y to whole pixels (PDFium DrawNormalText) | clearly worse (SSIM 0.75 -> 0.65 at 72 dpi) |
+| Quantise x to 1/2, 1/4, 1/8 px (floor or round), glyph bitmap buckets | worse than exact x in every variant (e.g. 150-aa 0.905 -> 0.877 at 1/4) |
+| Quantise y to 1/2 or 1/4 px | worse than whole rows |
+| **Truncate the baseline (y of upright text) to the row above, exact x** | **better in every variant: wide set 72-aa 0.886 -> 0.905, 150-aa 0.927 -> 0.946, 150-noaa 0.914 -> 0.937** |
+| Bias before the truncation (+1/16 .. +1/4) | 0 is best |
+| Coverage gamma 0.65 .. 1.6, S-curve contrast 0.5 .. 1.5 | inconsistent: helps 150 dpi (gamma 1.6: SSIM +0.012) and hurts 72 dpi (-0.06), or the reverse; not kept |
+| Horizontal offset scan with the snap on | -0.375 for anti-aliased output (flat between -0.5 and -0.25); aliased output prefers -0.625 (the aliased rule samples pixel centres) |
+
+Kept: `Rendering/Canvas/GlyphPlacement` (baseline truncation along the baseline normal for axis aligned text, 0/90/180/270 degrees;
+rotated and skewed text are not snapped) and the offsets above (replacing the earlier (-0.375, -0.5) calibration, whose vertical half
+the truncation explains: it was the mean of the missing floor). The truncation is a measured rule, not a port: the reference does
+not round origins the way PDFium does, so PDFium's glyph placement was not adopted.
+
+**Not done.** A glyph bitmap cache (PDFium CFX_GlyphCache) was not built: it only pays if the position is quantised in x, which
+lowers fidelity (table), and a 1 672 word page renders in under a second including start-up. Gamma was not kept (table).
+No hinting, no stem darkening.
+
+**Corpus effect** (369 image comparisons): passes 72-aa 23 -> 23, 150-aa 27 -> 28, 150-noaa 30 -> 30 (of 83 comparable); SSIM
+mean 72-aa 0.8915 -> 0.8945, 150-aa 0.9185 -> 0.9194, 150-noaa 0.9023 -> 0.9058; SSIM p10 0.810 -> 0.833, median 0.9833 -> 0.9842.
+Regressions: `perf_text_type1.pdf` 150-aa 0.986 -> 0.969 (embedded Type 1: the reference seems to place these at exact y at 150 dpi;
+72 dpi improves 0.922 -> 0.960), `bad-PageLabels.pdf` 72-aa -0.026, `many_inferred_links.pdf` 72-aa -0.013 (both substituted Foxit fonts).
+Pages with text that improve most: `perf_text_truetype/cid_truetype/standard14` 150-noaa +0.07 to +0.08, `perf_text_type1` 72-aa +0.04,
+`perf_text_cid_truetype` 72-aa +0.05, `issue15893_reduced` 72-aa +0.035.
+
+Residual on the text-heavy files (SSIM before -> after, for 72-aa, 150-aa, 150-noaa; then % pixels over tolerance after):
+
+| File | 72-aa | 150-aa | 150-noaa | over tolerance |
+|---|---|---|---|---|
+| `perf_text_cff.pdf` | 0.760 -> 0.782 | 0.848 -> 0.850 | 0.743 -> 0.748 | 23.0 % / 16.2 % / 5.8 % |
+| `perf_text_cid_truetype.pdf` | 0.725 -> 0.766 | 0.880 -> 0.905 | 0.754 -> 0.827 | 26.9 % / 16.3 % / 4.8 % |
+| `perf_text_standard14.pdf` | 0.646 -> 0.654 | 0.865 -> 0.891 | 0.740 -> 0.812 | 29.4 % / 15.7 % / 5.2 % |
+| `perf_text_truetype.pdf` | 0.722 -> 0.763 | 0.887 -> 0.912 | 0.761 -> 0.835 | 27.0 % / 15.9 % / 4.6 % |
+| `perf_text_type1.pdf` | 0.922 -> 0.960 | 0.986 -> 0.969 | 0.904 -> 0.898 | 9.6 % / 5.7 % / 1.7 % |
+| `perf_text_type3_vector.pdf` | 0.765 -> 0.765 | 0.862 -> 0.862 | 0.757 -> 0.757 | 16.1 % / 10.2 % / 6.8 % |
+| `standard_fonts.pdf` | 0.887 -> 0.890 | 0.932 -> 0.933 | 0.962 -> 0.963 | 7.0 % / 3.8 % / 1.0 % |
+
+**The tolerance (0.5 % over tolerance and SSIM >= 0.98) cannot be met for unhinted dense text** (the `perf_text_*` pages are
+8 pt text over the whole page; 4.8 to 29 % of the pixels are over tolerance, not 0.5 %). It was not changed. Proposal for the
+user to decide: a text-specific tolerance for pages whose reference is hinted, justified by the stem snapping above, for example
+SSIM >= 0.75 at 72 dpi, >= 0.88 at 150 dpi (aa) and >= 0.80 at 150 dpi (noaa) with no pixel-percentage rule, applied per
+file in a short list (`perf_text_*`, `standard_fonts`, text-dominated pages), combined with the engine-side regression gates added in
+`GlyphPlacementTests` (mean channel difference to the reference must not rise). The alternative is a hinter (FreeType-style
+autohinter, vertical only would capture most of the baseline/x-height effect), which the plan excludes.
+
 ## Hardening (fuzzing of the parsing layers), 2026-12-17
 
 **Harness.** `tests/PdfViewerLibrary.Engine.Tests/Fuzz/` (shared with the console tool `tools/Fuzz`, net8.0-windows and net48).

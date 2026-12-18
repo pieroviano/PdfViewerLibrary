@@ -10,7 +10,9 @@ namespace PdfViewerLibrary.Engine.Rendering
             AntiAlias = true;
             Background = 0xFFFFFFFF;
             TextOffsetX = -0.375;
-            TextOffsetY = -0.5;
+            TextOffsetXNoAa = -0.625;
+            TextOffsetY = 0;
+            TextSnapBaseline = true;
         }
 
         /// <summary>Output resolution; 72 maps one PDF unit to one pixel.</summary>
@@ -27,13 +29,23 @@ namespace PdfViewerLibrary.Engine.Rendering
         public double OffsetY { get; set; }
 
         /// <summary>
-        /// Translation of every glyph in device pixels (right, down). The default is the offset that minimises the mean difference
-        /// to the reference renders of the text pages (the reference draws glyphs a little up and to the left of the exact
-        /// outline position); it does not apply to paths. Set both to 0 for the exact position.
+        /// Translation of every glyph in device pixels (right, down), applied after the baseline snap. The defaults are the
+        /// offsets that minimise the difference to the reference renders of the text pages (the reference draws glyphs a little to
+        /// the left of the exact outline position); they do not apply to paths. Set both to 0 and
+        /// <see cref="TextSnapBaseline"/> to false for the exact position.
         /// </summary>
         public double TextOffsetX { get; set; }
 
         public double TextOffsetY { get; set; }
+
+        /// <summary>The horizontal offset used instead of <see cref="TextOffsetX"/> when <see cref="AntiAlias"/> is false.</summary>
+        public double TextOffsetXNoAa { get; set; }
+
+        /// <summary>
+        /// Truncates the baseline of upright (or 90 degree turned) text to the pixel row, as the reference does (default true);
+        /// false draws every glyph at its exact vertical position.
+        /// </summary>
+        public bool TextSnapBaseline { get; set; }
 
         /// <summary>The colour the page is cleared with, as ARGB (0xAARRGGBB). Default opaque white.</summary>
         public uint Background { get; set; }
