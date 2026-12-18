@@ -546,7 +546,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
                     }
                     if (opened) diffs.Add(name, "document", "open", "error " + root["error"]["name"], "opened");
                     errors++;
-                    report.Add(name + ": unreadable in pdf.js (" + root["error"]["name"] + "), " + (opened ? "opened here (allowed)" : "unreadable here"));
+                    report.Add(name + ": unreadable in pdf.js (" + root["error"]["name"] + "), " + (opened ? "opened here (difference)" : "unreadable here"));
                     continue;
                 }
                 PdfFile pdf = PdfFile.Open(File.ReadAllBytes(source.Key), source.Value);

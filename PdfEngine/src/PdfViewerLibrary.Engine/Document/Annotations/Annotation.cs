@@ -281,8 +281,6 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             return s != null ? PdfStringUtils.StringToPdfString(s) : string.Empty;
         }
 
-        // True when the original /F number is non-zero (it may still truncate to 0 in the 32-bit Flags).
-
         // A non-viewable Popup inherits the flags of its parent when the parent is viewable (pdf.js PopupAnnotation).
         private void InheritPopupFlags(Dict dict)
         {

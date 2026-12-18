@@ -647,11 +647,12 @@ namespace PdfViewerLibrary.Engine.Forms
                 object rawParent = dict.GetRaw("Parent");
                 var parentRef = rawParent as Ref;
                 var parentDict = _catalog.Xref.FetchIfRef(rawParent) as Dict;
-                if (parentDict != null && !HasFieldKids(parentDict))
+                object key = parentDict == null ? null : parentRef != null ? (object)parentRef.ToString() : parentDict;
+                AcroFormField existing = null;
+                // A parent already in _widgetParents was verified to have no field kids.
+                if (parentDict != null && (_widgetParents.TryGetValue(key, out existing) || !HasFieldKids(parentDict)))
                 {
-                    object key = parentRef != null ? (object)parentRef.ToString() : parentDict;
-                    AcroFormField existing;
-                    if (_widgetParents.TryGetValue(key, out existing))
+                    if (existing != null)
                     {
                         if (!existing.ContainsWidget(r, dict)) existing.AddWidget(new FieldWidget(this, existing, r, dict, -2));
                         return;

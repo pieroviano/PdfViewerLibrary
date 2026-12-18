@@ -381,7 +381,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
 
             AcroFormField field = Assert.Single(form.Fields);
             Assert.Equal("p", field.FullName);
-            Assert.Equal(1, field.Widgets.Count);
+            Assert.Single(field.Widgets);
             Assert.Equal("31R", field.Ref.ToString());
             IDictionary<string, IList<FieldObject>> objects = form.GetFieldObjects();
             KeyValuePair<string, IList<FieldObject>> only = Assert.Single(objects);

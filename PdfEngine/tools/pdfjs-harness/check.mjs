@@ -66,7 +66,7 @@ function checkStreamLengths(buf, errors) {
 }
 // Environmental warnings (no canvas, qcms wasm not wired) and fonts a source file leaves unembedded: they say nothing
 // about the writer.
-const IGNORED = /(OpenJPEG|JBig2) failed to initialize|@napi-rs\/canvas|DOMMatrix|Path2D|WasmLoader|Push buttons without action dictionaries|is not available -- attempting to fallback|No ICC color space support|_getAppearance: OffscreenCanvas is not supported/i;
+const IGNORED = /@napi-rs\/canvas|DOMMatrix|Path2D|WasmLoader|Push buttons without action dictionaries|is not available -- attempting to fallback|No ICC color space support|_getAppearance: OffscreenCanvas is not supported/i;
 // Image decoders that need a wasm module the harness does not load: the stream cannot be decoded here, which says nothing
 // about the file. They are reported in `environmental`, neither as errors nor as warnings that fail the check.
 const ENVIRONMENTAL = /(OpenJPEG|JBig2) failed to initialize/i;
@@ -104,7 +104,8 @@ try {
   (ENVIRONMENTAL.test(message) ? environmental : errors).push(message);
 }
 // pdf.js is lenient: it rebuilds a broken xref and skips bad content with only a warning, so any warning counts.
-result.warnings = capturedLog.filter(l => l.startsWith("Warning:") && !IGNORED.test(l));
+environmental.push(...capturedLog.filter(l => l.startsWith("Warning:") && ENVIRONMENTAL.test(l)));
+result.warnings = capturedLog.filter(l => l.startsWith("Warning:") && !IGNORED.test(l) && !ENVIRONMENTAL.test(l));
 result.errors = errors;
 result.ok = errors.length === 0 && result.warnings.length === 0;
 process.stdout.write(toJson(result) + "\n");

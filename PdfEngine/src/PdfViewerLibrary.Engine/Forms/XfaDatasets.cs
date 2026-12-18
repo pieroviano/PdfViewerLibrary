@@ -151,6 +151,9 @@ namespace PdfViewerLibrary.Engine.Forms
         private List<List<SimpleDomNode>> _stack;
         private XmlParserErrorCode _errorCode;
 
+        /// <summary>The error of the last parse (NoError when it succeeded).</summary>
+        internal XmlParserErrorCode ErrorCode { get { return _errorCode; } }
+
         /// <summary>The root element, or null when the text has none or is malformed.</summary>
         public SimpleDomNode ParseFromString(string data)
         {
