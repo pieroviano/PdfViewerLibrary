@@ -4,8 +4,10 @@
 // from the managed text layout (PageText), the images from the managed renderer and the operator list.
 using System;
 using System.Collections.Generic;
+#if !ENGINE_NO_GDI
 using System.Drawing;
 using System.Drawing.Imaging;
+#endif
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -15,6 +17,7 @@ using PdfViewerLibrary.Engine.Document;
 using PdfViewerLibrary.Engine.Evaluator;
 using PdfViewerLibrary.Engine.Rendering;
 using PdfViewerLibrary.Engine.Rendering.Canvas;
+using PdfViewerLibrary.Engine.Rendering.Dib;
 using PdfViewerLibrary.Engine.Text;
 
 namespace PdfViewerLibrary.Engine.Export
@@ -484,10 +487,16 @@ namespace PdfViewerLibrary.Engine.Export
                     PageRenderOptions render = new PageRenderOptions();
                     render.Dpi = 72 * zoom;
                     CanvasRenderServices services = PageRenderer.CreateServices(page);
+#if ENGINE_NO_GDI
+                    DibBitmap dib = OperatorListRenderer.Render(filtered, page, render, services);
+                    byte[] bgra = dib.ToBgraBytes();
+                    File.WriteAllBytes(path, PngEncoder.EncodeBgra(bgra, dib.Width, dib.Height, dib.Width * 4));
+#else
                     using (Bitmap bitmap = OperatorListRenderer.ToBitmap(OperatorListRenderer.Render(filtered, page, render, services)))
                     {
                         bitmap.Save(path, ImageFormat.Png);
                     }
+#endif
                     Files.Add(path);
                 }
                 finally
@@ -532,6 +541,14 @@ namespace PdfViewerLibrary.Engine.Export
                     int number = 0;
                     foreach (int index in images.DistinctIndexes())
                     {
+#if ENGINE_NO_GDI
+                        RawImageData bitmap = images.GetImageData(index);
+                        if (bitmap == null) continue;
+                        number++;
+                        string name = _baseName + "-" + n + "_" + number.ToString(_inv) + "." + _imageExtension;
+                        SaveImage(bitmap, Path.Combine(_directory, name));
+                        sb.Append("<img src=\"").Append(Escape(name)).Append("\"><br>\n");
+#else
                         using (Bitmap bitmap = images.GetImage(index))
                         {
                             if (bitmap == null) continue;
@@ -540,6 +557,7 @@ namespace PdfViewerLibrary.Engine.Export
                             SaveImage(bitmap, Path.Combine(_directory, name));
                             sb.Append("<img src=\"").Append(Escape(name)).Append("\"><br>\n");
                         }
+#endif
                     }
                 }
 
@@ -553,6 +571,14 @@ namespace PdfViewerLibrary.Engine.Export
                 page.CleanupObjects();
             }
 
+#if ENGINE_NO_GDI
+            private void SaveImage(RawImageData image, string path)
+            {
+                byte[] data = _imageExtension == "png" ? image.ToPng() : image.ToJpeg(Math.Max(1, Math.Min(100, _options.JpegQuality)));
+                File.WriteAllBytes(path, data);
+                Files.Add(path);
+            }
+#else
             private void SaveImage(Bitmap bitmap, string path)
             {
                 if (_imageExtension == "png")
@@ -580,6 +606,7 @@ namespace PdfViewerLibrary.Engine.Export
                 }
                 Files.Add(path);
             }
+#endif
 
             private void Outline(StringBuilder sb)
             {

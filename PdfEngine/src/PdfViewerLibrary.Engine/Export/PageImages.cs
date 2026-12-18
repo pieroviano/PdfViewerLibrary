@@ -5,8 +5,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
+#if !ENGINE_NO_GDI
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+#endif
 using PdfViewerLibrary.Engine.Document;
 using PdfViewerLibrary.Engine.Evaluator;
 using PdfViewerLibrary.Engine.Images;
@@ -66,12 +68,25 @@ namespace PdfViewerLibrary.Engine.Export
             return e.Crop.Active ? new Size(e.Crop.W, e.Crop.H) : new Size(e.Width, e.Height);
         }
 
+#if !ENGINE_NO_GDI
         /// <summary>
         /// The image at the index as a bitmap of its own pixels: 8 bit gray (indexed) for a 1 bit gray image or a mask (a painted
         /// mask pixel is black), otherwise 24 bit RGB (alpha and soft masks are not applied). Null when the index is out of range or
         /// the image could not be decoded. The caller disposes the bitmap.
         /// </summary>
         public Bitmap GetImage(int index)
+        {
+            RawImageData raw = GetImageData(index);
+            return raw == null ? null : ToBitmap(raw);
+        }
+#endif
+
+        /// <summary>
+        /// The image at the index as raw pixels of its own: Gray8 (255 for a set bit, as the bitmap of GetImage)
+        /// for a 1 bit gray image or a mask, otherwise Rgb24 (alpha and soft masks are not applied). Null when the index is out of
+        /// range or the image could not be decoded.
+        /// </summary>
+        public RawImageData GetImageData(int index)
         {
             if (index < 0 || index >= _entries.Count) return null;
             Entry e = _entries[index];
@@ -201,7 +216,7 @@ namespace PdfViewerLibrary.Engine.Export
             }
         }
 
-        private static Bitmap Convert(ImageData image, FxCrop crop)
+        private static RawImageData Convert(ImageData image, FxCrop crop)
         {
             int w = image.Width, h = image.Height;
             if (w <= 0 || h <= 0 || image.Data == null) return null;
@@ -217,31 +232,22 @@ namespace PdfViewerLibrary.Engine.Export
                 ch = Math.Min(h - y0, crop.H);
                 if (cw <= 0 || ch <= 0) return null;
             }
-            Bitmap bitmap = new Bitmap(cw, ch, PixelFormat.Format24bppRgb);
-            BitmapData data = bitmap.LockBits(new Rectangle(0, 0, cw, ch), ImageLockMode.WriteOnly, PixelFormat.Format24bppRgb);
-            try
+            byte[] result = new byte[cw * ch * 3];
+            for (int y = 0; y < ch; y++)
             {
-                byte[] row = new byte[cw * 3];
-                for (int y = 0; y < ch; y++)
+                int s = ((y0 + y) * w + x0) * bytes;
+                int d = y * cw * 3;
+                for (int x = 0; x < cw; x++, s += bytes, d += 3)
                 {
-                    int s = ((y0 + y) * w + x0) * bytes;
-                    for (int x = 0, d = 0; x < cw; x++, s += bytes, d += 3)
-                    {
-                        row[d] = image.Data[s + 2];
-                        row[d + 1] = image.Data[s + 1];
-                        row[d + 2] = image.Data[s];
-                    }
-                    Marshal.Copy(row, 0, new IntPtr(data.Scan0.ToInt64() + (long)y * data.Stride), row.Length);
+                    result[d] = image.Data[s];
+                    result[d + 1] = image.Data[s + 1];
+                    result[d + 2] = image.Data[s + 2];
                 }
             }
-            finally
-            {
-                bitmap.UnlockBits(data);
-            }
-            return bitmap;
+            return new RawImageData(cw, ch, cw * 3, RawImageFormat.Rgb24, result);
         }
 
-        private static Bitmap ConvertGray1(byte[] data, int w, int h, FxCrop crop)
+        private static RawImageData ConvertGray1(byte[] data, int w, int h, FxCrop crop)
         {
             int rowBytes = (w + 7) >> 3;
             if (w <= 0 || h <= 0 || data == null || data.Length < (long)rowBytes * h) return null;
@@ -254,30 +260,68 @@ namespace PdfViewerLibrary.Engine.Export
                 ch = Math.Min(h - y0, crop.H);
                 if (cw <= 0 || ch <= 0) return null;
             }
-            Bitmap bitmap = new Bitmap(cw, ch, PixelFormat.Format8bppIndexed);
-            ColorPalette palette = bitmap.Palette;
-            for (int i = 0; i < palette.Entries.Length; i++) palette.Entries[i] = System.Drawing.Color.FromArgb(i, i, i);
-            bitmap.Palette = palette;
-            BitmapData bits = bitmap.LockBits(new Rectangle(0, 0, cw, ch), ImageLockMode.WriteOnly, PixelFormat.Format8bppIndexed);
+            byte[] result = new byte[cw * ch];
+            for (int y = 0; y < ch; y++)
+            {
+                for (int x = 0; x < cw; x++)
+                {
+                    int sx = x0 + x;
+                    result[y * cw + x] = (data[(y0 + y) * rowBytes + (sx >> 3)] & (0x80 >> (sx & 7))) != 0 ? (byte)255 : (byte)0;
+                }
+            }
+            return new RawImageData(cw, ch, cw, RawImageFormat.Gray8, result);
+        }
+
+#if !ENGINE_NO_GDI
+        private static Bitmap ToBitmap(RawImageData raw)
+        {
+            int cw = raw.Width, ch = raw.Height;
+            if (raw.Format == RawImageFormat.Gray8)
+            {
+                Bitmap gray = new Bitmap(cw, ch, PixelFormat.Format8bppIndexed);
+                ColorPalette palette = gray.Palette;
+                for (int i = 0; i < palette.Entries.Length; i++) palette.Entries[i] = System.Drawing.Color.FromArgb(i, i, i);
+                gray.Palette = palette;
+                BitmapData bits = gray.LockBits(new Rectangle(0, 0, cw, ch), ImageLockMode.WriteOnly, PixelFormat.Format8bppIndexed);
+                try
+                {
+                    byte[] row = new byte[cw];
+                    for (int y = 0; y < ch; y++)
+                    {
+                        Buffer.BlockCopy(raw.Data, y * raw.Stride, row, 0, cw);
+                        Marshal.Copy(row, 0, new IntPtr(bits.Scan0.ToInt64() + (long)y * bits.Stride), row.Length);
+                    }
+                }
+                finally
+                {
+                    gray.UnlockBits(bits);
+                }
+                return gray;
+            }
+            Bitmap bitmap = new Bitmap(cw, ch, PixelFormat.Format24bppRgb);
+            BitmapData data = bitmap.LockBits(new Rectangle(0, 0, cw, ch), ImageLockMode.WriteOnly, PixelFormat.Format24bppRgb);
             try
             {
-                byte[] row = new byte[cw];
+                byte[] row = new byte[cw * 3];
                 for (int y = 0; y < ch; y++)
                 {
-                    for (int x = 0; x < cw; x++)
+                    int s = y * raw.Stride;
+                    for (int x = 0, d = 0; x < cw; x++, s += 3, d += 3)
                     {
-                        int sx = x0 + x;
-                        row[x] = (data[(y0 + y) * rowBytes + (sx >> 3)] & (0x80 >> (sx & 7))) != 0 ? (byte)255 : (byte)0;
+                        row[d] = raw.Data[s + 2];
+                        row[d + 1] = raw.Data[s + 1];
+                        row[d + 2] = raw.Data[s];
                     }
-                    Marshal.Copy(row, 0, new IntPtr(bits.Scan0.ToInt64() + (long)y * bits.Stride), row.Length);
+                    Marshal.Copy(row, 0, new IntPtr(data.Scan0.ToInt64() + (long)y * data.Stride), row.Length);
                 }
             }
             finally
             {
-                bitmap.UnlockBits(bits);
+                bitmap.UnlockBits(data);
             }
             return bitmap;
         }
+#endif
 
         private sealed class ReferenceComparer : IEqualityComparer<object>
         {

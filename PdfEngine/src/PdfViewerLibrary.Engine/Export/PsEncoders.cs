@@ -1,12 +1,14 @@
 // Port of: the encoder interface (EncoderIface) that core/fxge/win32/cfx_psrenderer.cpp calls, with original encoders
-// for it: ASCII85 (fxcodec A85Encode), RunLength and Flate (zlib) encoders and a JPEG encoder on System.Drawing.
+// for it: ASCII85 (fxcodec A85Encode), RunLength and Flate (zlib) encoders and a JPEG encoder (System.Drawing, or the managed encoder when ENGINE_NO_GDI is defined).
 // Project: PdfViewerLibrary.Engine (C# port of PDFium's rendering layer).
 // Source: PDFium (https://pdfium.googlesource.com/pdfium), commit f9f6f9502c49545b9dc5b08d4a7f2a954d2f9ad2
 // Copyright The PDFium Authors, BSD-3-Clause.
 // Left out: the CCITT fax encoder (pFaxEncodeFunc): without one, 1 bpp images are written uncompressed.
 using System;
+#if !ENGINE_NO_GDI
 using System.Drawing;
 using System.Drawing.Imaging;
+#endif
 using System.IO;
 using System.IO.Compression;
 using PdfViewerLibrary.Engine.Rendering.Dib;
@@ -176,6 +178,25 @@ namespace PdfViewerLibrary.Engine.Export
         public static byte[] JpegEncode(DibBase bitmap, long quality)
         {
             if (bitmap == null || bitmap.Bpp != 24 || bitmap.Width <= 0 || bitmap.Height <= 0) return null;
+#if ENGINE_NO_GDI
+            try
+            {
+                int rowBytes = bitmap.Width * 3;
+                byte[] packed = new byte[rowBytes * bitmap.Height];
+                for (int y = 0; y < bitmap.Height; y++)
+                {
+                    int offset;
+                    byte[] scan = bitmap.GetScanline(y, out offset);
+                    Buffer.BlockCopy(scan, offset, packed, y * rowBytes, rowBytes);
+                }
+                // The 24 bpp scanlines are blue, green, red.
+                return JpegEncoder.Encode(packed, bitmap.Width, bitmap.Height, rowBytes, 3, true, (int)Math.Max(1L, Math.Min(100L, quality)));
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+#else
             try
             {
                 using (Bitmap bmp = new Bitmap(bitmap.Width, bitmap.Height, PixelFormat.Format24bppRgb))
@@ -218,6 +239,7 @@ namespace PdfViewerLibrary.Engine.Export
             {
                 return null;
             }
+#endif
         }
     }
 }

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+        <TargetFrameworks>net48;net8.0-windows;net10.0</TargetFrameworks>
         <AssemblyName>PdfViewerLibrary.Engine.Tests</AssemblyName>
         <RootNamespace>PdfViewerLibrary.Engine.Tests</RootNamespace>
         <IsPackable>false</IsPackable>
@@ -14,10 +14,13 @@
         <PackageReference Include="NSubstitute" Version="6.2.0" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     </ItemGroup>
+    <PropertyGroup Condition="'$(TargetFramework)'=='net10.0'">
+        <DefineConstants>$(DefineConstants);ENGINE_NO_GDI</DefineConstants>
+    </PropertyGroup>
     <ItemGroup Condition="'$(TargetFramework)'=='net48'">
         <Reference Include="System.Drawing" />
     </ItemGroup>
-    <ItemGroup Condition="'$(TargetFramework)'!='net48'">
+    <ItemGroup Condition="'$(TargetFramework)'!='net48' and '$(TargetFramework)'!='net10.0'">
         <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
     </ItemGroup>
     <ItemGroup>

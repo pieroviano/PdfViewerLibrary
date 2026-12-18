@@ -1,11 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Project="..\..\..\BaseExtensions.props" />
     <PropertyGroup>
-        <TargetFrameworks>net40;net45;net6.0-windows;net8.0-windows;net10.0-windows</TargetFrameworks>
+        <TargetFrameworks>net40;net45;net6.0-windows;net8.0-windows;net10.0-windows;net10.0</TargetFrameworks>
         <AssemblyName>PdfViewerLibrary.Engine</AssemblyName>
         <RootNamespace>PdfViewerLibrary.Engine</RootNamespace>
         <Nullable>disable</Nullable>
         <ImplicitUsings>disable</ImplicitUsings>
+    </PropertyGroup>
+    <!-- The plain net10.0 build is the cross-platform one: no System.Drawing, GDI+ bitmaps and encoders are compiled out. -->
+    <PropertyGroup Condition="'$(TargetFramework)'=='net10.0'">
+        <DefineConstants>$(DefineConstants);ENGINE_NO_GDI</DefineConstants>
     </PropertyGroup>
     <!-- net40/net45: Span<T>, ReadOnlySpan<T>, Memory<T> are emulated by Net4x.BaseExtensions; net6.0+ uses the BCL. -->
     <ItemGroup Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'">
@@ -14,7 +18,7 @@
     <ItemGroup Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'">
         <Reference Include="System.Drawing" />
     </ItemGroup>
-    <ItemGroup Condition="'$(TargetFramework)'!='net40' and '$(TargetFramework)'!='net45'">
+    <ItemGroup Condition="'$(TargetFramework)'!='net40' and '$(TargetFramework)'!='net45' and '$(TargetFramework)'!='net10.0'">
         <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
     </ItemGroup>
     <ItemGroup>

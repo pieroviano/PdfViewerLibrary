@@ -365,6 +365,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             int o = (5 * 8 + 0) * 4;
             Assert.Equal(new byte[] { 0x99, 0x66, 0x33, 0xFF }, new[] { bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3] });
             Assert.Equal(new byte[] { 255, 255, 255, 255 }, new[] { bytes[7 * 4], bytes[7 * 4 + 1], bytes[7 * 4 + 2], bytes[7 * 4 + 3] });
+#if !ENGINE_NO_GDI
             using (System.Drawing.Bitmap gdi = bmp.ToBitmap())
             {
                 Assert.Equal(8, gdi.Width);
@@ -372,6 +373,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
                 Assert.Equal(System.Drawing.Color.FromArgb(255, 0x33, 0x66, 0x99), gdi.GetPixel(0, 5));
                 Assert.Equal(System.Drawing.Color.FromArgb(255, 255, 255, 255), gdi.GetPixel(7, 0));
             }
+#endif
         }
 
     }

@@ -5,7 +5,9 @@
 // Left out: render task cancellation, progressive rendering and the intent / annotation modes.
 using System;
 using System.Drawing;
+#if !ENGINE_NO_GDI
 using System.Drawing.Imaging;
+#endif
 using System.Runtime.InteropServices;
 using PdfViewerLibrary.Engine.Document;
 using PdfViewerLibrary.Engine.Evaluator;
@@ -113,6 +115,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             return result;
         }
 
+#if !ENGINE_NO_GDI
         /// <summary>A 32 bpp ARGB System.Drawing bitmap with a copy of the pixels (the caller disposes it).</summary>
         public static Bitmap ToBitmap(this DibBitmap bitmap)
         {
@@ -136,5 +139,6 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             }
             return result;
         }
+#endif
     }
 }

@@ -219,7 +219,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
             var options = new PageRenderOptions { Dpi = dpi, AntiAlias = !variant.EndsWith("noaa", StringComparison.Ordinal) };
             DibBitmap bmp = PageRenderer.Render(PdfFile.Open(Corpus.ReadPdf(pdf), null), 0, options, null);
             byte[] ours = bmp.ToBgraBytes();
-            using (var reference = new Bitmap(refPng))
+            using (var reference = new RefImage(refPng))
             {
                 Assert.Equal(reference.Width, bmp.Width);
                 Assert.Equal(reference.Height, bmp.Height);
@@ -228,7 +228,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
                     for (int x = 0; x < bmp.Width; x++)
                     {
                         if (skip != null && skip(x, y)) continue;
-                        System.Drawing.Color c = reference.GetPixel(x, y);
+                        RefColor c = reference.GetPixel(x, y);
                         int i = (y * bmp.Width + x) * 4, a = ours[i + 3];
                         int r = (ours[i + 2] * a + 255 * (255 - a)) / 255, g = (ours[i + 1] * a + 255 * (255 - a)) / 255, bl = (ours[i] * a + 255 * (255 - a)) / 255;
                         if (Math.Abs(r - c.R) > 16 || Math.Abs(g - c.G) > 16 || Math.Abs(bl - c.B) > 16) over++;

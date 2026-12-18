@@ -242,7 +242,7 @@ namespace PdfViewerLibrary.Engine.Tests.Export
             int start = marker + "/DCTDecode filter false 3 colorimage\n".Length;
             int end = text.IndexOf("~>", start, StringComparison.Ordinal);
             byte[] jpeg = Decode85(text.Substring(start, end - start));
-            using (System.Drawing.Bitmap decoded = new System.Drawing.Bitmap(new MemoryStream(jpeg)))
+            using (RefImage decoded = RefImage.FromJpeg(jpeg))
             {
                 // 595.28 x 841.89 points at 150 dpi.
                 Assert.InRange(decoded.Width, 1240, 1242);
@@ -253,7 +253,7 @@ namespace PdfViewerLibrary.Engine.Tests.Export
                 {
                     for (int x = 0; x < decoded.Width; x += 7)
                     {
-                        System.Drawing.Color c = decoded.GetPixel(x, y);
+                        RefColor c = decoded.GetPixel(x, y);
                         total++;
                         if (c.R > 240 && c.G > 240 && c.B > 240) white++;
                         else if (Math.Abs(c.R - c.B) > 60 || Math.Abs(c.R - c.G) > 60) coloured++;

@@ -2,7 +2,9 @@
 // variable PDFENGINE_PDFJS_DIR (default: the PdfEngine/external/pdf.js submodule).
 using System;
 using System.Collections.Generic;
+#if !ENGINE_NO_GDI
 using System.Drawing;
+#endif
 using System.IO;
 using System.Linq;
 using PdfViewerLibrary.Engine.Core;
@@ -78,6 +80,7 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
             Assert.NotEqual(without, withDecode);
         }
 
+#if !ENGINE_NO_GDI
         [Theory]
         [InlineData("issue1905.pdf")]
         [InlineData("issue7406.pdf")]
@@ -146,6 +149,8 @@ namespace PdfViewerLibrary.Engine.Tests.Dct
                 Assert.True(outliers <= n / 50, outliers + " of " + n + " samples differ by more than 40");
             }
         }
+
+#endif
 
         [Fact]
         public void GrayJpegs_HaveOneComponent_AndForceRgbReplicatesIt()
