@@ -50,10 +50,16 @@ namespace PdfViewerLibrary.Engine.Rendering.Dib
         public bool Halftone;
         public bool NoSmoothing;
         public bool Lossy;
+        /// <summary>
+        /// The mapping of the engine this port replaces (see ACCEPTANCE.md, image scaling): the destination
+        /// rectangle of an upright image is [ceil(left) - 1, floor(right) + 1) and destination pixel d averages the
+        /// source pixels [floor(d * s), floor((d + 1) * s)) (at least one), s = source / destination size.
+        /// </summary>
+        public bool ReferenceMapping;
 
         public bool HasAnyOptions()
         {
-            return InterpolateBilinear || Halftone || NoSmoothing || Lossy;
+            return InterpolateBilinear || Halftone || NoSmoothing || Lossy || ReferenceMapping;
         }
     }
 

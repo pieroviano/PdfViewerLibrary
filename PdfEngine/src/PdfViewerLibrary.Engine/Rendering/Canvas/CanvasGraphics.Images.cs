@@ -80,6 +80,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 float limit = (float)(4.0 / 3.0);
                 if (major > limit || minor > limit) options.NoSmoothing = true;
             }
+            options.ReferenceMapping = true;
             Agg.AggImageRenderer renderer = _drv.StartDIBits(dib, isMask ? 1f : (float)alpha, isMask ? maskColor : 0u,
                 CanvasUtil.ToCfx(m), options, BlendMode.Normal);
             if (renderer == null) return;

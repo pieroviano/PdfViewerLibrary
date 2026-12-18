@@ -42,6 +42,15 @@ namespace PdfViewerLibrary.Engine.Rendering.Agg
             _rgbByteOrder = rgbByteOrder;
 
             FxRect imageRect = _matrix.GetUnitRect().GetOuterRect();
+            bool upright = !((Math.Abs(_matrix.B) >= 0.5f || _matrix.A == 0) || (Math.Abs(_matrix.C) >= 0.5f || _matrix.D == 0));
+            if (upright && options.ReferenceMapping)
+            {
+                imageRect = _matrix.GetUnitRect().GetReferenceRect();
+            }
+            else
+            {
+                options.ReferenceMapping = false;
+            }
             _clipBox = clipRgn != null ? clipRgn.Box : new FxRect(0, 0, device.Width, device.Height);
             _clipBox.Intersect(imageRect);
             if (_clipBox.IsEmpty)
