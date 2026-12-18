@@ -1,4 +1,7 @@
 // Ported from pdf.js src/core/jbig2.js (v3.11.174, commit ce871674), Apache-2.0. Copyright Mozilla Foundation.
+// Beyond pdf.js: the composition operators AND, XNOR and REPLACE, the halftone combination operator and HSKIP follow PDFium
+// (core/fxcodec/jbig2/jbig2_image.cpp ComposeTo, jbig2_htrd_proc.cpp), commit f9f6f9502c49545b9dc5b08d4a7f2a954d2f9ad2, BSD-3-Clause,
+// Copyright The PDFium Authors.
 // Utility types of the JBIG2 decoder: error type, bit reader, MMR hook, Huffman tables (Annex B).
 using System;
 using System.Collections.Generic;
@@ -142,6 +145,22 @@ namespace PdfViewerLibrary.Engine.Filters
 
     internal static class Jbig2Util
     {
+        /// <summary>
+        /// Combines a source pixel into a destination pixel (JBIG2 7.4.1.5 / PDFium JBig2_Image::ComposeTo):
+        /// 0 OR, 1 AND, 2 XOR, 3 XNOR, 4 REPLACE. Pixels are 0 or 1. Not in pdf.js 3.11, which only has OR and XOR.
+        /// </summary>
+        public static byte Combine(byte dst, byte src, int op)
+        {
+            switch (op)
+            {
+                case 0: return (byte)(dst | src);
+                case 1: return (byte)(dst & src);
+                case 2: return (byte)(dst ^ src);
+                case 3: return (byte)((dst ^ src) ^ 1);
+                default: return src;
+            }
+        }
+
         /// <summary>Byte at an index; 0 outside the array (an out-of-range typed array read is undefined in JS).</summary>
         public static int At(byte[] data, long index)
         {

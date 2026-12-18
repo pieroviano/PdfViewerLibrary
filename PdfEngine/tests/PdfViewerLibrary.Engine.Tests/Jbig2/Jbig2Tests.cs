@@ -156,6 +156,77 @@ namespace PdfViewerLibrary.Engine.Tests.Jbig2
             });
         }
 
+        private static bool[] Pixels(byte[] packed, int width, int height)
+        {
+            int rowBytes = (width + 7) / 8;
+            var bits = new bool[width * height];
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                    bits[y * width + x] = ((packed[y * rowBytes + (x >> 3)] >> (7 - (x & 7))) & 1) != 0;
+            return bits;
+        }
+
+        [Theory]
+        [MemberData(nameof(Jbig2CorpusData.Extensions), MemberType = typeof(Jbig2CorpusData))]
+        public void PdfiumCompositionAndHalftoneExtensionsDecodeToTheReferencePicture(string name)
+        {
+            Jbig2Sample sample;
+            byte[] decoded = DecodeCorpus(name, out sample);
+            Jbig2Sample plain;
+            byte[] expected = DecodeCorpus("bitmap-halftone.pdf", out plain);
+            Assert.Equal(Jbig2CorpusData.ReferenceChecksum, Jbig2TestHelpers.Fnv1a(expected));
+            Assert.Equal(PackedSize(sample), decoded.Length);
+            Assert.Equal(Pixels(expected, 399, 400), Pixels(decoded, 399, 400));
+        }
+
+        // Page with default pixel 0 (white) and the per-region operator override; the decoded output is inverted
+        // (a black pixel is a 0 bit). The first region ORs 0xF0, the second one applies the operator under test with 0x3C.
+        [Theory]
+        [InlineData(0, 0xFC)] // OR
+        [InlineData(1, 0x30)] // AND
+        [InlineData(2, 0xCC)] // XOR
+        [InlineData(3, 0x33)] // XNOR
+        [InlineData(4, 0x3C)] // REPLACE
+        public void RegionCombinationOperatorsComposeOntoThePage(int op, int expectedPixels)
+        {
+            WithMmrHook(RawBytesHook, () =>
+            {
+                var s = new List<byte>();
+                AddSegment(s, 0, 48, PageInfo(8, 1, 64));
+                AddSegment(s, 1, 38, MmrRegion(8, 1, 0, 0, 0, new byte[] { 0xF0 }));
+                AddSegment(s, 2, 38, MmrRegion(8, 1, 0, 0, op, new byte[] { 0x3C }));
+                Assert.Equal(new byte[] { unchecked((byte)~expectedPixels) }, DecodeBytes(s));
+            });
+        }
+
+        [Fact]
+        public void RegionsOnAPageWithDefaultPixelOneStartFromBlack()
+        {
+            WithMmrHook(RawBytesHook, () =>
+            {
+                // Default pixel 1 (bit 2) and operator override (bit 6): AND keeps only the pixels of the region; XNOR
+                // of 0x3C with the black page is 0x3C.
+                var s = new List<byte>();
+                AddSegment(s, 0, 48, PageInfo(16, 1, 4 | 64));
+                AddSegment(s, 1, 38, MmrRegion(8, 1, 0, 0, 1, new byte[] { 0xA5 }));
+                AddSegment(s, 2, 38, MmrRegion(8, 1, 8, 0, 3, new byte[] { 0x3C }));
+                Assert.Equal(new byte[] { unchecked((byte)~0xA5), unchecked((byte)~0x3C) }, DecodeBytes(s));
+            });
+        }
+
+        [Fact]
+        public void RegionPixelsPastThePageWidthAreClipped()
+        {
+            WithMmrHook(RawBytesHook, () =>
+            {
+                // An 8 wide region at x = 4 on a 10 wide page: only 6 of its pixels land on the page.
+                var s = new List<byte>();
+                AddSegment(s, 0, 48, PageInfo(10, 2, 0));
+                AddSegment(s, 1, 38, MmrRegion(8, 1, 4, 0, 0, new byte[] { 0xFF }));
+                Assert.Equal(new byte[] { 0xF0, 0x3F, 0xFF, 0xFF }, DecodeBytes(s));
+            });
+        }
+
         [Theory]
         [MemberData(nameof(Jbig2CorpusData.Unsupported), MemberType = typeof(Jbig2CorpusData))]
         public void FeaturesMissingInPdfJs311AreReportedAsJbig2Errors(string name)
@@ -430,15 +501,15 @@ namespace PdfViewerLibrary.Engine.Tests.Jbig2
         }
 
         [Fact]
-        public void AndCombinationIsNotSupported()
+        public void PageDefaultAndOperatorIsApplied()
         {
             WithMmrHook(RawBytesHook, () =>
             {
+                // Default pixel 1 (bit 2), default operator AND (bits 3-4 = 1): a black page ANDed with 0xA5 gives 0xA5.
                 var s = new List<byte>();
-                AddSegment(s, 0, 48, PageInfo(8, 1, 1 << 3));
-                AddSegment(s, 1, 38, MmrRegion(8, 1, 0, 0, 0, new byte[] { 0xff }));
-                Jbig2Error error = Assert.Throws<Jbig2Error>(() => DecodeBytes(s));
-                Assert.Contains("operator 1 is not supported", error.Message);
+                AddSegment(s, 0, 48, PageInfo(8, 1, 4 | (1 << 3)));
+                AddSegment(s, 1, 38, MmrRegion(8, 1, 0, 0, 0, new byte[] { 0xA5 }));
+                Assert.Equal(new byte[] { unchecked((byte)~0xA5) }, DecodeBytes(s));
             });
         }
 
