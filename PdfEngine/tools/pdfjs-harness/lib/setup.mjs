@@ -70,25 +70,33 @@ registerHooks({
 });
 
 // pdf.js src has no OffscreenCanvas in Node: this disables FakeUnicodeFont and image decoding via canvas.
-// Standard font data and CMaps are read from the submodule.
-// The submodule has no external/standard_fonts (a build artifact), so standard fonts use pdf.js's built-in metrics.
-const sfDir = path.join(root, "external", "standard_fonts");
-export const standardFontDataUrl = fs.existsSync(sfDir) ? pathToFileURL(sfDir + path.sep).href : null;
-export const cMapUrl = pathToFileURL(path.join(root, "external", "bcmaps") + path.sep).href;
+// Standard font data (Hellbox *.hbgd, unicode.bin) and the Hellbox wasm live in external/hellbox, as in pdf.js's own
+// Node unit tests (test/unit/test_utils.js). The Node factory reads them with fs.readFile, so these are plain
+// absolute paths with a trailing slash, not file: URLs. The other wasm decoders (openjpeg, jbig2, qcms) are in their own
+// external/<name>/ folders and are not wired up: the harness has no use for them.
+const slashDir = d => d.replace(/\\/g, "/") + "/"; // pdf.js demands a trailing "/"
+const hellboxDir = path.join(root, "external", "hellbox");
+export const standardFontDataUrl = fs.existsSync(hellboxDir) ? slashDir(hellboxDir) : null;
+export const wasmUrl = standardFontDataUrl;
+export const cMapUrl = slashDir(path.join(root, "external", "bcmaps"));
 
 export async function importSrc(rel) {
   return import(pathToFileURL(path.join(src, rel)).href);
 }
 
 // pdf.js logs its warnings (and the missing optional canvas package) with console.log: keep stdout for the JSON.
-console.log = (...a) => console.error(...a);
+// Every line is also kept in capturedLog so check.mjs can inspect the warnings.
+export const capturedLog = [];
+console.log = (...a) => { capturedLog.push(a.join(" ")); console.error(...a); };
+const origWarn = console.warn;
+console.warn = (...a) => { capturedLog.push(a.join(" ")); origWarn.apply(console, a); };
 
 export function parseArgs(argv) {
   return argv.slice(2);
 }
 
 /** Opens a PDF through the real pdf.js API with the fake (in-thread) worker. */
-export async function openDocument(file, password) {
+export async function openDocument(file, password, options) {
   const api = await importSrc("pdf.js");
   // Run the worker code in-thread (pdf.js's fake worker) without going through a worker bundle.
   const worker = await importSrc("core/worker.js");
@@ -97,10 +105,12 @@ export async function openDocument(file, password) {
   const params = {
     data,
     verbosity: 0,
+    ...options,
     useSystemFonts: false,
     disableFontFace: true,
     isEvalSupported: false,
-    standardFontDataUrl: standardFontDataUrl,
+    standardFontDataUrl,
+    wasmUrl,
     cMapUrl,
     cMapPacked: true,
   };

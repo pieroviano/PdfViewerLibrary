@@ -5,7 +5,7 @@
 // values.json: { "<full field name>": value, "id:<annotation id>": value, ... }
 //   text           string
 //   combo / list   export value string (list with multiple selection: array of export value strings)
-//   check box      true / false
+//   check box      true / false (all widgets); a string selects the widget with that exportValue (radio-like check boxes)
 //   radio group    the button value (export state) to select; every other widget of the group is set to false
 import fs from "node:fs";
 import { openDocument } from "./lib/setup.mjs";
@@ -42,6 +42,7 @@ for (const [key, value] of Object.entries(values)) {
   if (!group) { unmatched.push(key); continue; }
   for (const w of group) {
     if (w.radioButton) set(w, value === w.buttonValue);
+    else if (w.checkBox && typeof value === "string") set(w, w.exportValue === value);
     else set(w, value);
   }
 }

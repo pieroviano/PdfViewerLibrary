@@ -124,7 +124,11 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
                 p.ErrorDataReceived += (s, e) => { if (e.Data != null) lock (err) err.AppendLine(e.Data); };
                 p.BeginErrorReadLine();
                 string stdout = p.StandardOutput.ReadToEnd();
-                p.WaitForExit();
+                if (!p.WaitForExit(120000))
+                {
+                    try { p.Kill(); } catch (InvalidOperationException) { }
+                    throw new TimeoutException("The pdf.js harness did not finish within 120 s: " + file + " " + arguments);
+                }
                 p.WaitForExit(); // flush the asynchronous stderr reader
                 return new HarnessResult { ExitCode = p.ExitCode, StdOut = stdout, StdErr = err.ToString() };
             }
@@ -138,6 +142,16 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         {
             string reason = PdfJsHarness.UnavailableReason;
             if (reason != null) Skip = "pdf.js harness unavailable: " + reason;
+        }
+    }
+
+    /// <summary>A [Fact] that is skipped unless PDFENGINE_EXPORT_FORM_FIXTURES names the folder to export to.</summary>
+    internal sealed class ExportFormFixturesFactAttribute : FactAttribute
+    {
+        public ExportFormFixturesFactAttribute()
+        {
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PDFENGINE_EXPORT_FORM_FIXTURES")))
+                Skip = "set PDFENGINE_EXPORT_FORM_FIXTURES to export";
         }
     }
 

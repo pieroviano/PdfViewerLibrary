@@ -16,10 +16,11 @@ async function openCore(bytes, password) {
   return manager.pdfDocument.xref;
 }
 
-/** Annotation id ("12R" or "12R3") -> Ref. */
+/** Annotation id ("12R" or "12R3") -> Ref; null for inline annotations ("annot_..."). */
 async function refOf(id) {
   const { Ref } = await importSrc("core/primitives.js");
   const m = /^(\d+)R(\d*)$/.exec(id);
+  if (!m) return null;
   return Ref.get(Number(m[1]), m[2] ? Number(m[2]) : 0);
 }
 
@@ -32,7 +33,9 @@ export async function readAppearances(bytes, password, ids) {
   const xref = await openCore(bytes, password);
   const out = {};
   for (const id of ids) {
-    const dict = xref.fetch(await refOf(id));
+    const ref = await refOf(id);
+    if (!ref) { out[id] = { as: null, apRef: null, streams: {}, note: "inline annotation" }; continue; }
+    const dict = xref.fetch(ref);
     const entry = { as: null, apRef: null, streams: {} };
     if (dict instanceof Dict) {
       const as = dict.get("AS");

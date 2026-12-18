@@ -32,13 +32,12 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
 
         /// <summary>
         /// Writes FormFixtures.BuildFull in every xref/encryption variant plus fixtures.json to the folder named by
-        /// PDFENGINE_EXPORT_FORM_FIXTURES (the oracle uses PdfEngine/corpus/pdfjs-oracle/fixtures). Does nothing otherwise.
+        /// PDFENGINE_EXPORT_FORM_FIXTURES (the oracle uses PdfEngine/corpus/pdfjs-oracle/fixtures). Skipped otherwise.
         /// </summary>
-        [Fact]
+        [ExportFormFixturesFact]
         public void ExportFormFixtures()
         {
             string dir = Environment.GetEnvironmentVariable("PDFENGINE_EXPORT_FORM_FIXTURES");
-            if (string.IsNullOrEmpty(dir)) return;
             Directory.CreateDirectory(dir);
             var list = new JArray();
             foreach (KeyValuePair<string, FormPdfBuilder> v in FixtureVariants())
@@ -75,6 +74,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
                 Assert.True((bool)json["ok"]);
                 Assert.Equal(1, (int)json["numPages"]);
                 Assert.Empty((JArray)json["errors"]);
+                Assert.Empty((JArray)json["warnings"]);
                 Assert.Equal("Hello", (string)json["fields"]["text"]["value"]);
                 Assert.Equal("Tx", (string)json["fields"]["text"]["type"]);
                 Assert.Equal("B", (string)json["fields"]["radio"]["value"]);
@@ -122,6 +122,73 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             {
                 Directory.Delete(tmp, true);
             }
+        }
+
+        private static HarnessResult CheckModified(Func<byte[], byte[]> modify)
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "pdfjs-harness-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                var b = new FormPdfBuilder();
+                FormFixtures.BuildFull(b);
+                string pdf = Path.Combine(tmp, "bad.pdf");
+                File.WriteAllBytes(pdf, modify(b.Build()));
+                return PdfJsHarness.Run("check.mjs", pdf);
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        private static int LastIndexOf(byte[] data, string ascii)
+        {
+            byte[] needle = Encoding.ASCII.GetBytes(ascii);
+            for (int i = data.Length - needle.Length; i >= 0; i--)
+            {
+                int j = 0;
+                while (j < needle.Length && data[i + j] == needle[j]) j++;
+                if (j == needle.Length) return i;
+            }
+            return -1;
+        }
+
+        [PdfJsHarnessFact]
+        public void CheckScriptFailsOnABogusStartXref()
+        {
+            HarnessResult r = CheckModified(data =>
+            {
+                int i = LastIndexOf(data, "startxref");
+                Assert.True(i > 0);
+                var head = new byte[i];
+                Array.Copy(data, head, i);
+                byte[] tail = Encoding.ASCII.GetBytes("startxref\n123\n%%EOF\n");
+                var all = new byte[head.Length + tail.Length];
+                head.CopyTo(all, 0);
+                tail.CopyTo(all, head.Length);
+                return all;
+            });
+            Assert.Equal(1, r.ExitCode);
+            Assert.False((bool)r.Json["ok"]);
+            Assert.Contains("Indexing all PDF objects", r.Json["warnings"].ToString());
+        }
+
+        [PdfJsHarnessFact]
+        public void CheckScriptFailsOnACorruptedAppearanceStream()
+        {
+            HarnessResult r = CheckModified(data =>
+            {
+                int i = LastIndexOf(data, "(Hello) Tj");
+                Assert.True(i > 0, "the fixture no longer has an uncompressed '(Hello) Tj' appearance");
+                var copy = (byte[])data.Clone();
+                copy[i + 8] = (byte)'<';
+                copy[i + 9] = (byte)'<';
+                return copy;
+            });
+            Assert.Equal(1, r.ExitCode);
+            Assert.False((bool)r.Json["ok"]);
+            Assert.True(((JArray)r.Json["warnings"]).Count + ((JArray)r.Json["errors"]).Count > 0);
         }
 
         [PdfJsHarnessFact]
