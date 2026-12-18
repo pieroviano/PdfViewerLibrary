@@ -18,7 +18,7 @@ namespace PdfViewerLibrary.Engine.Forms
     /// A widget annotation together with the data of the field it belongs to (read through the field tree like
     /// pdf.js: every inheritable entry comes from the nearest /Parent that has it). Subclasses exist per /FT.
     /// </summary>
-    public class WidgetAnnotation : Annotation
+    public partial class WidgetAnnotation : Annotation
     {
         private readonly AcroForm _form;
         private readonly Dict _acroFormDict;
