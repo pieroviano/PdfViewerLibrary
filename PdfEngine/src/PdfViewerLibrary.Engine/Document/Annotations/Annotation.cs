@@ -303,6 +303,12 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             SetFlags(parentFlags);
         }
 
+        /// <summary>Sets bits of <see cref="Flags"/> (a text field with /PMD is hidden, pdf.js TextWidgetAnnotation).</summary>
+        protected void AddFlag(int flag)
+        {
+            Flags |= flag;
+        }
+
         private void SetFlags(object flags)
         {
             int value = 0;
