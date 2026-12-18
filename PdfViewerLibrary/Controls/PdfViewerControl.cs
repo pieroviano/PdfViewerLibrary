@@ -339,7 +339,7 @@ namespace PdfViewerLibrary.Controls
 
             tvwOutline.BeforeExpand -= tvwOutline_BeforeExpand;
             tvwOutline.NodeMouseClick -= tvwOutline_NodeMouseClick;
-            Resize -= frmPDFViewer_Resize;
+            ResizeSource.Resize -= frmPDFViewer_Resize;
             ParentForm.FormClosing -= frmPDFViewer_FormClosing;
 
             if (OpenVisible)
@@ -368,7 +368,7 @@ namespace PdfViewerLibrary.Controls
         {
             tvwOutline.BeforeExpand += tvwOutline_BeforeExpand;
             tvwOutline.NodeMouseClick += tvwOutline_NodeMouseClick;
-            Resize += frmPDFViewer_Resize;
+            ResizeSource.Resize += frmPDFViewer_Resize;
             ParentForm.FormClosing += frmPDFViewer_FormClosing;
 
             if (OpenVisible)
@@ -611,6 +611,14 @@ namespace PdfViewerLibrary.Controls
                 LoggerFactory.Instance.GetLogger().Error(exception.Message);
             }
         }
+
+#if GTK
+        // GTK allocates nested controls over several frames, so this control's own Resize can be raised
+        // before the page view has its new size; the page view's Resize is the one that carries it.
+        private Control ResizeSource => pageViewControl1;
+#else
+        private Control ResizeSource => this;
+#endif
 
         /// <summary>
         /// Handles the Resize event of the frmPDFViewer control.
