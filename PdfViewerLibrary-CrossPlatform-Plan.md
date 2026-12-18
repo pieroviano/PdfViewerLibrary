@@ -374,6 +374,31 @@ return `Bitmap` return the `Gtk.Drawing.Bitmap` built through the Phase 0 bridge
 **Exit:** the platform-neutral functional tests (`PdfWrapper*Tests`, `PdfConversionUtilityTests`, ...) pass in the
 GTK test project (Phase 6).
 
+#### Phase 5 results (date 2026-12-18, branch `xplat/phase5`)
+
+All exports and utilities run on GTK. `PdfViewerLibrary.Gtk.Tests` passes on Windows and in WSL Ubuntu with `dotnet test`
+(246 passed, 2 skipped: the HDC and window-handle tests, which throw by design; 0 failed), and `PdfViewerLibrary.Test`
+(net10.0-windows) passes (402 passed, 0 failed, 0 skipped).
+
+- **`PdfToTextUtility`** (`Internals/PdfToTextUtilityInternal.cs`): under `#if GTK` it loads the document with `PdfWrapperCreator` on a background
+  thread and joins the page texts (`ReplaceTabsWithSpaces().ReplaceDiacritics()`, the same transformation as `PdfViewerControl.PdfToText`) with `"\n"`: no form and no UI thread. The timeout
+  throws `TimeoutException` and leaves the worker running as a background thread (a thread cannot be aborted on .NET Core). Errors of the worker are rethrown to the caller. The Windows
+  path is the same code as before. The four `Skip`s are gone from the shared tests.
+- **GTK initialization** (`EngineBitmaps.EnsureInitialized`, called by `PdfWrapperCreator.GetPdfWrapper`): initializing on the calling thread is not enough. GDK on Windows needs an
+  STA thread (`OleInitialize`), and the main thread of a console application is MTA, so a console that created the wrapper (even with an `Application.Init()` on that thread) died with
+  "COM runtime already initialized on the main thread with an incompatible apartment model ... OleInitialize failed". The library now initializes GTK once per process: on the calling
+  thread when it is STA (or not Windows), otherwise on a dedicated STA background thread that stays alive. Afterwards any thread can create pixbuf-based `Image`s (verified below).
+  **What the layer still has to do:** `Gtk.Drawing.Image`'s static constructor (`Application.Init()`) and `Application.Init` itself should do that on their own (marshal the one-time initialization to an STA thread on
+  Windows), so that consumers that use `Gtk.Drawing` without `PdfWrapperCreator` are safe too. Until then, a console application that creates a `Bitmap` before the first wrapper must be `[STAThread]`.
+- **Tests** (`PdfViewerLibrary.Gtk.Tests/ExportGtkTests.cs`): `GetBitmap` at 72 and 144 dpi against the engine `DibBitmap` (every third pixel, exact); `GetImage` pixels of an embedded 2x2 image;
+  PNG save and decode (exact pixels, PNG signature); JPG quality (quality 5 is smaller than quality 95, the decoded quality 95 file is within a mean error of 6 of the engine render and closer than quality 5, the
+  files decode as JPEG with the page size); one decodable JPG per page; HTML with jpg and png images; complex-mode HTML; PostScript print to file; text through the utility equals `ExportText`; the utility creates no form;
+  every export from a thread-pool thread and from a plain `Thread`. The JPEG quality, which the plan listed as a Gtk.Drawing gap, is honoured by the current `Image.Save(path, codec, parameters)` (26352).
+- **Console check (manual, not a test):** a throw-away console application (not committed) referencing `PdfViewerLibrary.Gtk`, which creates the wrapper on a thread-pool thread first thing, exports JPG, renders
+  a bitmap, extracts text and converts to files. Before the STA thread it crashed the host on Windows; with it it ran to completion on Windows and in WSL Ubuntu. It cannot be an xUnit test: GTK is already
+  initialized by the test framework in that process.
+- **Not covered:** `PrintDocument` printing to a real printer (Phase 4/6); macOS.
+
 ### 6. Tests, sample, packaging, documentation (2 weeks)
 
 - `PdfViewerLibrary.Gtk.Tests` (net10.0, xUnit, NSubstitute) using `Gtk.Windows.Forms.Automation.Xunit`
