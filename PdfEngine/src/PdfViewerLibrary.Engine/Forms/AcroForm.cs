@@ -190,7 +190,7 @@ namespace PdfViewerLibrary.Engine.Forms
     /// The interactive form of a document (the catalog's /AcroForm): document-wide defaults and the field tree. All
     /// lazily built data is computed once under a lock; the form is read only.
     /// </summary>
-    public sealed class AcroForm
+    public sealed partial class AcroForm
     {
         private readonly object _sync = new object();
 
