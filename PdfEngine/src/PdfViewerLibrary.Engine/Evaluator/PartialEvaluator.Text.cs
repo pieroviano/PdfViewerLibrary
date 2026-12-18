@@ -224,6 +224,7 @@ namespace PdfViewerLibrary.Engine.Evaluator
                 {
                     return false;
                 }
+                _self._context.Objects.Fonts[translated.LoadedName] = translated; // for the glyph advances of PageText
                 _textState.TranslatedFont = translated;
                 _textState.LoadedName = translated.LoadedName;
                 _textState.Font = translated.Font;
