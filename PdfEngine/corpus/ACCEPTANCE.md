@@ -524,3 +524,100 @@ adapter one; colorspace_cos is empty on the native engine (a native defect).
 | TrueType_without_cmap.pdf | 39.7 | 0.8 | 0.02 | 359/296 |
 
 Not measured: x86, net8, larger documents.
+
+### Speed work (Phase 4 tuning), 2026-12-18
+
+Every file of the benchmark is now far inside the 2x budget (adapter benchmark below: median ratio 0.32, worst S2 1.12).
+Method: `PdfEngine/tools/RenderProfiler` (net48 x64; `time` prints evaluator and paint medians, a SHA-1 of the BGRA pixels and
+the `RenderToBitmap` time of the adapter path; `sample FILE` is a stack sampler built on `Thread.Suspend`, .NET Framework only;
+`ops FILE` counts the operators of page 1). The measured top costs were not the ones named in the first benchmark:
+
+- **Bitmap clear** (`DibBitmap.Clear`) wrote 4 bytes per pixel through `FxDib.SetDib` and took 87 percent of the time of
+  simpletype3font, 70 percent of devicen/cmykjpeg, i.e. 20-30 ms per A4 page at 150 dpi on every render and on every layer. It
+  now fills one row and copies it to the others (`Buffer.BlockCopy`); the 8 bpp fills use doubling copies.
+- **BGRA conversion** (`ToBgraBytes`/`ToBitmap`) went pixel by pixel through a `switch`; a BGRA bitmap is now copied row by
+  row (and `ToBitmap` copies straight from the DIB buffer).
+- **Layers**: elements drawn with a blend mode, soft mask or in a knockout group, and transparency groups, were drawn on a
+  full-page layer that was cleared, cut out (knockout), multiplied (soft mask, alpha) and composited over the whole page. The
+  driver (`AggDeviceDriver.DirtyBox`/`MarkDirty`) now records where a layer was drawn (rasterizer bounds, images, rectangles;
+  the code that paints straight into the bitmap - patterns, shadings, group compositing - marks the clip box), the element
+  layer's driver is clipped to the parent's clip box (`SetBaseClipBox`), and those steps plus `ReturnLayer` (which now clears
+  the dirty area only, pooled layers are always clear) work on that area. `DibBitmap.MultiplyAlpha/MultiplyAlphaMask` and
+  `ClearRegion` take a region.
+- **`ScanlineCompositor.CompositeRowBgra2Bgra`** (blend modes over BGRA) is now an `unsafe` loop (bounds are checked once per
+  row, no `RgbI` structs); the arithmetic is unchanged.
+- Not changed because they are no longer top costs: Type3 glyph bitmap cache, gradient lookup tables (the gradient colour
+  rounds per pixel and a table would change pixels), CMYK/DeviceN caching. Remaining largest costs in the corpus: soft mask
+  group rendering (perf_transparency_soft_masks, 1.8 s), shading patterns used as text fill (ShowText-ShadingPattern, 1.7 s,
+  per-pixel colour function), function-based and mesh shadings (0.5-1 s), scan-bad (evaluator, image filters, 0.6 s).
+
+Output check: the SHA-1 of the rendered bitmaps (page 1, 150 dpi, anti-aliased) of all 93 corpus files and of the 24 benchmark
+files is identical before and after (no bug was fixed, no pixel changed), except one theoretical difference: a knockout-group
+element used to cut its shape out of the group outside the clip box; it now cuts inside the clip box only (no corpus file is
+affected). `RenderSpeedRegressionTests` keeps the hashes of the 24 benchmark files (identical on net48 and net8.0) and tests
+the new clear/region/dirty/compositor code.
+
+Whole corpus (93 files of `_PortCorpus/pdfs`, page 1 at 150 dpi, sum of per-file medians, in-process, net48 x64): 77.6 s before,
+13.0 s after (perf_transparency_blend_modes 43.2 s -> 0.7 s, perf_transparency_groups 18.1 s -> 0.5 s, perf_transparency_soft_masks
+4.9 s -> 1.9 s). The machine was shared with other jobs, so single runs vary by up to 2x; the table below is the minimum of three
+alternating runs (before/after builds), each the median of five renders, of `PageRenderer.RenderToBitmap` (the adapter path),
+in-process, milliseconds:
+
+| file | before ms | after ms | speed-up |
+| --- | --- | --- | --- |
+| tracemonkey.pdf | 153.6 | 116.4 | 1.3x |
+| TAMReview.pdf | 66.3 | 48.5 | 1.4x |
+| alphatrans.pdf | 88.8 | 49.8 | 1.8x |
+| rotation.pdf | 34.2 | 6.2 | 5.5x |
+| helloworld-bad.pdf | 3.7 | 0.6 | 6.2x |
+| simpletype3font.pdf | 31.2 | 4.4 | 7.1x |
+| gradientfill.pdf | 45.0 | 16.8 | 2.7x |
+| blendmode.pdf | 472.4 | 59.7 | 7.9x |
+| smaskdim.pdf | 32.0 | 5.8 | 5.5x |
+| clippath.pdf | 2.8 | 0.4 | 7.0x |
+| cmykjpeg.pdf | 51.6 | 15.9 | 3.2x |
+| devicen.pdf | 31.1 | 4.9 | 6.3x |
+| extgstate.pdf | 31.3 | 4.6 | 6.8x |
+| tiling-pattern-box.pdf | 122.3 | 63.7 | 1.9x |
+| shading_extend.pdf | 103.5 | 62.8 | 1.6x |
+| arial_unicode_en_cidfont.pdf | 33.2 | 6.8 | 4.9x |
+| ZapfDingbats.pdf | 104.6 | 53.6 | 2.0x |
+| glyph_accent.pdf | 1.1 | 0.6 | 1.8x |
+| pdfjs_wikipedia.pdf | 117.1 | 77.9 | 1.5x |
+| S2.pdf | 430.3 | 414.8 | 1.0x |
+| issue1002.pdf | 38.1 | 26.5 | 1.4x |
+| asciihexdecode.pdf | 37.0 | 6.6 | 5.6x |
+| colorspace_cos.pdf | 55.2 | 49.5 | 1.1x |
+| TrueType_without_cmap.pdf | 0.7 | 0.2 | 3.5x |
+| total | 2087 | 1097 | 1.9x |
+
+Adapter benchmark after the work (`RenderBenchmark`, both engines, same method as above, native measured in the same run):
+23 files compared, median ratio 0.32, geometric mean 0.25, worst 1.12 (S2); every previously slow file is below 1 (simpletype3font
+0.39, gradientfill 0.86, devicen 0.49, blendmode 0.37, cmykjpeg 0.86).
+
+| file | native ms | managed ms | ratio | dark pixels native/managed |
+| --- | --- | --- | --- | --- |
+| tracemonkey.pdf | 294.3 | 199.7 | 0.68 | 121220/118333 |
+| TAMReview.pdf | 248.9 | 78.5 | 0.32 | 82805/83136 |
+| alphatrans.pdf | 233.8 | 66.5 | 0.28 | 296875/227165 |
+| rotation.pdf | 82.8 | 11.8 | 0.14 | 3148/2894 |
+| helloworld-bad.pdf | 35.1 | 1.4 | 0.04 | 576/564 |
+| simpletype3font.pdf | 18.8 | 7.4 | 0.39 | 1623/1634 |
+| gradientfill.pdf | 27.8 | 24.0 | 0.86 | 186143/185918 |
+| blendmode.pdf | 228.8 | 84.7 | 0.37 | 278382/277248 |
+| smaskdim.pdf | 88.2 | 8.2 | 0.09 | 1217/1212 |
+| clippath.pdf | 2.9 | 1.0 | 0.33 | 31500/31626 |
+| cmykjpeg.pdf | 27.7 | 23.8 | 0.86 | 52042/48765 |
+| devicen.pdf | 17.4 | 8.4 | 0.49 | 81182/80395 |
+| extgstate.pdf | 33.7 | 8.1 | 0.24 | 2199/7916 |
+| tiling-pattern-box.pdf | 4177.5 | 106.4 | 0.03 | 3720/4969 |
+| shading_extend.pdf | 157.5 | 79.8 | 0.51 | 735044/734719 |
+| arial_unicode_en_cidfont.pdf | 70.9 | 14.2 | 0.20 | 18435/18418 |
+| ZapfDingbats.pdf | 276.8 | 81.4 | 0.29 | 102604/107609 |
+| glyph_accent.pdf | 7.1 | 1.4 | 0.19 | 1480/1415 |
+| pdfjs_wikipedia.pdf | 267.6 | 123.7 | 0.46 | 157338/165748 |
+| S2.pdf | 1139.2 | 1271.6 | 1.12 | 566975/570551 |
+| issue1002.pdf | 230.9 | 79.1 | 0.34 | 28335/3361 |
+| asciihexdecode.pdf | 101.8 | 9.6 | 0.09 | 3543/3445 |
+| colorspace_cos.pdf | 55.0 | 77.8 | 1.42 | 0/42831 (excluded) |
+| TrueType_without_cmap.pdf | 22.6 | 0.6 | 0.03 | 359/296 |
