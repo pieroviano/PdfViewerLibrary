@@ -116,6 +116,29 @@ namespace PdfViewerLibrary.Test
             return Serialize(objects, 14);
         }
 
+        /// <summary>One page that draws a 2x2 RGB image (red, green, blue, white) <paramref name="draws"/> times.</summary>
+        public static byte[] BuildWithImage(int draws)
+        {
+            var content = new StringBuilder();
+            for (var i = 0; i < draws; i++)
+            {
+                content.Append("q 100 0 0 100 " + (50 + i * 120) + " 600 cm /Im1 Do Q ");
+            }
+
+            content.Append("BT /F1 24 Tf 72 500 Td (Images) Tj ET");
+            var objects = new List<string>
+            {
+                "<< /Type /Catalog /Pages 2 0 R >>",
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> /XObject << /Im1 5 0 R >> >> /Contents 6 0 R >>",
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+                "<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /ASCIIHexDecode /Length 28 >>\nstream\nFF0000 00FF00 0000FF FFFFFF>\nendstream",
+                Stream(content.ToString())
+            };
+
+            return Serialize(objects, 0);
+        }
+
         public static string WriteToTempFile()
         {
             var path = Path.Combine(Path.GetTempPath(), "PdfViewerLibraryTests_" + System.Guid.NewGuid().ToString("N") + ".pdf");

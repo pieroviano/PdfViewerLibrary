@@ -86,28 +86,31 @@ namespace PdfViewerLibrary.Wrapping.Managed
         {
             lock (SyncRoot)
             {
-                var page = _document.Catalog.GetPage(pageNumber - 1);
-                var count = 0;
-                try
-                {
-                    var list = page.GetOperatorList();
-                    foreach (var op in list.FnArray)
-                    {
-                        if (op == PdfViewerLibrary.Engine.Evaluator.Ops.PaintImageXObject || op == PdfViewerLibrary.Engine.Evaluator.Ops.PaintInlineImageXObject
-                            || op == PdfViewerLibrary.Engine.Evaluator.Ops.PaintImageMaskXObject || op == PdfViewerLibrary.Engine.Evaluator.Ops.PaintImageXObjectRepeat
-                            || op == PdfViewerLibrary.Engine.Evaluator.Ops.PaintImageMaskXObjectRepeat)
-                        {
-                            count++;
-                        }
-                    }
-                }
-                finally
-                {
-                    page.CleanupObjects();
-                }
-
-                return count;
+                return ImagesOf(pageNumber).Count;
             }
+        }
+
+        /// <summary>The image drawn at the 0-based index of the page, in drawing order; null when there is none.</summary>
+        public System.Drawing.Bitmap GetImage(int pageNumber, int index)
+        {
+            lock (SyncRoot)
+            {
+                return ImagesOf(pageNumber).GetImage(index);
+            }
+        }
+
+        private int _imagesPage;
+        private PdfViewerLibrary.Engine.Export.PageImageList _images;
+
+        private PdfViewerLibrary.Engine.Export.PageImageList ImagesOf(int pageNumber)
+        {
+            if (_images == null || _imagesPage != pageNumber)
+            {
+                _images = PdfViewerLibrary.Engine.Export.PageImageList.Load(_document.Catalog.GetPage(pageNumber - 1));
+                _imagesPage = pageNumber;
+            }
+
+            return _images;
         }
 
         /// <summary>The text of the words that touch the rectangle (page points, from the top left), line by line.</summary>

@@ -18,13 +18,13 @@ using PdfViewerLibrary.Enums;
 namespace PdfViewerLibrary.Wrapping.Managed
 {
     /// <summary>
-    /// <see cref="IPdfWrapper" /> backed by the managed PDF engine: loading, metadata, rendering, text, search,
-    /// outline, links and the text and JPEG exports. PostScript and HTML export and link actions throw
-    /// <see cref="NotSupportedException" />. Differences from the native wrapper are listed in DIFFERENCES.md.
+    /// <see cref="IPdfWrapper" /> backed by the managed PDF engine: loading, metadata, page sizes, outline, links,
+    /// named destinations, rendering, text, search and the exports (text, JPEG, PostScript, HTML). The view
+    /// bookkeeping (current page, zoom, client bounds) works as in the native wrapper. Differences from the native
+    /// wrapper are listed in DIFFERENCES.md.
     /// </summary>
     public class PdfWrapper : IPdfWrapper
     {
-        private const string NotSupported = "Not yet supported by the managed engine";
         private const double DefaultZoom = 72;
         // Measured on the native engine: each step scales the zoom by 4/3 or 3/4, without limits.
         private const double ZoomFactor = 4.0 / 3.0;
@@ -309,10 +309,88 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
         }
 
-        /// <summary>HTML export is not supported by the managed engine.</summary>
+        /// <summary>
+        /// Writes the pages as HTML: the file name, the <c>name_ind.html</c> index, a file per page and the images, as the native
+        /// engine lays them out (see Export/EXPORTS.md of the engine). Returns 0, or -1 without a document or with an unknown
+        /// encoding.
+        /// </summary>
         public int ExportHtml(string fileName, int firstPage, int lastPage, IExportHtmlParams @params)
         {
-            throw new NotSupportedException(NotSupported);
+            if (@params == null)
+            {
+                throw new ArgumentNullException(nameof(@params));
+            }
+
+            var document = _document;
+            if (document == null || string.IsNullOrEmpty(fileName))
+            {
+                return -1;
+            }
+
+            var options = new PdfViewerLibrary.Engine.Export.HtmlExportOptions
+            {
+                ImageExtension = @params.ImageExtension,
+                EncodeName = @params.EncodeName,
+                OutputHiddenText = @params.OutputHiddenText,
+                IgnoreImages = @params.IgnoreImages,
+                HtmlLinks = @params.HtmlLinks,
+                ComplexMode = @params.ComplexMode,
+                NoFrames = @params.NoFrames,
+                Zoom = @params.Zoom,
+                JpegQuality = @params.JpegQuality,
+            };
+            try
+            {
+                lock (document.Pages.SyncRoot)
+                {
+                    options.Outline = ToHtmlOutline(Outline);
+                    PdfViewerLibrary.Engine.Export.HtmlExporter.Export(document.File, fileName, firstPage, lastPage, options);
+                }
+
+                return 0;
+            }
+            catch (ArgumentException)
+            {
+                return -1;
+            }
+            catch (IOException)
+            {
+                return -1;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return -1;
+            }
+            catch (Exception ex) when (ManagedDocument.IsRecoverable(ex))
+            {
+                return -1;
+            }
+        }
+
+        private static List<PdfViewerLibrary.Engine.Export.HtmlOutlineEntry> ToHtmlOutline(IList<IOutlineItem> items)
+        {
+            var result = new List<PdfViewerLibrary.Engine.Export.HtmlOutlineEntry>();
+            foreach (var item in items)
+            {
+                var entry = new PdfViewerLibrary.Engine.Export.HtmlOutlineEntry { Title = item.Title };
+                try
+                {
+                    entry.Page = item.Destination?.Page ?? 0;
+                }
+                catch (Exception ex) when (ManagedDocument.IsRecoverable(ex))
+                {
+                    entry.Page = 0;
+                }
+
+                if (item.Children != null)
+                {
+                    entry.Items.AddRange(ToHtmlOutline(item.Children));
+                }
+
+                result.Add(entry);
+            }
+
+            return result;
         }
 
         public int ExportJpg(string fileName, int fromPage, int toPage, double renderDpi, int quality, int waitProc)
@@ -524,10 +602,52 @@ namespace PdfViewerLibrary.Wrapping.Managed
             Fit(handler, true);
         }
 
-        /// <summary>Link actions arrive as native pointers, which the managed engine does not have.</summary>
+        /// <summary>
+        /// Runs the link action behind a handle from <see cref="GetLinkHandle" />: a GoTo moves to its page. Unknown handles,
+        /// including <see cref="IntPtr.Zero" />, and the other kinds do nothing. Always returns 0, like the native engine.
+        /// </summary>
         public int PerfomLinkAction(IntPtr linkPtr)
         {
-            throw new NotSupportedException(NotSupported);
+            ManagedLinkTarget target;
+            lock (_linkHandles)
+            {
+                if (!_linkHandles.TryGetValue(linkPtr, out target))
+                {
+                    return 0;
+                }
+            }
+
+            if (target.Kind == LinkActionKind.ActionGoTo && _document != null)
+            {
+                var page = target.Destination.Page;
+                if (page >= 1 && page <= PageCount)
+                {
+                    CurrentPage = page;
+                }
+            }
+
+            return 0;
+        }
+
+        private readonly Dictionary<IntPtr, ManagedLinkTarget> _linkHandles = new Dictionary<IntPtr, ManagedLinkTarget>();
+
+        /// <summary>The handle that <see cref="PerfomLinkAction" /> accepts for the action of a link of this wrapper.</summary>
+        internal IntPtr GetLinkHandle(ManagedLinkTarget target)
+        {
+            lock (_linkHandles)
+            {
+                foreach (var pair in _linkHandles)
+                {
+                    if (ReferenceEquals(pair.Value, target))
+                    {
+                        return pair.Key;
+                    }
+                }
+
+                var handle = new IntPtr(_linkHandles.Count + 1);
+                _linkHandles[handle] = target;
+                return handle;
+            }
         }
 
         /// <summary>Converts a position in the device space of the displayed page (pixels at the zoom) to PDF user space.</summary>
@@ -600,10 +720,40 @@ namespace PdfViewerLibrary.Wrapping.Managed
             return new PointF((float) (dx * scale), (float) (dy * scale));
         }
 
-        /// <summary>PostScript output is not supported by the managed engine.</summary>
+        /// <summary>
+        /// Writes the pages as PostScript level 2: vector pages, with the pages the PostScript renderer cannot express (transparency,
+        /// shadings, patterns, soft masks) as images. Returns 0, or -1 without a document or when the file cannot be written.
+        /// </summary>
         public int PrintToFile(string fileName, int fromPage, int toPage)
         {
-            throw new NotSupportedException(NotSupported);
+            var document = _document;
+            if (document == null || string.IsNullOrEmpty(fileName))
+            {
+                return -1;
+            }
+
+            try
+            {
+                lock (document.Pages.SyncRoot)
+                using (var stream = new FileStream(fileName, FileMode.Create, FileAccess.Write))
+                {
+                    PdfViewerLibrary.Engine.Export.PsDocumentWriter.Write(document.File, stream, fromPage, toPage, null);
+                }
+
+                return 0;
+            }
+            catch (IOException)
+            {
+                return -1;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return -1;
+            }
+            catch (Exception ex) when (ManagedDocument.IsRecoverable(ex))
+            {
+                return -1;
+            }
         }
 
         /// <summary>
