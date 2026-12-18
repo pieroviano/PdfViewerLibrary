@@ -69,6 +69,11 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 holder = new FaceHolder();
                 SubstituteFaces.Add(sub, holder);
             }
+            if (sub.IsSystem)
+            {
+                holder.Face = FtFontFace.Open(sub.Data, FontDataFormat.TrueType, delegate { return sub.Sfnt; });
+                return holder.Face;
+            }
             holder.Face = FtFontFace.Open(sub.Data, FontDataFormat.Cff, delegate
             {
                 var cff = new CFFFont(new Core.Stream(sub.Data), new FontProperties());
@@ -105,7 +110,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// Returns false when the glyph cannot be drawn this way (the caller draws the plain outline).
         /// </summary>
         private bool TryPaintHinted(FtFontFace face, FtHintMode hint, int glyphId, double[] gm, bool fill, bool stroke,
-            bool addToPath, double lineWidth, double fontSize, bool substitute)
+            bool addToPath, double lineWidth, double fontSize, bool substitute, bool system = false)
         {
             GlyphHintingOptions h = HintingOptions;
             if (h == null || face == null || glyphId < 0) return false;
@@ -122,7 +127,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             double penX = gm[4] + h.OffsetX;
             double penY = gm[5] + h.OffsetY;
             int ix, iy, fx, fy;
-            if (_antiAlias) Quantize(penX, h.WholePixelPpem > 0 && Math.Max(sx, sy) >= h.WholePixelPpem ? 1 : h.XSteps, h.XMode, out ix, out fx);
+            double wpp = system ? h.SystemWholePixelPpem : h.WholePixelPpem;
+            if (_antiAlias) Quantize(penX, wpp > 0 && Math.Max(sx, sy) >= wpp ? 1 : h.XSteps, h.XMode, out ix, out fx);
             else Quantize(penX, h.XStepsNoAa, h.XModeNoAa, out ix, out fx);
             Quantize(penY, h.YSteps, h.YMode, out iy, out fy);
 
@@ -139,7 +145,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 Height26 = (int)Math.Round(hy * 64),
                 Matrix = new FtMatrix(ToFixed(a / rx), ToFixed(c / ry), ToFixed(-b / rx), ToFixed(-d / ry)),
                 Hint = hint,
-                Target = substitute ? h.SubstituteTarget : _antiAlias ? h.TargetAa : h.TargetNoAa,
+                Target = system ? h.SystemTarget : substitute ? h.SubstituteTarget : _antiAlias ? h.TargetAa : h.TargetNoAa,
                 MonoRaster = !_antiAlias && !h.NoAaThreshold,
                 Threshold = !_antiAlias && h.NoAaThreshold,
                 OriginX = fx,
@@ -181,6 +187,32 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             if (path.Count == 0) return false;
             double[] q = { a, b, c, d, ix + fx / 64.0, iy + fy / 64.0 };
             PaintGlyphPathFinal(path, q, fill, stroke, addToPath, lineWidth, fontSize);
+            return true;
+        }
+
+        /// <summary>The scaled, unhinted outline of a glyph, for sizes the hinted path does not take; false when it cannot be drawn.</summary>
+        private bool TryPaintUnhinted(FtFontFace face, int glyphId, double[] gm, bool fill, bool stroke, bool addToPath,
+            double lineWidth, double fontSize)
+        {
+            if (face == null || glyphId < 0) return false;
+            double a = gm[0], b = gm[1], c = gm[2], d = gm[3];
+            double sx = Math.Sqrt(a * a + b * b), sy = sx > 0 ? Math.Abs(a * d - b * c) / sx : 0;
+            if (!(sx > 0) || !(sy > 0)) return false;
+            const double Ppem = 256;
+            var req = new GlyphRequest
+            {
+                Face = face,
+                GlyphId = glyphId,
+                Width26 = (int)(Ppem * 64),
+                Height26 = (int)(Ppem * 64),
+                Matrix = new FtMatrix(ToFixed(a / Ppem), ToFixed(c / Ppem), ToFixed(-b / Ppem), ToFixed(-d / Ppem)),
+                Hint = FtHintMode.None,
+                Target = HintingOptions.SystemTarget,
+            };
+            FtOutline outline = GlyphRasterizer.GetOutline(GlyphBitmapCache.Shared, req);
+            if (outline == null || GlyphRasterizer.IsFailure(outline)) return false;
+            CfxPath path = GlyphRasterizer.ToPath(outline, Ppem, Ppem);
+            PaintGlyphPathFinal(path.Count == 0 ? null : path, gm, fill, stroke, addToPath, lineWidth, fontSize);
             return true;
         }
 

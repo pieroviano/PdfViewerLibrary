@@ -245,12 +245,26 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             if (h != null && !string.IsNullOrEmpty(fontChar))
             {
                 int code = char.IsHighSurrogate(fontChar[0]) && fontChar.Length > 1 ? char.ConvertToUtf32(fontChar[0], fontChar[1]) : fontChar[0];
-                SubstituteFont sub = SubstituteFont.For(font);
+                SubstituteFont sub = (h.SystemFonts ? SubstituteFont.ForSystem(font) : null) ?? SubstituteFont.For(font);
                 int gid = sub == null ? -1 : sub.GetGlyphId(code);
+                if (gid < 0 && sub != null && sub.IsSystem)
+                {
+                    // The system font lacks the glyph: the Foxit font, hinted as before.
+                    sub = SubstituteFont.For(font);
+                    gid = sub == null ? -1 : sub.GetGlyphId(code);
+                }
+                if (gid < 0 && h.SystemFonts && SubstituteFont.IsCjk(code))
+                {
+                    sub = SubstituteFont.ForCjk(code);
+                    gid = sub == null ? -1 : sub.GetGlyphId(code);
+                }
                 if (gid >= 0)
                 {
                     double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
-                    if (TryPaintHinted(SubstituteFace(sub), h.Substitute, gid, gm, fill, stroke, addToPath, lineWidth, fontSize, true)) return;
+                    FtFontFace face = SubstituteFace(sub);
+                    if (TryPaintHinted(face, sub.IsSystem ? h.SystemHint : h.Substitute, gid, gm, fill, stroke, addToPath, lineWidth, fontSize, true, sub.IsSystem)) return;
+                    // Too large or too small to hint: keep the chosen font, unhinted.
+                    if (sub.IsSystem && TryPaintUnhinted(face, gid, gm, fill, stroke, addToPath, lineWidth, fontSize)) return;
                 }
             }
             PaintGlyphPath(GetSubstitutePath(font, glyph), m, x, y, fontSize, fill, stroke, addToPath, lineWidth);
@@ -365,14 +379,19 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                         Save();
                         int floor = _stackFloor;
                         _stackFloor = _stateStack.Count;
+                        _type3Depth++;
                         try
                         {
                             _ctm = CanvasUtil.Mul(_ctm, new[] { fontSize, 0, 0, fontSize, 0, 0 });
                             _ctm = CanvasUtil.Mul(_ctm, fontMatrix);
+                            // The reference draws a Type 3 glyph from a bitmap cache at a whole pixel origin (floor).
+                            _ctm[4] = Math.Floor(_ctm[4] + 1e-7);
+                            _ctm[5] = Math.Floor(_ctm[5] + 1e-7);
                             ExecuteOperatorList(operatorList);
                         }
                         finally
                         {
+                            _type3Depth--;
                             UnwindStateTo(_stackFloor);
                             _stackFloor = floor;
                             Restore();
@@ -390,8 +409,17 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             }
         }
 
+        private int _type3Depth;
+
         private void SetCharWidthAndBounds(double llx, double lly, double urx, double ury)
         {
+            // d1: an uncoloured glyph is painted, strokes included, with the current fill colour (PDF 32000 9.6.5).
+            if (_type3Depth > 0)
+            {
+                _current.StrokeColor = _current.FillColor;
+                _current.StrokePattern = _current.FillPattern;
+                _current.PatternStroke = _current.PatternFill;
+            }
             // The glyph bounding box clips the glyph description (d1), then endPath.
             ClipRect(new[] { llx, lly, urx, ury }, _ctm);
             ConsumePath(new CfxPath());

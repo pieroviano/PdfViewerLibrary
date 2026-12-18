@@ -25,7 +25,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
             { "alphatrans.pdf", "679E9375E6DB99F38BE9341EFB090FF01E431D87:1240x1753" },
             { "rotation.pdf", "D81C13ABA4FF9D7B2BABC814A9C36B1B64FB88CD:1275x1650" },
             { "helloworld-bad.pdf", "39907E83C26FCAA524F8457FA167F5266FAEA767:416x416" },
-            { "simpletype3font.pdf", "080DC4D63E6490C0F23966A6B890264ECF574EFC:1275x1650" },
+            { "simpletype3font.pdf", "4CCAADCCC60E4C34E94D91E7E8E05230020EF2C5:1275x1650" },
             { "gradientfill.pdf", "A0BF5AA6CEC1CE3F3E7C1C22989B125AD8188BA5:1240x1753" },
             { "blendmode.pdf", "22B4AA3D9AF0E1F0803CD18FED235A50C0BAF1FE:1240x1753" },
             { "smaskdim.pdf", "B2343B6150FE4761CF376089882AF91A66917A50:1275x1650" },
@@ -56,7 +56,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
         public void RenderAt150Dpi_IsPixelIdenticalToTheRecordedRender(string name)
         {
             PdfFile file = PdfFile.Open(Corpus.ReadPdf(name), null);
-            DibBitmap bitmap = PageRenderer.Render(file, 0, new PageRenderOptions { Dpi = 150, AntiAlias = true });
+            DibBitmap bitmap = PageRenderer.Render(file, 0, new PageRenderOptions { Dpi = 150, AntiAlias = true, GlyphHinting = new GlyphHintingOptions { SystemFonts = false } });
             string actual;
             using (SHA1 sha = SHA1.Create())
             {
