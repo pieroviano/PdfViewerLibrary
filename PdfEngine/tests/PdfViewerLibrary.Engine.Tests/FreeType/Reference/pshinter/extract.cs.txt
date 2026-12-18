@@ -1,0 +1,41 @@
+// Font extractor used to produce the harness input (not compiled; see README.txt). Build as a console app that references PdfViewerLibrary.Engine.
+using System;
+using System.IO;
+using System.Collections.Generic;
+using PdfViewerLibrary.Engine.Core;
+
+class P {
+  static void Main(string[] args) {
+    string outDir = args[0];
+    string pdfs = @"C:\CommonLibrary\_PortSources\pdf.js\test\pdfs";
+    var seen = new HashSet<string>();
+    for (int a = 1; a < args.Length; a++) {
+      string name = args[a];
+      try {
+        var file = PdfFile.Open(File.ReadAllBytes(Path.Combine(pdfs, name)));
+        int n = file.Xref.EntryCount;
+        for (int i = 0; i < n; i++) {
+          XRefEntry e = file.Xref.GetEntry(i);
+          if (e == null) continue;
+          try {
+            var d = file.Xref.Fetch(Ref.Get(i, e.Gen)) as Dict;
+            if (d == null) continue;
+            foreach (string key in new[]{"FontFile","FontFile2","FontFile3"}) {
+              var s = file.Xref.FetchIfRef(d.GetRaw(key)) as BaseStream;
+              if (s == null) continue;
+              byte[] b = s.GetBytes();
+              string ext = key == "FontFile" ? "pfa" : key == "FontFile2" ? "ttf" : "cff";
+              if (key == "FontFile3" && b.Length > 4 && b[0]=='O' && b[1]=='T') ext = "otf";
+              if (key == "FontFile3" && b.Length > 4 && b[0]==0 && b[1]==1) ext = "ttf";
+              string h = b.Length + "_" + (b.Length>100 ? BitConverter.ToString(b, 50, 20) : "");
+              if (!seen.Add(h)) continue;
+              string fn = Path.GetFileNameWithoutExtension(name) + "_" + i + "." + ext;
+              File.WriteAllBytes(Path.Combine(outDir, fn), b);
+              Console.WriteLine(fn + " " + b.Length);
+            }
+          } catch (Exception) {}
+        }
+      } catch (Exception ex) { Console.WriteLine("ERR " + name + " " + ex.Message); }
+    }
+  }
+}
