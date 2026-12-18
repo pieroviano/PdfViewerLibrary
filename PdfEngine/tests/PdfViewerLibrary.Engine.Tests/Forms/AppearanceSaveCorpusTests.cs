@@ -61,7 +61,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             return list;
         }
 
-        private static WidgetAnnotation ById(AcroForm form, string id)
+        internal static WidgetAnnotation ById(AcroForm form, string id)
         {
             foreach (AcroFormField f in form.Fields)
                 foreach (FieldWidget w in f.Widgets)
@@ -70,7 +70,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         }
 
         // pdf.js save.mjs semantics: every widget of the named field gets its own storage entry.
-        private static void Apply(AcroForm form, JObject values)
+        internal static void Apply(AcroForm form, JObject values)
         {
             foreach (KeyValuePair<string, JToken> kv in values)
             {

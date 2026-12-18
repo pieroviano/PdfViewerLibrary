@@ -370,6 +370,19 @@ namespace PdfViewerLibrary.Engine.Forms
             return ValueOf(FieldInfo.Of(this, widget));
         }
 
+        // Whether some button of the field of the widget is on (a changed state or else the one in the document).
+        internal bool IsAnyButtonOn(WidgetAnnotation widget)
+        {
+            foreach (WidgetAnnotation w in FieldInfo.Of(this, widget).Widgets)
+            {
+                var b = w as ButtonWidgetAnnotation;
+                if (b == null) continue;
+                FormValueEntry e = GetEntry(b.Id);
+                if (e != null && e.Value is bool ? (bool)e.Value : b.IsChecked) return true;
+            }
+            return false;
+        }
+
         private object ValueOf(FieldInfo info)
         {
             if (info.Widgets.Count == 0) return null;

@@ -9,6 +9,7 @@
 // new /AP /N appearance stream (a new object) with the field resources. When a text cannot be encoded by the font of a field
 // the appearance is left out and /NeedAppearances true is written to the AcroForm. The Writing/ classes write the update.
 //
+// Deviation: when the last radio button of a group is switched off pdf.js leaves the group's /V as it was; here /V becomes /Off.
 // Left out: the XFA datasets, noView/noPrint flags of the storage, the flattening, signatures. Deviation: pdf.js only updates
 // the AcroForm when it is an indirect object; an inlined /AcroForm is updated through a new catalog object here.
 using System;
@@ -313,6 +314,7 @@ namespace PdfViewerLibrary.Engine.Forms
 
             Name name = Name.Get(value ? button.OnStateName : "Off");
             if (value) SetValueInto(dict, name, xref, changes);
+            else if (Form != null && !Form.IsAnyButtonOn(this)) SetValueInto(dict, Name.Get("Off"), xref, changes);
             dict.Set("AS", name);
             dict.Set("M", NewModificationDate());
             SetMKDict(dict, rotation);
