@@ -41,7 +41,7 @@ Every script prints its result as JSON on stdout. pdf.js warnings go to stderr. 
   fieldObjectNames, warnings, errors }`. This is the independent reader check for files we save. pdf.js is lenient (it
   silently rebuilds a broken xref and skips bad content), so every `Warning:` line it logs is collected in `warnings`
   and makes `ok` false, except known environmental ones (no canvas/DOMMatrix/Path2D, wasm loader, unembedded fonts,
-  no ICC support, no OffscreenCanvas for widget appearances, push buttons without actions). `ok` does not prove the last revision was read: if the final
+  no ICC support, no OffscreenCanvas for widget appearances, push buttons without actions). Image decoders whose wasm module is not wired (JBig2, OpenJPEG: "... failed to initialize") are reported in `environmental`, not as errors or warnings. Stream `/Length` values are checked against the definition of an indirect `/Length` object in effect in the stream's own revision (before the next `%%EOF`). `ok` does not prove the last revision was read: if the final
   incremental section (xref, trailer or startxref) is dropped, pdf.js reads the previous revision without a warning.
   Callers must compare `fields[*].value` with the values written; `lastStartXRef` is the last `startxref` offset in the file.
 - `save.mjs`: sets values through `doc.annotationStorage.setValue(annotationId, { value })` exactly as the viewer does, then
