@@ -308,3 +308,41 @@ the guard stays as the boundary for codec states the fuzzing did not reach. All 
 not by a per-document budget (a 256 M pixel image still takes gigabytes; hosts that need less can lower `PdfLimits`). The JPX bit-model
 case found in round 2 (220 KB input) and the CMap out-of-memory input (needs the harness heap limit) are not stored in `Regressions`, only
 fixed. Run-time of the regression test: under 10 s. Reproduce: `dotnet run --project tools/Fuzz -c Release -f net8.0-windows -- run --cases 70000 --seed 3001 --jobs 10 --out DIR`.
+
+## Managed adapter: render speed (Phase 4 budget)
+
+`PdfViewerLibrary.Test/RenderBenchmark.cs` (skipped unless `PDFVIEWER_BENCHMARK=1`, category `Benchmark`): page 1 of 24
+pdf.js corpus files rendered at 150 dpi through `IPdfWrapper.RenderPage(..., force)` on both engines, median of 5 renders
+after a warm-up, net48 x64, Release. Median managed/native ratio 0.83, geometric mean 0.77, worst 3.78 (budget: 2x).
+
+| file | native ms | managed ms | ratio |
+| --- | --- | --- | --- |
+| tracemonkey.pdf | 314.2 | 196.6 | 0.63 |
+| TAMReview.pdf | 176.8 | 99.2 | 0.56 |
+| alphatrans.pdf | 89.6 | 74.1 | 0.83 |
+| rotation.pdf | 58.0 | 46.7 | 0.80 |
+| helloworld-bad.pdf | 20.4 | 4.1 | 0.20 |
+| simpletype3font.pdf | 12.0 | 45.2 | 3.78 |
+| gradientfill.pdf | 19.6 | 52.1 | 2.66 |
+| blendmode.pdf | 212.1 | 499.6 | 2.36 |
+| smaskdim.pdf | 72.1 | 38.3 | 0.53 |
+| clippath.pdf | 2.5 | 1.8 | 0.74 |
+| cmykjpeg.pdf | 22.0 | 45.8 | 2.08 |
+| devicen.pdf | 17.7 | 39.5 | 2.23 |
+| extgstate.pdf | 34.2 | 37.2 | 1.09 |
+| tiling-pattern-box.pdf | 3632.3 | 3963.5 | 1.09 |
+| shading_extend.pdf | 155.4 | 94.5 | 0.61 |
+| arial_unicode_en_cidfont.pdf | 41.0 | 36.2 | 0.88 |
+| ZapfDingbats.pdf | 205.1 | 99.3 | 0.48 |
+| glyph_accent.pdf | 11.0 | 1.6 | 0.14 |
+| pdfjs_wikipedia.pdf | 219.1 | 128.6 | 0.59 |
+| S2.pdf | 444.8 | 411.0 | 0.92 |
+| issue1002.pdf | 100.3 | 46.6 | 0.46 |
+| asciihexdecode.pdf | 34.2 | 34.9 | 1.02 |
+| colorspace_cos.pdf | 38.0 | 46.7 | 1.23 |
+| TrueType_without_cmap.pdf | 12.2 | 0.8 | 0.06 |
+
+Five files are over 2x (simpletype3font, gradientfill, blendmode, cmykjpeg, devicen); in four of them the absolute
+difference is 20-35 ms. The adapter adds one lock and one bitmap conversion per render; the time is in the engine
+(operator list evaluation, Type3 glyph, shading, CMYK/DeviceN conversion and blend-mode compositing), so it is left to the
+engine tuning task. Not measured: x86, net8, larger documents.

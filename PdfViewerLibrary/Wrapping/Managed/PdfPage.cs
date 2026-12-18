@@ -123,7 +123,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 Bitmap ready;
                 if (_thumbnails.TryGetValue(size, out ready))
                 {
-                    return ready;
+                    // The caller owns the bitmap it gets (and may dispose it); the cache keeps its own.
+                    return new Bitmap(ready);
                 }
 
                 if (_pendingThumbnails.Add(size))
@@ -141,8 +142,18 @@ namespace PdfViewerLibrary.Wrapping.Managed
             return blank;
         }
 
+        /// <summary>Releases the cached thumbnails.</summary>
         public void Dispose()
         {
+            lock (_thumbnails)
+            {
+                foreach (var bitmap in _thumbnails.Values)
+                {
+                    bitmap.Dispose();
+                }
+
+                _thumbnails.Clear();
+            }
         }
 
         private void RenderThumbnail(Size size)
@@ -155,6 +166,12 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     var bitmap = ManagedPages.Fit(_document.Pages.Render(_pageNumber, DpiForWidth(size.Width), true), size.Width, size.Height);
                     lock (_thumbnails)
                     {
+                        Bitmap old;
+                        if (_thumbnails.TryGetValue(size, out old))
+                        {
+                            old.Dispose();
+                        }
+
                         _thumbnails[size] = bitmap;
                     }
 

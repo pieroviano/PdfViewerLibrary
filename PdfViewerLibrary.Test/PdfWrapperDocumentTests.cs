@@ -180,5 +180,26 @@ namespace PdfViewerLibrary.Test
                 Assert.False(loader.AutoEvent.WaitOne(0));
             }
         }
-    }
+    
+        [Theory]
+        [RenderingEngines]
+        public void PageSize_IsTruncatedAtAFractionalZoom(PdfEngineKind engine)
+        {
+            // 792 pt at 100.5 dpi is 1105.5 pixels: the native engine reports 1105.
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            {
+                wrapper.Zoom = 100.5;
+                Assert.True(wrapper.RenderPage(IntPtr.Zero));
+
+                Assert.Equal(854, wrapper.PageWidth);
+                Assert.Equal(1105, wrapper.PageHeight);
+
+                // Page 2 is 595 pt wide: 830.5 pixels.
+                wrapper.CurrentPage = 2;
+                Assert.True(wrapper.RenderPage(IntPtr.Zero));
+                Assert.Equal(830, wrapper.PageWidth);
+            }
+        }
+}
 }
