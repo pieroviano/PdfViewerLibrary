@@ -12,6 +12,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Document;
+using PdfViewerLibrary.Engine.Document.Annotations;
 using PdfViewerLibrary.Engine.Evaluator;
 using PdfViewerLibrary.Engine.Rendering;
 using PdfViewerLibrary.Engine.Rendering.Canvas;
@@ -471,7 +472,7 @@ namespace PdfViewerLibrary.Engine.Export
             {
                 try
                 {
-                    OperatorList list = page.GetOperatorList();
+                    OperatorList list = page.GetOperatorList(RenderingIntent.Display, true);
                     OperatorList filtered = new OperatorList(false);
                     int count = Math.Min(list.FnArray.Count, list.ArgsArray.Count);
                     for (int i = 0; i < count; i++)
