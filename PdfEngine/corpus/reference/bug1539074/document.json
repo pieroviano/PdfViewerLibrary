@@ -1,0 +1,32 @@
+{
+  "file": "bug1539074.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "TeX",
+    "producer": "pdfTeX-1.40.17",
+    "creationDate": "2019-03-26T08:26:08",
+    "lastModifiedDate": "2019-03-26T08:26:08"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

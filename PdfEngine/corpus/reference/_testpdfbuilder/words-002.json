@@ -1,0 +1,67 @@
+[
+  {
+    "text": "Two",
+    "bounds": {
+      "x": 695,
+      "y": 164,
+      "width": 22,
+      "height": 45
+    },
+    "fontName": "Helvetica",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "gamma",
+    "bounds": {
+      "x": 695,
+      "y": 216,
+      "width": 22,
+      "height": 80
+    },
+    "fontName": "Helvetica",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "Alpha",
+    "bounds": {
+      "x": 655,
+      "y": 72,
+      "width": 22,
+      "height": 61
+    },
+    "fontName": "Helvetica",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "again",
+    "bounds": {
+      "x": 655,
+      "y": 140,
+      "width": 22,
+      "height": 58
+    },
+    "fontName": "Helvetica",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

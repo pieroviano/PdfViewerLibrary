@@ -170,9 +170,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
         [Fact]
         public void GeneratedCases_FromTheCorpus_RaiseOnlyEngineExceptions()
         {
-            string dir = SeedSet.DefaultCorpusDir;
-            // Without the corpus (PDFENGINE_FUZZ_CORPUS) the seed set is the synthetic documents and the built-in CMaps.
-            SeedSet seeds = SeedSet.Load(dir);
+            SeedSet seeds = SeedSet.Load(SeedSet.DefaultCorpusFiles());
             var problems = new List<string>();
             using (FuzzLimits.Apply())
             {

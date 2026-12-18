@@ -1,0 +1,67 @@
+[
+  {
+    "text": "Go",
+    "bounds": {
+      "x": 219,
+      "y": 642,
+      "width": 16,
+      "height": 16
+    },
+    "fontName": "SSHISY+ArialMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "to",
+    "bounds": {
+      "x": 239,
+      "y": 642,
+      "width": 10,
+      "height": 16
+    },
+    "fontName": "SSHISY+ArialMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "page",
+    "bounds": {
+      "x": 252,
+      "y": 642,
+      "width": 26,
+      "height": 16
+    },
+    "fontName": "SSHISY+ArialMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "2",
+    "bounds": {
+      "x": 282,
+      "y": 642,
+      "width": 6,
+      "height": 16
+    },
+    "fontName": "SSHISY+ArialMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

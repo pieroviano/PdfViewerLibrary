@@ -1,0 +1,32 @@
+{
+  "file": "TrueType_without_cmap.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "",
+    "creationDate": null,
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 705.55555555555554,
+      "rawHeight": 176.38888888888889,
+      "widthPoints": 200.0,
+      "heightPoints": 50.0,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

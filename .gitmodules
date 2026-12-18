@@ -1,0 +1,7 @@
+[submodule "PdfEngine/external/pdf.js"]
+	path = PdfEngine/external/pdf.js
+	url = https://github.com/mozilla/pdf.js
+	shallow = true
+[submodule "PdfEngine/external/freetype"]
+	path = PdfEngine/external/freetype
+	url = https://gitlab.freedesktop.org/freetype/freetype.git

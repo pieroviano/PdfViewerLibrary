@@ -1,0 +1,32 @@
+{
+  "file": "issue6296.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "Asymptote 2.15",
+    "producer": "GPL Ghostscript 9.10",
+    "creationDate": "2015-11-25T15:23:52",
+    "lastModifiedDate": "2015-11-25T15:23:52"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 352.77777777777777,
+      "rawHeight": 352.77777777777777,
+      "widthPoints": 100.0,
+      "heightPoints": 100.0,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

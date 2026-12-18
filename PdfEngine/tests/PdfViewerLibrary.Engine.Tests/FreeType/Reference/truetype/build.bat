@@ -1,7 +1,7 @@
 @echo off
 rem Builds tt_ref.exe against FreeType 2.4.3 (sfnt + truetype modules only) into a scratch folder outside the repo.
 call "C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Auxiliary\Build\vcvars64.bat" >nul
-set F=C:\CommonLibrary\_PortSources\freetype-2.4.3
+set F=%~dp0..\..\..\..\..\external\freetype
 set OUT=C:\CommonLibrary\_PortScratch\ft-truetype\build
 if not exist %OUT% mkdir %OUT%
 pushd %OUT%

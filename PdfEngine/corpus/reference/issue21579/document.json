@@ -1,0 +1,7 @@
+{
+  "file": "issue21579.pdf",
+  "hasPassword": true,
+  "loadError": "SecurityException: Security error.",
+  "loaded": false,
+  "loadSeconds": 0.016
+}

@@ -1,0 +1,21 @@
+Extend variations: normal (col 1) vs r0=25 outside (col 2)
+
+ Normal: p0 inside p1, r0=15, r1=70                          r0=25 outside: d=80 > r1=60, intersecting
+
+ Normal [true true ]                                         r0=25 outside [true true ]
+
+
+
+
+ Normal [true false]                                         r0=25 outside [true false]
+
+
+
+
+ Normal [false true ]                                        r0=25 outside [false true ]
+
+
+
+
+ Normal [false false]                                        r0=25 outside [false false]
+

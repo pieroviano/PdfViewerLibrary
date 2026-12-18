@@ -1,0 +1,32 @@
+{
+  "file": "ccitt_EndOfBlock_false.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "",
+    "creationDate": null,
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2100.0000333333337,
+      "rawHeight": 2970.0001277777778,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 6,
+      "links": []
+    }
+  ]
+}

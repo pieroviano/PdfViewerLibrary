@@ -1,0 +1,43 @@
+{
+  "file": "rotation.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 2,
+  "pagesRecorded": 2,
+  "metadata": {
+    "title": "Microsoft Word - Document1",
+    "author": "brianc",
+    "subject": "",
+    "keywords": "",
+    "creator": "PScript5.dll Version 5.2.2",
+    "producer": "Acrobat Distiller 8.1.0 (Windows)",
+    "creationDate": "2008-09-15T11:22:05",
+    "lastModifiedDate": "2008-09-15T11:22:05"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 2,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 90,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
     "pdfjsCommit":  "79cabe3657648676ceaeb76d3677fd1abff73e77",
-    "pdfjsSourceDir":  "C:\\CommonLibrary\\_PortSources\\pdf.js\\test\\pdfs",
-    "corpusDir":  "C:\\CommonLibrary\\_PortCorpus\\pdfs",
+    "pdfjsSourceDir":  "PdfEngine/external/pdf.js/test/pdfs",
+    "corpusDir":  "PdfEngine/external/pdf.js/test/pdfs",
     "featureNote":  "Features come from a byte scan of the raw file plus manual labels. Objects inside object streams are invisible to the scan, so tags are a lower bound. The encryption flavour is a heuristic (/R, /AESV2, /AESV3).",
     "functionalTestPdf":  {
                               "generator":  "PdfViewerLibrary.Test/TestPdfBuilder.cs (TestPdfBuilder.Build())",

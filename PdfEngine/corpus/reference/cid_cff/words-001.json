@@ -1,0 +1,41 @@
+[
+  {
+    "text": "reference",
+    "bounds": {
+      "x": 234,
+      "y": 195,
+      "width": 103,
+      "height": 24
+    },
+    "fontName": "ERGTBC+NeoSansIntel",
+    "fontSize": 25.467749999999995,
+    "color": "#0082c6",
+    "length": 9
+  },
+  {
+    "text": "chart",
+    "bounds": {
+      "x": 345,
+      "y": 195,
+      "width": 56,
+      "height": 24
+    },
+    "fontName": "ERGTBC+NeoSansIntel",
+    "fontSize": 25.467749999999995,
+    "color": "#0082c6",
+    "length": 5
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

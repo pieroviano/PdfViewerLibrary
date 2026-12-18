@@ -1,0 +1,43 @@
+{
+  "file": "function_based_shading_cmyk.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 2,
+  "pagesRecorded": 2,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "",
+    "creationDate": null,
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 1023.0555555555555,
+      "rawHeight": 1023.0555555555555,
+      "widthPoints": 290.0,
+      "heightPoints": 290.0,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 2,
+      "rawWidth": 6632.2222222222226,
+      "rawHeight": 4445.0,
+      "widthPoints": 1880.0,
+      "heightPoints": 1260.0,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

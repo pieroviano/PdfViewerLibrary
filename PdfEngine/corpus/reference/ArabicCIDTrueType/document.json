@@ -1,0 +1,32 @@
+{
+  "file": "ArabicCIDTrueType.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "Apple pstopdffilter",
+    "creationDate": "2011-07-05T11:33:19",
+    "lastModifiedDate": "2011-07-05T11:33:19"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

@@ -1,0 +1,656 @@
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: courier
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 1 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: courierB
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 2 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: courierI
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 3 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: courierBI
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 4 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: helvetica
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 5 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: helveticaB
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 6 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: helveticaI
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 7 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: helveticaBI
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 8 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: times
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 9 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: timesB
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 10 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: timesI
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 11 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: timesBI
+
+! 0 @ P ` p € • 1 A Q a q • ‘ ¡ ° À Ð à ð ± Á Ñ á ñ
+
+" 2 B R b r ‚ ’ ¢ ² Â Ò â ò
+
+# 3 C S c s ƒ “ £ ³ Ã Ó ã ó
+
+$ 4 D T d t „ ” ¤ ´ Ä Ô ä ô
+
+% 5 E U e u … • ¥ µ Å Õ å õ
+
+& 6 F V f v † – ¦ ¶ Æ Ö æ ö
+
+' 7 G W g w ‡ — § · Ç × ç ÷
+
+( 8 H X h x ˆ ˜ ¨ ¸ È Ø è ø
+
+) 9 I Y i y ‰ ™ © ¹ É Ù é ù
+
+* : J Z j z Š š ª º Ê Ú ê ú
+
++ ; K [ k { ‹ › « » Ë Û ë û
+
+, < L \ l | Œ œ ¬ ¼ Ì Ü ì ü
+
+= M ] m } • •
+
+. > N ^ n ~ Ž ž ®
+
+/ ? O _ o • • Ÿ ¯ ¿ Ï ß ï ÿ
+
+½ Í Ý í ý
+
+¾ Î Þ î þ
+
+The quick brown fox jumps over the lazy dog
+
+page 12 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: symbol
+
+! 0 ≅ Π  π 1 Α Θ α θ
+
+∀ 2 Β Ρ β ρ
+
+# 3 Χ Σ χ σ
+
+∃ 4 ∆ Τ δ τ
+
+% 5 Ε Υ ε υ
+
+& 6 Φ ς φ ϖ
+
+∋ 7 Γ Ω γ ω
+
+( 8 Η Ξ η ξ
+
+) 9 Ι Ψ ι ψ
+
+∗ : ϑ Ζ ϕ ζ
+
++ ; Κ [ κ {
+
+, < Λ ∴ λ |
+
+− = Μ ] µ }
+
+. > Ν ⊥ ν ∼
+
+/ ? Ο _ ο
+
+ϒ ° ℵ ∠ ◊ ± ℑ ∇ 〈 〉
+
+′ ″ ℜ ® ® ∫
+
+≤ ≥ ℘ © © ⌠
+
+⁄ × ⊗ ™ ™ 
+
+∞ ∝ ⊕ ∏ ∑ ⌡
+
+ƒ ∂ ∅ √  
+
+♣ • ∩ ⋅  
+
+♦ ÷ ∪ ¬  
+
+♥ ≠ ⊃ ∧  
+
+♠ ≡ ⊇ ∨  
+
+↔ ← ≈ ⊄ … ⊂  ⊆ ⇑  
+
+→  ∈ ⇒  
+
+↓ ↵ ∉ ⇓ 
+
+⇔ ⇐    
+
+Τηε θυιχκ βροων φοξ ϕυµπσ οϖερ τηε λαζψ δογ
+
+page 13 / 14
+
+TCPDF Example 055
+by Nicola Asuni - Tecnick.com www.tcpdf.org
+
+FONT: zapfdingbats
+
+¡ i © C Y Ë   D ` u
+
+¢  ) E a Ì
+
+Ê  0 F b v
+
+£
+
+¤ !
+
+¥ " 3 I e y
+
+w # 4 P f 
+
+v $ 5 Q g 
+
+u % 6 R h 
+
+ & 7 S i 
+
+ ' 8 T p 
+
+ ( 9 U q 
+
+ ¦ @ V r 
+
+ § A W s d
+
+ ¨ B X t
+
+1 G c w
+
+2 H d x
+
+e |   « }   ¬ É
+
+f ~   ­ ·
+
+g    ¢ ¸
+
+h     ® Å
+
+j   ¡ ¯ ¹
+
+k   £ ° Â
+
+l   ¤ ± Æ
+
+p   Ä ² º
+
+o   ¥ ³ Ã
+
+n   À Á »
+
+m   ¦ ´ ¼
+
+x   § Ç ½   ¨ µ ¾
+
+z   © È ¿
+
+{   ª ¶
+
+Ggd uxhbp aÌts et ixrËv tydÌ wgd q` ctf
+
+page 14 / 14
+Powered by TCPDF (www.tcpdf.org)
+
+

@@ -1,0 +1,7 @@
+{
+  "file": "encrypted-attachment.pdf",
+  "hasPassword": false,
+  "loadError": "SecurityException: Security error.",
+  "loaded": false,
+  "loadSeconds": 0.002
+}

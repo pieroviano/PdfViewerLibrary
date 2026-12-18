@@ -1,0 +1,10 @@
+Radial Gradients - Extend Variations (same geometry, off-centre focal)
+
+
+   Extend [true true ] - fills both sides                    Extend [true false] - fills inward only
+
+
+
+
+   Extend [false true ] - fills outward only                 Extend [false false] - cone only
+

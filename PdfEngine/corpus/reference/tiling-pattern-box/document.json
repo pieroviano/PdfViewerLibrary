@@ -1,0 +1,32 @@
+{
+  "file": "tiling-pattern-box.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "cairo 1.8.10 (http://cairographics.org)",
+    "producer": "cairo 1.8.10 (http://cairographics.org)",
+    "creationDate": null,
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2099.9999416111114,
+      "rawHeight": 2970.0000254722227,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "file": "issue19326.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "﻿jpx",
+    "author": "﻿https://imagemagick.org",
+    "subject": "",
+    "keywords": "",
+    "creator": "﻿https://imagemagick.org",
+    "producer": "﻿https://imagemagick.org",
+    "creationDate": "2025-01-15T05:33:37",
+    "lastModifiedDate": "2025-01-15T05:33:37"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 466.51333333333321,
+      "rawHeight": 285.32666666666665,
+      "widthPoints": 132.24,
+      "heightPoints": 80.88,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 1,
+      "links": []
+    }
+  ]
+}

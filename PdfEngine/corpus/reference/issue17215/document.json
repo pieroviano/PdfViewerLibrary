@@ -1,0 +1,50 @@
+{
+  "file": "issue17215.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "Evangelos Vlachogiannis",
+    "subject": "",
+    "keywords": "",
+    "creator": "RAD PDF",
+    "producer": "PDFsharp 1.50.5147 (www.pdfsharp.com) (Original: TELUS Health using ABCpdf)",
+    "creationDate": "2007-02-23T17:56:37",
+    "lastModifiedDate": "2023-11-02T09:07:57"
+  },
+  "outline": [
+    {
+      "title": "Dummy PDF file",
+      "kidsCount": 0,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 1,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": false,
+        "left": 56.7,
+        "top": 773.29999000000009,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": []
+    }
+  ],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

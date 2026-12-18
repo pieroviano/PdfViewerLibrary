@@ -1,0 +1,32 @@
+{
+  "file": "issue17679.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "Haik Lorenz",
+    "subject": "",
+    "keywords": "",
+    "creator": "Notepad",
+    "producer": "Notepad",
+    "creationDate": "2024-01-31T09:05:42",
+    "lastModifiedDate": "2024-01-31T09:05:42"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 352.77777777777777,
+      "rawHeight": 352.77777777777777,
+      "widthPoints": 100.0,
+      "heightPoints": 100.0,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

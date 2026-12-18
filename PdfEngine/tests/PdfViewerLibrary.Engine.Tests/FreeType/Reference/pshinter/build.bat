@@ -2,7 +2,7 @@
 rem Builds psh.exe: real FreeType 2.4.3 with only the type1, cff, sfnt, psaux, psnames and pshinter modules.
 rem Usage: build.bat <scratch dir>   (default C:\CommonLibrary\_PortScratch\ft-pshinter\build)
 call "C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Auxiliary\Build\vcvars64.bat" >nul
-set F=C:\CommonLibrary\_PortSources\freetype-2.4.3
+set F=%~dp0..\..\..\..\..\external\freetype
 set D=%~1
 if "%D%"=="" set D=C:\CommonLibrary\_PortScratch\ft-pshinter\build
 if not exist "%D%\inc\freetype\config" mkdir "%D%\inc\freetype\config"

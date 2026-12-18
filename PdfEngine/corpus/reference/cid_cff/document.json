@@ -1,0 +1,32 @@
+{
+  "file": "cid_cff.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "Untitled-1",
+    "author": "Karthickeyan",
+    "subject": "",
+    "keywords": "",
+    "creator": "CorelDRAW X6",
+    "producer": "Corel PDF Engine Version 16.0.0.707",
+    "creationDate": "2012-12-13T11:50:48",
+    "lastModifiedDate": "2012-12-13T11:56:39"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2667.0,
+      "rawHeight": 1981.1999999999998,
+      "widthPoints": 756.0,
+      "heightPoints": 561.6,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

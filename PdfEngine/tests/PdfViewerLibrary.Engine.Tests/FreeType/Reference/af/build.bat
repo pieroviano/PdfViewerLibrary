@@ -2,7 +2,7 @@
 rem Builds FreeType 2.4.3 (as shipped: ftoption.h default) with the harness afref.c in a scratch folder.
 rem usage: build.bat <scratch dir>
 call "C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Auxiliary\Build\vcvars64.bat" >nul
-set F=C:\CommonLibrary\_PortSources\freetype-2.4.3
+set F=%~dp0..\..\..\..\..\external\freetype
 set S=%~1
 if "%S%"=="" set S=C:\CommonLibrary\_PortScratch\ft-autofit\build
 if not exist "%S%" mkdir "%S%"

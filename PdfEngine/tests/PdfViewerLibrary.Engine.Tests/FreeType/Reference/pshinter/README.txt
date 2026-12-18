@@ -1,5 +1,5 @@
 Regenerates ../../PsHinterReference.Generated.cs: the expected outlines of the PostScript hinter port.
-The harness (psh.c) links the real FreeType 2.4.3 (C:\CommonLibrary\_PortSources\freetype-2.4.3, MSVC x64,
+The harness (psh.c) links the real FreeType 2.4.3 (the PdfEngine/external/freetype submodule (FreeType 2.4.3), MSVC x64,
 default ftoption.h) with only the type1, cff, psaux, psnames, pshinter and sfnt modules (ftmodule.h) and
 hashes the glyphs it loads. Not part of any build.
 

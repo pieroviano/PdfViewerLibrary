@@ -1,0 +1,131 @@
+{
+  "file": "standard_fonts.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 14,
+  "pagesRecorded": 10,
+  "metadata": {
+    "title": "﻿TCPDF Example 055",
+    "author": "﻿Nicola Asuni",
+    "subject": "﻿TCPDF Tutorial",
+    "keywords": "﻿TCPDF, PDF, example, test, guide",
+    "creator": "﻿TCPDF",
+    "producer": "﻿TCPDF 6.2.11 (http://www.tcpdf.org)",
+    "creationDate": "2015-08-02T12:22:19",
+    "lastModifiedDate": "2015-08-02T12:22:19"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    },
+    {
+      "index": 2,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    },
+    {
+      "index": 3,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    },
+    {
+      "index": 4,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    },
+    {
+      "index": 5,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    },
+    {
+      "index": 6,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    },
+    {
+      "index": 7,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    },
+    {
+      "index": 8,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    },
+    {
+      "index": 9,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    },
+    {
+      "index": 10,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    }
+  ]
+}

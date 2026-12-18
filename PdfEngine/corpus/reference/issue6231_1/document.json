@@ -1,0 +1,32 @@
+{
+  "file": "issue6231_1.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "TeX",
+    "producer": "MiKTeX pdfTeX-1.40.14",
+    "creationDate": "2015-07-31T17:46:35",
+    "lastModifiedDate": "2015-07-31T17:46:35"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2100.0014444444446,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

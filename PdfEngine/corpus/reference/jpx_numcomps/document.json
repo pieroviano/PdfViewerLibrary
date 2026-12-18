@@ -1,0 +1,32 @@
+{
+  "file": "jpx_numcomps.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "",
+    "creationDate": null,
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 1128.8888888888889,
+      "rawHeight": 776.11111111111109,
+      "widthPoints": 320.0,
+      "heightPoints": 220.0,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 5,
+      "links": []
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "file": "transparent.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.005,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "Adobe InDesign CC 2015 (Macintosh)",
+    "producer": "Mac OS X 10.11.4 Quartz PDFContext",
+    "creationDate": "2016-05-02T12:31:35",
+    "lastModifiedDate": "2016-05-03T12:20:44"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 705.55555555555554,
+      "rawHeight": 705.55555555555554,
+      "widthPoints": 200.0,
+      "heightPoints": 200.0,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

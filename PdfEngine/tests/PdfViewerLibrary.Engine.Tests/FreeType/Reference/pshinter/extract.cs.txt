@@ -7,7 +7,7 @@ using PdfViewerLibrary.Engine.Core;
 class P {
   static void Main(string[] args) {
     string outDir = args[0];
-    string pdfs = @"C:\CommonLibrary\_PortSources\pdf.js\test\pdfs";
+    string pdfs = System.IO.Path.Combine(System.Environment.GetEnvironmentVariable("PDFENGINE_PDFJS_DIR"), "test", "pdfs");
     var seen = new HashSet<string>();
     for (int a = 1; a < args.Length; a++) {
       string name = args[a];

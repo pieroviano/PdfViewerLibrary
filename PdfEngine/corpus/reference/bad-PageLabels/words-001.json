@@ -1,0 +1,80 @@
+[
+  {
+    "text": "document",
+    "bounds": {
+      "x": 35,
+      "y": 21,
+      "width": 47,
+      "height": 10
+    },
+    "fontName": "Times-Roman",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "with",
+    "bounds": {
+      "x": 85,
+      "y": 21,
+      "width": 21,
+      "height": 10
+    },
+    "fontName": "Times-Roman",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "bad",
+    "bounds": {
+      "x": 109,
+      "y": 21,
+      "width": 17,
+      "height": 10
+    },
+    "fontName": "Times-Roman",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "Page",
+    "bounds": {
+      "x": 130,
+      "y": 21,
+      "width": 23,
+      "height": 10
+    },
+    "fontName": "Times-Roman",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Labels.",
+    "bounds": {
+      "x": 156,
+      "y": 21,
+      "width": 34,
+      "height": 10
+    },
+    "fontName": "Times-Roman",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

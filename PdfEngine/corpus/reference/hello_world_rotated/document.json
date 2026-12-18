@@ -1,0 +1,76 @@
+{
+  "file": "hello_world_rotated.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 5,
+  "pagesRecorded": 5,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "",
+    "creationDate": null,
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 90,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 2,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 90,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 3,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 90,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 4,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 90,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 5,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 90,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

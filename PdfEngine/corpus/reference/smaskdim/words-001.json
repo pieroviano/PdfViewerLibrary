@@ -1,0 +1,54 @@
+[
+  {
+    "text": "One",
+    "bounds": {
+      "x": 148,
+      "y": 233,
+      "width": 20,
+      "height": 14
+    },
+    "fontName": "TOXFUL+Arial",
+    "fontSize": 11.04,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "Bullet",
+    "bounds": {
+      "x": 117,
+      "y": 246,
+      "width": 27,
+      "height": 14
+    },
+    "fontName": "TOXFUL+Arial",
+    "fontSize": 11.04,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Two",
+    "bounds": {
+      "x": 148,
+      "y": 246,
+      "width": 20,
+      "height": 14
+    },
+    "fontName": "TOXFUL+Arial",
+    "fontSize": 11.04,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

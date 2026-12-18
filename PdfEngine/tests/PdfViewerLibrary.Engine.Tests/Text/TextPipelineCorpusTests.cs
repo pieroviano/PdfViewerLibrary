@@ -67,7 +67,7 @@ namespace PdfViewerLibrary.Engine.Tests.Text
             {
                 string file = doc + ".pdf";
                 string pdf = Path.Combine(Corpus.PdfsDir(), file);
-                if (!File.Exists(pdf)) pdf = Path.Combine(@"C:\CommonLibrary\_PortCorpus\pdfs", file);
+                if (!File.Exists(pdf)) pdf = Path.Combine(Corpus.LocalPdfsDir(), file);
                 if (!File.Exists(pdf)) continue;
                 string password;
                 passwords.TryGetValue(file, out password);

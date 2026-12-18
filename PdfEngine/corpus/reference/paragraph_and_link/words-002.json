@@ -1,0 +1,80 @@
+[
+  {
+    "text": "paragraph",
+    "bounds": {
+      "x": 96,
+      "y": 71,
+      "width": 52,
+      "height": 15
+    },
+    "fontName": "NKETBD+Aptos",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 9
+  },
+  {
+    "text": "on",
+    "bounds": {
+      "x": 151,
+      "y": 71,
+      "width": 13,
+      "height": 15
+    },
+    "fontName": "NKETBD+Aptos",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "the",
+    "bounds": {
+      "x": 167,
+      "y": 71,
+      "width": 16,
+      "height": 15
+    },
+    "fontName": "NKETBD+Aptos",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "second",
+    "bounds": {
+      "x": 186,
+      "y": 71,
+      "width": 38,
+      "height": 15
+    },
+    "fontName": "NKETBD+Aptos",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "page.",
+    "bounds": {
+      "x": 227,
+      "y": 71,
+      "width": 28,
+      "height": 15
+    },
+    "fontName": "NKETBD+Aptos",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

@@ -1,0 +1,277 @@
+{
+  "file": "nested_outline.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 9,
+  "pagesRecorded": 9,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "",
+    "creationDate": "2026-02-26T14:12:41",
+    "lastModifiedDate": null
+  },
+  "outline": [
+    {
+      "title": "1. Introduction",
+      "kidsCount": 2,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 1,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": false,
+        "left": 0.0,
+        "top": 813.54,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": [
+        {
+          "title": "1.1 Background",
+          "kidsCount": 0,
+          "kind": "ActionGoTo",
+          "destination": {
+            "page": 2,
+            "changeLeft": true,
+            "changeTop": true,
+            "changeZoom": false,
+            "left": 0.0,
+            "top": 813.54,
+            "right": 0.0,
+            "bottom": 0.0,
+            "zoom": 0.0
+          },
+          "children": []
+        },
+        {
+          "title": "1.2 Motivation",
+          "kidsCount": 0,
+          "kind": "ActionGoTo",
+          "destination": {
+            "page": 3,
+            "changeLeft": true,
+            "changeTop": true,
+            "changeZoom": false,
+            "left": 0.0,
+            "top": 813.54,
+            "right": 0.0,
+            "bottom": 0.0,
+            "zoom": 0.0
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "title": "2. Main Content",
+      "kidsCount": 2,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 4,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": false,
+        "left": 0.0,
+        "top": 813.54,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": [
+        {
+          "title": "2.1 First Topic",
+          "kidsCount": 0,
+          "kind": "ActionGoTo",
+          "destination": {
+            "page": 5,
+            "changeLeft": true,
+            "changeTop": true,
+            "changeZoom": false,
+            "left": 0.0,
+            "top": 813.54,
+            "right": 0.0,
+            "bottom": 0.0,
+            "zoom": 0.0
+          },
+          "children": []
+        },
+        {
+          "title": "2.2 Second Topic",
+          "kidsCount": 0,
+          "kind": "ActionGoTo",
+          "destination": {
+            "page": 6,
+            "changeLeft": true,
+            "changeTop": true,
+            "changeZoom": false,
+            "left": 0.0,
+            "top": 813.54,
+            "right": 0.0,
+            "bottom": 0.0,
+            "zoom": 0.0
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "title": "3. Conclusion",
+      "kidsCount": 2,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 7,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": false,
+        "left": 0.0,
+        "top": 813.54,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": [
+        {
+          "title": "3.1 Summary",
+          "kidsCount": 0,
+          "kind": "ActionGoTo",
+          "destination": {
+            "page": 8,
+            "changeLeft": true,
+            "changeTop": true,
+            "changeZoom": false,
+            "left": 0.0,
+            "top": 813.54,
+            "right": 0.0,
+            "bottom": 0.0,
+            "zoom": 0.0
+          },
+          "children": []
+        },
+        {
+          "title": "3.2 Future Work",
+          "kidsCount": 0,
+          "kind": "ActionGoTo",
+          "destination": {
+            "page": 9,
+            "changeLeft": true,
+            "changeTop": true,
+            "changeZoom": false,
+            "left": 0.0,
+            "top": 813.54,
+            "right": 0.0,
+            "bottom": 0.0,
+            "zoom": 0.0
+          },
+          "children": []
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 2,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 3,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 4,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 5,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 6,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 7,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 8,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 9,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

@@ -1,0 +1,548 @@
+[
+  {
+    "text": "page",
+    "bounds": {
+      "x": 104,
+      "y": 58,
+      "width": 65,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "is",
+    "bounds": {
+      "x": 178,
+      "y": 58,
+      "width": 22,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "made",
+    "bounds": {
+      "x": 209,
+      "y": 58,
+      "width": 74,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "of",
+    "bounds": {
+      "x": 291,
+      "y": 58,
+      "width": 26,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "CSS",
+    "bounds": {
+      "x": 326,
+      "y": 59,
+      "width": 51,
+      "height": 18
+    },
+    "fontName": "CXOYBI+Verdana,BoldItalic",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "awesomeness",
+    "bounds": {
+      "x": 40,
+      "y": 91,
+      "width": 189,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 11
+  },
+  {
+    "text": "that",
+    "bounds": {
+      "x": 237,
+      "y": 91,
+      "width": 55,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Internet",
+    "bounds": {
+      "x": 300,
+      "y": 91,
+      "width": 112,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "Explorer's",
+    "bounds": {
+      "x": 422,
+      "y": 91,
+      "width": 135,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 10
+  },
+  {
+    "text": "little",
+    "bounds": {
+      "x": 40,
+      "y": 129,
+      "width": 35,
+      "height": 13
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 13.439994624,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "mind",
+    "bounds": {
+      "x": 83,
+      "y": 121,
+      "width": 67,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "cannot",
+    "bounds": {
+      "x": 159,
+      "y": 121,
+      "width": 91,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "handle!",
+    "bounds": {
+      "x": 259,
+      "y": 121,
+      "width": 100,
+      "height": 23
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 23.9999904,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "This",
+    "bounds": {
+      "x": 41,
+      "y": 164,
+      "width": 24,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.9999952,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "is",
+    "bounds": {
+      "x": 69,
+      "y": 164,
+      "width": 9,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.9999952,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "a",
+    "bounds": {
+      "x": 83,
+      "y": 164,
+      "width": 7,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.9999952,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "div",
+    "bounds": {
+      "x": 94,
+      "y": 164,
+      "width": 17,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.9999952,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "element.",
+    "bounds": {
+      "x": 41,
+      "y": 179,
+      "width": 53,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.9999952,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "Th",
+    "bounds": {
+      "x": 62,
+      "y": 213,
+      "width": 13,
+      "height": 15
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "ele",
+    "bounds": {
+      "x": 55,
+      "y": 226,
+      "width": 15,
+      "height": 16
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "is",
+    "bounds": {
+      "x": 75,
+      "y": 220,
+      "width": 8,
+      "height": 13
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "is",
+    "bounds": {
+      "x": 87,
+      "y": 227,
+      "width": 8,
+      "height": 13
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "th",
+    "bounds": {
+      "x": 47,
+      "y": 239,
+      "width": 12,
+      "height": 14
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "men",
+    "bounds": {
+      "x": 70,
+      "y": 235,
+      "width": 22,
+      "height": 20
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "a",
+    "bounds": {
+      "x": 99,
+      "y": 234,
+      "width": 6,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "div",
+    "bounds": {
+      "x": 109,
+      "y": 240,
+      "width": 15,
+      "height": 16
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "a",
+    "bounds": {
+      "x": 59,
+      "y": 247,
+      "width": 6,
+      "height": 11
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "ro",
+    "bounds": {
+      "x": 39,
+      "y": 253,
+      "width": 12,
+      "height": 14
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "t",
+    "bounds": {
+      "x": 66,
+      "y": 250,
+      "width": 4,
+      "height": 11
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "g",
+    "bounds": {
+      "x": 74,
+      "y": 255,
+      "width": 7,
+      "height": 11
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "t",
+    "bounds": {
+      "x": 93,
+      "y": 248,
+      "width": 4,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "o",
+    "bounds": {
+      "x": 81,
+      "y": 259,
+      "width": 7,
+      "height": 11
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "ta",
+    "bounds": {
+      "x": 51,
+      "y": 260,
+      "width": 11,
+      "height": 14
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "te",
+    "bounds": {
+      "x": 63,
+      "y": 267,
+      "width": 11,
+      "height": 14
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "t",
+    "bounds": {
+      "x": 89,
+      "y": 264,
+      "width": 4,
+      "height": 11
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "d",
+    "bounds": {
+      "x": 75,
+      "y": 273,
+      "width": 7,
+      "height": 11
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": ".",
+    "bounds": {
+      "x": 82,
+      "y": 278,
+      "width": 3,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.999892611542329,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "i",
+    "bounds": {
+      "x": 444,
+      "y": 148,
+      "width": 3,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.9999952,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "haz",
+    "bounds": {
+      "x": 451,
+      "y": 148,
+      "width": 21,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.9999952,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "rounded",
+    "bounds": {
+      "x": 430,
+      "y": 164,
+      "width": 56,
+      "height": 11
+    },
+    "fontName": "MFZMRR+Verdana,Bold",
+    "fontSize": 11.9999952,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "edgez!",
+    "bounds": {
+      "x": 438,
+      "y": 179,
+      "width": 40,
+      "height": 11
+    },
+    "fontName": "TWPWAV+Verdana",
+    "fontSize": 11.9999952,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

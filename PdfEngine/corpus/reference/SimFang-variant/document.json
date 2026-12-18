@@ -1,0 +1,32 @@
+{
+  "file": "SimFang-variant.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "Pdftools SDK",
+    "creationDate": null,
+    "lastModifiedDate": "2026-03-03T07:53:00"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 1631.5972222222222,
+      "rawHeight": 2208.036111111111,
+      "widthPoints": 462.5,
+      "heightPoints": 625.9,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

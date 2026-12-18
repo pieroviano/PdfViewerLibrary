@@ -1,0 +1,28 @@
+[
+  {
+    "text": "world",
+    "bounds": {
+      "x": 362,
+      "y": 308,
+      "width": 33,
+      "height": 96
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 36.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

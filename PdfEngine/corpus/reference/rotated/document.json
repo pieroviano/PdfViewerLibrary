@@ -1,0 +1,50 @@
+{
+  "file": "rotated.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "﻿Calc",
+    "producer": "﻿OpenOffice.org 3.4.1",
+    "creationDate": "2013-06-18T14:42:28",
+    "lastModifiedDate": null
+  },
+  "outline": [
+    {
+      "title": "Rotated text",
+      "kidsCount": 0,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 1,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": true,
+        "left": 0.0,
+        "top": 792.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": []
+    }
+  ],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

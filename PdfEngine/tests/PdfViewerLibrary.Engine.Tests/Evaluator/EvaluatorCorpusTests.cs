@@ -35,16 +35,16 @@ namespace PdfViewerLibrary.Engine.Tests.Evaluator
             throw new FileNotFoundException("corpus/manifest.json was not found above " + AppContext.BaseDirectory);
         }
 
+        /// <summary>The manifest files are the pdf.js test PDFs of the submodule.</summary>
         public static string CorpusDir()
         {
-            JObject manifest = JObject.Parse(File.ReadAllText(FindManifest()));
-            return (string)manifest["corpusDir"];
+            return Corpus.PdfsDir();
         }
 
         public static List<Entry> Entries()
         {
             JObject manifest = JObject.Parse(File.ReadAllText(FindManifest()));
-            string dir = (string)manifest["corpusDir"];
+            string dir = CorpusDir();
             var list = new List<Entry>();
             foreach (JToken f in manifest["files"])
             {
@@ -61,10 +61,7 @@ namespace PdfViewerLibrary.Engine.Tests.Evaluator
 
         public static PdfFile Open(Entry e)
         {
-            // The manifest files are the pdf.js test PDFs.
-            string shared = Path.Combine(Corpus.PdfsDir(), e.File);
-            byte[] bytes = File.Exists(shared) ? Corpus.ReadPdf(e.File) : File.ReadAllBytes(Path.Combine(CorpusDir(), e.File));
-            return PdfFile.Open(bytes, e.Password);
+            return PdfFile.Open(Corpus.ReadPdf(e.File), e.Password);
         }
     }
 

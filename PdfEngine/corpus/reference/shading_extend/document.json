@@ -1,0 +1,32 @@
+{
+  "file": "shading_extend.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "﻿Shading Types with Extend",
+    "author": "﻿Brendan Dahl",
+    "subject": "",
+    "keywords": "﻿linear, axial, extend TCPDF",
+    "creator": "﻿TCPDF",
+    "producer": "﻿TCPDF 5.9.133 (http://www.tcpdf.org)",
+    "creationDate": "2012-03-27T21:13:43",
+    "lastModifiedDate": "2012-03-27T21:13:43"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

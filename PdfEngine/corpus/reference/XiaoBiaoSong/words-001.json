@@ -1,0 +1,795 @@
+[
+  {
+    "text": "Ä¿¡¡¡¡Â¼",
+    "bounds": {
+      "x": 203,
+      "y": 149,
+      "width": 63,
+      "height": 18
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 15.783,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "¹ØÓÚºì¾ü×÷Õ½µÄÔ-Ôò",
+    "bounds": {
+      "x": 77,
+      "y": 236,
+      "width": 108,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 18
+  },
+  {
+    "text": "¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-",
+    "bounds": {
+      "x": 187,
+      "y": 237,
+      "width": 193,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 32
+  },
+  {
+    "text": "£±",
+    "bounds": {
+      "x": 384,
+      "y": 238,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¨",
+    "bounds": {
+      "x": 95,
+      "y": 255,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¾ÅÈýÆßÄê°ËÔÂÒ»ÈÕ£©",
+    "bounds": {
+      "x": 114,
+      "y": 255,
+      "width": 93,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 18
+  },
+  {
+    "text": "Ò»",
+    "bounds": {
+      "x": 104,
+      "y": 255,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¶Ô¹ú·ÀÎÊÌâµÄÒâ¼û",
+    "bounds": {
+      "x": 77,
+      "y": 273,
+      "width": 96,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 16
+  },
+  {
+    "text": "¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-",
+    "bounds": {
+      "x": 175,
+      "y": 273,
+      "width": 205,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 34
+  },
+  {
+    "text": "£³",
+    "bounds": {
+      "x": 384,
+      "y": 274,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¨",
+    "bounds": {
+      "x": 95,
+      "y": 291,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¾ÅÈýÆßÄê°ËÔÂËÄÈÕ£©",
+    "bounds": {
+      "x": 114,
+      "y": 291,
+      "width": 93,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 18
+  },
+  {
+    "text": "Ò»",
+    "bounds": {
+      "x": 104,
+      "y": 291,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "Í¬¸÷·½½ÓÇ¢ÒªÓÐÇ«Ñ·Ì¬¶È",
+    "bounds": {
+      "x": 77,
+      "y": 308,
+      "width": 132,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 22
+  },
+  {
+    "text": "¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-",
+    "bounds": {
+      "x": 211,
+      "y": 308,
+      "width": 169,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 28
+  },
+  {
+    "text": "£¶",
+    "bounds": {
+      "x": 384,
+      "y": 310,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¨",
+    "bounds": {
+      "x": 95,
+      "y": 327,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¾ÅÈýÆßÄê°ËÔÂÊ®ÈÕ£©",
+    "bounds": {
+      "x": 114,
+      "y": 327,
+      "width": 93,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 18
+  },
+  {
+    "text": "Ò»",
+    "bounds": {
+      "x": 104,
+      "y": 327,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "ÖÐÈÕÕ½Õù±¬·¢ºóµÄÐÎÊÆÓëÈÎÎñ",
+    "bounds": {
+      "x": 77,
+      "y": 344,
+      "width": 157,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 26
+  },
+  {
+    "text": "¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-",
+    "bounds": {
+      "x": 235,
+      "y": 344,
+      "width": 144,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 24
+  },
+  {
+    "text": "£¸",
+    "bounds": {
+      "x": 384,
+      "y": 345,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¨",
+    "bounds": {
+      "x": 95,
+      "y": 363,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¾ÅÈýÆßÄê¾ÅÔÂÒ»ÈÕ£©",
+    "bounds": {
+      "x": 114,
+      "y": 363,
+      "width": 93,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 18
+  },
+  {
+    "text": "Ò»",
+    "bounds": {
+      "x": 104,
+      "y": 363,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£±",
+    "bounds": {
+      "x": 384,
+      "y": 381,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¶Ô¶ÀÁ¢×ÔÖ÷µÄÉ½µØÓÎ»÷Õ½ÕùµÄ½âÊÍ",
+    "bounds": {
+      "x": 77,
+      "y": 380,
+      "width": 181,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 30
+  },
+  {
+    "text": "¡-¡-¡-¡-¡-¡-¡-¡-¡-",
+    "bounds": {
+      "x": 266,
+      "y": 380,
+      "width": 108,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 18
+  },
+  {
+    "text": "£±",
+    "bounds": {
+      "x": 379,
+      "y": 381,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¨",
+    "bounds": {
+      "x": 95,
+      "y": 398,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¾ÅÈýÆßÄê¾ÅÔÂÊ®¶þÈÕ£©",
+    "bounds": {
+      "x": 114,
+      "y": 398,
+      "width": 104,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 20
+  },
+  {
+    "text": "Ò»",
+    "bounds": {
+      "x": 104,
+      "y": 398,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£³",
+    "bounds": {
+      "x": 384,
+      "y": 417,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "ÄÏ·½ÓÎ»÷ÇøÌ¸ÅÐ¸Ä±àÊ±Ó¦¼á³ÖµÄ·½Õë",
+    "bounds": {
+      "x": 77,
+      "y": 416,
+      "width": 193,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 32
+  },
+  {
+    "text": "¡-¡-¡-¡-¡-¡-¡-¡-",
+    "bounds": {
+      "x": 278,
+      "y": 416,
+      "width": 96,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 16
+  },
+  {
+    "text": "£±",
+    "bounds": {
+      "x": 379,
+      "y": 417,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¨",
+    "bounds": {
+      "x": 95,
+      "y": 434,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¾ÅÈýÆßÄê¾ÅÔÂÊ®ËÄÈÕ£©",
+    "bounds": {
+      "x": 114,
+      "y": 434,
+      "width": 104,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 20
+  },
+  {
+    "text": "Ò»",
+    "bounds": {
+      "x": 103,
+      "y": 434,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£µ",
+    "bounds": {
+      "x": 384,
+      "y": 453,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¹ØÓÚµÐÇéÅÐ¶Ï¼°°ËÂ·¾üµÄÕ½ÂÔ²¿Êð",
+    "bounds": {
+      "x": 77,
+      "y": 452,
+      "width": 181,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 30
+  },
+  {
+    "text": "¡-¡-¡-¡-¡-¡-¡-¡-¡-",
+    "bounds": {
+      "x": 266,
+      "y": 452,
+      "width": 108,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 18
+  },
+  {
+    "text": "£±",
+    "bounds": {
+      "x": 379,
+      "y": 453,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¨",
+    "bounds": {
+      "x": 95,
+      "y": 470,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¾ÅÈýÆßÄê¾ÅÔÂÊ®ÆßÈÕ£©",
+    "bounds": {
+      "x": 114,
+      "y": 470,
+      "width": 104,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 20
+  },
+  {
+    "text": "Ò»",
+    "bounds": {
+      "x": 103,
+      "y": 470,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¹",
+    "bounds": {
+      "x": 384,
+      "y": 489,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¹ØÓÚÊµÐÐ¶ÀÁ¢×ÔÖ÷µÄÉ½µØÓÎ»÷Õ½·½Õë",
+    "bounds": {
+      "x": 77,
+      "y": 487,
+      "width": 193,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 32
+  },
+  {
+    "text": "¡-¡-¡-¡-¡-¡-¡-¡-",
+    "bounds": {
+      "x": 278,
+      "y": 487,
+      "width": 96,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 16
+  },
+  {
+    "text": "£±",
+    "bounds": {
+      "x": 379,
+      "y": 489,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¨",
+    "bounds": {
+      "x": 95,
+      "y": 506,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¾ÅÈýÆßÄê¾ÅÔÂ¶þÊ®Ò»ÈÕ£©",
+    "bounds": {
+      "x": 114,
+      "y": 506,
+      "width": 114,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 22
+  },
+  {
+    "text": "Ò»",
+    "bounds": {
+      "x": 103,
+      "y": 506,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£±",
+    "bounds": {
+      "x": 384,
+      "y": 524,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¹ØÓÚÔÚÉ½Î÷¿ªÕ¹ÓÎ»÷Õ½ÕùµÄÒâ¼û",
+    "bounds": {
+      "x": 77,
+      "y": 523,
+      "width": 169,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 28
+  },
+  {
+    "text": "¡-¡-¡-¡-¡-¡-¡-¡-¡-¡-",
+    "bounds": {
+      "x": 254,
+      "y": 523,
+      "width": 120,
+      "height": 14
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 12.081,
+    "color": "#000000",
+    "length": 20
+  },
+  {
+    "text": "£²",
+    "bounds": {
+      "x": 379,
+      "y": 524,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "ËÎÌå",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "£¨",
+    "bounds": {
+      "x": 95,
+      "y": 542,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "¾ÅÈýÆßÄê¾ÅÔÂ¶þÊ®ÈýÈÕ£©",
+    "bounds": {
+      "x": 114,
+      "y": 542,
+      "width": 114,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 22
+  },
+  {
+    "text": "Ò»",
+    "bounds": {
+      "x": 103,
+      "y": 542,
+      "width": 10,
+      "height": 12
+    },
+    "fontName": "·ÂËÎ_GB2312",
+    "fontSize": 10.522,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

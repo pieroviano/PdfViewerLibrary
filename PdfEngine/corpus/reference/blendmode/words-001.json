@@ -1,0 +1,301 @@
+[
+  {
+    "text": "Mode",
+    "bounds": {
+      "x": 65,
+      "y": 31,
+      "width": 30,
+      "height": 11
+    },
+    "fontName": "Helvetica",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Examples",
+    "bounds": {
+      "x": 98,
+      "y": 31,
+      "width": 52,
+      "height": 11
+    },
+    "fontName": "Helvetica",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "Normal",
+    "bounds": {
+      "x": 31,
+      "y": 87,
+      "width": 25,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "HardLight",
+    "bounds": {
+      "x": 172,
+      "y": 87,
+      "width": 34,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 9
+  },
+  {
+    "text": "Multiply",
+    "bounds": {
+      "x": 31,
+      "y": 172,
+      "width": 27,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "SoftLight",
+    "bounds": {
+      "x": 172,
+      "y": 172,
+      "width": 31,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 9
+  },
+  {
+    "text": "Screen",
+    "bounds": {
+      "x": 31,
+      "y": 257,
+      "width": 25,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Difference",
+    "bounds": {
+      "x": 172,
+      "y": 257,
+      "width": 36,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 10
+  },
+  {
+    "text": "Overlay",
+    "bounds": {
+      "x": 31,
+      "y": 342,
+      "width": 27,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "Exclusion",
+    "bounds": {
+      "x": 172,
+      "y": 342,
+      "width": 34,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 9
+  },
+  {
+    "text": "Darken",
+    "bounds": {
+      "x": 31,
+      "y": 427,
+      "width": 25,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Hue",
+    "bounds": {
+      "x": 172,
+      "y": 427,
+      "width": 14,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "Lighten",
+    "bounds": {
+      "x": 31,
+      "y": 512,
+      "width": 26,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "Saturation",
+    "bounds": {
+      "x": 172,
+      "y": 512,
+      "width": 36,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 10
+  },
+  {
+    "text": "ColorDodge",
+    "bounds": {
+      "x": 31,
+      "y": 597,
+      "width": 42,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 10
+  },
+  {
+    "text": "Color",
+    "bounds": {
+      "x": 172,
+      "y": 597,
+      "width": 19,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "ColorBurn",
+    "bounds": {
+      "x": 31,
+      "y": 682,
+      "width": 36,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 9
+  },
+  {
+    "text": "Luminosity",
+    "bounds": {
+      "x": 172,
+      "y": 682,
+      "width": 38,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 10
+  },
+  {
+    "text": "Powered",
+    "bounds": {
+      "x": 2,
+      "y": 839,
+      "width": 3,
+      "height": 0
+    },
+    "fontName": "Helvetica",
+    "fontSize": 1.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "by",
+    "bounds": {
+      "x": 7,
+      "y": 839,
+      "width": 1,
+      "height": 0
+    },
+    "fontName": "Helvetica",
+    "fontSize": 1.0,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "TCPDF",
+    "bounds": {
+      "x": 8,
+      "y": 839,
+      "width": 3,
+      "height": 0
+    },
+    "fontName": "Helvetica",
+    "fontSize": 1.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "(www.tcpdf.org)",
+    "bounds": {
+      "x": 11,
+      "y": 839,
+      "width": 7,
+      "height": 0
+    },
+    "fontName": "Helvetica",
+    "fontSize": 1.0,
+    "color": "#000000",
+    "length": 15
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

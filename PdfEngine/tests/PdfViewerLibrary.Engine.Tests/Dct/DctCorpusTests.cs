@@ -1,5 +1,5 @@
 // Decodes the DCTDecode streams of the pdf.js corpus (test/pdfs). The corpus folder comes from the environment
-// variable PDFENGINE_PDFJS_DIR (default C:\CommonLibrary\_PortSources\pdf.js).
+// variable PDFENGINE_PDFJS_DIR (default: the PdfEngine/external/pdf.js submodule).
 using System;
 using System.Collections.Generic;
 using System.Drawing;

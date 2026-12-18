@@ -1,0 +1,32 @@
+{
+  "file": "coons-allflags-withfunction.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "GPL Ghostscript 9.14",
+    "creationDate": "2015-08-03T18:40:04",
+    "lastModifiedDate": "2015-08-03T18:40:04"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

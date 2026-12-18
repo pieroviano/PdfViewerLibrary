@@ -1,0 +1,340 @@
+[
+  {
+    "text": "Gradients",
+    "bounds": {
+      "x": 54,
+      "y": 9,
+      "width": 47,
+      "height": 10
+    },
+    "fontName": "Helvetica",
+    "fontSize": 11.0,
+    "color": "#000000",
+    "length": 9
+  },
+  {
+    "text": "with",
+    "bounds": {
+      "x": 104,
+      "y": 9,
+      "width": 19,
+      "height": 10
+    },
+    "fontName": "Helvetica",
+    "fontSize": 11.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "5",
+    "bounds": {
+      "x": 127,
+      "y": 9,
+      "width": 6,
+      "height": 10
+    },
+    "fontName": "Helvetica",
+    "fontSize": 11.0,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "Color",
+    "bounds": {
+      "x": 136,
+      "y": 9,
+      "width": 26,
+      "height": 10
+    },
+    "fontName": "Helvetica",
+    "fontSize": 11.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "Stops",
+    "bounds": {
+      "x": 166,
+      "y": 9,
+      "width": 28,
+      "height": 10
+    },
+    "fontName": "Helvetica",
+    "fontSize": 11.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "-",
+    "bounds": {
+      "x": 197,
+      "y": 9,
+      "width": 3,
+      "height": 10
+    },
+    "fontName": "Helvetica",
+    "fontSize": 11.0,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "Four",
+    "bounds": {
+      "x": 204,
+      "y": 9,
+      "width": 22,
+      "height": 10
+    },
+    "fontName": "Helvetica",
+    "fontSize": 11.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Circle",
+    "bounds": {
+      "x": 229,
+      "y": 9,
+      "width": 28,
+      "height": 10
+    },
+    "fontName": "Helvetica",
+    "fontSize": 11.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Configurations",
+    "bounds": {
+      "x": 260,
+      "y": 9,
+      "width": 70,
+      "height": 10
+    },
+    "fontName": "Helvetica",
+    "fontSize": 11.0,
+    "color": "#000000",
+    "length": 14
+  },
+  {
+    "text": "Contained",
+    "bounds": {
+      "x": 35,
+      "y": 44,
+      "width": 41,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 9
+  },
+  {
+    "text": "circles",
+    "bounds": {
+      "x": 78,
+      "y": 44,
+      "width": 25,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "(one",
+    "bounds": {
+      "x": 106,
+      "y": 44,
+      "width": 18,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "inside",
+    "bounds": {
+      "x": 127,
+      "y": 44,
+      "width": 23,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "the",
+    "bounds": {
+      "x": 153,
+      "y": 44,
+      "width": 12,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "other)",
+    "bounds": {
+      "x": 168,
+      "y": 44,
+      "width": 23,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Disjoint",
+    "bounds": {
+      "x": 320,
+      "y": 44,
+      "width": 29,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "circles",
+    "bounds": {
+      "x": 352,
+      "y": 44,
+      "width": 25,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "Intersecting:",
+    "bounds": {
+      "x": 35,
+      "y": 444,
+      "width": 49,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 13
+  },
+  {
+    "text": "focal",
+    "bounds": {
+      "x": 86,
+      "y": 444,
+      "width": 19,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "centre",
+    "bounds": {
+      "x": 108,
+      "y": 444,
+      "width": 25,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "inside",
+    "bounds": {
+      "x": 135,
+      "y": 444,
+      "width": 23,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Intersecting:",
+    "bounds": {
+      "x": 320,
+      "y": 444,
+      "width": 49,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 13
+  },
+  {
+    "text": "both",
+    "bounds": {
+      "x": 371,
+      "y": 444,
+      "width": 17,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "centres",
+    "bounds": {
+      "x": 391,
+      "y": 444,
+      "width": 29,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "outside",
+    "bounds": {
+      "x": 423,
+      "y": 444,
+      "width": 29,
+      "height": 8
+    },
+    "fontName": "Helvetica",
+    "fontSize": 9.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

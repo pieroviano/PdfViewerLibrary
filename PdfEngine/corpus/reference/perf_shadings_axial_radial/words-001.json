@@ -1,0 +1,236 @@
+[
+  {
+    "text": "text",
+    "bounds": {
+      "x": 179,
+      "y": -18,
+      "width": 60,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 30,
+      "y": 71,
+      "width": 139,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "text",
+    "bounds": {
+      "x": 179,
+      "y": 71,
+      "width": 60,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 30,
+      "y": 161,
+      "width": 139,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "text",
+    "bounds": {
+      "x": 179,
+      "y": 161,
+      "width": 60,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 30,
+      "y": 251,
+      "width": 139,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "text",
+    "bounds": {
+      "x": 179,
+      "y": 251,
+      "width": 60,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 30,
+      "y": 341,
+      "width": 139,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "text",
+    "bounds": {
+      "x": 179,
+      "y": 341,
+      "width": 60,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 30,
+      "y": 431,
+      "width": 139,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "text",
+    "bounds": {
+      "x": 179,
+      "y": 431,
+      "width": 60,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 30,
+      "y": 521,
+      "width": 139,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "text",
+    "bounds": {
+      "x": 179,
+      "y": 521,
+      "width": 60,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 30,
+      "y": 611,
+      "width": 139,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "text",
+    "bounds": {
+      "x": 179,
+      "y": 611,
+      "width": 60,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 30,
+      "y": 701,
+      "width": 139,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "text",
+    "bounds": {
+      "x": 179,
+      "y": 701,
+      "width": 60,
+      "height": 37
+    },
+    "fontName": "PerfSansBold",
+    "fontSize": 34.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

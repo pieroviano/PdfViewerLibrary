@@ -1,0 +1,32 @@
+{
+  "file": "pdfjsbad1586.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "Untitled",
+    "author": "Yury",
+    "subject": "",
+    "keywords": "",
+    "creator": "TextEdit",
+    "producer": "Mac OS X 10.7.3 Quartz PDFContext",
+    "creationDate": "2012-02-24T01:02:52",
+    "lastModifiedDate": "2012-02-24T01:02:52"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

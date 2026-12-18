@@ -1,0 +1,28 @@
+[
+  {
+    "text": "test",
+    "bounds": {
+      "x": 103,
+      "y": 73,
+      "width": 16,
+      "height": 10
+    },
+    "fontName": "RNUJCY+Helvetica",
+    "fontSize": 10.210909200000001,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

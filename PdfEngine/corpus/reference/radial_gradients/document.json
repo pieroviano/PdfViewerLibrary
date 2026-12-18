@@ -1,0 +1,76 @@
+{
+  "file": "radial_gradients.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 5,
+  "pagesRecorded": 5,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "",
+    "creationDate": null,
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 2,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 3,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 4,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 5,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

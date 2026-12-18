@@ -1,0 +1,32 @@
+{
+  "file": "complex_ttf_font.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "Adil",
+    "subject": "",
+    "keywords": "",
+    "creator": "al-Nashir al-Sahafi Version 4.5.0",
+    "producer": "Mac OS X 10.6.8 Quartz PDFContext",
+    "creationDate": "2011-08-12T23:29:09",
+    "lastModifiedDate": "2011-08-12T23:29:09"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "text": "15893",
+    "bounds": {
+      "x": 56,
+      "y": 16,
+      "width": 49,
+      "height": 18
+    },
+    "fontName": "Times-Roman",
+    "fontSize": 20.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "-",
+    "bounds": {
+      "x": 111,
+      "y": 16,
+      "width": 6,
+      "height": 18
+    },
+    "fontName": "Times-Roman",
+    "fontSize": 20.0,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "password",
+    "bounds": {
+      "x": 122,
+      "y": 16,
+      "width": 75,
+      "height": 18
+    },
+    "fontName": "Times-Roman",
+    "fontSize": 20.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

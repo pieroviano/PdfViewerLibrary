@@ -1,0 +1,201 @@
+{
+  "file": "page_with_number_and_link.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.005,
+  "pageCount": 17,
+  "pagesRecorded": 10,
+  "metadata": {},
+  "outline": [
+    {
+      "title": "Page 1",
+      "kidsCount": 0,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 1,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": true,
+        "left": -264.0,
+        "top": 792.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": []
+    },
+    {
+      "title": "Page 2",
+      "kidsCount": 0,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 2,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": true,
+        "left": -264.0,
+        "top": 771.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": []
+    },
+    {
+      "title": "Page 3",
+      "kidsCount": 0,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 3,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": true,
+        "left": -264.0,
+        "top": 792.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": []
+    },
+    {
+      "title": "Page 4",
+      "kidsCount": 0,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 4,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": true,
+        "left": -358.0,
+        "top": 792.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": []
+    }
+  ],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": [
+        {
+          "bounds": {
+            "x": 214,
+            "y": 128,
+            "width": 80,
+            "height": 22
+          },
+          "kind": "ActionGoTo"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 3,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 4,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 5,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 6,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 7,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 8,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 9,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 10,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

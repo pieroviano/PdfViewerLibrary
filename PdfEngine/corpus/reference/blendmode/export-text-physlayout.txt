@@ -1,0 +1,46 @@
+                                   Blend Mode Examples
+
+
+
+                                   Normal                HardLight
+
+
+
+
+                                   Multiply              SoftLight
+
+
+
+
+                                   Screen                Difference
+
+
+
+
+                                   Overlay               Exclusion
+
+
+
+
+                                   Darken                Hue
+
+
+
+
+                                   Lighten               Saturation
+
+
+
+
+                                   ColorDodge            Color
+
+
+
+
+                                   ColorBurn             Luminosity
+
+
+
+
+Powered by TCPDF (www.tcpdf.org)
+

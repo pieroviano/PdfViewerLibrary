@@ -1,6 +1,6 @@
 # Text layout rules and their evidence
 
-Code: `src/PdfViewerLibrary.Engine/Text/`. Everything here is derived from the recorded outputs in `_PortCorpus/reference`
+Code: `src/PdfViewerLibrary.Engine/Text/`. Everything here is derived from the recorded outputs in `PdfEngine/corpus/reference`
 (no source of the engine being replaced was read). Constants are in `TextLayoutOptions`.
 
 ## Words

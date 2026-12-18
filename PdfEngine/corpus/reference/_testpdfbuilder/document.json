@@ -1,0 +1,115 @@
+{
+  "file": "_testpdfbuilder.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 2,
+  "pagesRecorded": 2,
+  "metadata": {
+    "title": "Coverage Test",
+    "author": "Test Author",
+    "subject": "Functional tests",
+    "keywords": "pdf coverage",
+    "creator": "TestPdfBuilder",
+    "producer": "PdfViewerLibrary.Tests",
+    "creationDate": "2024-01-02T03:04:05",
+    "lastModifiedDate": "2024-06-07T08:09:10"
+  },
+  "outline": [
+    {
+      "title": "Introduction",
+      "kidsCount": 1,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 1,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": true,
+        "left": 0.0,
+        "top": 792.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": [
+        {
+          "title": "Details",
+          "kidsCount": 0,
+          "kind": "ActionGoTo",
+          "destination": {
+            "page": 1,
+            "changeLeft": false,
+            "changeTop": false,
+            "changeZoom": false,
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "zoom": 0.0
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "title": "Chapter Two",
+      "kidsCount": 0,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 2,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": true,
+        "left": 0.0,
+        "top": 800.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": []
+    }
+  ],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": [
+        {
+          "bounds": {
+            "x": 72,
+            "y": 600,
+            "width": 228,
+            "height": 30
+          },
+          "kind": "ActionUri"
+        },
+        {
+          "bounds": {
+            "x": 72,
+            "y": 550,
+            "width": 228,
+            "height": 30
+          },
+          "kind": "ActionGoTo"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 90,
+      "isoName": "A4",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

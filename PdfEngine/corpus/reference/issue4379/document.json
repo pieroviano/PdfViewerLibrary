@@ -1,0 +1,32 @@
+{
+  "file": "issue4379.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "iText® 5.5.0 ©2000-2013 iText Group NV (AGPL-version)",
+    "creationDate": "2014-03-02T18:54:15",
+    "lastModifiedDate": "2014-03-02T18:54:15"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.3888888888887,
+      "widthPoints": 595.0,
+      "heightPoints": 842.0,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    }
+  ]
+}

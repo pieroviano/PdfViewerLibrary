@@ -1,0 +1,80 @@
+[
+  {
+    "text": "Topic",
+    "bounds": {
+      "x": 124,
+      "y": 46,
+      "width": 64,
+      "height": 22
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "Content",
+    "bounds": {
+      "x": 31,
+      "y": 94,
+      "width": 42,
+      "height": 11
+    },
+    "fontName": "Helvetica",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "for",
+    "bounds": {
+      "x": 76,
+      "y": 94,
+      "width": 14,
+      "height": 11
+    },
+    "fontName": "Helvetica",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "Second",
+    "bounds": {
+      "x": 93,
+      "y": 94,
+      "width": 40,
+      "height": 11
+    },
+    "fontName": "Helvetica",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Topic",
+    "bounds": {
+      "x": 137,
+      "y": 94,
+      "width": 29,
+      "height": 11
+    },
+    "fontName": "Helvetica",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

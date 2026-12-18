@@ -1,0 +1,10 @@
+Radial Gradients with 5 Color Stops - Four Circle Configurations
+
+
+   Contained circles (one inside the other)                  Disjoint circles
+
+
+
+
+   Intersecting: focal centre inside                         Intersecting: both centres outside
+

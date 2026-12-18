@@ -1,0 +1,32 @@
+{
+  "file": "bug900822.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "PDF Browser test",
+    "author": "ME",
+    "subject": "Browser Test",
+    "keywords": "",
+    "creator": "",
+    "producer": "ReportBuilder",
+    "creationDate": "2013-08-01T12:56:45",
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2099.0277777777778,
+      "rawHeight": 2970.0016094444441,
+      "widthPoints": 595.0,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    }
+  ]
+}

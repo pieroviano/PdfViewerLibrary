@@ -1,0 +1,41 @@
+[
+  {
+    "text": "PDF",
+    "bounds": {
+      "x": 120,
+      "y": 69,
+      "width": 32,
+      "height": 17
+    },
+    "fontName": "BAAAAA+Arial-BoldMT",
+    "fontSize": 16.1,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "file",
+    "bounds": {
+      "x": 156,
+      "y": 69,
+      "width": 23,
+      "height": 17
+    },
+    "fontName": "BAAAAA+Arial-BoldMT",
+    "fontSize": 16.1,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

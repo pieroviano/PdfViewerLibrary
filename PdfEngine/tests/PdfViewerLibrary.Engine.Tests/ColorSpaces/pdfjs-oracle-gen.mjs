@@ -1,5 +1,6 @@
 import { pathToFileURL } from "url";
-const root = "C:/CommonLibrary/_PortSources/pdf.js/src/";
+// The pdf.js submodule (PdfEngine/external/pdf.js).
+const root = new URL("../../../external/pdf.js/src/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const cs = await import(pathToFileURL(root + "core/colorspace.js").href);
 const js = await import(pathToFileURL(root + "core/postscript/js_evaluator.js").href);
 const { CalGrayCS, CalRGBCS, LabCS, DeviceCmykCS, DeviceGrayCS, DeviceRgbCS } = cs;

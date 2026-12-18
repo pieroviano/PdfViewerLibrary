@@ -1,0 +1,32 @@
+{
+  "file": "helloworld-bad.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.005,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "",
+    "creationDate": null,
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 705.55555555555554,
+      "rawHeight": 705.55555555555554,
+      "widthPoints": 200.0,
+      "heightPoints": 200.0,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

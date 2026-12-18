@@ -1,0 +1,21 @@
+Extend variations: normal (col 1) vs r0=0 point outside (col 2)
+
+ Normal: p0 inside p1, r0=15, r1=70                         r0=0 point outside: d=90 > r1=60
+
+ Normal [true true ]                                        r=0 outside [true true ]
+
+
+
+
+ Normal [true false]                                        r=0 outside [true false]
+
+
+
+
+ Normal [false true ]                                       r=0 outside [false true ]
+
+
+
+
+ Normal [false false]                                       r=0 outside [false false]
+

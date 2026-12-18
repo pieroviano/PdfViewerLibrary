@@ -12,7 +12,7 @@ font are also dumped in full (points and metrics). The file holds hashes and num
 Regenerate:
   1. Extract the font programs: build a console app that references the engine from ExtractFonts.cs.txt (it dumps every
      FontFile / FontFile2 / FontFile3 stream of the given corpus PDFs as <pdf>_<object number>.<ttf|cff|otf|pfa>).
-  2. build.bat <scratch dir>  (MSVC x64; compiles FreeType 2.4.3 from C:\CommonLibrary\_PortSources\freetype-2.4.3 with
+  2. build.bat <scratch dir>  (MSVC x64; compiles FreeType 2.4.3 from the PdfEngine/external/freetype submodule (FreeType 2.4.3) with
      the trimmed module list ftmodule.h and afref.c).
   3. afref.exe AfReference.bin S2_43.ttf Test-plusminus_3.ttf mixedfonts_15.ttf perf_text_truetype_6.ttf
        ArabicCIDTrueType_22.ttf ArabicCIDTrueType_14.ttf perf_text_cid_truetype_3.ttf perf_text_cff_3.cff TAMReview_55.cff

@@ -1,0 +1,431 @@
+[
+  {
+    "text": "extend",
+    "bounds": {
+      "x": 240,
+      "y": 79,
+      "width": 38,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "for",
+    "bounds": {
+      "x": 282,
+      "y": 79,
+      "width": 15,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "linear",
+    "bounds": {
+      "x": 301,
+      "y": 79,
+      "width": 32,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "shading",
+    "bounds": {
+      "x": 336,
+      "y": 79,
+      "width": 46,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "Linear",
+    "bounds": {
+      "x": 59,
+      "y": 371,
+      "width": 36,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 98,
+      "y": 371,
+      "width": 49,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "extend",
+    "bounds": {
+      "x": 151,
+      "y": 371,
+      "width": 38,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "[false",
+    "bounds": {
+      "x": 193,
+      "y": 371,
+      "width": 31,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "false]",
+    "bounds": {
+      "x": 228,
+      "y": 371,
+      "width": 31,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Linear",
+    "bounds": {
+      "x": 314,
+      "y": 371,
+      "width": 36,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 353,
+      "y": 371,
+      "width": 49,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "extend",
+    "bounds": {
+      "x": 406,
+      "y": 371,
+      "width": 38,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "[true",
+    "bounds": {
+      "x": 448,
+      "y": 371,
+      "width": 26,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "true]",
+    "bounds": {
+      "x": 478,
+      "y": 371,
+      "width": 26,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "Linear",
+    "bounds": {
+      "x": 59,
+      "y": 683,
+      "width": 36,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 98,
+      "y": 683,
+      "width": 49,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "extend",
+    "bounds": {
+      "x": 151,
+      "y": 683,
+      "width": 38,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "[true",
+    "bounds": {
+      "x": 193,
+      "y": 683,
+      "width": 26,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "false]",
+    "bounds": {
+      "x": 223,
+      "y": 683,
+      "width": 31,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Linear",
+    "bounds": {
+      "x": 314,
+      "y": 683,
+      "width": 36,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "Gradient",
+    "bounds": {
+      "x": 353,
+      "y": 683,
+      "width": 49,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 8
+  },
+  {
+    "text": "extend",
+    "bounds": {
+      "x": 406,
+      "y": 683,
+      "width": 38,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "[false",
+    "bounds": {
+      "x": 448,
+      "y": 683,
+      "width": 31,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "true]",
+    "bounds": {
+      "x": 483,
+      "y": 683,
+      "width": 26,
+      "height": 11
+    },
+    "fontName": "Helvetica-Bold",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "page",
+    "bounds": {
+      "x": 512,
+      "y": 815,
+      "width": 17,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "1",
+    "bounds": {
+      "x": 532,
+      "y": 815,
+      "width": 4,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "/",
+    "bounds": {
+      "x": 539,
+      "y": 815,
+      "width": 2,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "1",
+    "bounds": {
+      "x": 543,
+      "y": 815,
+      "width": 4,
+      "height": 7
+    },
+    "fontName": "Helvetica",
+    "fontSize": 8.0,
+    "color": "#000000",
+    "length": 1
+  },
+  {
+    "text": "Powered",
+    "bounds": {
+      "x": 2,
+      "y": 839,
+      "width": 3,
+      "height": 0
+    },
+    "fontName": "Helvetica",
+    "fontSize": 1.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "by",
+    "bounds": {
+      "x": 7,
+      "y": 839,
+      "width": 1,
+      "height": 0
+    },
+    "fontName": "Helvetica",
+    "fontSize": 1.0,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "TCPDF",
+    "bounds": {
+      "x": 8,
+      "y": 839,
+      "width": 3,
+      "height": 0
+    },
+    "fontName": "Helvetica",
+    "fontSize": 1.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "(www.tcpdf.org)",
+    "bounds": {
+      "x": 11,
+      "y": 839,
+      "width": 7,
+      "height": 0
+    },
+    "fontName": "Helvetica",
+    "fontSize": 1.0,
+    "color": "#000000",
+    "length": 15
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "file": "paragraph_and_link.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.004,
+  "pageCount": 2,
+  "pagesRecorded": 2,
+  "metadata": {},
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": [
+        {
+          "bounds": {
+            "x": 69,
+            "y": 670,
+            "width": 129,
+            "height": 24
+          },
+          "kind": "ActionGoTo"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

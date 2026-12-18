@@ -1,0 +1,32 @@
+{
+  "file": "bitmap-composite-or-xor-replace-text.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "",
+    "producer": "",
+    "creationDate": null,
+    "lastModifiedDate": null
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 1407.5833333333333,
+      "rawHeight": 1411.1111111111111,
+      "widthPoints": 399.0,
+      "heightPoints": 400.0,
+      "rotation": 0,
+      "isoName": "unknown",
+      "imagesCount": 1,
+      "links": []
+    }
+  ]
+}

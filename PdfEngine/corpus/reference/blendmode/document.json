@@ -1,0 +1,32 @@
+{
+  "file": "blendmode.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "﻿PDF Blending Modes Example",
+    "author": "﻿Brendan Dahl",
+    "subject": "﻿Blend Modes",
+    "keywords": "",
+    "creator": "﻿TCPDF",
+    "producer": "﻿TCPDF 5.9.133 (http://www.tcpdf.org)",
+    "creationDate": "2012-02-02T15:29:24",
+    "lastModifiedDate": "2012-02-02T15:29:24"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 32,
+      "links": []
+    }
+  ]
+}

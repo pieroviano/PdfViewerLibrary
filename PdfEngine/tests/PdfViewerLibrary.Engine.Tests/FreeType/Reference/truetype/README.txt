@@ -1,6 +1,6 @@
 TrueType loader / bytecode interpreter reference (FreeType 2.4.3, commit a5a32c15)
 
-tt_ref.c is compiled against the real FreeType 2.4.3 sources (C:\CommonLibrary\_PortSources\freetype-2.4.3) with only the
+tt_ref.c is compiled against the real FreeType 2.4.3 sources (the PdfEngine/external/freetype submodule (FreeType 2.4.3)) with only the
 truetype and sfnt modules (include/freetype/config/ftmodule.h), so FT_LOAD_DEFAULT means bytecode hinting without autohinter.
 build.bat (MSVC x64 through vcvars64) writes C:\CommonLibrary\_PortScratch\ft-truetype\build\tt_ref.exe. Not part of any build.
 Run it from PowerShell: cmd /c ".\build.bat".

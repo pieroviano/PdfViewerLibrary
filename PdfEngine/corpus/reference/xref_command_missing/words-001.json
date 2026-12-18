@@ -1,0 +1,28 @@
+[
+  {
+    "text": "test-case",
+    "bounds": {
+      "x": 84,
+      "y": 16,
+      "width": 68,
+      "height": 18
+    },
+    "fontName": "Times-Roman",
+    "fontSize": 20.0,
+    "color": "#000000",
+    "length": 9
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

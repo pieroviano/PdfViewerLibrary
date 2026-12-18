@@ -1,0 +1,10 @@
+Radial Gradients with 5 Color Stops - One Radius = 0
+
+
+  r=0 at centre (concentric point)                     r=0 inside circle (off-centre)
+
+
+
+
+  r=0 on boundary of circle                            r=0 outside circle (disjoint)
+

@@ -1,0 +1,32 @@
+{
+  "file": "issue2948.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "﻿CSS3 awesomeness",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "﻿PDFCreator Version 1.6.2",
+    "producer": "GPL Ghostscript 9.05",
+    "creationDate": "2013-03-14T20:48:47",
+    "lastModifiedDate": "2013-03-14T20:48:47"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

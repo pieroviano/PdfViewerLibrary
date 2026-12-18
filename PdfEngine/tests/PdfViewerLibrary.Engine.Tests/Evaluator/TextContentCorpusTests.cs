@@ -1,4 +1,4 @@
-// Compares the text extracted by Page.GetTextContent with the reference text of the corpus (_PortCorpus/reference/<file>/page-NNN.txt)
+// Compares the text extracted by Page.GetTextContent with the reference text of the corpus (PdfEngine/corpus/reference/<file>/page-NNN.txt)
 // by a normalised character overlap. Original tests.
 using System;
 using System.Collections.Generic;

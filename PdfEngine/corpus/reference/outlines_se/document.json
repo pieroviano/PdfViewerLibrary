@@ -1,0 +1,96 @@
+{
+  "file": "outlines_se.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 2,
+  "pagesRecorded": 2,
+  "metadata": {
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "Adobe Acrobat 25.1.21223",
+    "producer": "Adobe Acrobat 25.1.21223",
+    "creationDate": "2026-03-07T21:18:07",
+    "lastModifiedDate": "2026-03-07T22:29:58"
+  },
+  "outline": [
+    {
+      "title": "P tags",
+      "kidsCount": 2,
+      "kind": "-1",
+      "destination": {
+        "page": 1,
+        "changeLeft": false,
+        "changeTop": false,
+        "changeZoom": false,
+        "left": 0.0,
+        "top": 0.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": [
+        {
+          "title": "Hello ",
+          "kidsCount": 0,
+          "kind": "-1",
+          "destination": {
+            "page": 1,
+            "changeLeft": false,
+            "changeTop": false,
+            "changeZoom": false,
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "zoom": 0.0
+          },
+          "children": []
+        },
+        {
+          "title": "World ",
+          "kidsCount": 0,
+          "kind": "-1",
+          "destination": {
+            "page": 1,
+            "changeLeft": false,
+            "changeTop": false,
+            "changeZoom": false,
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "zoom": 0.0
+          },
+          "children": []
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    },
+    {
+      "index": 2,
+      "rawWidth": 2159.0,
+      "rawHeight": 2794.0,
+      "widthPoints": 612.0,
+      "heightPoints": 792.0,
+      "rotation": 0,
+      "isoName": "letter",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

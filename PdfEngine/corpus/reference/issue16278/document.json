@@ -1,0 +1,41 @@
+{
+  "file": "issue16278.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.003,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {},
+  "outline": [
+    {
+      "title": "Blank Page",
+      "kidsCount": 0,
+      "kind": "ActionGoTo",
+      "destination": {
+        "page": 1,
+        "changeLeft": true,
+        "changeTop": true,
+        "changeZoom": false,
+        "left": 0.0,
+        "top": 792.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "zoom": 0.0
+      },
+      "children": []
+    }
+  ],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 609.6141111111109,
+      "rawHeight": 1246.9389166666665,
+      "widthPoints": 172.8,
+      "heightPoints": 353.46,
+      "rotation": 90,
+      "isoName": "unknown",
+      "imagesCount": 0,
+      "links": []
+    }
+  ]
+}

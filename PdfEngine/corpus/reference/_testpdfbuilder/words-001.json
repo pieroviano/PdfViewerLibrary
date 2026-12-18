@@ -1,0 +1,80 @@
+[
+  {
+    "text": "Alpha",
+    "bounds": {
+      "x": 133,
+      "y": 74,
+      "width": 61,
+      "height": 22
+    },
+    "fontName": "Helvetica",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "World",
+    "bounds": {
+      "x": 201,
+      "y": 74,
+      "width": 62,
+      "height": 22
+    },
+    "fontName": "Helvetica",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "Second",
+    "bounds": {
+      "x": 72,
+      "y": 114,
+      "width": 81,
+      "height": 22
+    },
+    "fontName": "Helvetica",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "line",
+    "bounds": {
+      "x": 160,
+      "y": 114,
+      "width": 37,
+      "height": 22
+    },
+    "fontName": "Helvetica",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "beta",
+    "bounds": {
+      "x": 204,
+      "y": 114,
+      "width": 46,
+      "height": 22
+    },
+    "fontName": "Helvetica",
+    "fontSize": 24.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

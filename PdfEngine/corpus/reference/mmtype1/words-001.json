@@ -1,0 +1,28 @@
+[
+  {
+    "text": "font",
+    "bounds": {
+      "x": 92,
+      "y": 12,
+      "width": 32,
+      "height": 22
+    },
+    "fontName": "IYSDLG+OceanSansMM_648_475_",
+    "fontSize": 20.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

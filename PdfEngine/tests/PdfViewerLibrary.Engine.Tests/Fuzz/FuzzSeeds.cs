@@ -41,13 +41,12 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
             new KeyValuePair<SeedKind, int>(SeedKind.BinaryCMap, 4),
         };
 
-        public static string DefaultCorpusDir
+        /// <summary>The PDFs of the PDFENGINE_FUZZ_CORPUS folder, or else the corpus of the manifest.</summary>
+        public static string[] DefaultCorpusFiles()
         {
-            get
-            {
-                string dir = Environment.GetEnvironmentVariable("PDFENGINE_FUZZ_CORPUS");
-                return string.IsNullOrEmpty(dir) ? @"C:\CommonLibrary\_PortCorpus\pdfs" : dir;
-            }
+            string dir = Environment.GetEnvironmentVariable("PDFENGINE_FUZZ_CORPUS");
+            if (!string.IsNullOrEmpty(dir)) return Directory.Exists(dir) ? Directory.GetFiles(dir, "*.pdf") : new string[0];
+            return Corpus.CorpusPdfs();
         }
 
         public int Count
@@ -69,9 +68,14 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
 
         public static SeedSet Load(string corpusDir)
         {
+            return Load(Directory.Exists(corpusDir) ? Directory.GetFiles(corpusDir, "*.pdf") : new string[0]);
+        }
+
+        public static SeedSet Load(string[] corpusFiles)
+        {
             var set = new SeedSet();
-            string[] files = Directory.Exists(corpusDir) ? Directory.GetFiles(corpusDir, "*.pdf") : new string[0];
-            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            string[] files = (string[])corpusFiles.Clone();
+            Array.Sort(files, (a, b) => StringComparer.OrdinalIgnoreCase.Compare(Path.GetFileName(a), Path.GetFileName(b)));
             foreach (string f in files)
             {
                 byte[] data = File.ReadAllBytes(f);
@@ -130,7 +134,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
                 if (ByKind.TryGetValue(kind, out list) && list.Count > 0) return list[rng.Next(list.Count)];
             }
             foreach (var l in ByKind.Values) if (l.Count > 0) return l[0];
-            throw new InvalidOperationException("No fuzz seeds were found (corpus: " + DefaultCorpusDir + ").");
+            throw new InvalidOperationException("No fuzz seeds were found.");
         }
 
         // ---- synthetic documents exercising the parsers with plausible content ----

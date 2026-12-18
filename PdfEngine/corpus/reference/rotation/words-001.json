@@ -1,0 +1,210 @@
+[
+  {
+    "text": "is",
+    "bounds": {
+      "x": 114,
+      "y": 102,
+      "width": 8,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "my",
+    "bounds": {
+      "x": 125,
+      "y": 102,
+      "width": 15,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "first",
+    "bounds": {
+      "x": 143,
+      "y": 102,
+      "width": 19,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "page",
+    "bounds": {
+      "x": 166,
+      "y": 102,
+      "width": 22,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "with",
+    "bounds": {
+      "x": 191,
+      "y": 102,
+      "width": 21,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "normal",
+    "bounds": {
+      "x": 216,
+      "y": 102,
+      "width": 33,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "layout.",
+    "bounds": {
+      "x": 252,
+      "y": 102,
+      "width": 33,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 7
+  },
+  {
+    "text": "This",
+    "bounds": {
+      "x": 90,
+      "y": 116,
+      "width": 21,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "is",
+    "bounds": {
+      "x": 114,
+      "y": 116,
+      "width": 8,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "the",
+    "bounds": {
+      "x": 125,
+      "y": 116,
+      "width": 14,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "second",
+    "bounds": {
+      "x": 143,
+      "y": 116,
+      "width": 33,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "line",
+    "bounds": {
+      "x": 179,
+      "y": 116,
+      "width": 18,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 4
+  },
+  {
+    "text": "on",
+    "bounds": {
+      "x": 200,
+      "y": 116,
+      "width": 12,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 2
+  },
+  {
+    "text": "the",
+    "bounds": {
+      "x": 215,
+      "y": 116,
+      "width": 14,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 3
+  },
+  {
+    "text": "page.",
+    "bounds": {
+      "x": 233,
+      "y": 116,
+      "width": 25,
+      "height": 10
+    },
+    "fontName": "TimesNewRomanPSMT",
+    "fontSize": 12.0,
+    "color": "#000000",
+    "length": 5
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

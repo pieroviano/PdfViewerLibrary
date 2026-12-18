@@ -1,0 +1,28 @@
+[
+  {
+    "text": "xxxxxx",
+    "bounds": {
+      "x": 72,
+      "y": 81,
+      "width": 44,
+      "height": 11
+    },
+    "fontName": "URXDVG+LucidaTypewriter-Extend_850",
+    "fontSize": 11.955200000000001,
+    "color": "#000000",
+    "length": 6
+  },
+  {
+    "text": "",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "fontName": "",
+    "fontSize": 0.0,
+    "color": "#000000",
+    "length": 0
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "file": "alphatrans.pdf",
+  "hasPassword": false,
+  "loaded": true,
+  "loadSeconds": 0.005,
+  "pageCount": 1,
+  "pagesRecorded": 1,
+  "metadata": {
+    "title": "﻿Alpha Transparency Test",
+    "author": "﻿Brendan Dahl",
+    "subject": "﻿Alpha Transparency Test",
+    "keywords": "",
+    "creator": "﻿TCPDF",
+    "producer": "﻿TCPDF 5.9.133 (http://www.tcpdf.org)",
+    "creationDate": "2011-10-28T13:47:14",
+    "lastModifiedDate": "2011-10-28T13:47:14"
+  },
+  "outline": [],
+  "pages": [
+    {
+      "index": 1,
+      "rawWidth": 2100.0155555555557,
+      "rawHeight": 2970.0008333333335,
+      "widthPoints": 595.28,
+      "heightPoints": 841.89,
+      "rotation": 0,
+      "isoName": "A4",
+      "imagesCount": 1,
+      "links": []
+    }
+  ]
+}
