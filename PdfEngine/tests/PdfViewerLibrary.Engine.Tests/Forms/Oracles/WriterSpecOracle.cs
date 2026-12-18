@@ -116,16 +116,18 @@ namespace PdfViewerLibrary.Engine.Tests.Forms.Oracles
                    "writeDict(dict, buffer, null)"),
                 "buffer.join(\"\")", "<< /#feA#23 /hello /B /#23hello /C /he#fello#ff>>");
 
+            // /Name defaults to /Identity (ISO 32000-1, Table 14).
             Add(suite, "should encrypt a stream with its Crypt filter [cryptFilterName null]",
                 In("string = \"a\".repeat(300); transform = { encryptString: s => s, encryptStream: s => s.toUpperCase() };",
                    "stream = new StringStream(string, new Dict()); stream.dict.set(\"Filter\", Name.get(\"Crypt\")); writeValue(stream, buffer, transform)"),
                 "buffer.join(\"\")", "<< /Filter /Crypt /Length 300>> stream\n" + new string('A', 300) + "\nendstream",
-                "encryptStream.calls.mostRecent().args[2]", "/Identity  // /Name defaults to /Identity (ISO 32000-1, Table 14)");
+                "encryptStream.calls.mostRecent().args[2]", "/Identity");
+            // /Crypt must stay first, even for long streams.
             Add(suite, "should encrypt a stream with its Crypt filter [cryptFilterName \"StdCF\"]",
                 In("string = \"a\".repeat(300); transform = { encryptString: s => s, encryptStream: s => s.toUpperCase() };",
                    "stream.dict.set(\"Filter\", Name.get(\"Crypt\")); params.set(\"Name\", Name.get(\"StdCF\")); stream.dict.set(\"DecodeParms\", params); writeValue(stream, buffer, transform)"),
                 "buffer.join(\"\")", "<< /Filter /Crypt /DecodeParms << /Name /StdCF>> /Length 300>> stream\n" + new string('A', 300) + "\nendstream",
-                "encryptStream.calls.mostRecent().args[2]", "/StdCF  // /Crypt must stay first, even for long streams");
+                "encryptStream.calls.mostRecent().args[2]", "/StdCF");
 
             Add(suite, "should remove a Crypt filter when the stream isn't encrypted [single filter]",
                 In("string = \"616263>\"; cryptParams.set(\"Name\", Name.get(\"Identity\"));",

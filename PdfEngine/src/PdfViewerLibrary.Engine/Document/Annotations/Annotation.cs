@@ -146,12 +146,12 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
         // pdf.js: !!(quadPoints !== null && (flags === 0 || _isViewable(flags))).
         public bool Viewable
         {
-            get { return !HasInvalidQuadPoints && (!_flagsNonZero || IsViewable(Flags)); }
+            get { return !HasInvalidQuadPoints && (Flags == 0 || IsViewable(Flags)); }
         }
 
         public bool Printable
         {
-            get { return !HasInvalidQuadPoints && _flagsNonZero && IsPrintable(Flags); }
+            get { return !HasInvalidQuadPoints && Flags != 0 && IsPrintable(Flags); }
         }
 
         private bool IsWidget { get { return Subtype == "Widget"; } }
@@ -281,9 +281,6 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             return s != null ? PdfStringUtils.StringToPdfString(s) : string.Empty;
         }
 
-        // True when the original /F number is non-zero (it may still truncate to 0 in the 32-bit Flags).
-        private bool _flagsNonZero;
-
         // A non-viewable Popup inherits the flags of its parent when the parent is viewable (pdf.js PopupAnnotation).
         private void InheritPopupFlags(Dict dict)
         {
@@ -315,7 +312,6 @@ namespace PdfViewerLibrary.Engine.Document.Annotations
             if (PdfNumber.IsInteger(flags) && PdfNumber.ToDouble(flags) > 0)
             {
                 value = unchecked((int)(long)PdfNumber.ToDouble(flags));
-                _flagsNonZero = true;
             }
             Flags = value;
             if ((Flags & AnnotationFlag.Invisible) != 0 && _knownSubtype)

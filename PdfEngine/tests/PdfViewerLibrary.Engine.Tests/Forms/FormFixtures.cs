@@ -74,6 +74,41 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             return result;
         }
 
+        // pdf.js: the /Ff of a field is used when it is an integer (a real number with an integral value counts too),
+        // anything else, and a negative number, is 0. Only the low 32 bits are kept.
+        private static int FlagsOf(object value)
+        {
+            if (!(value is int || value is double)) return 0;
+            double v = System.Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture);
+            if (v != System.Math.Floor(v) || v < 0 || v >= 9.0e18) return 0;
+            return unchecked((int)(long)v);
+        }
+
+        // The terminal field a parent dictionary stands for, with the attributes inherited along its /Parent chain.
+        private static ReadField FieldOfParent(Dict parent)
+        {
+            var field = new ReadField { Dict = parent };
+            bool hasFf = false;
+            string name = null;
+            Dict loop = parent;
+            for (int depth = 0; loop != null && depth < 64; depth++)
+            {
+                if (field.FT == null && loop.Get("FT") is Name) field.FT = ((Name)loop.Get("FT")).Value;
+                if (!hasFf && loop.Has("Ff"))
+                {
+                    field.Ff = FlagsOf(loop.Get("Ff"));
+                    hasFf = true;
+                }
+                if (field.V == null && loop.Has("V")) field.V = loop.Get("V");
+                if (field.DA == null && loop.Get("DA") is string) field.DA = (string)loop.Get("DA");
+                string t = loop.Get("T") as string;
+                if (t != null) name = name == null ? t : t + "." + name;
+                loop = loop.Get("Parent") as Dict;
+            }
+            field.FullName = name ?? string.Empty;
+            return field;
+        }
+
         private static void Walk(IXRef xref, object o, ReadField inherited, string prefix, List<ReadField> result, RefSet seen)
         {
             Ref r = o as Ref;
@@ -91,13 +126,26 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             cur.V = inherited != null ? inherited.V : null;
             cur.DA = inherited != null ? inherited.DA : null;
             if (d.Get("FT") is Name) cur.FT = ((Name)d.Get("FT")).Value;
-            if (d.Has("Ff")) cur.Ff = (int)d.Get("Ff");
+            if (d.Has("Ff")) cur.Ff = FlagsOf(d.Get("Ff"));
             if (d.Has("V")) cur.V = d.Get("V");
             if (d.Get("DA") is string) cur.DA = (string)d.Get("DA");
             string t = d.Get("T") as string;
             cur.FullName = t != null ? (prefix.Length > 0 ? prefix + "." + t : t) : prefix;
 
             var kids = d.GetArray("Kids") as List<object>;
+            Dict parent = d.Get("Parent") as Dict;
+            if (kids == null && t == null && inherited == null && parent != null && Primitives.IsName(d.Get("Subtype"), "Widget"))
+            {
+                // A widget listed in /Fields without /T belongs to the field of its /Parent (like pdf.js).
+                ReadField owner = result.Find(f => ReferenceEquals(f.Dict, parent));
+                if (owner == null)
+                {
+                    owner = FieldOfParent(parent);
+                    result.Add(owner);
+                }
+                owner.Widgets.Add(d);
+                return;
+            }
             bool hasFieldKids = false;
             if (kids != null)
             {

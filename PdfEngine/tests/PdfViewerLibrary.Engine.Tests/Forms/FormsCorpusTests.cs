@@ -10,6 +10,18 @@ using Xunit;
 
 namespace PdfViewerLibrary.Engine.Tests.Forms
 {
+    /// <summary>A fact that is skipped (not passed) unless PDFENGINE_GENERATE_FORMS_JSON is 1.</summary>
+    public sealed class GenerateFormsJsonFactAttribute : FactAttribute
+    {
+        public GenerateFormsJsonFactAttribute()
+        {
+            if (Environment.GetEnvironmentVariable("PDFENGINE_GENERATE_FORMS_JSON") != "1")
+            {
+                Skip = "Regenerates corpus/forms.json from the pdf.js test PDFs; set PDFENGINE_GENERATE_FORMS_JSON=1 to run it.";
+            }
+        }
+    }
+
     public class FormsCorpusTests
     {
         private static string FormsJsonPath() { return Path.Combine(Corpus.EngineDir(), "corpus", "forms.json"); }
@@ -18,12 +30,11 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
 
         /// <summary>
         /// Regenerates PdfEngine/corpus/forms.json from the pdf.js test PDFs. Runs only when the environment variable
-        /// PDFENGINE_GENERATE_FORMS_JSON is set to 1; otherwise it does nothing.
+        /// PDFENGINE_GENERATE_FORMS_JSON is set to 1; otherwise it is skipped.
         /// </summary>
-        [Fact]
+        [GenerateFormsJsonFact]
         public void RegenerateFormsJson()
         {
-            if (Environment.GetEnvironmentVariable("PDFENGINE_GENERATE_FORMS_JSON") != "1") return;
             Dictionary<string, string> passwords = FormsCorpusScanner.ReadPasswords();
             var all = new List<FormsCorpusEntry>();
             string[] files = Directory.GetFiles(Corpus.PdfsDir(), "*.pdf");

@@ -349,6 +349,63 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         }
 
         [Fact]
+        public void WidgetsListedInFieldsShareOneInlineParentField()
+        {
+            // The parent is a direct object (the same dictionary in both widgets), not a reference.
+            var xref = new FakeXRef();
+            Dict group = xref.D("T", "grp", "FT", N("Btn"), "Ff", AnnotationFieldFlag.Radio, "V", N("b"));
+            Ref w1 = xref.Add(20, xref.D("Subtype", N("Widget"), "Parent", group, "Rect", L(0, 0, 10, 10), "AP", xref.D("N", xref.D("a", xref.D(), "Off", xref.D()))));
+            Ref w2 = xref.Add(21, xref.D("Subtype", N("Widget"), "Parent", group, "Rect", L(0, 20, 10, 30), "AP", xref.D("N", xref.D("b", xref.D(), "Off", xref.D()))));
+            AcroForm form = FormOf(xref, xref.D("Fields", L(w1, w2)));
+
+            AcroFormField field = Assert.Single(form.Fields);
+            Assert.Equal("grp", field.FullName);
+            Assert.Equal(AcroFormFieldKind.RadioButton, field.Kind);
+            Assert.Null(field.Ref);
+            Assert.Equal(2, field.Widgets.Count);
+            Assert.Same(group, field.Dict);
+            Assert.Equal(new[] { "a", "b" }, new[] { ((ButtonWidgetAnnotation)field.Widgets[0].Annotation).ButtonValue, ((ButtonWidgetAnnotation)field.Widgets[1].Annotation).ButtonValue });
+        }
+
+        [Fact]
+        public void AWidgetListedInFieldsWhoseParentHasAFieldKidIsNamedByItsParentChain()
+        {
+            // pdf.js names the widget "p" (the /T found up its /Parent chain) and never visits the sibling field "k",
+            // which no /Fields entry reaches; the widget stays a field of its own (the parent is not its terminal field).
+            var xref = new FakeXRef();
+            Ref parentRef = Ref.Get(30, 0);
+            Ref widgetRef = xref.Add(31, xref.D("Subtype", N("Widget"), "FT", N("Tx"), "Parent", parentRef, "Rect", L(0, 0, 10, 10)));
+            Ref kidRef = xref.Add(32, xref.D("Subtype", N("Widget"), "FT", N("Tx"), "T", "k", "Parent", parentRef, "Rect", L(0, 20, 10, 30)));
+            xref.Add(30, xref.D("T", "p", "Kids", L(widgetRef, kidRef)));
+            AcroForm form = FormOf(xref, xref.D("Fields", L(widgetRef)));
+
+            AcroFormField field = Assert.Single(form.Fields);
+            Assert.Equal("p", field.FullName);
+            Assert.Single(field.Widgets);
+            Assert.Equal("31R", field.Ref.ToString());
+            IDictionary<string, IList<FieldObject>> objects = form.GetFieldObjects();
+            KeyValuePair<string, IList<FieldObject>> only = Assert.Single(objects);
+            Assert.Equal("p", only.Key);
+            Assert.Equal("31R", Assert.Single(only.Value).Id);
+        }
+
+        [Fact]
+        public void ACheckBoxWithAnArrayValueKeepsItAsTheOnState()
+        {
+            // pdf.js: the value is the "on" state when it is set and not the string "Off", even when it is an array; an
+            // array is never found in the list of state names, so it is only kept because it is the "on" state itself.
+            var xref = new FakeXRef();
+            Ref c = xref.Add(20, xref.D("Subtype", N("Widget"), "FT", N("Btn"), "T", "c", "V", L(N("x"), N("y")), "Rect", L(0, 0, 10, 10)));
+            Ref off = xref.Add(21, xref.D("Subtype", N("Widget"), "FT", N("Btn"), "T", "o", "V", L(N("Off")), "Rect", L(0, 0, 10, 10)));
+            AcroForm form = FormOf(xref, xref.D("Fields", L(c, off)));
+            var array = (ButtonWidgetAnnotation)Field(form, "c").Widgets[0].Annotation;
+            Assert.Equal(new object[] { "x", "y" }, Assert.IsType<List<object>>(array.FieldValue).ToArray());
+            // An array holding "Off" is still an array, not the string "Off": the on state is that array too.
+            var offArray = (ButtonWidgetAnnotation)Field(form, "o").Widgets[0].Annotation;
+            Assert.Equal(new object[] { "Off" }, Assert.IsType<List<object>>(offArray.FieldValue).ToArray());
+        }
+
+        [Fact]
         public void TheCorpusRadioGroupListedByItsWidgetsIsOneField()
         {
             AcroForm form = PdfFile.Open(System.IO.File.ReadAllBytes(Corpus.PdfPath("opt_demo.pdf"))).AcroForm;

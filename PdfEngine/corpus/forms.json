@@ -482,13 +482,12 @@
       "name": "opt_demo.pdf",
       "sha256": "7afec50b428da02826c85816d7eba9049761002e6d36f7ca5be6f933109f7af4",
       "password": null,
-      "fieldCount": 6,
+      "fieldCount": 5,
       "widgetCount": 9,
       "fieldTypes": [
         "check",
         "radio",
-        "text",
-        "unknown"
+        "text"
       ],
       "encrypted": null,
       "xrefKind": "table",

@@ -1,6 +1,7 @@
 // Test fixture code for the AcroForm work; original code, no pdf.js port.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using PdfViewerLibrary.Engine.Core;
 using Xunit;
@@ -197,10 +198,36 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         }
 
         [Fact]
-        public void BuildIsRepeatable()
+        public void BuildIsRepeatableWithoutAesEncryption()
         {
-            FormPdfBuilder b = FormFixtures.BuildFull(new FormPdfBuilder().XrefStream());
-            Assert.Equal(b.Build(), b.Build());
+            foreach (bool xrefStream in new[] { false, true })
+            {
+                foreach (FormEncryption kind in new[] { FormEncryption.None, FormEncryption.Rc4_40, FormEncryption.Rc4_128 })
+                {
+                    FormPdfBuilder b = new FormPdfBuilder();
+                    if (xrefStream) b.XrefStream();
+                    if (kind != FormEncryption.None) b.Encrypt(kind);
+                    FormFixtures.BuildFull(b);
+                    Assert.True(b.Build().SequenceEqual(b.Build()), "xrefStream " + xrefStream + ", " + kind);
+                }
+            }
+        }
+
+        [Fact]
+        public void AesBuildsDifferInTheirRandomIvsButReadTheSame()
+        {
+            foreach (FormEncryption kind in new[] { FormEncryption.Aes128, FormEncryption.Aes256 })
+            {
+                FormPdfBuilder b = FormFixtures.BuildFull(new FormPdfBuilder().Encrypt(kind));
+                byte[] first = b.Build(), second = b.Build();
+                Assert.False(first.SequenceEqual(second), kind + ": identical bytes, the IVs should be random");
+                var names = new List<string>();
+                foreach (ReadField f in FormFixtures.ReadFields(PdfFile.Open(first, FormPdfBuilder.UserPassword))) names.Add(f.FullName);
+                var again = new List<string>();
+                foreach (ReadField f in FormFixtures.ReadFields(PdfFile.Open(second, FormPdfBuilder.UserPassword))) again.Add(f.FullName);
+                Assert.Equal(names, again);
+                Assert.Equal(FormFixtures.FullFieldNames.Length, names.Count);
+            }
         }
 
         [Fact]

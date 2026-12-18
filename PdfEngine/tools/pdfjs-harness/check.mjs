@@ -17,8 +17,23 @@ const errors = [];
  */
 function checkStreamLengths(buf, errors) {
   const text = buf.toString("latin1");
+  // Every definition of a direct integer object, in file order. An incremental update can redefine an indirect /Length
+  // object: a stream is checked against the last definition before the end of its own revision (the next %%EOF).
   const direct = new Map();
-  for (const m of text.matchAll(/(\d+)\s+(\d+)\s+obj\s+(\d+)\s+endobj/g)) direct.set(`${m[1]} ${m[2]}`, Number(m[3]));
+  for (const m of text.matchAll(/(\d+)\s+(\d+)\s+obj\s+(\d+)\s+endobj/g)) {
+    const key = `${m[1]} ${m[2]}`;
+    if (!direct.has(key)) direct.set(key, []);
+    direct.get(key).push({ offset: m.index, value: Number(m[3]) });
+  }
+  const lengthInEffect = (key, streamOffset) => {
+    const definitions = direct.get(key);
+    if (!definitions) return undefined;
+    let revisionEnd = text.indexOf("%%EOF", streamOffset);
+    if (revisionEnd < 0) revisionEnd = text.length;
+    let found;
+    for (const d of definitions) if (d.offset < revisionEnd) found = d.value;
+    return found;
+  };
   const objRe = /(?<!\d)(\d+)\s+(\d+)\s+obj\b/g;
   const streamRe = /(?<!end)stream(\r\n|\n)/g;
   let m;
@@ -36,7 +51,7 @@ function checkStreamLengths(buf, errors) {
     while (inner.test(top)) { top = top.replace(inner, " "); inner.lastIndex = 0; }
     const lm = /\/Length\s+(\d+)(?:\s+(\d+)\s+R)?/.exec(top);
     let len = null;
-    if (lm) len = lm[2] !== undefined ? direct.get(`${lm[1]} ${lm[2]}`) : Number(lm[1]);
+    if (lm) len = lm[2] !== undefined ? lengthInEffect(`${lm[1]} ${lm[2]}`, sm.index) : Number(lm[1]);
     const label = `object ${m[1]} ${m[2]}`;
     if (len === null || len === undefined) { errors.push(`${label}: stream without a resolvable /Length`); continue; }
     if (!/^(\r\n|\n|\r)?endstream/.test(text.slice(start + len, start + len + 12))) {
@@ -52,7 +67,11 @@ function checkStreamLengths(buf, errors) {
 // Environmental warnings (no canvas, qcms wasm not wired) and fonts a source file leaves unembedded: they say nothing
 // about the writer.
 const IGNORED = /@napi-rs\/canvas|DOMMatrix|Path2D|WasmLoader|Push buttons without action dictionaries|is not available -- attempting to fallback|No ICC color space support|_getAppearance: OffscreenCanvas is not supported/i;
-const result = { ok: false, numPages: 0, pages: [], fields: null, warnings: [] };
+// Image decoders that need a wasm module the harness does not load: the stream cannot be decoded here, which says nothing
+// about the file. They are reported in `environmental`, neither as errors nor as warnings that fail the check.
+const ENVIRONMENTAL = /(OpenJPEG|JBig2) failed to initialize/i;
+const environmental = [];
+const result = { ok: false, numPages: 0, pages: [], fields: null, warnings: [], environmental };
 try {
   result.lastStartXRef = checkStreamLengths(fs.readFileSync(file), errors);
   const { api, doc } = await openDocument(file, password, { verbosity: 1, stopAtErrors: true });
@@ -65,7 +84,8 @@ try {
         const ol = await page.getOperatorList({ intent, annotationMode: api.AnnotationMode.ENABLE });
         entry.operators[name] = ol.fnArray.length;
       } catch (e) {
-        errors.push(`page ${n} ${name}: ${e?.message ?? e}`);
+        const message = `page ${n} ${name}: ${e?.message ?? e}`;
+        (ENVIRONMENTAL.test(message) ? environmental : errors).push(message);
       }
     }
     result.pages.push(entry);
@@ -80,10 +100,12 @@ try {
   result.fieldObjectNames = fo ? Object.keys(fo) : [];
   await doc.loadingTask.destroy();
 } catch (e) {
-  errors.push(String(e?.message ?? e));
+  const message = String(e?.message ?? e);
+  (ENVIRONMENTAL.test(message) ? environmental : errors).push(message);
 }
 // pdf.js is lenient: it rebuilds a broken xref and skips bad content with only a warning, so any warning counts.
-result.warnings = capturedLog.filter(l => l.startsWith("Warning:") && !IGNORED.test(l));
+environmental.push(...capturedLog.filter(l => l.startsWith("Warning:") && ENVIRONMENTAL.test(l)));
+result.warnings = capturedLog.filter(l => l.startsWith("Warning:") && !IGNORED.test(l) && !ENVIRONMENTAL.test(l));
 result.errors = errors;
 result.ok = errors.length === 0 && result.warnings.length === 0;
 process.stdout.write(toJson(result) + "\n");

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Xunit;
@@ -211,19 +212,86 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         [PdfJsHarnessFact]
         public void CheckScriptFailsOnAWrongStreamLength()
         {
+            string changed = null;
+            byte[] modified = null;
             HarnessResult r = CheckModified(data =>
             {
-                int i = LastIndexOf(data, "endstream");
-                Assert.True(i > 2);
+                // Change the last digit of a direct /Length (the byte count of the file stays the same, so the xref stays valid).
+                string text = Encoding.GetEncoding(28591).GetString(data);
+                Match m = Regex.Match(text, @"/Length (\d+)(?! \d+ R)");
+                Assert.True(m.Success, "the fixture has no stream with a direct /Length");
+                Group digits = m.Groups[1];
+                int last = digits.Index + digits.Length - 1;
                 var copy = (byte[])data.Clone();
-                var longer = new byte[copy.Length + 1];
-                Array.Copy(copy, longer, i);
-                longer[i] = (byte)' ';
-                longer[i + 1] = (byte)'x';
-                Array.Copy(copy, i + 1, longer, i + 2, copy.Length - i - 1);
-                return longer;
+                copy[last] = (byte)(copy[last] == '0' ? '1' : copy[last] - 1);
+                changed = m.Value;
+                modified = copy;
+                return copy;
             });
             Assert.Equal(1, r.ExitCode);
+            Assert.False((bool)r.Json["ok"]);
+            Assert.Contains("does not end at", r.Json["errors"].ToString());
+            Assert.NotNull(changed);
+
+            // The reported offset is the last startxref of the file.
+            MatchCollection startXRefs = Regex.Matches(Encoding.GetEncoding(28591).GetString(modified), @"startxref\s+(\d+)");
+            Assert.True(startXRefs.Count > 0);
+            Assert.Equal(long.Parse(startXRefs[startXRefs.Count - 1].Groups[1].Value), (long)r.Json["lastStartXRef"]);
+        }
+
+        // An incremental file whose second revision rewrites the content stream and the indirect /Length object of it:
+        // the first revision's stream is still correct for the first revision's /Length.
+        private static byte[] IncrementalFileWithARedefinedLength()
+        {
+            var sb = new StringBuilder();
+            var offsets = new Dictionary<int, int>();
+            Action<int, string> obj = (num, body) =>
+            {
+                offsets[num] = sb.Length;
+                sb.Append(num).Append(" 0 obj\n").Append(body).Append("\nendobj\n");
+            };
+            Func<string, int, string> stream = (content, lengthObj) => "<< /Length " + lengthObj + " 0 R >>\nstream\n" + content + "endstream";
+            sb.Append("%PDF-1.4\n");
+            obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+            obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+            obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R >>");
+            obj(4, stream("q\nQ\n\n", 5));
+            obj(5, "5");
+            int xref1 = sb.Length;
+            sb.Append("xref\n0 6\n0000000000 65535 f \n");
+            for (int n = 1; n <= 5; n++) sb.Append(offsets[n].ToString("D10")).Append(" 00000 n \n");
+            sb.Append("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n").Append(xref1).Append("\n%%EOF\n");
+
+            obj(4, stream("q\nQ\nq\nQ\n\n", 5));
+            obj(5, "9");
+            int xref2 = sb.Length;
+            sb.Append("xref\n4 2\n");
+            for (int n = 4; n <= 5; n++) sb.Append(offsets[n].ToString("D10")).Append(" 00000 n \n");
+            sb.Append("trailer\n<< /Size 6 /Root 1 0 R /Prev ").Append(xref1).Append(" >>\nstartxref\n").Append(xref2).Append("\n%%EOF\n");
+            return Encoding.ASCII.GetBytes(sb.ToString());
+        }
+
+        [PdfJsHarnessFact]
+        public void CheckScriptAcceptsAnIncrementalFileThatRedefinesAnIndirectLength()
+        {
+            HarnessResult r = CheckModified(data => IncrementalFileWithARedefinedLength());
+            Assert.True(r.ExitCode == 0, r.StdOut + r.StdErr);
+            Assert.True((bool)r.Json["ok"]);
+            Assert.Empty((JArray)r.Json["errors"]);
+            Assert.Empty((JArray)r.Json["warnings"]);
+        }
+
+        [PdfJsHarnessFact]
+        public void CheckScriptStillFailsWhenTheRedefinedIndirectLengthIsWrongForItsRevision()
+        {
+            HarnessResult r = CheckModified(data =>
+            {
+                string text = Encoding.ASCII.GetString(IncrementalFileWithARedefinedLength());
+                // The second revision's /Length object says 7 while its stream holds 9 bytes: same size, wrong value.
+                int i = text.LastIndexOf("5 0 obj\n9\n", StringComparison.Ordinal);
+                Assert.True(i > 0);
+                return Encoding.ASCII.GetBytes(text.Substring(0, i) + "5 0 obj\n7\n" + text.Substring(i + "5 0 obj\n9\n".Length));
+            });
             Assert.False((bool)r.Json["ok"]);
             Assert.Contains("does not end at", r.Json["errors"].ToString());
         }
