@@ -426,7 +426,9 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                     return FtErr.Invalid_Argument;
                 }
 
-                int xScale = _metrics.XScale, yScale = _metrics.YScale;
+                // cff Load_Glyph drops the size for FT_LOAD_NO_SCALE: unit scales and no HIGH_PRECISION flag
+                bool noSize = (loadFlags & PsLoadFlags.NoScale) != 0;
+                int xScale = noSize ? 0x10000 : _metrics.XScale, yScale = noSize ? 0x10000 : _metrics.YScale;
                 FtMatrix fontMatrix;
                 FtVector fontOffset;
 
@@ -473,7 +475,7 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                 glyph.LinearVertAdvance = metrics.VertAdvance;
 
                 outline.Flags = 0;
-                if (_metrics.YPpem < 24) outline.Flags |= FtConst.OutlineHighPrecision;
+                if (!noSize && _metrics.YPpem < 24) outline.Flags |= FtConst.OutlineHighPrecision;
                 outline.Flags |= FtConst.OutlineReverseFill;
 
                 if (!(fontMatrix.Xx == 0x10000 && fontMatrix.Yy == 0x10000 && fontMatrix.Xy == 0 && fontMatrix.Yx == 0))

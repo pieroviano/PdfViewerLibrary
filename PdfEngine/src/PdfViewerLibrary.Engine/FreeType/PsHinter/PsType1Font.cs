@@ -1097,7 +1097,7 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                 privateDict = new byte[size2 + 1];
                 privateLen = size2;
 
-                if (cur + 3 < limit && PsChars.IsXDigit(d[cur]) && PsChars.IsXDigit(d[cur + 1]) &&
+                if (cur + 3 < baseLen && PsChars.IsXDigit(d[cur]) && PsChars.IsXDigit(d[cur + 1]) &&
                     PsChars.IsXDigit(d[cur + 2]) && PsChars.IsXDigit(d[cur + 3]))
                 {
                     int c2 = cur;

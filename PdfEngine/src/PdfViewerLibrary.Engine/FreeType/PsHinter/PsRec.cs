@@ -519,7 +519,7 @@ namespace PdfViewerLibrary.Engine.FreeType.PsHinter
                         y += coords[c + n];
                         stems[n] = FixedToInt(y);
                     }
-                    c += count * 2;
+                    // FreeType 2.4.3 does not advance `coords` between batches of 16 stems (reproduced).
 
                     for (int n = 0; n < count * 2; n += 2) stems[n + 1] = stems[n + 1] - stems[n];
 
