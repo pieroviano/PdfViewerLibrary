@@ -167,7 +167,7 @@
             <summary>Engines that implement loading, metadata, page sizes, outline, links and navigation state.</summary>
         </member>
         <member name="F:PdfViewerLibrary.Test.TestEngines.Rendering">
-            <summary>Engines that can render, extract text, search and export (the native one only, for now).</summary>
+            <summary>Engines that can render, extract text, search and export text and JPEG.</summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.AllEnginesAttribute">
             <summary>Runs a theory once per engine of <see cref="F:PdfViewerLibrary.Test.TestEngines.All" />.</summary>
