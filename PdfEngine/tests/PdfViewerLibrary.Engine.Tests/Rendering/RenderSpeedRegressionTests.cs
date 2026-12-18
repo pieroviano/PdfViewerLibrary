@@ -1,6 +1,7 @@
 // Original tests for the Phase 4 render speed work (Apache-2.0): the faster clear, copy, compositing and layer code
 // must not change a pixel. The expected hashes were recorded from the engine before the speed work (page 1 at 150 dpi,
-// anti-aliased, SHA-1 of the BGRA bytes followed by the size).
+// anti-aliased, SHA-1 of the BGRA bytes followed by the size). The 17 files with text were re-recorded after the
+// FreeType glyph hinting merged (it changes text pixels by design); the other files kept their pre-speed-work hashes.
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
@@ -17,30 +18,30 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
     {
         private static readonly Dictionary<string, string> Hashes = new Dictionary<string, string>
         {
-            { "tracemonkey.pdf", "C85B541C5F4475943E9BCAEEB179B89B1CBD908F:1275x1650" },
-            { "TAMReview.pdf", "897E895B43FF0A9AE9D2DE7280AA046DE2EDDE20:1239x1754" },
-            { "alphatrans.pdf", "13E0D537ED931C766689C537216762EC8C10097B:1240x1753" },
-            { "rotation.pdf", "19DA98DC375D81CF6B9A4590A4485D1F97C11582:1275x1650" },
-            { "helloworld-bad.pdf", "F1262B90B108EDFD1D349C27FA1AE6FC3F26111D:416x416" },
+            { "tracemonkey.pdf", "165ADAF6351EE70805348BE6CD00FAB2D959CB58:1275x1650" },
+            { "TAMReview.pdf", "EF1DFFF81771FB8D167542A11C726B2523251E91:1239x1754" },
+            { "alphatrans.pdf", "0190E759AC2D489E24B55F45FFF4AE30E7C6E083:1240x1753" },
+            { "rotation.pdf", "D81C13ABA4FF9D7B2BABC814A9C36B1B64FB88CD:1275x1650" },
+            { "helloworld-bad.pdf", "39907E83C26FCAA524F8457FA167F5266FAEA767:416x416" },
             { "simpletype3font.pdf", "080DC4D63E6490C0F23966A6B890264ECF574EFC:1275x1650" },
             { "gradientfill.pdf", "A0BF5AA6CEC1CE3F3E7C1C22989B125AD8188BA5:1240x1753" },
-            { "blendmode.pdf", "BA3CB02582C508B11DCF5A24342723FC0B6BA841:1240x1753" },
-            { "smaskdim.pdf", "042E2356BDF492635FC57DE06D6BFC138BF4ABE6:1275x1650" },
+            { "blendmode.pdf", "297605AC59FEFD6948DCFA38E4E6BB18CE6972D9:1240x1753" },
+            { "smaskdim.pdf", "4E0B8675519842C099FE1218CDCDEEA12DCB6BD9:1275x1650" },
             { "clippath.pdf", "62A7FE9DE8E61725D70B37B43B2CF6D9B120FE7F:416x208" },
             { "cmykjpeg.pdf", "8C9DFDAD580D3F22E8DB556BA84773BF388B0DFF:1275x1650" },
             { "devicen.pdf", "E98FFB53C2F7D1152B5E59C8AA4CA3053D51C3CD:1275x1650" },
-            { "extgstate.pdf", "3529B15CC9C5F6C4B74BD40A54791A85AAC9899A:1275x1650" },
+            { "extgstate.pdf", "34DC186C0C790BDCC80F9A13A62300309F4AB719:1275x1650" },
             { "tiling-pattern-box.pdf", "57FAFF72C8FB86926E0C86842B8BBA865E0F14F2:1240x1753" },
-            { "shading_extend.pdf", "9CF61D1B11FEA1EEC7867ACDED0136EB47AD9C8E:1240x1753" },
-            { "arial_unicode_en_cidfont.pdf", "39602927A0B6355BB23259DE1C13EE4AD4093ACC:1239x1754" },
-            { "ZapfDingbats.pdf", "45C92CE3035FDD67A95FC25C2DA9A3F215C5C6DE:1200x1650" },
-            { "glyph_accent.pdf", "BB8EC811837B33DB2D0D3D1AA0575E62233F486E:416x104" },
-            { "pdfjs_wikipedia.pdf", "35051A1606CF212982EF35DBEF56DB2765EBAE8D:1275x1650" },
-            { "S2.pdf", "491742CA7F57C60B710BFE31BCB32F9C76A3F99A:1125x1500" },
-            { "issue1002.pdf", "F9639203AA66886A1FEB4E1A083CAF17BFAE8B54:920x1381" },
-            { "asciihexdecode.pdf", "978A84F96BBFA6DBCA93ACBE62D29BC357BA35EB:1656x1754" },
+            { "shading_extend.pdf", "204DDA7655E9121773E890BD464F5B0ABF57C0D2:1240x1753" },
+            { "arial_unicode_en_cidfont.pdf", "07360CA9B39661BC452B61715830C64BC03BE214:1239x1754" },
+            { "ZapfDingbats.pdf", "9D4FB736FA86A1420F7E274CE7EFDB78D58D8FE7:1200x1650" },
+            { "glyph_accent.pdf", "D99EA0C549F92F520285A7B36F0902D83F50DBF1:416x104" },
+            { "pdfjs_wikipedia.pdf", "27A4070F9B9201A5A756DB44F0537F0A6D0155AE:1275x1650" },
+            { "S2.pdf", "D71AC6353DD043562A3AF22AE432B95321DD657A:1125x1500" },
+            { "issue1002.pdf", "9C6BF0CBE985700C977ED05271E80232D4AF0E80:920x1381" },
+            { "asciihexdecode.pdf", "86A8A08516F80BEA6AC7E6316FC73CEDBF48F8B9:1656x1754" },
             { "colorspace_cos.pdf", "B914BBF0E598962F1B3001F78134A6E68D7D0F82:575x575" },
-            { "TrueType_without_cmap.pdf", "6AEB32B291F6554112C2AE2C153A2F0E3C48A61B:416x104" }
+            { "TrueType_without_cmap.pdf", "FB58C074E47C71860ADE37B8D90B7DE69D58744B:416x104" }
         };
 
         public static IEnumerable<object[]> Files()
