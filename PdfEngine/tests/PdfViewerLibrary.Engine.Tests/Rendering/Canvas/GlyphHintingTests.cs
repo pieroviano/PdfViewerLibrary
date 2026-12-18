@@ -386,6 +386,26 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         }
 
         [Fact]
+        public void TinyTextKeepsItsInkBecauseGlyphsBelowTheMinimumSizeUseTheOutlinePath()
+        {
+            Assert.Equal(6, new GlyphHintingOptions().MinPpem);
+            Assert.Equal(3, GlyphHintingOptions.Parse("min=3", null).MinPpem);
+            var off = new GlyphHintingOptions { Enabled = false };
+            foreach (double size in new[] { 1.0, 1.5, 1.99, 2.5, 5.99 })
+            {
+                DibBitmap tiny = RenderBox(size, 10.5, 50, new GlyphHintingOptions());
+                Assert.Equal(RenderBox(size, 10.5, 50, off).ToBgraBytes(), tiny.ToBgraBytes());
+                int inked = 0;
+                foreach (KeyValuePair<uint, int> kv in K.Histogram(tiny)) if (kv.Key != K.White) inked += kv.Value;
+                Assert.True(inked > 0, "no ink at " + size);
+            }
+            // From the minimum on the glyph is hinted (floored to whole pixels), so it differs from the outline.
+            Assert.NotEqual(RenderBox(6.9, 10.5, 50, off).ToBgraBytes(), RenderBox(6.9, 10.5, 50, new GlyphHintingOptions()).ToBgraBytes());
+            // The minimum is configurable; a lower one hints 2.9 px text again.
+            Assert.NotEqual(RenderBox(2.9, 10.5, 50, off).ToBgraBytes(), RenderBox(2.9, 10.5, 50, new GlyphHintingOptions { MinPpem = 1 }).ToBgraBytes());
+        }
+
+        [Fact]
         public void GlyphsAboveTheSizeLimitFallBackToThePath()
         {
             var small = new GlyphHintingOptions { MaxPpem = 10 };

@@ -113,7 +113,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             double a = gm[0], b = gm[1], c = gm[2], d = gm[3];
             // Size: the length of the x axis and the component of the y axis perpendicular to it (so a shear does not change it).
             double sx = Math.Sqrt(a * a + b * b), sy = sx > 0 ? Math.Abs(a * d - b * c) / sx : 0;
-            if (!(sx >= 1) || !(sy >= 1) || sx > h.MaxPpem || sy > h.MaxPpem) return false;
+            double minPpem = Math.Max(1, h.MinPpem);
+            if (!(sx >= minPpem) || !(sy >= minPpem) || sx > h.MaxPpem || sy > h.MaxPpem) return false;
 
             GlyphBitmapCache cache = GlyphBitmapCache.Shared;
             if (cache.Limit != h.CacheBytes) cache.Limit = h.CacheBytes;
@@ -167,7 +168,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 if ((color >> 24) == 0) return true;
                 GlyphBitmap bm = GlyphRasterizer.GetBitmap(cache, req);
                 if (bm == null) return false;
-                if (bm.Mask == null) return true;
+                if (bm.Mask == null) return false; // hinting left nothing: the outline path draws it (blank glyphs draw nothing there either)
                 int left = ix + bm.Left, top = iy - bm.Top;
                 _drv.SetDIBits(bm.Mask, color, new FxRect(0, 0, bm.Width, bm.Height), left, top, BlendMode.Normal);
                 return true;
@@ -177,7 +178,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             FtOutline outline = GlyphRasterizer.GetOutline(cache, req);
             if (outline == null || GlyphRasterizer.IsFailure(outline)) return false;
             CfxPath path = GlyphRasterizer.ToPath(outline, hx, hy);
-            if (path.Count == 0) { PaintGlyphPathFinal(null, gm, fill, stroke, addToPath, lineWidth, fontSize); return true; }
+            if (path.Count == 0) return false;
             double[] q = { a, b, c, d, ix + fx / 64.0, iy + fy / 64.0 };
             PaintGlyphPathFinal(path, q, fill, stroke, addToPath, lineWidth, fontSize);
             return true;

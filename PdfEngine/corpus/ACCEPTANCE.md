@@ -720,3 +720,11 @@ Remaining failures (page text) and causes: `perf_text_cff/1`, `perf_text_standar
 `bug900822/1` (faux-bold overprint copies), `issue2948/1`, `issue6231_1/1`, `rotated/1` (graph labels, rotated vertical stacks). `perf_text_type3_vector/1`
 matches in the engine pipeline but differs in `PdfToText` (viewer conversion; not investigated). No reference file in this list shows garbage or missing
 native text, so no new known defect was added.
+
+### Tiny glyphs (minimum hinted size), 2026-12-18
+
+Below about 8 ppem the hinted path drew almost no ink: the size is floored without scale back, so text of 1.0 to 1.99 ppem (a 100 x 130
+thumbnail) was hinted at 1 ppem and came out as 1 to 2 pixel specks. `GlyphHintingOptions.MinPpem` (default 6, spec key `min`) draws glyphs
+smaller than that on either axis with the outline path; a glyph the hinted path leaves empty also falls back to the outline path instead of being dropped.
+The corpus cannot choose the value: `imgscan` passes are identical for `min` 1 to 8 (72-aa 57/123, 150-aa 63/123, 150-noaa 68/123, text is 8 ppem or larger)
+and worse from 10 (72-aa 53/123). Full run (`compare/tiny-glyphs/before|after`): 712 checks pass, 247 fail both times.
