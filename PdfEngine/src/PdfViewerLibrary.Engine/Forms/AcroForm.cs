@@ -563,6 +563,11 @@ namespace PdfViewerLibrary.Engine.Forms
                 string part = PdfStringUtils.StringToPdfString(t);
                 fullName = prefix.Length > 0 ? prefix + "." + part : part;
             }
+            else if (prefix.Length == 0 && dict.Has("Parent"))
+            {
+                // A widget listed in /Fields without /T: its name is the one of its field.
+                fullName = ConstructFieldName(dict);
+            }
 
             var kids = dict.Get("Kids") as List<object>;
             bool hasFieldKids = false;
