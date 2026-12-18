@@ -107,6 +107,9 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// <summary>Truncate the baseline of axis aligned text to the pixel row (see GlyphPlacement).</summary>
         public bool TextSnapBaseline { get; set; }
 
+        /// <summary>Glyph drawing with the FreeType port (see <see cref="GlyphHintingOptions"/>); null or disabled draws outlines.</summary>
+        public GlyphHintingOptions GlyphHinting { get; set; }
+
         /// <summary>When true an operator error is rethrown instead of recorded in <see cref="Errors"/>.</summary>
         public bool ThrowOnError { get; set; }
     }

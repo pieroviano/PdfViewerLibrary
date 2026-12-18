@@ -14,6 +14,7 @@ using System.Runtime.CompilerServices;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Evaluator;
 using PdfViewerLibrary.Engine.Fonts;
+using PdfViewerLibrary.Engine.FreeType;
 
 namespace PdfViewerLibrary.Engine.Rendering.Canvas
 {
@@ -196,8 +197,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                     if (_contentVisible && font.MissingFile && (needsFill || needsStroke || addToPath))
                     {
                         // No font program: the outline comes from the bundled substitute font, by Unicode.
-                        PaintGlyphPath(GetSubstitutePath(font, glyph), m, scaledX, scaledY, fontSize, needsFill, needsStroke,
-                            addToPath, lineWidth);
+                        PaintSubstitute(font, glyph, m, scaledX, scaledY, fontSize, needsFill, needsStroke, addToPath, lineWidth);
                     }
                     // Only draw the glyph if it is actually in the embedded font file.
                     else if (_contentVisible && glyph.IsInFont && (needsFill || needsStroke || addToPath))
@@ -228,7 +228,32 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         private void PaintChar(Font font, int glyphId, double[] m, double x, double y, double fontSize, bool fill,
             bool stroke, bool addToPath, double lineWidth)
         {
+            GlyphHintingOptions h = HintingOptions;
+            if (h != null && glyphId >= 0 && font.Data != null)
+            {
+                double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
+                if (TryPaintHinted(EmbeddedFace(font), HintModeOf(h, font), glyphId, gm, fill, stroke, addToPath, lineWidth, fontSize, false)) return;
+            }
             PaintGlyphPath(GetGlyphPath(font, glyphId), m, x, y, fontSize, fill, stroke, addToPath, lineWidth);
+        }
+
+        private void PaintSubstitute(Font font, Glyph glyph, double[] m, double x, double y, double fontSize, bool fill, bool stroke,
+            bool addToPath, double lineWidth)
+        {
+            GlyphHintingOptions h = HintingOptions;
+            string fontChar = glyph.FontChar;
+            if (h != null && !string.IsNullOrEmpty(fontChar))
+            {
+                int code = char.IsHighSurrogate(fontChar[0]) && fontChar.Length > 1 ? char.ConvertToUtf32(fontChar[0], fontChar[1]) : fontChar[0];
+                SubstituteFont sub = SubstituteFont.For(font);
+                int gid = sub == null ? -1 : sub.GetGlyphId(code);
+                if (gid >= 0)
+                {
+                    double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
+                    if (TryPaintHinted(SubstituteFace(sub), h.Substitute, gid, gm, fill, stroke, addToPath, lineWidth, fontSize, true)) return;
+                }
+            }
+            PaintGlyphPath(GetSubstitutePath(font, glyph), m, x, y, fontSize, fill, stroke, addToPath, lineWidth);
         }
 
         private static readonly ConditionalWeakTable<Font, Dictionary<int, CfxPath>> SubstitutePathCache =
@@ -268,6 +293,17 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
             GlyphPlacement.Place(gm, _services.TextSnapBaseline,
                 _antiAlias ? _services.TextOffsetX : _services.TextOffsetXNoAa, _services.TextOffsetY);
+            PaintGlyphPathFinal(path, gm, fill, stroke, addToPath, lineWidth, fontSize);
+        }
+
+        /// <summary>Fills, strokes and/or collects a glyph path under the final glyph matrix (origin included).</summary>
+        private void PaintGlyphPathFinal(CfxPath path, double[] gm, bool fill, bool stroke, bool addToPath, double lineWidth, double fontSize)
+        {
+            if (path == null || path.Count == 0)
+            {
+                if (addToPath && _pendingTextPaths == null) _pendingTextPaths = new List<CfxPath>();
+                return;
+            }
             if (fill) DrawFill(path, gm, false);
             if (stroke) DrawStrokeCore(path, gm, MakeGraphState(lineWidth / fontSize, 1));
             if (addToPath)

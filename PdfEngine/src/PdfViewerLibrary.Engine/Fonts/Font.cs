@@ -258,7 +258,17 @@ namespace PdfViewerLibrary.Engine.Fonts
                             }
                             else
                             {
-                                ConvertCff(name, new CffProgram(new Type1Font(name, file, properties)), properties);
+                                // Keep the original program for the FreeType PostScript hinter (the converted CFF has lost hints).
+                                int type1Pos = file.Pos;
+                                byte[] rawType1 = properties.Composite ? null : file.GetBytes();
+                                file.Pos = type1Pos;
+                                var cffProgram = new CffProgram(new Type1Font(name, file, properties));
+                                ConvertCff(name, cffProgram, properties);
+                                if (rawType1 != null && rawType1.Length > 0)
+                                {
+                                    Type1Raw = rawType1;
+                                    Type1GlyphNames = cffProgram.GetCharset();
+                                }
                             }
                             AdjustWidths(properties);
                             break;

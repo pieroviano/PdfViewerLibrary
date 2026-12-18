@@ -41,6 +41,8 @@ Exit code: 0 when nothing failed, 1 on failures, 2 on usage errors.";
         {
             if (args.Length > 0 && args[0] == "render") return RenderOne(args);
             if (args.Length > 0 && args[0] == "shiftscan") return ShiftScan(args);
+            if (args.Length > 0 && args[0] == "imgscan") return ImgScan(args);
+            if (args.Length > 0 && args[0] == "cmpcrop") return CmpCrop(args);
             if (args.Length > 0 && args[0] == "textdump") return TextDump(args);
             if (args.Length > 0 && args[0] == "textitems") return TextItems(args);
             string mode = "run";
@@ -120,6 +122,129 @@ Exit code: 0 when nothing failed, 1 on failures, 2 on usage errors.";
                         for (int i = 0; i < img.Rgb.Length; i++) sum += Math.Abs(img.Rgb[i] - reference.Rgb[i]);
                         Console.WriteLine("dx {0,5} dy {1,5}: mean abs diff {2:F4}", dx, dy, sum / img.Rgb.Length);
                     }
+            }
+            return 0;
+        }
+
+        // cmpcrop <pdf> <page> <dpi> <aa|noaa> <ref.png> <x> <y> <w> <h> <scale> <out.png>: our render above the reference, cropped and enlarged.
+        static int CmpCrop(string[] a)
+        {
+            int x0 = int.Parse(a[6]), y0 = int.Parse(a[7]), w = int.Parse(a[8]), h = int.Parse(a[9]), k = int.Parse(a[10]);
+            PixelImage reference = PixelImage.Load(a[5]);
+            PixelImage ours;
+            using (var engine = new ManagedEngine())
+            {
+                engine.Load(File.ReadAllBytes(a[1]), null);
+                ours = engine.RenderPage(int.Parse(a[2]), int.Parse(a[3]), a[4] == "aa");
+            }
+            if (x0 < 0)
+            {
+                // auto: the top left corner of the first differing pixel
+                int bx = 0, by = 0; bool found = false;
+                for (int y = 0; y < Math.Min(ours.Height, reference.Height) && !found; y++)
+                    for (int x = 0; x < Math.Min(ours.Width, reference.Width); x++)
+                    {
+                        int i = (y * ours.Width + x) * 3, j = (y * reference.Width + x) * 3;
+                        if (Math.Abs(ours.Rgb[i] - reference.Rgb[j]) > 40) { bx = x; by = y; found = true; break; }
+                    }
+                x0 = Math.Max(0, bx - 10); y0 = Math.Max(0, by - 6);
+                Console.WriteLine("first difference at " + bx + "," + by);
+            }
+            int W = w * k, H = h * k * 2 + 4;
+            var rgb = new byte[W * H * 3];
+            for (int i = 0; i < rgb.Length; i += 3) { rgb[i] = 255; }
+            for (int pass = 0; pass < 2; pass++)
+            {
+                PixelImage img = pass == 0 ? ours : reference;
+                for (int y = 0; y < h * k; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        int sx = x0 + x / k, sy = y0 + y / k;
+                        if (sx >= img.Width || sy >= img.Height) continue;
+                        int s = (sy * img.Width + sx) * 3, d = ((y + pass * (h * k + 4)) * W + x) * 3;
+                        rgb[d] = img.Rgb[s]; rgb[d + 1] = img.Rgb[s + 1]; rgb[d + 2] = img.Rgb[s + 2];
+                    }
+            }
+            new PixelImage(W, H, rgb).SavePng(a[11]);
+            return 0;
+        }
+
+        // imgscan <filter> <maxPages> <variants,..> <spec> [<spec> ...]: image metrics of one or more glyph option specs
+        // ("base" = the defaults, "off=1" = the outline path); per file mean SSIM / over-tolerance % / passes, then totals (measurement aid).
+        static int ImgScan(string[] a)
+        {
+            string filter = a[1] == "*" ? null : a[1];
+            int maxPages = int.Parse(a[2], CultureInfo.InvariantCulture);
+            string[] variants = a[3].Split(',');
+            var specs = new List<string>();
+            for (int i = 4; i < a.Length; i++) specs.Add(a[i]);
+            var o = new ComparisonOptions();
+            string root = @"C:\CommonLibrary\_PortCorpus\";
+            var docs = new List<string>();
+            foreach (string dir in Directory.GetDirectories(root + "reference"))
+            {
+                string name = Path.GetFileName(dir);
+                if (filter != null && !CompareRunner.MatchesFilter(name + ".pdf", filter)) continue;
+                if (File.Exists(root + @"pdfs\" + name + ".pdf")) docs.Add(name);
+            }
+            docs.Sort(StringComparer.Ordinal);
+            int n = docs.Count * variants.Length * specs.Count;
+            // rows[doc, variant, spec] = {ssim sum, over sum, pass count, page count}
+            var rows = new double[docs.Count, variants.Length, specs.Count, 4];
+            System.Threading.Tasks.Parallel.For(0, docs.Count, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = int.Parse(Environment.GetEnvironmentVariable("SCAN_JOBS") ?? "4") }, di =>
+            {
+                string name = docs[di];
+                try
+                {
+                    byte[] pdf = File.ReadAllBytes(root + @"pdfs\" + name + ".pdf");
+                    for (int si = 0; si < specs.Count; si++)
+                    {
+                        using (var engine = new ManagedEngine())
+                        {
+                            engine.GlyphSpec = specs[si] == "base" ? "" : specs[si];
+                            engine.Load(pdf, null);
+                            int pages = Math.Min(maxPages, engine.GetPageCount());
+                            for (int p = 1; p <= pages; p++)
+                                for (int vi = 0; vi < variants.Length; vi++)
+                                {
+                                    string refFile = root + @"reference\" + name + @"\render-" + p.ToString("000") + "-" + variants[vi] + ".png";
+                                    if (!File.Exists(refFile)) continue;
+                                    string[] parts = variants[vi].Split('-');
+                                    try
+                                    {
+                                        PixelImage act = engine.RenderPage(p, int.Parse(parts[0]), parts[1] == "aa");
+                                        var r = ImageComparer.Compare(PixelImage.Load(refFile), act, o);
+                                        if (!r.SizeMatches) continue;
+                                        rows[di, vi, si, 0] += r.Ssim; rows[di, vi, si, 1] += r.OverTolerancePercent;
+                                        rows[di, vi, si, 2] += r.Passed ? 1 : 0; rows[di, vi, si, 3] += 1;
+                                    }
+                                    catch (Exception) { }
+                                }
+                        }
+                    }
+                }
+                catch (Exception ex) { Console.Error.WriteLine(name + ": " + ex.Message); }
+            });
+            bool perFile = Environment.GetEnvironmentVariable("SCAN_QUIET") == null;
+            for (int vi = 0; vi < variants.Length; vi++)
+            {
+                Console.WriteLine("== " + variants[vi]);
+                var tot = new double[specs.Count, 4];
+                for (int di = 0; di < docs.Count; di++)
+                {
+                    if (rows[di, vi, 0, 3] == 0) continue;
+                    var sb = new System.Text.StringBuilder();
+                    sb.Append(docs[di].PadRight(44));
+                    for (int si = 0; si < specs.Count; si++)
+                    {
+                        double c = rows[di, vi, si, 3];
+                        sb.Append(string.Format(CultureInfo.InvariantCulture, " | {0:F4} {1,6:F2}% {2}/{3}", rows[di, vi, si, 0] / c, rows[di, vi, si, 1] / c, rows[di, vi, si, 2], c));
+                        for (int k = 0; k < 4; k++) tot[si, k] += rows[di, vi, si, k];
+                    }
+                    if (perFile) Console.WriteLine(sb.ToString());
+                }
+                for (int si = 0; si < specs.Count; si++)
+                    Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "TOTAL [{0}] mean SSIM {1:F4} mean over {2:F3}% pass {3}/{4}", specs[si], tot[si, 0] / tot[si, 3], tot[si, 1] / tot[si, 3], tot[si, 2], tot[si, 3]));
             }
             return 0;
         }

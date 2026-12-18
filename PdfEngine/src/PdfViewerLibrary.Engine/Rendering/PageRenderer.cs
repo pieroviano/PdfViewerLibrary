@@ -176,6 +176,7 @@ namespace PdfViewerLibrary.Engine.Rendering
             services.TextOffsetY = options.TextOffsetY;
             services.TextOffsetXNoAa = options.TextOffsetXNoAa;
             services.TextSnapBaseline = options.TextSnapBaseline;
+            services.GlyphHinting = options.GlyphHinting;
             try
             {
                 OperatorList list = page.GetOperatorList();

@@ -16,11 +16,13 @@ namespace PdfViewerLibrary.Engine.Fonts
         private static readonly Dictionary<string, SubstituteFont> Cache = new Dictionary<string, SubstituteFont>(StringComparer.Ordinal);
 
         private readonly CompiledFont _renderer;
+        private readonly byte[] _data;
         private readonly Dictionary<int, int> _glyphByUnicode = new Dictionary<int, int>();
         private readonly Dictionary<int, GlyphOutline> _outlines = new Dictionary<int, GlyphOutline>();
 
         private SubstituteFont(byte[] data, bool dingbats)
         {
+            _data = data;
             CffFontInfo info = FontRendererFactory.ParseCff(data, 0, data.Length, false, true);
             _renderer = new Type2Compiled(info, null, new[] { 0.001, 0, 0, 0.001, 0, 0 });
             List<object> charset = new CFFFont(new Core.Stream(data), new FontProperties()).GetCharset();
@@ -84,6 +86,21 @@ namespace PdfViewerLibrary.Engine.Fonts
             bool bold = font.Bold || std.IndexOf("Bold", StringComparison.Ordinal) >= 0;
             bool italic = font.Italic || std.IndexOf("Italic", StringComparison.Ordinal) >= 0 || std.IndexOf("Oblique", StringComparison.Ordinal) >= 0;
             return "Foxit" + family + (bold ? "Bold" : "") + (italic ? "Italic" : "");
+        }
+
+        /// <summary>The glyph renderer of the program (for the auto-hinter's view of the font).</summary>
+        internal CompiledFont Renderer { get { return _renderer; } }
+
+        /// <summary>The bare CFF program (for the FreeType glyph loaders).</summary>
+        internal byte[] Data { get { return _data; } }
+
+        /// <summary>The glyph id of a Unicode code point in <see cref="Data"/>; -1 when the substitute has none.</summary>
+        internal int GetGlyphId(int unicode)
+        {
+            int gid;
+            if (_glyphByUnicode.TryGetValue(unicode, out gid)) return gid;
+            if (unicode == 0xA0 && _glyphByUnicode.TryGetValue(0x20, out gid)) return gid;
+            return -1;
         }
 
         /// <summary>The outline of a Unicode code point; null when the substitute has no glyph for it.</summary>
