@@ -205,7 +205,7 @@ namespace PdfViewerLibrary.Engine.Forms
                     }
                 case AcroFormFieldKind.CheckBox:
                     {
-                        string state = ButtonState(value, info);
+                        string state = ButtonState(value, info, through);
                         var buttons = new List<ButtonWidgetAnnotation>();
                         foreach (WidgetAnnotation w in info.Widgets) buttons.Add((ButtonWidgetAnnotation)w);
                         if (state != "Off")
@@ -226,9 +226,22 @@ namespace PdfViewerLibrary.Engine.Forms
                     }
                 case AcroFormFieldKind.RadioButton:
                     {
-                        string state = ButtonState(value, info);
+                        string state = ButtonState(value, info, through);
                         var buttons = new List<ButtonWidgetAnnotation>();
                         foreach (WidgetAnnotation w in info.Widgets) buttons.Add((ButtonWidgetAnnotation)w);
+                        if (through != null && value is bool)
+                        {
+                            // One widget of a group: it goes on (the widgets with another button value go off) or off, nothing else changes.
+                            var me = (ButtonWidgetAnnotation)through;
+                            bool on = (bool)value;
+                            if (on && me.ButtonValue == null) throw new ArgumentException("The widget has no button value to select.", "value");
+                            foreach (ButtonWidgetAnnotation b in buttons)
+                            {
+                                if (ReferenceEquals(b, me)) plan.Add(Pair(b, new FormValueEntry { Value = on }));
+                                else if (on && b.ButtonValue != me.ButtonValue) plan.Add(Pair(b, new FormValueEntry { Value = false }));
+                            }
+                            break;
+                        }
                         bool found = state == "Off";
                         foreach (ButtonWidgetAnnotation b in buttons)
                         {
@@ -275,13 +288,15 @@ namespace PdfViewerLibrary.Engine.Forms
             return false;
         }
 
-        private static string ButtonState(object value, FieldInfo info)
+        private static string ButtonState(object value, FieldInfo info, WidgetAnnotation through)
         {
             var s = value as string;
             if (s != null) return s;
             if (value is bool)
             {
                 if (!(bool)value) return "Off";
+                var own = through as ButtonWidgetAnnotation;
+                if (own != null) return (own.CheckBox ? own.ExportValue : own.ButtonValue) ?? "Off";
                 foreach (WidgetAnnotation w in info.Widgets)
                 {
                     var b = (ButtonWidgetAnnotation)w;
