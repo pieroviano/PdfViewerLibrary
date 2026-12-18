@@ -121,9 +121,23 @@ namespace PdfViewerLibrary.Engine.Forms
                 foreach (FieldWidget w in field.Widgets)
                 {
                     WidgetAnnotation a = w.Annotation;
-                    if (a != null) info.Widgets.Add(a);
+                    // A widget whose own type disagrees with the field's (a damaged /FT) has no value of this kind.
+                    if (a != null && Matches(info.Kind, a)) info.Widgets.Add(a);
                 }
                 return info;
+            }
+
+            public static bool Matches(AcroFormFieldKind kind, WidgetAnnotation widget)
+            {
+                switch (kind)
+                {
+                    case AcroFormFieldKind.Text: return widget is TextWidgetAnnotation;
+                    case AcroFormFieldKind.ComboBox:
+                    case AcroFormFieldKind.ListBox: return widget is ChoiceWidgetAnnotation;
+                    case AcroFormFieldKind.CheckBox:
+                    case AcroFormFieldKind.RadioButton: return widget is ButtonWidgetAnnotation;
+                    default: return true;
+                }
             }
 
             public static FieldInfo Of(AcroForm form, WidgetAnnotation widget)
@@ -168,6 +182,7 @@ namespace PdfViewerLibrary.Engine.Forms
                     throw new InvalidOperationException("The field " + FieldLabel(info) + " (" + info.Kind + ") has no value to set.");
             }
             if (info.ReadOnly) throw new InvalidOperationException("The field " + FieldLabel(info) + " is read-only.");
+            if (through != null && !FieldInfo.Matches(info.Kind, through)) throw new InvalidOperationException("The widget is not a " + info.Kind + " widget.");
 
             var plan = new List<KeyValuePair<WidgetAnnotation, FormValueEntry>>();
             switch (info.Kind)

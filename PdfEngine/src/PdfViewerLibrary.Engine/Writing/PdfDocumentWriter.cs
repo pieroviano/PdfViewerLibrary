@@ -168,7 +168,14 @@ namespace PdfViewerLibrary.Engine.Writing
             }
 
             // The new xref stream (or the number that sizes the table) takes the number after every changed object.
-            info.NewRef = Ref.Get(changes.NextNum, 0);
+            // A rebuilt xref may list objects numbered above /Size and the allocator: the new section must follow all of them.
+            long newNum = changes.NextNum;
+            if (info.BaseEntries != null)
+            {
+                foreach (BaseXRefEntry e in info.BaseEntries) if (e.Num >= newNum) newNum = (long)e.Num + 1;
+            }
+            if (newNum <= 0 || newNum >= int.MaxValue) throw new FormatError("No object number is left for the new cross-reference section.");
+            info.NewRef = Ref.Get((int)newNum, 0);
             return IncrementalUpdate.BuildTail(originalBytes, info, changes, xref.Encrypt, useXrefStream);
         }
     }

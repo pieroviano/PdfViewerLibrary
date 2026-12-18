@@ -863,6 +863,10 @@ namespace PdfViewerLibrary.Engine.Forms
                     {
                         throw;
                     }
+                    catch (PageIndexNotFoundException)
+                    {
+                        break; // /Count claims more pages than the tree holds (it can claim billions)
+                    }
                     catch (Exception ex)
                     {
                         PdfLog.Warn("AcroForm: cannot read page " + i + ": \"" + ex.Message + "\".");
@@ -893,6 +897,10 @@ namespace PdfViewerLibrary.Engine.Forms
                 catch (MissingDataException)
                 {
                     throw;
+                }
+                catch (PageIndexNotFoundException)
+                {
+                    break;
                 }
                 catch (Exception ex)
                 {

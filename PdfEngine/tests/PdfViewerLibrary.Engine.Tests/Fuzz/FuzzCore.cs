@@ -99,7 +99,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
 
         public static string Signature(Exception ex)
         {
-            Exception e = ex;
+            Exception e = ex is FormFuzzContractException && ex.InnerException != null ? ex.InnerException : ex;
             string where = "?";
             try
             {

@@ -75,8 +75,10 @@ namespace PdfViewerLibrary.Engine.Writing
         public int NextNum { get { return _nextNum; } }
 
         /// <summary>A new, never used reference (generation 0).</summary>
+        /// <exception cref="FormatError">The object numbers of the document are used up (a damaged /Size).</exception>
         public Ref AllocateRef()
         {
+            if (_nextNum <= 0 || _nextNum >= int.MaxValue) throw new FormatError("No object number is left for a new object.");
             return Ref.Get(_nextNum++, 0);
         }
 
@@ -116,6 +118,8 @@ namespace PdfViewerLibrary.Engine.Writing
             if (r == null) throw new ArgumentNullException("r");
             if (entry == null) throw new ArgumentNullException("entry");
             if (r.Num <= 0) throw new ArgumentException("Object number 0 is reserved.", "r");
+            if (r.Gen < 0 || r.Gen > 65535) throw new FormatError("Object " + r + " has a generation number outside 0..65535.");
+            if (r.Num == int.MaxValue) throw new FormatError("Object " + r + " leaves no number for the new cross-reference entry.");
             _changes.Put(r, entry);
             if (r.Num >= _nextNum) _nextNum = r.Num + 1;
         }

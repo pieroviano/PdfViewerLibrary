@@ -54,6 +54,7 @@ namespace PdfViewerLibrary.Engine.Forms
             var plan = new FlattenPlan();
             var seen = new HashSet<string>();
             var badPages = new HashSet<int>();
+            var listed = new Dictionary<int, HashSet<long>>();
             var all = new List<FieldWidget>();
             foreach (AcroFormField f in form.Fields) all.AddRange(f.Widgets);
             all.AddRange(form.OrphanWidgets);
@@ -69,7 +70,7 @@ namespace PdfViewerLibrary.Engine.Forms
                 int pageIndex = fw.PageIndex;
                 if (pageIndex < 0 || pageIndex >= file.Catalog.NumPages || badPages.Contains(pageIndex)) { plan.KeptWidgets = true; continue; }
                 Page page = file.Catalog.GetPage(pageIndex);
-                if (page.Ref == null || !ListsAnnotation(page, a.Ref)) { plan.KeptWidgets = true; continue; }
+                if (page.Ref == null || !ListsAnnotation(listed, pageIndex, page, a.Ref)) { plan.KeptWidgets = true; continue; }
 
                 FlattenItem item = null;
                 try
@@ -111,23 +112,30 @@ namespace PdfViewerLibrary.Engine.Forms
 
             // A page with only removed (hidden) widgets needs no isolation, but a page that was found bad keeps all its widgets.
             plan.Items.RemoveAll(i => badPages.Contains(i.PageIndex));
+            var itemIds = new HashSet<string>();
+            foreach (FlattenItem i in plan.Items) itemIds.Add(i.Widget.Id);
             foreach (string id in new List<string>(plan.FlattenedIds))
             {
-                bool present = false;
-                foreach (FlattenItem i in plan.Items) if (i.Widget.Id == id) { present = true; break; }
-                if (!present) { plan.FlattenedIds.Remove(id); plan.KeptWidgets = true; }
+                if (!itemIds.Contains(id)) { plan.FlattenedIds.Remove(id); plan.KeptWidgets = true; }
             }
             return plan;
         }
 
-        private static bool ListsAnnotation(Page page, Ref r)
+        // Whether the page /Annots lists the reference; the set of each page is built once.
+        private static bool ListsAnnotation(Dictionary<int, HashSet<long>> cache, int pageIndex, Page page, Ref r)
         {
-            foreach (object o in page.Annotations)
+            HashSet<long> set;
+            if (!cache.TryGetValue(pageIndex, out set))
             {
-                var x = o as Ref;
-                if (x != null && x.Num == r.Num && x.Gen == r.Gen) return true;
+                set = new HashSet<long>();
+                foreach (object o in page.Annotations)
+                {
+                    var x = o as Ref;
+                    if (x != null) set.Add((long)x.Num * 65536L + x.Gen);
+                }
+                cache[pageIndex] = set;
             }
-            return false;
+            return set.Contains((long)r.Num * 65536L + r.Gen);
         }
 
         // pdf.js getUnbalancedOperators; null when the content has a restore without a save.
