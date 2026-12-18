@@ -203,11 +203,11 @@ namespace PdfViewerLibrary.Controls
                 //fs = new System.IO.FileStream(filename, System.IO.FileMode.Open);                
                 //return pdfDoc.LoadPDF(fs);                
                 var bRet = PdfDocument.LoadPdf(fileStream);
-                PdfDocument.RenderPage(Handle);
+                PdfDocument.Portable().RenderPage(false, false);
                 FillTree();
                 PdfDocument.PreviousPage();
                 UpdateText(PdfDocument.CurrentPage);
-                PdfDocument.RenderPage(pageViewControl1.Handle);
+                PdfDocument.Portable().RenderPage(false, false);
                 Render(null, null);
                 return bRet;
             }
@@ -227,7 +227,7 @@ namespace PdfViewerLibrary.Controls
                     }
 
                     var bRet = PdfDocument.LoadPdf(fileStream);
-                    PdfDocument.RenderPage(Handle);
+                    PdfDocument.Portable().RenderPage(false, false);
                     return bRet;
                 }
 
@@ -249,8 +249,8 @@ namespace PdfViewerLibrary.Controls
                 PdfDocument.CurrentPage = 1;
                 UpdateText(PdfDocument.CurrentPage);
 
-                PdfDocument.FitToWidth(pageViewControl1.Handle);
-                PdfDocument.RenderPage(pageViewControl1.Handle);
+                PdfDocument.Portable().FitToWidth(pageViewControl1.ClientSize);
+                PdfDocument.Portable().RenderPage(false, false);
 
                 Render(null, null);
 
@@ -459,7 +459,7 @@ namespace PdfViewerLibrary.Controls
                     {
                         UpdateText(PdfDocument.CurrentPage);
                         PdfDocument.NextPage();
-                        PdfDocument.RenderPage(pageViewControl1.Handle);
+                        PdfDocument.Portable().RenderPage(false, false);
                         Render(null, null);
                         e.ReturnValue = true;
                     }
@@ -486,15 +486,14 @@ namespace PdfViewerLibrary.Controls
                 PdfDocument.ClientBounds = r;
                 PdfDocument.CurrentX = e.View.X;
                 PdfDocument.CurrentY = e.View.Y;
-                PdfDocument.DrawPageHdc(e.G.GetHdc());
-                e.G.ReleaseHdc();
+                PdfDocument.Portable().DrawPage(e.G);
 
                 /*
                 Size sF = new Size(view.Right, view.Bottom);
                 Rectangle r = new Rectangle(location, sF);
 
                 PdfDocument.SliceBox = new Rectangle(Convert.ToInt32(view.X * PdfDocument.Zoom / 72), Convert.ToInt32(view.Y * PdfDocument.Zoom / 72), view.Width, view.Height);
-                PdfDocument.RenderPage(pageViewControl1.Handle, true);
+                PdfDocument.Portable().RenderPage(true, false);
 
                 PdfDocument.ClientBounds = r;
                 PdfDocument.CurrentX = 0;
@@ -538,7 +537,7 @@ namespace PdfViewerLibrary.Controls
                     {
                         PdfDocument.PreviousPage();
                         UpdateText(PdfDocument.CurrentPage);
-                        PdfDocument.RenderPage(pageViewControl1.Handle);
+                        PdfDocument.Portable().RenderPage(false, false);
                         Render(null, null);
                         e.ReturnValue = true;
                     }
@@ -558,15 +557,11 @@ namespace PdfViewerLibrary.Controls
         {
             if (PdfDocument != null && PdfDocument.CurrentPage > 0)
             {
-                using (var p = new PictureBox())
-                {
-                    p.Width = pageViewControl1.ClientSize.Height;
-                    PdfDocument.FitToHeight(p.Handle);
-                }
+                PdfDocument.Portable().FitToHeight(pageViewControl1.ClientSize);
 
                 PdfDocument.RenderFinished -= PdfDocument_RenderFinished;
                 PdfDocument.RenderFinished += PdfDocument_RenderFinished;
-                PdfDocument.RenderPageThread(pageViewControl1.Handle, false);
+                PdfDocument.Portable().RenderPage(false, true);
             }
         }
 
@@ -577,16 +572,12 @@ namespace PdfViewerLibrary.Controls
         {
             if (PdfDocument != null && PdfDocument.CurrentPage > 0)
             {
-                using (var p = new PictureBox())
-                {
-                    p.Width = pageViewControl1.ClientSize.Width;
-                    PdfDocument.FitToWidth(p.Handle);
-                }
+                PdfDocument.Portable().FitToWidth(pageViewControl1.ClientSize);
 
                 PdfDocument.RenderFinished -= PdfDocument_RenderFinished;
                 PdfDocument.RenderFinished += PdfDocument_RenderFinished;
 
-                PdfDocument.RenderPageThread(pageViewControl1.Handle, true);
+                PdfDocument.Portable().RenderPage(true, true);
             }
         }
 
@@ -1007,7 +998,7 @@ namespace PdfViewerLibrary.Controls
             {
                 if (PdfDocument != null)
                 {
-                    PdfDocument.RenderPage(pageViewControl1.Handle, true);
+                    PdfDocument.Portable().RenderPage(true, false);
                     Render(null, null);
                     pageViewControl1.Invalidate();
                 }
@@ -1032,7 +1023,7 @@ namespace PdfViewerLibrary.Controls
                 {
                     PdfDocument.NextPage();
                     UpdateText(PdfDocument.CurrentPage);
-                    PdfDocument.RenderPage(pageViewControl1.Handle);
+                    PdfDocument.Portable().RenderPage(false, false);
                     Render(null, null);
                 }
             }
@@ -1184,8 +1175,8 @@ namespace PdfViewerLibrary.Controls
                     PdfDocument.CurrentPage = 1;
                     UpdateText(PdfDocument.CurrentPage);
 
-                    PdfDocument.FitToWidth(pageViewControl1.Handle);
-                    PdfDocument.RenderPage(pageViewControl1.Handle);
+                    PdfDocument.Portable().FitToWidth(pageViewControl1.ClientSize);
+                    PdfDocument.Portable().RenderPage(false, false);
 
                     Render(null, null);
 
@@ -1292,7 +1283,7 @@ namespace PdfViewerLibrary.Controls
                 {
                     PdfDocument.PreviousPage();
                     UpdateText(PdfDocument.CurrentPage);
-                    PdfDocument.RenderPage(pageViewControl1.Handle);
+                    PdfDocument.Portable().RenderPage(false, false);
                     Render(null, null);
                 }
             }
@@ -1374,7 +1365,7 @@ namespace PdfViewerLibrary.Controls
             {
                 if (PdfDocument != null)
                 {
-                    PdfDocument.RenderPage(pageViewControl1.Handle, true);
+                    PdfDocument.Portable().RenderPage(true, false);
                     Render(null, null);
                     pageViewControl1.Invalidate();
                 }
@@ -1397,7 +1388,7 @@ namespace PdfViewerLibrary.Controls
                         PdfDocument.ZoomIn();
                         PdfDocument.RenderFinished -= PdfDocument_RenderFinished;
                         PdfDocument.RenderFinished += PdfDocument_RenderFinished;
-                        PdfDocument.RenderPageThread(pageViewControl1.Handle, false);
+                        PdfDocument.Portable().RenderPage(false, true);
                         Render(null, null);
                     }
                 }
@@ -1424,7 +1415,7 @@ namespace PdfViewerLibrary.Controls
                         PdfDocument.ZoomOut();
                         PdfDocument.RenderFinished -= PdfDocument_RenderFinished;
                         PdfDocument.RenderFinished += PdfDocument_RenderFinished;
-                        PdfDocument.RenderPageThread(pageViewControl1.Handle, false);
+                        PdfDocument.Portable().RenderPage(false, true);
                         Render(null, null);
                     }
                 }
@@ -1488,7 +1479,7 @@ namespace PdfViewerLibrary.Controls
                             {
                                 PdfDocument.CurrentPage = page;
                                 UpdateText(PdfDocument.CurrentPage);
-                                PdfDocument.RenderPage(pageViewControl1.Handle);
+                                PdfDocument.Portable().RenderPage(false, false);
                                 Render(null, null);
                             }
                             else
@@ -1831,7 +1822,7 @@ namespace PdfViewerLibrary.Controls
                                     ScrolltoTop(0);
                                 }
 
-                                PdfDocument.RenderPage(pageViewControl1.Handle);
+                                PdfDocument.Portable().RenderPage(false, false);
                                 Render(null, null);
                             }
                             else if (plgo.DestinationName != null)
@@ -1925,7 +1916,7 @@ namespace PdfViewerLibrary.Controls
                             break;
                     }
 
-                    PdfDocument.RenderPage(pageViewControl1.Handle);
+                    PdfDocument.Portable().RenderPage(false, false);
                     Render(null, null);
                     tabView.SelectedIndex = 0;
                 }
@@ -2015,7 +2006,7 @@ namespace PdfViewerLibrary.Controls
                 {
                     PdfDocument.CurrentPage = (int)PdfDocument.SearchResults[0].Page;
                     UpdateText(PdfDocument.CurrentPage);
-                    PdfDocument.RenderPage(pageViewControl1.Handle);
+                    PdfDocument.Portable().RenderPage(false, false);
                     FocusSearchResult(PdfDocument.SearchResults[0]);
                     Render(null, null);
                 }
@@ -2394,8 +2385,8 @@ namespace PdfViewerLibrary.Controls
             this.FillTree();
             this.PdfDocument.CurrentPage = 1;
             this.UpdateText(1);
-            this.PdfDocument.FitToWidth(this.pageViewControl1.Handle);
-            this.PdfDocument.RenderPage(this.pageViewControl1.Handle);
+            this.PdfDocument.Portable().FitToWidth(this.pageViewControl1.ClientSize);
+            this.PdfDocument.Portable().RenderPage(false, false);
             this.Render(this,EventArgs.Empty);
             var item = this.PdfDocument.Pages[1];
             this.listView2.TileSize = new Size(134, (int)(128 * item.Height / item.Width) + 10);
