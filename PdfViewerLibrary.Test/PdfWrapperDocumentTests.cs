@@ -201,5 +201,5 @@ namespace PdfViewerLibrary.Test
                 Assert.Equal(830, wrapper.PageWidth);
             }
         }
-}
+    }
 }

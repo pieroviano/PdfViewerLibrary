@@ -182,5 +182,5 @@ namespace PdfViewerLibrary.Test
                 Assert.Equal(new long[] { 2, 1 }, wrapper.SearchResults.Select(r => r.Page));
             }
         }
-}
+    }
 }

@@ -57,7 +57,7 @@ namespace PdfViewerLibrary.Test
         {
             var directory = Environment.GetEnvironmentVariable("PDFVIEWER_BENCHMARK_DIR") ?? @"C:\CommonLibrary\_PortSources\pdf.js\test\pdfs";
             var table = new StringBuilder();
-            table.AppendLine("file | native ms | managed ms | managed/native");
+            table.AppendLine("file | native ms | managed ms | managed/native | dark pixels native/managed");
             var ratios = new List<double>();
             foreach (var name in Files)
             {
@@ -67,15 +67,20 @@ namespace PdfViewerLibrary.Test
                     continue;
                 }
 
-                var native = Measure(path, PdfEngineKind.Native);
-                var managed = Measure(path, PdfEngineKind.Managed);
+                int nativeDark, managedDark;
+                var native = Measure(path, PdfEngineKind.Native, out nativeDark);
+                var managed = Measure(path, PdfEngineKind.Managed, out managedDark);
                 var ratio = native > 0 && managed > 0 ? managed / native : double.NaN;
-                if (!double.IsNaN(ratio))
+
+                // A render that is empty on one engine only is not comparable: leave it out of the statistics.
+                var excluded = nativeDark >= 0 && managedDark >= 0 && (nativeDark == 0) != (managedDark == 0);
+                if (!double.IsNaN(ratio) && !excluded)
                 {
                     ratios.Add(ratio);
                 }
 
-                table.AppendLine(string.Format("{0} | {1:F1} | {2:F1} | {3:F2}", name, native, managed, ratio));
+                table.AppendLine(string.Format("{0} | {1:F1} | {2:F1} | {3:F2} | dark px {4}/{5}{6}", name, native, managed, ratio,
+                    nativeDark, managedDark, excluded ? " | EXCLUDED (empty on one engine)" : string.Empty));
             }
 
             if (ratios.Count > 0)
@@ -93,9 +98,54 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        // Median of the timed renders after one warm-up; -1 when the engine cannot open or render the file.
-        private static double Measure(string path, PdfEngineKind engine)
+        // Dark pixels of page 1 from a fresh wrapper (page exported as JPEG); -1 on failure.
+        private static int CountDark(string path, PdfEngineKind engine)
         {
+            try
+            {
+                using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))
+                {
+                    wrapper.LoadPdf(path);
+                    var target = Path.Combine(Path.GetTempPath(), "bench-" + Guid.NewGuid().ToString("N") + "%d.jpg");
+                    using (var finished = new System.Threading.ManualResetEventSlim())
+                    {
+                        wrapper.ExportJpgFinished += (s, e) => finished.Set();
+                        wrapper.ExportJpg(target, 1, 1, Dpi, 90);
+                        if (!finished.Wait(60000))
+                        {
+                            return -1;
+                        }
+                    }
+
+                    var file = Directory.GetFiles(Path.GetTempPath(), Path.GetFileName(target).Replace("%d", "*")).FirstOrDefault();
+                    if (file == null)
+                    {
+                        return -1;
+                    }
+
+                    try
+                    {
+                        using (var bitmap = new System.Drawing.Bitmap(file))
+                        {
+                            return ImageAssert.CountDarkPixels(bitmap, new System.Drawing.Rectangle(0, 0, bitmap.Width, bitmap.Height));
+                        }
+                    }
+                    finally
+                    {
+                        File.Delete(file);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return -1;
+            }
+        }
+
+        // Median of the timed renders after one warm-up; -1 when the engine cannot open or render the file.
+        private static double Measure(string path, PdfEngineKind engine, out int darkPixels)
+        {
+            darkPixels = CountDark(path, engine);
             try
             {
                 using (var wrapper = new PdfWrapperCreator().GetPdfWrapper(engine))

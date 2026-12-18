@@ -313,36 +313,48 @@ fixed. Run-time of the regression test: under 10 s. Reproduce: `dotnet run --pro
 
 `PdfViewerLibrary.Test/RenderBenchmark.cs` (skipped unless `PDFVIEWER_BENCHMARK=1`, category `Benchmark`): page 1 of 24
 pdf.js corpus files rendered at 150 dpi through `IPdfWrapper.RenderPage(..., force)` on both engines, median of 5 renders
-after a warm-up, net48 x64, Release. Median managed/native ratio 0.83, geometric mean 0.77, worst 3.78 (budget: 2x).
+after a warm-up, net48 x64, Release. Each file is also exported once as JPEG per engine and its dark pixels counted, to
+check that the page was really drawn; a file that is empty on one engine only is excluded from the statistics.
+Result of the last run (22 files compared): median managed/native ratio 0.27, geometric mean 0.25, worst 2.45. That run was
+made on a loaded machine and its native times are inflated (for example tracemonkey 4181 ms against 314 ms in an earlier
+quiet run), so the small ratios are optimistic. The quiet run before the pixel check gave median 0.83, geometric mean 0.77,
+worst 3.78 (simpletype3font; 2.2 to 2.7 for gradientfill, blendmode, cmykjpeg, devicen). Budget: 2x.
 
-| file | native ms | managed ms | ratio |
-| --- | --- | --- | --- |
-| tracemonkey.pdf | 314.2 | 196.6 | 0.63 |
-| TAMReview.pdf | 176.8 | 99.2 | 0.56 |
-| alphatrans.pdf | 89.6 | 74.1 | 0.83 |
-| rotation.pdf | 58.0 | 46.7 | 0.80 |
-| helloworld-bad.pdf | 20.4 | 4.1 | 0.20 |
-| simpletype3font.pdf | 12.0 | 45.2 | 3.78 |
-| gradientfill.pdf | 19.6 | 52.1 | 2.66 |
-| blendmode.pdf | 212.1 | 499.6 | 2.36 |
-| smaskdim.pdf | 72.1 | 38.3 | 0.53 |
-| clippath.pdf | 2.5 | 1.8 | 0.74 |
-| cmykjpeg.pdf | 22.0 | 45.8 | 2.08 |
-| devicen.pdf | 17.7 | 39.5 | 2.23 |
-| extgstate.pdf | 34.2 | 37.2 | 1.09 |
-| tiling-pattern-box.pdf | 3632.3 | 3963.5 | 1.09 |
-| shading_extend.pdf | 155.4 | 94.5 | 0.61 |
-| arial_unicode_en_cidfont.pdf | 41.0 | 36.2 | 0.88 |
-| ZapfDingbats.pdf | 205.1 | 99.3 | 0.48 |
-| glyph_accent.pdf | 11.0 | 1.6 | 0.14 |
-| pdfjs_wikipedia.pdf | 219.1 | 128.6 | 0.59 |
-| S2.pdf | 444.8 | 411.0 | 0.92 |
-| issue1002.pdf | 100.3 | 46.6 | 0.46 |
-| asciihexdecode.pdf | 34.2 | 34.9 | 1.02 |
-| colorspace_cos.pdf | 38.0 | 46.7 | 1.23 |
-| TrueType_without_cmap.pdf | 12.2 | 0.8 | 0.06 |
+| file | native ms | managed ms | ratio | dark pixels native/managed |
+| --- | --- | --- | --- | --- |
+| tracemonkey.pdf | 4180.8 | 199.1 | 0.05 | 101505/118455 |
+| TAMReview.pdf | 923.6 | 79.3 | 0.09 | 82805/84300 |
+| alphatrans.pdf | 323.8 | 80.6 | 0.25 | 296875/227163 |
+| rotation.pdf | 159.3 | 59.5 | 0.37 | 3148/2979 |
+| helloworld-bad.pdf | 95.2 | 4.5 | 0.05 | 576/564 |
+| simpletype3font.pdf | 17.6 | 32.5 | 1.85 | 1623/1634 |
+| gradientfill.pdf | 26.0 | 54.6 | 2.10 | 186143/185918 |
+| blendmode.pdf | 308.7 | 757.5 | 2.45 | 278382/277261 |
+| smaskdim.pdf | 286.0 | 43.2 | 0.15 | 1217/1226 |
+| clippath.pdf | 4.1 | 2.3 | 0.56 | 31500/31626 |
+| cmykjpeg.pdf | 24.4 | 50.4 | 2.07 | 52042/48765 |
+| devicen.pdf | 26.3 | 41.6 | 1.58 | 81182/80395 |
+| extgstate.pdf | 139.8 | 37.9 | 0.27 | 2199/7911 |
+| tiling-pattern-box.pdf | 6671.5 | 6200.3 | 0.93 | 3720/4607 |
+| shading_extend.pdf | 414.2 | 112.7 | 0.27 | 735044/734889 |
+| arial_unicode_en_cidfont.pdf | 253.6 | 52.7 | 0.21 | 0/18281 (excluded: native renders nothing) |
+| ZapfDingbats.pdf | 3810.1 | 139.0 | 0.04 | 93749/108955 |
+| glyph_accent.pdf | 51.4 | 1.7 | 0.03 | 1480/1415 |
+| pdfjs_wikipedia.pdf | 3038.9 | 136.0 | 0.04 | 145092/166250 |
+| S2.pdf | 1021.9 | 502.3 | 0.49 | 566558/570534 |
+| issue1002.pdf | 621.0 | 50.8 | 0.08 | 15045/3136 |
+| asciihexdecode.pdf | 78.6 | 52.4 | 0.67 | 3543/3442 |
+| colorspace_cos.pdf | 51.0 | 66.9 | 1.31 | 0/42831 (excluded: native renders nothing) |
+| TrueType_without_cmap.pdf | 94.1 | 0.8 | 0.01 | 359/296 |
 
-Five files are over 2x (simpletype3font, gradientfill, blendmode, cmykjpeg, devicen); in four of them the absolute
-difference is 20-35 ms. The adapter adds one lock and one bitmap conversion per render; the time is in the engine
+The pixel check removed the doubt about the implausibly fast managed times: TrueType_without_cmap (296 dark px against 359),
+glyph_accent (1415 against 1480) and helloworld-bad (564 against 576) are drawn on both engines, the files are simply cheap
+for the managed engine. arial_unicode_en_cidfont and colorspace_cos are empty on the native engine (a native defect) and
+left out of the statistics. Some other pages differ in ink (alphatrans, issue1002, extgstate): an engine fidelity matter,
+not an adapter one.
+
+Five files are over 2x in the quiet run (simpletype3font, gradientfill, blendmode, cmykjpeg, devicen); the absolute
+difference is 20-35 ms in four of them. The adapter adds one lock and one bitmap conversion per render; the time is in the engine
 (operator list evaluation, Type3 glyph, shading, CMYK/DeviceN conversion and blend-mode compositing), so it is left to the
-engine tuning task. Not measured: x86, net8, larger documents.
+engine tuning task. 
+Not measured: x86, net8, larger documents.

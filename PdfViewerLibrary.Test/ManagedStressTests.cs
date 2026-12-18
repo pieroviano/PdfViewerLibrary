@@ -167,25 +167,24 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        /// <summary>A thumbnail that was rendered can be disposed by its caller without breaking the next one.</summary>
-        [Fact]
-        public void Thumbnail_ReturnedBitmapIsOwnedByTheCaller()
+        /// <summary>The page owns its cached thumbnail, as the native engine does: repeated loads return the same bitmap.</summary>
+        [Theory]
+        [RenderingEngines]
+        public void Thumbnail_IsCachedAndOwnedByThePage(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             using (var finished = new ManualResetEventSlim())
             {
                 var page = wrapper.Pages[1];
                 page.RenderThumbnailFinished += (s, e) => finished.Set();
-                page.LoadThumbnail(100, 130).Dispose();
+                page.LoadThumbnail(100, 130);
                 Assert.True(finished.Wait(Timeout));
 
-                page.LoadThumbnail(100, 130).Dispose();
-                using (var again = page.LoadThumbnail(100, 130))
-                {
-                    Assert.Equal(new Size(100, 130), again.Size);
-                    Assert.True(ImageAssert.CountDarkPixels(again, new Rectangle(0, 0, 100, 130)) > 0);
-                }
+                var first = page.LoadThumbnail(100, 130);
+                Assert.True(ReferenceEquals(first, page.LoadThumbnail(100, 130)));
+                Assert.Equal(new Size(100, 130), first.Size);
+                Assert.True(ImageAssert.CountDarkPixels(first, new Rectangle(0, 0, 100, 130)) > 0);
             }
         }
 

@@ -268,5 +268,34 @@ namespace PdfViewerLibrary.Test
                 Assert.True(File.Exists(files.PathFor("c2.jpg")));
             }
         }
-}
+
+        [Theory]
+        [RenderingEngines]
+        public void ExportText_ToAnUnwritableTarget_ReturnsTwo(PdfEngineKind engine)
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
+            {
+                Assert.Equal(2, wrapper.ExportText(files.PathFor(@"missing\dir\x.txt"), 1, 2, false, false));
+            }
+        }
+
+        /// <summary>Pins the managed raw-order output (documented difference in Wrapping/Managed/DIFFERENCES.md).</summary>
+        [Fact]
+        public void ExportText_RawOrder_Managed_PinsTheCurrentOutput()
+        {
+            using (var files = new TestFiles())
+            using (var wrapper = TestFiles.Open(files.PdfPath, PdfEngineKind.Managed))
+            {
+                var output = files.PathFor("raw.txt");
+
+                Assert.Equal(0, wrapper.ExportText(output, 2, 2, true, true));
+
+                var text = File.ReadAllText(output);
+                Assert.Contains(TestPdfBuilder.Page2Line1, text);
+                Assert.Contains(TestPdfBuilder.Page2Line2, text);
+                Assert.DoesNotContain(TestPdfBuilder.Page1Line1, text);
+            }
+        }
+    }
 }

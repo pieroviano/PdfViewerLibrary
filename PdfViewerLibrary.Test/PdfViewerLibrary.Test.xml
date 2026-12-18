@@ -94,8 +94,8 @@
         <member name="M:PdfViewerLibrary.Test.ManagedStressTests.ThumbnailsDuringReload_AreSafeAndStopAfterDispose">
             <summary>The managed counterpart of the native thumbnails-during-reload regression.</summary>
         </member>
-        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.Thumbnail_ReturnedBitmapIsOwnedByTheCaller">
-            <summary>A thumbnail that was rendered can be disposed by its caller without breaking the next one.</summary>
+        <member name="M:PdfViewerLibrary.Test.ManagedStressTests.Thumbnail_IsCachedAndOwnedByThePage(PdfViewerLibrary.Enums.PdfEngineKind)">
+            <summary>The page owns its cached thumbnail, as the native engine does: repeated loads return the same bitmap.</summary>
         </member>
         <member name="M:PdfViewerLibrary.Test.ManagedStressTests.ReloadWhileRenderingAndExporting_DoesNotFail">
             <summary>Loading another document while threaded renders and an export run.</summary>
@@ -201,6 +201,9 @@
             <summary>
             Functional tests of the text, HTML, JPEG and PostScript exports.
             </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.PdfWrapperExportTests.ExportText_RawOrder_Managed_PinsTheCurrentOutput">
+            <summary>Pins the managed raw-order output (documented difference in Wrapping/Managed/DIFFERENCES.md).</summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.PdfWrapperNavigationTests">
             <summary>

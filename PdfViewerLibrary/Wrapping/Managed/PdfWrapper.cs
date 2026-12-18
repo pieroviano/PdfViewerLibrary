@@ -46,6 +46,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
         private volatile bool _cancelJpg;
         private TextSearcher _searcher;
         private string _searchText;
+        private bool _searchWholeWord;
         // Hits of the navigable search (FindFirst/FindNext/FindPrevious): null before any, empty when exhausted.
         private List<TextSearchHit> _hits;
         private int _hitIndex;
@@ -402,6 +403,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
             searcher.CaseSensitive = SearchCaseSensitive;
             _searchText = sText;
+            _searchWholeWord = bWholeWord;
             var start = ToStart(searchOrder);
             var count = searcher.FindText(sText, start == TextSearchStart.FromBegin ? 1 : Math.Max(1, _currentPage), start,
                 SearchCaseSensitive, false, true, true, bWholeWord, false);
@@ -410,9 +412,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 _hits = count > 0 ? searcher.Results.ToList() : new List<TextSearchHit>();
                 _hitIndex = 0;
                 SetCurrentHit();
+                return _hits.Count > 0 ? 1 : 0;
             }
-
-            return _hits.Count > 0 ? 1 : 0;
         }
 
         public int FindNext(string sText)
@@ -433,14 +434,13 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 return 0;
             }
 
-            if (!string.Equals(sText, _searchText, StringComparison.Ordinal) || _hits == null)
-            {
-                var found = FindFirst(sText, PdfSearchOrder.PdfSearchFromCurrent, false, false);
-                return found;
-            }
-
             lock (_stateLock)
             {
+                if (!string.Equals(sText, _searchText, StringComparison.Ordinal) || _hits == null)
+                {
+                    return FindFirst(sText, PdfSearchOrder.PdfSearchFromCurrent, false, _searchWholeWord);
+                }
+
                 var index = _hitIndex + direction;
                 if (_hits.Count == 0 || index < 0 || index >= _hits.Count)
                 {
@@ -698,7 +698,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
                 if (!success && !document.Pages.Closed)
                 {
-                    var bitmap = document.Pages.Render(pageNumber, zoom, true);
+                    var bitmap = CropToPageSize(document.Pages.Render(pageNumber, zoom, true), pageNumber, zoom);
                     lock (_stateLock)
                     {
                         if (_document == document)
@@ -949,6 +949,37 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
 
             return Math.Max(1, Math.Min(count, page));
+        }
+
+        // The renderer rounds the bitmap size; PageWidth/PageHeight truncate (as the native engine does): crop the extra pixel.
+        private Bitmap CropToPageSize(Bitmap bitmap, int pageNumber, double zoom)
+        {
+            try
+            {
+                var page = new PdfPage(_document, pageNumber);
+                var width = (int) (page.WidthPoints * zoom / 72.0);
+                var height = (int) (page.HeightPoints * zoom / 72.0);
+                if (page.Rotation % 180 != 0)
+                {
+                    var swap = width;
+                    width = height;
+                    height = swap;
+                }
+
+                if (width < 1 || height < 1 || (bitmap.Width <= width && bitmap.Height <= height))
+                {
+                    return bitmap;
+                }
+
+                using (bitmap)
+                {
+                    return bitmap.Clone(new Rectangle(0, 0, Math.Min(width, bitmap.Width), Math.Min(height, bitmap.Height)), bitmap.PixelFormat);
+                }
+            }
+            catch (Exception)
+            {
+                return bitmap;
+            }
         }
 
         private int PageSize(Func<PdfPage, double> points)

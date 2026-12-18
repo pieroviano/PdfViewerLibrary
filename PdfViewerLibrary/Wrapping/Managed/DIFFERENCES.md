@@ -19,7 +19,8 @@ public interfaces). Behaviour that callers can observe is the same, except for t
 - `ExportText`: an unwritable target returns 2 (native); `rawOrder` is answered with the physical layout text.
 - `RenderFinished` is raised when the wrapper is no longer busy (`IsBusy == false` inside the handler), as native.
 - `DrawPageHdc(IntPtr.Zero)` returns true once a page was rendered.
-- `LoadThumbnail` returns a bitmap the caller owns (a copy of the cached one).
+- `LoadThumbnail` returns the cached bitmap itself (same instance on repeat calls, as native). The page owns it until
+  dispose or reload: callers must not dispose it.
 
 ## Threads
 
