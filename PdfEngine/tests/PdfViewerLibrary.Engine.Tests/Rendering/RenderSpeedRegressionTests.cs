@@ -2,6 +2,8 @@
 // must not change a pixel. The expected hashes were recorded from the engine before the speed work (page 1 at 150 dpi,
 // anti-aliased, SHA-1 of the BGRA bytes followed by the size). The 17 files with text were re-recorded after the
 // FreeType glyph hinting merged (it changes text pixels by design); the other files kept their pre-speed-work hashes.
+// The 8 files with images (S2, TAMReview, alphatrans, blendmode, cmykjpeg, colorspace_cos, pdfjs_wikipedia, smaskdim)
+// were re-recorded after the image scaling of the replaced engine was matched (dest rectangle and source windows).
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
@@ -19,16 +21,16 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
         private static readonly Dictionary<string, string> Hashes = new Dictionary<string, string>
         {
             { "tracemonkey.pdf", "165ADAF6351EE70805348BE6CD00FAB2D959CB58:1275x1650" },
-            { "TAMReview.pdf", "EF1DFFF81771FB8D167542A11C726B2523251E91:1239x1754" },
-            { "alphatrans.pdf", "0190E759AC2D489E24B55F45FFF4AE30E7C6E083:1240x1753" },
+            { "TAMReview.pdf", "B5156C284034EC9C8FCB75DAEA82375931C65C5D:1239x1754" },
+            { "alphatrans.pdf", "679E9375E6DB99F38BE9341EFB090FF01E431D87:1240x1753" },
             { "rotation.pdf", "D81C13ABA4FF9D7B2BABC814A9C36B1B64FB88CD:1275x1650" },
             { "helloworld-bad.pdf", "39907E83C26FCAA524F8457FA167F5266FAEA767:416x416" },
-            { "simpletype3font.pdf", "080DC4D63E6490C0F23966A6B890264ECF574EFC:1275x1650" },
+            { "simpletype3font.pdf", "4CCAADCCC60E4C34E94D91E7E8E05230020EF2C5:1275x1650" },
             { "gradientfill.pdf", "A0BF5AA6CEC1CE3F3E7C1C22989B125AD8188BA5:1240x1753" },
-            { "blendmode.pdf", "297605AC59FEFD6948DCFA38E4E6BB18CE6972D9:1240x1753" },
-            { "smaskdim.pdf", "4E0B8675519842C099FE1218CDCDEEA12DCB6BD9:1275x1650" },
+            { "blendmode.pdf", "22B4AA3D9AF0E1F0803CD18FED235A50C0BAF1FE:1240x1753" },
+            { "smaskdim.pdf", "B2343B6150FE4761CF376089882AF91A66917A50:1275x1650" },
             { "clippath.pdf", "62A7FE9DE8E61725D70B37B43B2CF6D9B120FE7F:416x208" },
-            { "cmykjpeg.pdf", "8C9DFDAD580D3F22E8DB556BA84773BF388B0DFF:1275x1650" },
+            { "cmykjpeg.pdf", "BDE81FD3DB6A0A4408912DE29683EE7D68E5028D:1275x1650" },
             { "devicen.pdf", "E98FFB53C2F7D1152B5E59C8AA4CA3053D51C3CD:1275x1650" },
             { "extgstate.pdf", "34DC186C0C790BDCC80F9A13A62300309F4AB719:1275x1650" },
             { "tiling-pattern-box.pdf", "57FAFF72C8FB86926E0C86842B8BBA865E0F14F2:1240x1753" },
@@ -36,11 +38,11 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
             { "arial_unicode_en_cidfont.pdf", "07360CA9B39661BC452B61715830C64BC03BE214:1239x1754" },
             { "ZapfDingbats.pdf", "9D4FB736FA86A1420F7E274CE7EFDB78D58D8FE7:1200x1650" },
             { "glyph_accent.pdf", "D99EA0C549F92F520285A7B36F0902D83F50DBF1:416x104" },
-            { "pdfjs_wikipedia.pdf", "27A4070F9B9201A5A756DB44F0537F0A6D0155AE:1275x1650" },
-            { "S2.pdf", "D71AC6353DD043562A3AF22AE432B95321DD657A:1125x1500" },
+            { "pdfjs_wikipedia.pdf", "214F4571F04A214E905A04AB688B34E8C5472C23:1275x1650" },
+            { "S2.pdf", "C0F2F07C1DD26698F9D766A267532EFB290215EE:1125x1500" },
             { "issue1002.pdf", "9C6BF0CBE985700C977ED05271E80232D4AF0E80:920x1381" },
             { "asciihexdecode.pdf", "86A8A08516F80BEA6AC7E6316FC73CEDBF48F8B9:1656x1754" },
-            { "colorspace_cos.pdf", "B914BBF0E598962F1B3001F78134A6E68D7D0F82:575x575" },
+            { "colorspace_cos.pdf", "96473BE3DFBA141C9EB7647343C4FECF702F7983:575x575" },
             { "TrueType_without_cmap.pdf", "FB58C074E47C71860ADE37B8D90B7DE69D58744B:416x104" }
         };
 
@@ -54,7 +56,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
         public void RenderAt150Dpi_IsPixelIdenticalToTheRecordedRender(string name)
         {
             PdfFile file = PdfFile.Open(Corpus.ReadPdf(name), null);
-            DibBitmap bitmap = PageRenderer.Render(file, 0, new PageRenderOptions { Dpi = 150, AntiAlias = true });
+            DibBitmap bitmap = PageRenderer.Render(file, 0, new PageRenderOptions { Dpi = 150, AntiAlias = true, GlyphHinting = new GlyphHintingOptions { SystemFonts = false } });
             string actual;
             using (SHA1 sha = SHA1.Create())
             {

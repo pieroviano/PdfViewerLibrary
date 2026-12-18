@@ -167,6 +167,7 @@ namespace PdfViewerLibrary.Engine.Shading
 
         /// <summary>Count of triangles per entire mesh bounds.</summary>
         public const double TriangleDensity = 20;
+        private const double PatchChunkSize = 2;
 
         private static Dictionary<int, float[][]> _bCache;
         private static readonly object BCacheLock = new object();
@@ -586,9 +587,14 @@ namespace PdfViewerLibrary.Engine.Shading
             double figureMinY = JsMath.Min(JsMath.Min(JsMath.Min(coords[pi[0]][1], coords[pi[3]][1]), coords[pi[12]][1]), coords[pi[15]][1]);
             double figureMaxX = JsMath.Max(JsMath.Max(JsMath.Max(coords[pi[0]][0], coords[pi[3]][0]), coords[pi[12]][0]), coords[pi[15]][0]);
             double figureMaxY = JsMath.Max(JsMath.Max(JsMath.Max(coords[pi[0]][1], coords[pi[3]][1]), coords[pi[12]][1]), coords[pi[15]][1]);
-            double splitXd = Math.Ceiling((figureMaxX - figureMinX) * TriangleDensity / (Bounds[2] - Bounds[0]));
+            // Deviation from pdf.js: also split by absolute size (about 2 shading-space coordinate units per chunk; this is not
+            // device or user space, so it depends on how the producer scales the coordinates), so a small patch
+            // of a large shading keeps a curved outline instead of 3 straight segments per side.
+            double splitXd = Math.Max(Math.Ceiling((figureMaxX - figureMinX) * TriangleDensity / (Bounds[2] - Bounds[0])),
+                Math.Ceiling((figureMaxX - figureMinX) / PatchChunkSize));
             splitXd = JsMath.Clamp(splitXd, MinSplitPatchChunksAmount, MaxSplitPatchChunksAmount);
-            double splitYd = Math.Ceiling((figureMaxY - figureMinY) * TriangleDensity / (Bounds[3] - Bounds[1]));
+            double splitYd = Math.Max(Math.Ceiling((figureMaxY - figureMinY) * TriangleDensity / (Bounds[3] - Bounds[1])),
+                Math.Ceiling((figureMaxY - figureMinY) / PatchChunkSize));
             splitYd = JsMath.Clamp(splitYd, MinSplitPatchChunksAmount, MaxSplitPatchChunksAmount);
             if (double.IsNaN(splitXd) || double.IsNaN(splitYd))
             {

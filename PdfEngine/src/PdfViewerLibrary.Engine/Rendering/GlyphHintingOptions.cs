@@ -47,6 +47,10 @@ namespace PdfViewerLibrary.Engine.Rendering
             OpenTypeCff = FtHintMode.Native;
             Substitute = FtHintMode.Auto;
             SubstituteTarget = FtTarget.Light;
+            SystemFonts = true;
+            SystemHint = FtHintMode.Native;
+            SystemWholePixelPpem = 0;
+            SystemTarget = FtTarget.Normal;
             TargetAa = FtTarget.Normal;
             TargetNoAa = FtTarget.Normal;
             NoAaThreshold = false;
@@ -61,6 +65,7 @@ namespace PdfViewerLibrary.Engine.Rendering
             SizeMode = GlyphSizeMode.Floor;
             SizeModeY = GlyphSizeMode.Floor;
             ScaleToSize = false;
+            MinPpem = 6;
             MaxPpem = 256;
             CacheBytes = 32 * 1024 * 1024;
         }
@@ -82,6 +87,16 @@ namespace PdfViewerLibrary.Engine.Rendering
 
         /// <summary>Hinting of the bundled substitute fonts of fonts that are not embedded.</summary>
         public FtHintMode Substitute { get; set; }
+
+        /// <summary>Use the installed Windows fonts as substitutes where there are some (Arial, Times New Roman, Courier New).</summary>
+        public bool SystemFonts { get; set; }
+
+        public FtHintMode SystemHint { get; set; }
+
+        /// <summary>As <see cref="WholePixelPpem"/> for the system substitutes.</summary>
+        public double SystemWholePixelPpem { get; set; }
+
+        public FtTarget SystemTarget { get; set; }
 
         /// <summary>The load target of the substitute fonts (both with and without anti-aliasing).</summary>
         public FtTarget SubstituteTarget { get; set; }
@@ -132,6 +147,9 @@ namespace PdfViewerLibrary.Engine.Rendering
         /// <summary>Glyphs larger than this (pixels per em) are drawn as outline paths.</summary>
         public double MaxPpem { get; set; }
 
+        /// <summary>Glyphs smaller than this many pixels per em (either axis) are drawn as outlines; the size is floored without scale back, which shrinks a 1.99 ppem glyph to half its size and a 1 ppem glyph to a speck; the corpus is unchanged for any value up to 8 and worse from 10.</summary>
+        public double MinPpem { get; set; }
+
         /// <summary>Size limit of the shared glyph bitmap cache in bytes.</summary>
         public long CacheBytes { get; set; }
 
@@ -161,6 +179,10 @@ namespace PdfViewerLibrary.Engine.Rendering
                     case "cff": o.Cff = Hint(v); break;
                     case "otf": o.OpenTypeCff = Hint(v); break;
                     case "sub": o.Substitute = Hint(v); break;
+                    case "syswp": o.SystemWholePixelPpem = double.Parse(v, CultureInfo.InvariantCulture); break;
+                    case "sys": o.SystemFonts = v != "0"; break;
+                    case "syshint": o.SystemHint = Hint(v); break;
+                    case "systarget": o.SystemTarget = Target(v); break;
                     case "all": o.TrueType = o.Type1 = o.Cff = o.OpenTypeCff = o.Substitute = Hint(v); break;
                     case "subt": o.SubstituteTarget = Target(v); break;
                     case "aa": o.TargetAa = Target(v); break;
@@ -180,6 +202,7 @@ namespace PdfViewerLibrary.Engine.Rendering
                     case "rs": o.ScaleToSize = v != "0"; break;
                     case "sizex": o.SizeMode = Size(v); break;
                     case "sizey": o.SizeModeY = Size(v); break;
+                    case "min": o.MinPpem = double.Parse(v, CultureInfo.InvariantCulture); break;
                     case "max": o.MaxPpem = double.Parse(v, CultureInfo.InvariantCulture); break;
                     case "cache": o.CacheBytes = long.Parse(v, CultureInfo.InvariantCulture); break;
                     default: throw new ArgumentException("Unknown glyph option " + k);

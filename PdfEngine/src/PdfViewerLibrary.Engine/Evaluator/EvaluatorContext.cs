@@ -22,7 +22,15 @@ namespace PdfViewerLibrary.Engine.Evaluator
         public EvaluatorOptions()
         {
             IgnoreErrors = true;
+            CompileType3Masks = false;
         }
+
+        /// <summary>
+        /// pdf.js turns the image mask of a Type 3 glyph into a filled path (compileType3Glyph). The reference renderer draws
+        /// such a mask as a bitmap scaled onto whole pixels, so the renderer keeps it as an image mask by default (false);
+        /// true restores the pdf.js behaviour.
+        /// </summary>
+        public bool CompileType3Masks { get; set; }
 
         /// <summary>
         /// Recover from errors in a content stream, form, image, pattern or font (warn, skip it and go on) instead of

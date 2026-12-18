@@ -106,6 +106,8 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
             byte[] tb = tile.GetBuffer();
             int tw = tile.Width, th = tile.Height, tp = (int)tile.Pitch;
             double x0 = bbox[0], y0 = bbox[1];
+            // Without anti-aliasing a rotated or skewed cell is sampled bilinearly and thresholded, so thin lines do not break up.
+            bool rotated = Math.Abs(patternToDevice[1]) > 1e-9 || Math.Abs(patternToDevice[2]) > 1e-9;
             for (int py = region.Top; py < region.Bottom; py++)
             {
                 int rowOffset = (py - region.Top) * pitch;
@@ -115,7 +117,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
                     PaintMath.Apply(deviceToPattern, px + 0.5, py + 0.5, out ux, out uy);
                     double fx = (ux - x0) * scaleX, fy = (uy - y0) * scaleY;
                     int r, g, b, a;
-                    SampleTile(tb, tp, tw, th, fx, fy, antiAlias, out r, out g, out b, out a);
+                    SampleTile(tb, tp, tw, th, fx, fy, antiAlias, rotated, out r, out g, out b, out a);
                     if (a == 0)
                     {
                         continue;
@@ -136,7 +138,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
             return r < 0 ? r + m : r;
         }
 
-        private static void SampleTile(byte[] data, int pitch, int w, int h, double fx, double fy, bool smooth, out int r,
+        private static void SampleTile(byte[] data, int pitch, int w, int h, double fx, double fy, bool smooth, bool thresholdAlpha, out int r,
             out int g, out int b, out int a)
         {
             r = g = b = a = 0;
@@ -144,7 +146,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
             {
                 return;
             }
-            if (!smooth)
+            if (!smooth && !thresholdAlpha)
             {
                 int ix = Mod((int)Math.Floor(fx), w), iy = Mod((int)Math.Floor(fy), h);
                 int o = iy * pitch + ix * 4;
@@ -157,7 +159,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
             double wx = fx - x0, wy = fy - y0;
             if (wx < 1e-9) wx = 0;
             if (wy < 1e-9) wy = 0;
-            double sr = 0, sg = 0, sb = 0, sa = 0;
+            double sr = 0, sg = 0, sb = 0, sa = 0, maxA = 0;
             for (int j = 0; j < 2; j++)
             {
                 double wyy = j == 0 ? 1 - wy : wy;
@@ -169,6 +171,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
                     if (w2 == 0) continue;
                     int o = yy * pitch + Mod(x0 + i, w) * 4;
                     double ta = data[o + 3] * w2;
+                    if (data[o + 3] > maxA) maxA = data[o + 3];
                     sb += data[o] * ta;
                     sg += data[o + 1] * ta;
                     sr += data[o + 2] * ta;
@@ -183,6 +186,10 @@ namespace PdfViewerLibrary.Engine.Rendering.Paint
             g = (int)Math.Round(sg / sa);
             r = (int)Math.Round(sr / sa);
             a = (int)Math.Round(sa);
+            if (thresholdAlpha && !smooth)
+            {
+                a = sa >= 0.25 * maxA ? (int)maxA : 0; // keeps the cell's own alpha
+            }
         }
 
         private static Dim GetSizeAndScale(double step, int realOutputSize, double scale)

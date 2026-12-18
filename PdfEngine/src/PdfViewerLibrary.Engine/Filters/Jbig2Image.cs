@@ -1,4 +1,7 @@
 // Ported from pdf.js src/core/jbig2.js (v3.11.174, commit ce871674), Apache-2.0. Copyright Mozilla Foundation.
+// Beyond pdf.js: the composition operators AND, XNOR and REPLACE, the halftone combination operator and HSKIP follow PDFium
+// (core/fxcodec/jbig2/jbig2_image.cpp ComposeTo, jbig2_htrd_proc.cpp), commit f9f6f9502c49545b9dc5b08d4a7f2a954d2f9ad2, BSD-3-Clause,
+// Copyright The PDFium Authors.
 // Segment parsing and page composition. Left out: parseJbig2 / Jbig2Image.parse (standalone .jb2 files with a file
 // header and random-access organisation; they are only built for the image-decoder bundle of pdf.js).
 using System;
@@ -643,11 +646,6 @@ namespace PdfViewerLibrary.Engine.Filters
             int x = unchecked((int)regionInfo.X);
             int mask0 = 128 >> (x & 7);
             long offset0 = regionInfo.Y * rowSize + (x >> 3);
-            if (combinationOperator != 0 && combinationOperator != 2)
-            {
-                throw new Jbig2Error("operator " + combinationOperator + " is not supported");
-            }
-            bool xor = combinationOperator == 2;
             for (long i = 0; i < height; i++)
             {
                 int mask = mask0;
@@ -655,16 +653,16 @@ namespace PdfViewerLibrary.Engine.Filters
                 byte[] row = i < bitmap.Count ? bitmap[(int)i] : null;
                 for (long j = 0; j < width; j++)
                 {
-                    // Writes outside the buffer are ignored, like on a typed array.
-                    if (row != null && j < row.Length && row[j] != 0 && offset >= 0 && offset < buffer.Length)
+                    // Writes outside the buffer or the page width are ignored (PDFium clips the composition).
+                    if (offset >= 0 && offset < buffer.Length && x + j >= 0 && x + j < pageInfo.Width)
                     {
-                        if (xor)
+                        byte src = row != null && j < row.Length ? row[j] : (byte)0;
+                        // OR and XOR with a 0 source pixel leave the destination unchanged.
+                        if (src != 0 || (combinationOperator != 0 && combinationOperator != 2))
                         {
-                            buffer[offset] ^= (byte)mask;
-                        }
-                        else
-                        {
-                            buffer[offset] |= (byte)mask;
+                            byte dst = (byte)((buffer[offset] & mask) != 0 ? 1 : 0);
+                            if (Jbig2Util.Combine(dst, src, combinationOperator) != 0) buffer[offset] |= (byte)mask;
+                            else buffer[offset] &= (byte)~mask;
                         }
                     }
                     mask >>= 1;

@@ -91,24 +91,12 @@ namespace PdfViewerLibrary.Engine.Tests.Jbig2
             foreach (string name in HuffmanRefinementUnsupported) yield return new object[] { name };
         }
 
-        /// <summary>Files using features that pdf.js 3.11.174 does not implement (it throws Jbig2Error).</summary>
+        /// <summary>Files using features that neither pdf.js 3.11.174 nor this decoder implement (refinement regions, intermediate regions).</summary>
         public static readonly string[] UnsupportedByPdfJs =
         {
-            "bitmap-composite-and-xnor-halftone.pdf",
             "bitmap-composite-and-xnor-refine.pdf",
-            "bitmap-composite-and-xnor-text.pdf",
-            "bitmap-composite-and-xnor.pdf",
-            "bitmap-composite-or-xor-replace-halftone.pdf",
             "bitmap-composite-or-xor-replace-refine.pdf",
-            "bitmap-composite-or-xor-replace-text.pdf",
-            "bitmap-composite-or-xor-replace.pdf",
-            "bitmap-halftone-composite.pdf",
             "bitmap-halftone-refine.pdf",
-            "bitmap-halftone-skip-dummy.pdf",
-            "bitmap-halftone-skip-grid-template1.pdf",
-            "bitmap-halftone-skip-grid-template2.pdf",
-            "bitmap-halftone-skip-grid-template3.pdf",
-            "bitmap-halftone-skip-grid.pdf",
             "bitmap-refine-customat-tpgron.pdf",
             "bitmap-refine-customat.pdf",
             "bitmap-refine-lossless.pdf",
@@ -120,9 +108,35 @@ namespace PdfViewerLibrary.Engine.Tests.Jbig2
             "bitmap-refine-tpgron.pdf",
             "bitmap-refine.pdf",
             "bitmap-symbol-refine.pdf",
-            "bitmap-symbol-textcomposite.pdf",
             "bitmap-trailing-7fff-stripped-harder-refine.pdf",
         };
+
+        /// <summary>
+        /// Files that pdf.js 3.11.174 rejects (composition operators AND, XNOR and REPLACE; halftone combination operator
+        /// and HSKIP; text region operators) and the decoder handles like PDFium. Each decodes to the same picture as
+        /// bitmap-halftone.pdf (compared pixel by pixel: the padding bits of a row differ with the default pixel value).
+        /// </summary>
+        public static readonly string[] PdfiumExtensions =
+        {
+            "bitmap-composite-and-xnor-halftone.pdf",
+            "bitmap-composite-and-xnor-text.pdf",
+            "bitmap-composite-and-xnor.pdf",
+            "bitmap-composite-or-xor-replace-halftone.pdf",
+            "bitmap-composite-or-xor-replace-text.pdf",
+            "bitmap-composite-or-xor-replace.pdf",
+            "bitmap-halftone-composite.pdf",
+            "bitmap-halftone-skip-dummy.pdf",
+            "bitmap-halftone-skip-grid-template1.pdf",
+            "bitmap-halftone-skip-grid-template2.pdf",
+            "bitmap-halftone-skip-grid-template3.pdf",
+            "bitmap-halftone-skip-grid.pdf",
+            "bitmap-symbol-textcomposite.pdf",
+        };
+
+        public static IEnumerable<object[]> Extensions()
+        {
+            foreach (string name in PdfiumExtensions) yield return new object[] { name };
+        }
 
         public static IEnumerable<object[]> Reference()
         {

@@ -61,6 +61,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// <summary>Draws a bitmap onto the unit square of <paramref name="m"/>.</summary>
         private void DrawDib(DibBitmap dib, double[] m, bool interpolate, bool isMask, uint maskColor, double alpha)
         {
+            if (isMask && _type3Depth > 0) m = SnapMaskToPixels(m);
             FxDibResampleOptions options = new FxDibResampleOptions();
             if (interpolate)
             {
@@ -80,12 +81,33 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 float limit = (float)(4.0 / 3.0);
                 if (major > limit || minor > limit) options.NoSmoothing = true;
             }
+            // Type 3 glyph masks are already snapped to whole pixels; the outer-rectangle growth would add a pixel.
+            options.ReferenceMapping = !(isMask && _type3Depth > 0);
             Agg.AggImageRenderer renderer = _drv.StartDIBits(dib, isMask ? 1f : (float)alpha, isMask ? maskColor : 0u,
                 CanvasUtil.ToCfx(m), options, BlendMode.Normal);
             if (renderer == null) return;
             while (_drv.ContinueDIBits(renderer))
             {
             }
+        }
+
+        /// <summary>
+        /// The mask of a Type 3 glyph is scaled onto a whole pixel rectangle (the reference caches Type 3 glyphs as bitmaps);
+        /// only axis aligned matrices are snapped.
+        /// </summary>
+        private static double[] SnapMaskToPixels(double[] m)
+        {
+            if (Math.Abs(m[1]) > 1e-9 || Math.Abs(m[2]) > 1e-9) return m;
+            double x0 = Math.Min(m[4], m[4] + m[0]), x1 = Math.Max(m[4], m[4] + m[0]);
+            double y0 = Math.Min(m[5], m[5] + m[3]), y1 = Math.Max(m[5], m[5] + m[3]);
+            x0 = Math.Floor(x0 + 0.5); x1 = Math.Floor(x1 + 0.5); y0 = Math.Floor(y0 + 0.5); y1 = Math.Floor(y1 + 0.5);
+            if (x1 <= x0) x1 = x0 + 1;
+            if (y1 <= y0) y1 = y0 + 1;
+            return new[]
+            {
+                m[0] < 0 ? x0 - x1 : x1 - x0, 0, 0, m[3] < 0 ? y0 - y1 : y1 - y0,
+                m[0] < 0 ? x1 : x0, m[3] < 0 ? y1 : y0,
+            };
         }
 
         private void PaintImageXObject(string objId)

@@ -98,6 +98,15 @@ compared after stripping the subset prefix (`ABCDEF+`).
 | `IPdfWrapper.CreationDate`/`LastModifiedDate` | The time zone offset of the PDF date is ignored (the date and time fields are returned as written). | The managed adapter does the same (`PdfDates`), so the reference still applies. |
 | `IPdfWrapper.GetLinks` | `GetLinks(PageCount)` returns no links for the last page of any document, including the only page of a one-page document; `GetLinks(0)` crashes native. Measured: `alphatrans`, `blendmode`, `shading_extend`, `smaskdim` (1 page each) and `standard_fonts` (page 14) lose their links; `TestPdfBuilder.BuildActions` returns 3 links on page 1 when the link page is first and 0 on page 2 when only the `/Kids` order is swapped. | Do not compare links on the last page; the new engine returns them. |
 | `IOutlineItem` without an action | Kind -1 (not a `LinkActionKind`) and destination page 1. | The managed adapter returns `ActionUnknown` and page 0. |
+| Function-based shading (type 1) | With a `/Matrix` only the unscaled domain square at the matrix origin is painted (a pixel or two at the shading origin), so the `/Matrix` (domain to user scale) is ignored. Files: `perf_shadings_function_based`, `function_based_shading_cmyk`. Without `/Matrix` (`tiling_shading_ctm`) the function is sampled into a fine aliased checkerboard instead of the 2 x 2 smooth periods of `sin` in degrees. | Keep the managed output; pinned by `ShadingPatternFidelityTests`. |
+| Mesh shadings (types 6/7) with `/Function` | The parametric value is used as a red component (black to red) instead of the function's colours. Files: `coons-allflags-withfunction`, `tensor-allflags-withfunction`. | Keep the managed output (the function's green-to-blue); pinned. |
+| Radial shadings, extend rules | Extension of cones (circle with r = 0 outside, tangent or contained circle with `/Extend [true ...]`) is not drawn as the spec describes. `radial_gradients` pages 2, 4, 5. | Keep the managed output (pdf.js and PDFium agree with it). |
+| Axial/radial shading patterns | The extension is limited and cut along a slanted line (`perf_shadings_axial_radial`: a star 318 pt beyond the start of a `/Extend [true false]` axis is cut), not along the axis normals. | Keep the managed output; pinned. |
+| Text filled with a pattern | Text with a shading or tiling pattern fill is painted black and is not clipped to the shading (`ShowText-ShadingPattern` lines 1 and 2, `perf_shadings_axial_radial` and `perf_patterns_tiling_colored` text rows). | Keep the managed output (text is filled with the pattern); pinned. |
+| Tiling pattern cells | The cell is rendered at a coarse resolution and magnified (blocky stars, a 0.5 unit line comes out about 3 px wide at 150 dpi). `perf_patterns_tiling_colored`. | Keep the managed output (pdf.js cell at device resolution). Our own no-anti-aliasing path used to drop pixels of thin lines in rotated cells; fixed (see the shading-fix section). |
+| Mesh patch colours | Patches are flat shaded in coarse quads, so the colour steps differ from the smooth gradient. `perf_shadings_mesh_patches`. | Keep the managed output (smooth). The outline difference is NOT a reference defect: it was ours (pdf.js's coarse patch split) and is fixed, see the shading-fix section. |
+| Render: `bitmap-composite-and-xnor-halftone.pdf` | A JBIG2 page built with AND / XNOR region operators gets a stray vertical bar (about 8 source pixels wide, columns 136..143 of 399) that is not in the picture; the same page without the operators (`bitmap-halftone.pdf`) has none. | Keep our output (pixel equal to the plain halftone picture). The page stays at about 2 % of the pixels over tolerance (the bar only). Pinned by `ImageScalingTests.XnorHalftonePageMatchesTheReferenceExceptForItsStrayLine`. |
+| Render: `recursiveCompositGlyf.pdf` | All codes map to a glyph that is a composite including itself; the text is a clip (`7 Tr`) and the page is then filled red. The reference ignores the clip and fills the whole page. FreeType 2.4.3 (and PDFium) fail that glyph (`Invalid_Composite`, error 21, see `TtReference`), so the clip is empty and PDFium draws a blank page; pdf.js has no expectation beyond "does not hang". | Keep our output (11 glyph boxes, the outline fallback at the recursion limit). Not equal to the reference by design; pinned by `GraphicsFidelityCorpusTests.RecursiveCompositeGlyf_ClipsTheRedFillToElevenGlyphBoxes`. |
 
 Anything else that differs is a candidate regression. Record each accepted difference here with the file, the
 cause and who approved it.
@@ -259,6 +268,17 @@ p10 0.668). 61 of 92 files have at least one failing image variant; most failure
   scale of a tiling pattern whose cell paints a shading under a non-trivial CTM. Not investigated.
 - `issue19326.pdf` (0.05): not investigated.
 - `jpx_subsampling.pdf` (0.43), `jpx_numcomps.pdf` (0.78): JPX component subsampling / component count colour handling.
+- `perf_transparency_blend_modes.pdf`, `blendmode.pdf`: the reference draws garbage for the non-separable blend modes Hue, Saturation,
+  Color and Luminosity (blocky cyan/blue patches; `blendmode.pdf` Luminosity tile mean difference 38/255). Hand check of the page pixel
+  (200,20): Saturation, shape (7,186,95) at 0.85 over the photo pixel (133,136,206): spec result (125,131,248), managed (127,131,245),
+  reference (26,191,203). For the separable modes of `perf_transparency_blend_modes.pdf` (isolated single-shape pixels, spec formulas
+  with alpha 0.85) the mean error is 0.5-1.3 for managed and 2.1-5.9 for the reference.
+- `alphatrans.pdf`: the reference draws the `sh` gradient (ca 0.5) opaque and banded (stripes); managed applies the fill alpha as the
+  spec, pdf.js and PDFium do (left edge (251,128,130), reference (248,63,68)). All of the 11 % over tolerance is that rectangle.
+- `issue8565.pdf`: the reference ignores the luminosity soft mask (solid orange); managed fades to white in the centre.
+- `perf_transparency_groups.pdf`: the reference ignores `/K true` (knockout groups) and accumulates the star alphas.
+- `issue17679.pdf`, `issue17679_2.pdf` (0.74 %): one column (x = 55) where the reference's green edge covers 1/8 of the pixel
+  (R 223 against 255); managed is exact. Rasteriser edge difference, not a transparency defect.
 - `recursiveCompositGlyf.pdf` (0.55): composite glyph recursion draws differently.
 - `perf_transparency_soft_masks.pdf` (0.62), `knockout_smask.pdf`, `perf_transparency_blend_modes.pdf` (0.86): soft-mask and blend details.
 - `perf_text_type3_bitmap.pdf` (0.77): Type 3 bitmap glyph placement.
@@ -720,3 +740,238 @@ Remaining failures (page text) and causes: `perf_text_cff/1`, `perf_text_standar
 `bug900822/1` (faux-bold overprint copies), `issue2948/1`, `issue6231_1/1`, `rotated/1` (graph labels, rotated vertical stacks). `perf_text_type3_vector/1`
 matches in the engine pipeline but differs in `PdfToText` (viewer conversion; not investigated). No reference file in this list shows garbage or missing
 native text, so no new known defect was added.
+
+### Tiny glyphs (minimum hinted size), 2026-12-18
+
+Below about 8 ppem the hinted path drew almost no ink: the size is floored without scale back, so text of 1.0 to 1.99 ppem (a 100 x 130
+thumbnail) was hinted at 1 ppem and came out as 1 to 2 pixel specks. `GlyphHintingOptions.MinPpem` (default 6, spec key `min`) draws glyphs
+smaller than that on either axis with the outline path; a glyph the hinted path leaves empty also falls back to the outline path instead of being dropped.
+The corpus cannot choose the value: `imgscan` passes are identical for `min` 1 to 8 (72-aa 57/123, 150-aa 63/123, 150-noaa 68/123, text is 8 ppem or larger)
+and worse from 10 (72-aa 53/123). Full run (`compare/tiny-glyphs/before|after`): 712 checks pass, 247 fail both times.
+## Shading and pattern fidelity (task shading-fix), 2026-12-18
+
+Review round 1 changed this conclusion in two places (below): the faceted patch outline and the rotated-cell line dropouts were engine defects, now fixed.
+
+Question: do `tiling_shading_ctm`, `perf_patterns_tiling_colored`, `perf_shadings_function_based`, `function_based_shading_cmyk`,
+`coons-allflags-withfunction`, `tensor-allflags-withfunction`, `perf_shadings_mesh_patches`, `perf_shadings_axial_radial`,
+`radial_gradients`, `ShowText-ShadingPattern`, `tiling-pattern-box`, `shading_extend` fail because of an engine bug? Method: each file
+rendered through `PageRenderer` (the path of `ReferenceCompare run`/`render`; `ManagedEngine` calls it, so the earlier fixes are reached),
+reference, our render and the diff looked at side by side, then the spec, pdf.js and PDFium decide. Result: **two engine defects found and fixed after review** (mesh patch tessellation, rotated tiling sampling without anti-aliasing); every other remaining failure is a defect of the reference (rows added to the known-defects table above) and our
+output is pinned by exact-pixel tests (`Rendering/Paint/ShadingPatternFidelityTests`, 17 tests, synthetic one-page PDFs plus the corpus
+files). Whole-corpus re-run after the review fixes (`ReferenceCompare run`, output `compare/shading-fix`): 150 dpi no AA 67 of 125 image checks pass (the harness counts 125 pages; `hinting/final.txt` reported 68/123 with its own page set and script, so the two totals are not directly comparable), 150 dpi AA 62/125, 72 dpi AA 56/125; documents 32 pass, 59 fail, 1 skip. The per-file values before (hinting) and after, at 150 dpi no AA, are in the table below. About 13 of the failing pages fail only because of the reference defects in this table (`tiling_shading_ctm` 1, `function_based_shading_cmyk` 2, `perf_shadings_function_based` 1, the two `*-allflags-withfunction` 2, `perf_patterns_tiling_colored` 1, `perf_shadings_axial_radial` 1, `perf_shadings_mesh_patches` 1, `radial_gradients` 3, `ShowText-ShadingPattern` 1). `KnownDefects.cs` models document-level API differences only and has no per-page image entries; the orchestrator must add image-level entries for these pages if the harness should stop counting them as failures.
+
+The mesh patch split (`MeshShading`, deviation from pdf.js) measures the patch size in shading-space coordinate units (about 2 per chunk, clamped to 3..20), not in user or device units: a mesh with 0..1 coordinates enlarged by `cm` keeps pdf.js's behaviour (3 chunks per side), a mesh in large units reaches the cap of 20 (441 vertices per patch). `MeshShadingTests.Type6_PatchSizeIsMeasuredInShadingSpaceUnits` pins this.
+
+Why the earlier gates did not "catch" them: the earlier gates (`GraphicsFidelityCorpusTests`, `ShadingPaintCorpusTests`) pin the managed
+output (its own checksums), not the reference, so they stay green while the image comparison against the reference stays red. The
+comparison cannot go green by fixing the engine because the reference is the wrong side.
+
+SSIM / % pixels over tolerance at 150 dpi no AA (unchanged), with the cause:
+
+| File | SSIM | Over | Cause (reference defect unless noted) |
+|---|---|---|---|
+| `tiling_shading_ctm` | 0.014 | 87.0 % | PostScript `sin` is in degrees: each 100 x 100 cell has 2 x 2 smooth periods (what we draw, in the cell, the form and the `sh`); the reference draws a fine checkerboard |
+| `perf_shadings_function_based` | 0.795 | 99.9 % | the reference ignores the shading `/Matrix` (a pixel or two at the origin) |
+| `function_based_shading_cmyk` | 0.913 | 67.5 % | same (2 pages) |
+| `coons-allflags-withfunction`, `tensor-allflags-withfunction` | 0.929, 0.938 | 17.2 % | the reference ignores `/Function` (red ramp); we apply it (green to blue) |
+| `perf_patterns_tiling_colored` | 0.711 -> 0.732 | 18.9 -> 20.7 % | reference paints the pattern text black and renders the cells at a coarse resolution; we fill the text with the pattern and draw the cell at device resolution |
+| `perf_shadings_axial_radial` | 0.874 | 6.0 % | reference text black; extension cut along a slanted line, not the axis normals |
+| `perf_shadings_mesh_patches` | 0.946 -> 0.954 | 3.5 -> 2.6 % | reference tessellates patches into coarse flat quads (colour steps). Outline: ours was faceted (3 straight segments per side), fixed |
+| `radial_gradients` | 0.955 | 4.6 % | pages 2, 4, 5: reference does not draw the extended cones (pages 1 and 3 pass) |
+| `ShowText-ShadingPattern` | 0.980 | 1.6 % | lines 1 and 2 are filled with an axial shading that ends at x = 470 pt without extend: the text is clipped to it (reference: black text, all of it) |
+| `tiling-pattern-box`, `shading_extend` | 0.982, 0.993 | 0.41 %, 0.21 % | already pass at 150 dpi no AA; only the 72 dpi / AA rows are over tolerance (edges) |
+
+A last look for engine defects: the Coons patch edge of `coons-allflags-withfunction` has single-pixel ticks one row below the bottom
+edge (grid vertices at a pixel boundary; the reference covers that row). Less than 0.05 % of the page, not changed.
+
+Tests: `ShadingPatternFidelityTests` pins no-extend and extend-start axial pattern fills, radial `sh` with and without extend, type 1
+shadings (function and `/Matrix`), the function colours of Coons and tensor patches, the extended cone page of `radial_gradients`, pattern
+filled text (shading and tiling), exact tiling cell repetition and `/Matrix` scaling, the 318 pt extension star of
+`perf_shadings_axial_radial`, and that the two type 1 corpus files are not blank.
+
+Engine fixes after review:
+
+- **Mesh patch tessellation** (`Shading/MeshShading.cs`, `BuildFigureFromPatch`). pdf.js splits a patch by its share of the shading bounds,
+  `ceil(size * 20 / bounds)` clamped to 3..20, so a 34 pt patch of a 612 pt shading got 3 chunks and its Bezier edges came out as 3 straight
+  segments (the reference draws the true curves). Deviation from pdf.js: the split is now also at least `ceil(size / 2)` user units
+  (still capped at 20). Shadings where patches already fill the bounds are unchanged. Re-recorded: `ShadingPaintCorpusTests` and
+  `PatternCorpusTests` for `coons-allflags-withfunction`, `tensor-allflags-withfunction`, `perf_shadings_mesh_patches`, `issue18816`;
+  `MeshShadingTests.Type6_PatchSizeFollowsTheShareOfTheMeshBounds` now expects the size rule. New test
+  `CoonsPatch_BowedEdgeFollowsTheBezierCurve` (edge midpoint within 1 px of the curve at 150 dpi). `coons`/`tensor-allflags-withfunction`
+  stay at 17.2 % (the red ramp of the reference).
+- **Rotated tiling cells without anti-aliasing** (`Rendering/Paint/TilingPatternPainter.cs`). The unrotated cell bitmap was sampled
+  nearest-neighbour, which drops pixels of a 1 px line under rotation (P1, P3, P5 of `perf_patterns_tiling_colored` have a 30 degree
+  `/Matrix`). Without anti-aliasing and with a rotated or skewed matrix the cell is now sampled bilinearly and the alpha thresholded
+  (>= 64 painted). Test `RotatedTilingCell_ThinDiagonalLineIsNotBrokenWithoutAntiAliasing` (898 painted pixels against 515 before). The
+  reference's 3 px line stays a reference defect.
+- `RenderSpeedRegressionTests` needed no re-recording.
+
+## Transparency (task transparency-fix)
+
+Every transparency file that fails at whole-corpus level was inspected against the reference PNG, the diff and a spec calculation.
+No engine change was needed: the failures are defects of the native reference (listed under "Reference defects" above). Before and
+after are identical (72-aa / 150-noaa: SSIM, % over tolerance, pages passing):
+
+| File | Before = after (72-aa) | Before = after (150-noaa) | Cause |
+|---|---|---|---|
+| perf_transparency_soft_masks | 0.4525, 94.15 %, 0/1 | 0.6190, 92.59 %, 0/1 | reference ignores the ExtGState `/SMask` |
+| knockout_smask | 0.8086, 25.72 %, 0/1 | 0.8240, 25.44 %, 0/1 | reference ignores soft mask and knockout |
+| perf_transparency_blend_modes | 0.8417, 19.75 %, 0/1 | 0.7315, 26.92 %, 0/1 | reference: non-separable blend modes are garbage |
+| blendmode | 0.9568, 9.56 %, 0/1 | 0.9494, 7.46 %, 0/1 | same, plus image resampling differences in every tile |
+| alphatrans | 0.9352, 11.35 %, 0/1 | 0.9077, 5.95 %, 0/1 | reference ignores the fill alpha of `sh` |
+| perf_transparency_groups | 0.9776, 7.28 %, 0/1 | 0.9757, 7.67 %, 0/1 | reference ignores knockout groups |
+| issue8565 | 0.9765, 68.69 %, 0/1 | 0.9857, 68.68 %, 0/1 | reference ignores the luminosity soft mask |
+| issue17679, issue17679_2 | 0.9972, 1.00 %, 0/1 | 0.9733, 0.74 %, 0/1 | one-column rasteriser edge difference |
+| transparent, smaskdim | pass | pass | no change |
+
+Corpus totals are unchanged (150-noaa pages passing 68/123). The earlier claims were checked: these files are rendered through
+`PageRenderer` (the runner path) and the groups, soft masks and blend modes there are the ones the unit tests cover. The gates
+that were missing are `TransparencyCorpusTests` (spec-derived pixels of the soft-mask, blend-mode, alpha-shading, luminosity-mask and
+knockout files through `PageRenderer`). Not verified: the knockout result itself (ported from pdf.js; non-isolated knockout groups
+are drawn as isolated, see `CanvasGraphics.Groups.cs`).
+## Images and codecs pass (task images-fix), 2026-12-18
+
+### What was wrong
+
+- **Image scaling.** The recorded renders show the replaced engine's own image mapping, found by recording synthetic pages with it
+  (an N x 1 gray image whose value encodes the source index, every combination of fractional and integer edges, up and downscale,
+  `/Interpolate`; 72 dpi). For an upright image (no rotation or skew, flips allowed):
+  - the destination rectangle is [ceil(left) - 1, floor(right) + 1) by [ceil(top) - 1, floor(bottom) + 1) in device pixels, so an edge
+    that lies on an integer coordinate (a full-page image at the page origin, an image of whole points at 72 dpi) is extended by one
+    pixel; edges next to an integer within float32 noise count as on it (`CfxFloatRect.GetReferenceRect`);
+  - destination pixel d of W takes the unweighted average of the source pixels [floor(d * s), floor((d + 1) * s)), s = source / W, at
+    least one pixel. Upscaling is therefore "floor, no half pixel offset" (nearest), downscaling a box filter with integer windows;
+  - `/Interpolate true` and the pdf.js "smooth up to 4/3" rule have no effect (an upscale is always blocky).
+  PDFium's stretch engine (centre sampled, area weighted) differs in the half pixel phase and by one pixel at the edges: that was
+  the 6 to 18 % of `perf_codecs_*` (a 2550 x 3300 page image at 150 dpi: 1277 destination pixels over 2550 source pixels, so every
+  second window is shifted by one source pixel), `ccitt_EndOfBlock_false` and `images_1bit_grayscale` (an integer scale of 4 with the
+  half pixel phase). Implemented as `FxDibResampleOptions.ReferenceMapping`: `WeightTable.CalculateWeights` (equal weights per window)
+  and `AggImageRenderer` (the rectangle), set by `CanvasGraphics.DrawDib`. Rotated and skewed images keep the PDFium path
+  (bilinear transform). Synthetic 2-D check (images of 40 x 30 to 300 x 300 at fractional offsets and sizes, 72 and 150 dpi, AA and
+  no AA): maximum channel difference 2 of 255 against the recorded native render, 0 pixels over tolerance.
+- **JBIG2.** pdf.js 3.11 throws for the composition operators AND, XNOR and REPLACE, the halftone combination operator and the halftone
+  skip bitmap (HSKIP); the reference decodes them, so the two `bitmap-composite-*` pages were blank. Added from PDFium
+  (`jbig2_image.cpp ComposeTo`, `jbig2_htrd_proc.cpp`): all five operators for page composition, text regions and halftone
+  patterns, HSKIP (6.6.5.1), and the page composition clips to the page width. 13 more files of the pdf.js corpus now decode to the
+  reference picture (`Jbig2CorpusData.PdfiumExtensions`). Still rejected like pdf.js (and not needed by the corpus): generic
+  refinement and intermediate regions, Huffman refinement, TPGRON prediction in refinement.
+- **`recursiveCompositGlyf`.** Not a rendering bug: the reference is wrong (see the defect table); the glyph path was already checked
+  (the hinted loader fails with error 21 like FreeType, the outline fallback draws the box). A pixel test now pins the 11 boxes.
+
+### Results, page 1 (SSIM / % of pixels over tolerance), before (hinting/final.txt) -> after; "pass" = within the tolerance
+
+| File | 72 dpi AA | 150 dpi AA | 150 dpi no AA |
+|---|---|---|---|
+| `bitmap-composite-and-xnor-halftone.pdf` | 0.859 / 8.89% -> 0.962 / 1.98% | 0.886 / 8.92% -> 0.971 / 2.03% | 0.886 / 8.92% -> 0.971 / 2.03% |
+| `bitmap-composite-or-xor-replace-text.pdf` | 0.895 / 6.91% -> 1.000 / 0.00% pass | 0.915 / 6.90% -> 1.000 / 0.00% pass | 0.915 / 6.90% -> 1.000 / 0.00% pass |
+| `perf_codecs_jbig2.pdf` | 0.896 / 18.08% -> 1.000 / 0.00% pass | 0.898 / 6.40% -> 1.000 / 0.00% pass | 0.898 / 6.40% -> 1.000 / 0.00% pass |
+| `perf_codecs_ccitt.pdf` | 0.895 / 18.55% -> 1.000 / 0.00% pass | 0.897 / 6.56% -> 1.000 / 0.00% pass | 0.897 / 6.56% -> 1.000 / 0.00% pass |
+| `ccitt_EndOfBlock_false.pdf` | 0.952 / 1.41% -> 0.999 / 0.16% pass | 0.977 / 0.61% -> 0.999 / 0.08% pass | 0.971 / 0.72% -> 0.993 / 0.19% pass |
+| `images_1bit_grayscale.pdf` | 0.922 / 2.41% -> 1.000 / 0.00% pass | 0.972 / 0.88% -> 1.000 / 0.00% pass | 0.972 / 0.88% -> 1.000 / 0.00% pass |
+| `recursiveCompositGlyf.pdf` | 0.543 / 99.16% -> 0.543 / 99.16% | 0.548 / 99.11% -> 0.548 / 99.11% | 0.548 / 99.07% -> 0.548 / 99.07% |
+| `bug900822.pdf` | 0.985 / 1.96% -> 0.998 / 0.31% pass | 0.986 / 0.90% -> 0.998 / 0.19% pass | 0.988 / 0.71% -> 1.000 / 0.00% pass |
+| `blendmode.pdf` | 0.956 / 9.53% -> 0.981 / 3.96% | 0.951 / 7.65% -> 0.986 / 3.68% | 0.950 / 7.44% -> 0.986 / 3.46% |
+| `issue4379.pdf` | 0.964 / 1.73% -> 0.989 / 0.90% | 0.979 / 0.86% -> 0.984 / 0.38% pass | 0.979 / 0.86% -> 0.984 / 0.38% pass |
+| `radial_gradients.pdf` | 0.888 / 9.93% -> 0.941 / 3.90% | 0.949 / 5.85% -> 0.985 / 1.48% | 0.956 / 4.50% -> 0.990 / 0.46% pass |
+| `alphatrans.pdf` | 0.939 / 11.24% -> 0.943 / 11.01% | 0.907 / 6.28% -> 0.913 / 6.02% | 0.908 / 5.95% -> 0.914 / 5.69% |
+| `function_based_shading_cmyk.pdf` | 0.871 / 67.50% -> 0.848 / 44.24% | 0.913 / 67.74% -> 0.911 / 44.57% | 0.914 / 67.52% -> 0.913 / 44.25% |
+
+Whole corpus (`ReferenceCompare run`, all pages, image checks; before = `compare/hinting/final.txt`): files passing at 72 dpi AA 57/123 -> 62/125,
+150 dpi AA 63/123 -> 69/125, 150 dpi no AA 68/123 -> 74/125 (125 = 2 more image checks than the earlier table). Mean SSIM 0.9143 / 0.9318 / 0.9287,
+mean % over tolerance 9.42 / 8.39 / 7.83 (before 0.9234 / 0.9426 / 0.9397 and 10.03 / 8.77 / 8.22 on the 123). Also better as a side
+effect: `bug900822`, `blendmode`, `issue4379`, `radial_gradients`, `function_based_shading_cmyk`. No file got worse by more than 0.3 % over
+tolerance or 0.01 SSIM except `jpx_subsampling` (59 -> 61 % over tolerance at 150 dpi, SSIM 0.59 -> 0.58: a JPX component subsampling case that fails by 60 % either way, not
+investigated here). `recursiveCompositGlyf` and the XNOR halftone page are known native defects (table above). Remaining on this list:
+`alphatrans` (the reference draws the semi transparent gradient as stripes), `blendmode`, `perf_transparency_*` (blend and soft mask details),
+`jpx_*`, `issue19326` (JPX), none of them an image scaling issue (checked: the image edges match).
+
+Tests: `ImageScalingTests` (exact rows and columns recorded from the reference for upscale, downscale, integer and fractional edges, both axes;
+`GetReferenceRect`; weight windows and mirroring; corpus gates at 0.5 % over tolerance for 13 page and dpi combinations; the XNOR page outside
+its bar), `Jbig2Tests` (operator truth table through hand built segments, default operator, clipping, 13 corpus files pixel equal to the
+reference picture), `GraphicsFidelityCorpusTests.RecursiveCompositeGlyf_...`. `CanvasImageTests` expectations moved to the new geometry (42 x 42
+pixels for a 40 point image on integer edges; `/Interpolate` and 1.2x magnification are blocky). `RenderSpeedRegressionTests` re-recorded for the 8
+files with images: S2, TAMReview, alphatrans, blendmode, cmykjpeg, colorspace_cos, pdfjs_wikipedia, smaskdim.
+## Font substitution and Type 3 glyphs (task fonts-fix), 2026-12-18
+
+### What the reference does (black-box findings)
+
+- **Fonts that are not embedded are drawn with the installed Windows fonts, not with the Foxit fonts.** Helvetica/Arial -> Arial,
+  Times -> Times New Roman, Courier -> Courier New (regular, bold, italic, bold italic). Candidate fonts were rendered through the
+  FreeType port and compared with the reference on `perf_text_standard14` (page 1, 3 variants): Foxit + auto-hinter (the previous
+  default) 0.63 / 0.86 / 0.63 SSIM; Arial / Times New Roman / Courier New unhinted 0.66 - 0.86; with the TrueType **bytecode**
+  hinting (`FtHintMode.Native`, normal target) **0.989 - 0.998 SSIM, 0.25 - 0.58 % of pixels over tolerance**. Auto-hinting the
+  system fonts is no better than unhinted. The light target equals the normal one for the bytecode interpreter.
+- The pen is positioned at quarter pixels for these fonts at every size (the whole-pixel rule at >= 30 ppem that fits the embedded
+  fonts is not applied: `GlyphHintingOptions.SystemWholePixelPpem = 0`).
+- **Type 3 glyphs are drawn from a bitmap cache at a whole pixel origin.** Flooring the device origin of each glyph (floor of x and
+  of y; offsets of +-0.25 / +0.5 all measured worse) took `perf_text_type3_vector` 72-aa from 0.76 to 0.95 and
+  `perf_text_type3_bitmap` from 0.58 to 0.95 SSIM. The glyph image mask is scaled onto a whole pixel rectangle (rounded edges), which
+  pdf.js defeats by compiling the mask into a path, so `EvaluatorOptions.CompileType3Masks` (default false here, pdf.js: true) keeps
+  it an image mask; 72-aa then reaches 0.99 SSIM on `perf_text_type3_bitmap` (outer rectangle rounding measured worse: 0.81).
+- An uncoloured (d1) Type 3 glyph is painted, strokes included, with the current **fill** colour (PDF 32000-1 9.6.5): the reference does
+  this, pdf.js does not (`Type3WordSpacing`: the squares are stroked blue, not red).
+
+### Implementation
+
+`Fonts/SubstituteFont.ForSystem(font)` picks the installed TrueType file by family/weight/slant (the Foxit family choice of
+`ResourceNameOf` is the mapping), reads its Unicode cmap through `EngineAfFace`, and `CanvasGraphics.PaintSubstitute` draws it
+through the FreeType port (`TryPaintHinted`). Nothing is bundled; a missing file, Symbol and ZapfDingbats keep the Foxit path
+(`GlyphHintingOptions.SystemFonts = false` forces it everywhere; measurement option `sys=0`). Code points the system font lacks fall back
+to the Foxit outline, and CJK code points to an installed CJK font (`SubstituteFont.ForCjk`: SimSun, MS Gothic, Microsoft YaHei,
+MingLiU, Malgun Gothic for Hangul; collections are read through `FirstFace`). The reference mapper of PDFium (CFX_FontMapper) was not
+needed to find this: the reference (xpdf based) maps by name to the Windows font; the Foxit fonts remain the fallback as PDFium does.
+
+### Results (SSIM; % of pixels over tolerance), before (this branch before the task) -> after
+
+| File | 72-aa | 150-aa | 150-noaa |
+|---|---|---|---|
+| `perf_text_standard14` | 0.63; 28.9 -> **0.995; 0.45 pass** | 0.87; 15.2 -> 0.998; 0.58 | 0.86; 3.9 -> **0.989; 0.25 pass** |
+| `standard_fonts` (10 pages) | 0/10 -> 0/10 (0.927; 4.3) | 0/10 -> 0/10 (0.947; 2.8) | 0/10 -> **10/10** (0.989; 0.33) |
+| `bad-PageLabels` | 0.89; 7.9 -> **1.000 pass** | 0.93 -> **1.000 pass** | 0.96 -> **1.000 pass** |
+| `xref_command_missing` | 0.91; 7.8 -> **1.000 pass** | 0.95 -> 0.977; 2.8 | 0.95 -> **1.000 pass** |
+| `many_inferred_links` | 0.92; 8.5 -> **1.000 pass** | 0.95 -> **1.000 pass** | 0.94 -> **1.000 pass** |
+| `helloworld-bad` | 0.99; 0.67 -> **1.000 pass** | pass | pass |
+| `issue15893_reduced` | 0.94; 8.3 -> **1.000 pass** | - | 0.94 -> **1.000 pass** |
+| `perf_text_type3_vector` | 0.76; 16.1 -> 0.944; 8.9 | 0.86; 10.2 -> 0.979; 5.9 | 0.76 -> 0.76 (see below) |
+| `perf_text_type3_bitmap` | 0.58; 35.5 -> 0.964; 12.6 | 0.77; 21.5 -> 0.973; 11.7 | 0.71 -> 0.973; 11.7 |
+| `Type3WordSpacing` | 0.995; 5.1 -> 0.992; 3.3 | 0.93; 3.7 -> 0.996; 1.6 | 0.90 -> 0.93; 1.4 |
+| `shading_extend` | 0.987; 1.27 -> **0.995 pass** | 0.995 -> **0.997 pass** | pass |
+
+Whole corpus (page 1 of 125 documents x variants, `ReferenceCompare run`, SubstituteFont off -> on, same build): pages passing
+72-aa 56 -> **63**, 150-aa 62 -> **65**, 150-noaa 67 -> **82** (of 125). No page got worse by more than 0.1 % of pixels except the two CJK
+files listed below.
+
+### Residual (not solved)
+
+- `standard_fonts` aa: the glyphs match; the 150-aa/72-aa failure is the page's table rules (hairline strokes are one crisp pixel in the
+  reference, blurred over two pixels here), a graphics fidelity item, not a font one. `xref_command_missing` 150-aa (2.8 %) and
+  `perf_text_standard14` 150-aa (0.58 %) are anti-aliasing positioning residuals of the quarter pixel rule (the xm/ox/oy/size sweeps
+  were all worse).
+- `perf_text_type3_*`: the remaining 6 - 12 % is the reference's anti-aliasing of the scaled mask and small vector blobs (4 px
+  glyphs); noaa Type 3 vector glyphs in the reference are fatter (any covered pixel is set), ours are not.
+- `complex_ttf_font` (1.0 / 1.6 / 2.1 %, SSIM 0.9997) and `TrueType_without_cmap` (1.25 %, 0.982): embedded font, sub-tolerance coverage
+  differences on thin strokes at 20 px; none of the hinting/offset/step options changes them.
+
+### Known native defects found (the reference is wrong; our output is kept)
+
+| File | Reference behaviour | Why ours is right |
+|---|---|---|
+| `XiaoBiaoSong/1` (and the Chinese glyphs of `SimFang-variant`) | A non-embedded TrueType font named in GBK (`宋体`, `仿宋_GB2312`) is read as WinAnsi: the GBK bytes are drawn as Latin-1 characters ("¹ØÓÚº ...") in SimSun. | pdf.js builds a GBK composite font and the text is Chinese ("目 录", "关于红军作战的原则"); we draw it with the installed SimSun (test `NonEmbeddedGbkNamedFontDrawsTheChineseTextWithAnInstalledCjkFont`). SSIM stays 0.78 - 0.86 on purpose. |
+| `perf_text_cjk_nonembedded/1` | Draws no glyph at all for non-embedded CID fonts with a Japanese or Chinese CMap (not even the Latin letters). | The page text is CJK; pdf.js and PDFium draw it with a system font; we draw it with SimSun (test `NonEmbeddedCjkCidFontsAreDrawnEvenThoughTheReferenceDrawsNothing`). SSIM 0.96 -> 0.22 against the reference on purpose. |
+| `ContentStreamNoCycleType3insideType3/1` | The text inside the nested Type 3 glyph is drawn solid black: the colour glyph's pattern fill, blue stroke and 10 unit stroke are ignored (SSIM 0.99, the page is mostly white). | A d0 glyph keeps its own colours; pdf.js does the same as ours. |
+
+### Tests
+
+`Rendering/SubstituteFontTests.cs` (20 tests): option defaults, family mapping of the standard 14 fonts, Symbol/Dingbats keep Foxit,
+TrueType collection reading, CJK ranges, exact-pixel Type 3 tests (origin floor of vector and mask glyphs, mask rounding, d1 stroke
+colour, `CompileType3Masks` default), and corpus gates (`perf_text_standard14`, `helloworld-bad`, `bad-PageLabels`,
+`xref_command_missing`, `many_inferred_links`, `perf_text_type3_*`, the two CJK pages). The gates return early when the Windows fonts
+are not installed. `RenderSpeedRegressionTests` renders with `SystemFonts = false` so its pixel hashes do not depend on the machine's
+fonts; only `simpletype3font.pdf` was re-recorded (Type 3 origin floor).
+
+### Type 3 glyph masks and the image reference mapping (merge of images-fix and fonts-fix)
+
+images-fix draws upright images onto an outer rectangle (`GetReferenceRect`, one extra pixel on integer edges). fonts-fix already
+snaps Type 3 image-mask glyphs to whole pixels (`SnapMaskToPixels`), so after the merge the snapped integer edges grew by a pixel
+(red box one pixel too large; corpus Type 3 page mean difference 36). `DrawDib` now leaves `ReferenceMapping` off for masks drawn
+inside a Type 3 glyph (`_type3Depth > 0`); ordinary images and ordinary masks keep the reference mapping. No hash was re-recorded.

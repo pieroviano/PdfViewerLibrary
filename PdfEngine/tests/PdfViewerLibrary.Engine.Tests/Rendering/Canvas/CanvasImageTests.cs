@@ -43,14 +43,18 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             Assert.Equal(K.Green, K.Cell(bmp, 35, 45));
             Assert.Equal(K.Blue, K.Cell(bmp, 15, 15));
             Assert.Equal(K.Yellow, K.Cell(bmp, 35, 15));
-            // The edges are on pixel boundaries.
-            Assert.Equal(K.Red, K.Cell(bmp, 10, 49));
-            Assert.Equal(K.White, K.Cell(bmp, 9, 49));
-            Assert.Equal(K.Yellow, K.Cell(bmp, 49, 10));
-            Assert.Equal(K.White, K.Cell(bmp, 50, 10));
-            Assert.Equal(K.White, K.Cell(bmp, 49, 9));
-            Assert.Equal(K.White, K.Cell(bmp, 49, 50));
-            Assert.Equal(1600, CountNot(bmp, K.White));
+            // The edges are on pixel boundaries: the replaced engine's rectangle [ceil(left) - 1, floor(right) + 1) covers
+            // one more pixel on each side, 42 x 42 pixels (see ImageScalingTests).
+            Assert.Equal(K.Red, K.Cell(bmp, 9, 50));
+            Assert.Equal(K.White, K.Cell(bmp, 8, 50));
+            Assert.Equal(K.Yellow, K.Cell(bmp, 50, 9));
+            Assert.Equal(K.White, K.Cell(bmp, 51, 9));
+            Assert.Equal(K.White, K.Cell(bmp, 50, 8));
+            Assert.Equal(K.White, K.Cell(bmp, 50, 51));
+            // The seam between the two source columns: floor(d * 2 / 42) switches at the 22nd pixel.
+            Assert.Equal(K.Red, K.Cell(bmp, 29, 45));
+            Assert.Equal(K.Green, K.Cell(bmp, 30, 45));
+            Assert.Equal(42 * 42, CountNot(bmp, K.White));
         }
 
         private static int CountNot(DibBitmap bmp, uint color)
@@ -159,9 +163,10 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         }
 
         [Fact]
-        public void ImageIsSmoothedUpToFourThirdsMagnification()
+        public void ImageMagnifiedUpToFourThirdsStaysBlockyLikeTheReference()
         {
-            Assert.True(CountBlendedCentrePixels(1.2) > 20);
+            // pdf.js smooths up to 4/3; the replaced engine never smooths an upscale (nearest pixel), which is what is matched.
+            Assert.Equal(0, CountBlendedCentrePixels(1.2));
         }
 
         [Fact]
@@ -171,7 +176,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         }
 
         [Fact]
-        public void MagnifiedImageStaysBlockyUnlessInterpolated()
+        public void InterpolateFlagDoesNotSmoothAMagnifiedImageLikeTheReference()
         {
             var plain = new OpBuilder().Save().Cm(40, 0, 0, 40, 10, 10).Op(Ops.PaintInlineImageXObject, Quad(false)).Restore();
             var smooth = new OpBuilder().Save().Cm(40, 0, 0, 40, 10, 10).Op(Ops.PaintInlineImageXObject, Quad(true)).Restore();
@@ -179,11 +184,10 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             DibBitmap a = K.Render(plain);
             Assert.Equal(K.Red, K.Cell(a, 29, 45));
             Assert.Equal(K.Green, K.Cell(a, 30, 45));
+            // The replaced engine ignores /Interpolate (recorded with synthetic pages): the same blocky result.
             DibBitmap b = K.Render(smooth);
-            uint left = K.Cell(b, 29, 45);
-            uint right = K.Cell(b, 30, 45);
-            Assert.NotEqual(K.Red, left);
-            Assert.NotEqual(K.Green, right);
+            Assert.Equal(K.Red, K.Cell(b, 29, 45));
+            Assert.Equal(K.Green, K.Cell(b, 30, 45));
         }
 
         [Fact]
@@ -254,7 +258,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             Assert.Equal(K.White, K.Cell(bmp, 35, 45));
             Assert.Equal(K.White, K.Cell(bmp, 15, 15));
             Assert.Equal(K.Green, K.Cell(bmp, 35, 15));
-            Assert.Equal(800, K.Histogram(bmp)[K.Green]);
+            Assert.Equal(2 * 21 * 21, K.Histogram(bmp)[K.Green]); // 42 x 42 pixels, two diagonal quarters
         }
 
         [Fact]
@@ -289,8 +293,8 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         {
             var list = new OpBuilder().Fill("#00ff00").Op(Ops.PaintImageMaskXObjectRepeat, Mask(), 20.0, 0.0, 0.0, 20.0, new double[] { 10, 10, 50, 50 });
             DibBitmap bmp = K.Render(list);
-            // Each copy paints 2 of its 4 quarters (10x10 each).
-            Assert.Equal(200 + 200, K.Histogram(bmp)[K.Green]);
+            // Each copy is 22 x 22 pixels and paints 2 of its 4 quarters (11 x 11 each).
+            Assert.Equal(2 * 2 * 11 * 11, K.Histogram(bmp)[K.Green]);
             Assert.Equal(K.Green, K.Cell(bmp, 10, 20));
             Assert.Equal(K.Green, K.Cell(bmp, 50, 60));
             Assert.Equal(K.White, K.Cell(bmp, 50, 50));
@@ -306,7 +310,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             };
             var list = new OpBuilder().Fill("#0000ff").Op(Ops.PaintImageMaskXObjectGroup, items);
             DibBitmap bmp = K.Render(list);
-            Assert.Equal(400, K.Histogram(bmp)[K.Blue]);
+            Assert.Equal(2 * 2 * 11 * 11, K.Histogram(bmp)[K.Blue]);
             Assert.Equal(K.Blue, K.Cell(bmp, 60, 70));
         }
 
@@ -348,7 +352,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             DibBitmap bmp = K.Render(list);
             Assert.Equal(K.Red, K.Cell(bmp, 15, 15));
             Assert.Equal(K.Blue, K.Cell(bmp, 55, 55));
-            Assert.Equal(800, CountNot(bmp, K.White));
+            Assert.Equal(2 * 22 * 22, CountNot(bmp, K.White));
         }
 
         [Fact]
