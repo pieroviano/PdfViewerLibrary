@@ -89,6 +89,65 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
             }
         }
 
+        [Fact]
+        public void FirstFaceOfACollectionIsReadableAsAnSfnt()
+        {
+            // ttcf header (1 font at offset 16), then that font's directory (1 table 'head' at 100).
+            var d = new byte[140];
+            d[0] = (byte)'t'; d[1] = (byte)'t'; d[2] = (byte)'c'; d[3] = (byte)'f';
+            d[11] = 1; d[15] = 16;
+            d[16 + 1] = 1; // sfnt version 0x00010000
+            d[16 + 5] = 1; // numTables
+            d[16 + 12] = (byte)'h'; d[16 + 13] = (byte)'e'; d[16 + 14] = (byte)'a'; d[16 + 15] = (byte)'d';
+            d[16 + 23] = 100; d[16 + 27] = 20;
+            d[100] = 0xAB;
+            byte[] r = SubstituteFont.FirstFace(d);
+            Assert.Equal(new byte[] { 0, 1, 0, 0, 0, 1 }, new[] { r[0], r[1], r[2], r[3], r[4], r[5] });
+            Assert.Equal("head", "" + (char)r[12] + (char)r[13] + (char)r[14] + (char)r[15]);
+            Assert.Equal(100, r[23]);
+            Assert.Equal(0xAB, r[100]);
+            // A plain sfnt is returned unchanged.
+            var plain = new byte[] { 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+            Assert.Same(plain, SubstituteFont.FirstFace(plain));
+        }
+
+        [Fact]
+        public void CjkRangesAreRecognised()
+        {
+            Assert.True(SubstituteFont.IsCjk(0x4E2D));
+            Assert.True(SubstituteFont.IsCjk(0x3042));
+            Assert.True(SubstituteFont.IsCjk(0xAC00));
+            Assert.True(SubstituteFont.IsCjk(0xFF08));
+            Assert.False(SubstituteFont.IsCjk('A'));
+            Assert.False(SubstituteFont.IsCjk(0xE9));
+        }
+
+        [Fact]
+        public void NonEmbeddedGbkNamedFontDrawsTheChineseTextWithAnInstalledCjkFont()
+        {
+            // The reference draws the GBK bytes as WinAnsi characters (a known defect); the glyphs of the page title are ideographs.
+            if (!Installed("simsun.ttc")) return;
+            var bmp = PageRenderer.Render(PdfFile.Open(Corpus.ReadPdf("XiaoBiaoSong.pdf"), null), 0, new PageRenderOptions { Dpi = 72 }, null);
+            int ink = 0;
+            // The title "目 录" is centred near y = 460 of 626 points (PDF space), x 200..280.
+            for (int y = 460 - 20; y < 460 + 25; y++)
+                for (int x = 195; x < 270; x++)
+                    if (K.Channel(K.Cell(bmp, x, y), 0) < 128) ink++;
+            Assert.True(ink > 40, "ink " + ink);
+        }
+
+        [Fact]
+        public void NonEmbeddedCjkCidFontsAreDrawnEvenThoughTheReferenceDrawsNothing()
+        {
+            if (!Installed("simsun.ttc")) return;
+            var bmp = PageRenderer.Render(PdfFile.Open(Corpus.ReadPdf("perf_text_cjk_nonembedded.pdf"), null), 0, new PageRenderOptions { Dpi = 72 }, null);
+            int ink = 0;
+            for (int y = 0; y < bmp.Height; y++)
+                for (int x = 0; x < bmp.Width; x++)
+                    if (K.Channel(K.Cell(bmp, x, y), 0) < 128) ink++;
+            Assert.True(ink > 5000, "ink " + ink);
+        }
+
         // ---- Type 3 ----
 
         private static Type3RenderFont MaskType3()
@@ -167,6 +226,27 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
             var font = new Type3RenderFont { FontMatrix = new double[] { 0.01, 0, 0, 0.01, 0, 0 } };
             font.CharProcOperatorLists["m"] = proc.List;
             AssertRedBox(RenderGlyph(font, "m", 10.6, 50.4), 10, 15, 51, 58);
+        }
+
+        [Fact]
+        public void Type3UncolouredGlyphStrokesWithTheFillColour()
+        {
+            // d1: the stroke colour of the page (blue) does not apply, the text fill colour (red) paints the outline.
+            var proc = new OpBuilder();
+            proc.Op(Ops.SetCharWidthAndBounds, 100.0, 0.0, 0.0, 0.0, 100.0, 100.0).Width(20).Rect(Ops.Stroke, 10, 10, 80, 80);
+            var font = new Type3RenderFont { FontMatrix = new double[] { 0.1, 0, 0, 0.1, 0, 0 } };
+            font.CharProcOperatorLists["s"] = proc.List;
+            var store = new DictionaryObjectStore();
+            store.Set("g_t3", font);
+            var glyph = new Glyph { OperatorListId = "s", Width = 100, IsInFont = true };
+            var b = new OpBuilder().Fill("#ff0000").StrokeColor("#0000ff").Op(Ops.BeginText).Op(Ops.SetFont, "g_t3", 10.0)
+                .TextMatrix(1, 0, 0, 1, 20, 20)
+                .Op(Ops.ShowText, new object[] { new object[] { glyph } });
+            DibBitmap bmp = K.Render(b, 100, 100, null, new CanvasRenderServices { Objects = store, ThrowOnError = true });
+            // The glyph unit is 1 pixel (10 * 0.1): the rectangle 10..90 is stroked 20 wide, its left edge covers x 20..40.
+            Assert.Equal(K.Red, K.Cell(bmp, 30, 50));
+            var h = K.Histogram(bmp);
+            Assert.False(h.ContainsKey(K.Blue));
         }
 
         [Fact]

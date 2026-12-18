@@ -720,3 +720,81 @@ Remaining failures (page text) and causes: `perf_text_cff/1`, `perf_text_standar
 `bug900822/1` (faux-bold overprint copies), `issue2948/1`, `issue6231_1/1`, `rotated/1` (graph labels, rotated vertical stacks). `perf_text_type3_vector/1`
 matches in the engine pipeline but differs in `PdfToText` (viewer conversion; not investigated). No reference file in this list shows garbage or missing
 native text, so no new known defect was added.
+
+## Font substitution and Type 3 glyphs (task fonts-fix), 2026-12-18
+
+### What the reference does (black-box findings)
+
+- **Fonts that are not embedded are drawn with the installed Windows fonts, not with the Foxit fonts.** Helvetica/Arial -> Arial,
+  Times -> Times New Roman, Courier -> Courier New (regular, bold, italic, bold italic). Candidate fonts were rendered through the
+  FreeType port and compared with the reference on `perf_text_standard14` (page 1, 3 variants): Foxit + auto-hinter (the previous
+  default) 0.63 / 0.86 / 0.63 SSIM; Arial / Times New Roman / Courier New unhinted 0.66 - 0.86; with the TrueType **bytecode**
+  hinting (`FtHintMode.Native`, normal target) **0.989 - 0.998 SSIM, 0.25 - 0.58 % of pixels over tolerance**. Auto-hinting the
+  system fonts is no better than unhinted. The light target equals the normal one for the bytecode interpreter.
+- The pen is positioned at quarter pixels for these fonts at every size (the whole-pixel rule at >= 30 ppem that fits the embedded
+  fonts is not applied: `GlyphHintingOptions.SystemWholePixelPpem = 0`).
+- **Type 3 glyphs are drawn from a bitmap cache at a whole pixel origin.** Flooring the device origin of each glyph (floor of x and
+  of y; offsets of +-0.25 / +0.5 all measured worse) took `perf_text_type3_vector` 72-aa from 0.76 to 0.95 and
+  `perf_text_type3_bitmap` from 0.58 to 0.95 SSIM. The glyph image mask is scaled onto a whole pixel rectangle (rounded edges), which
+  pdf.js defeats by compiling the mask into a path, so `EvaluatorOptions.CompileType3Masks` (default false here, pdf.js: true) keeps
+  it an image mask; 72-aa then reaches 0.99 SSIM on `perf_text_type3_bitmap` (outer rectangle rounding measured worse: 0.81).
+- An uncoloured (d1) Type 3 glyph is painted, strokes included, with the current **fill** colour (PDF 32000-1 9.6.5): the reference does
+  this, pdf.js does not (`Type3WordSpacing`: the squares are stroked blue, not red).
+
+### Implementation
+
+`Fonts/SubstituteFont.ForSystem(font)` picks the installed TrueType file by family/weight/slant (the Foxit family choice of
+`ResourceNameOf` is the mapping), reads its Unicode cmap through `EngineAfFace`, and `CanvasGraphics.PaintSubstitute` draws it
+through the FreeType port (`TryPaintHinted`). Nothing is bundled; a missing file, Symbol and ZapfDingbats keep the Foxit path
+(`GlyphHintingOptions.SystemFonts = false` forces it everywhere; measurement option `sys=0`). Code points the system font lacks fall back
+to the Foxit outline, and CJK code points to an installed CJK font (`SubstituteFont.ForCjk`: SimSun, MS Gothic, Microsoft YaHei,
+MingLiU, Malgun Gothic for Hangul; collections are read through `FirstFace`). The reference mapper of PDFium (CFX_FontMapper) was not
+needed to find this: the reference (xpdf based) maps by name to the Windows font; the Foxit fonts remain the fallback as PDFium does.
+
+### Results (SSIM; % of pixels over tolerance), before (this branch before the task) -> after
+
+| File | 72-aa | 150-aa | 150-noaa |
+|---|---|---|---|
+| `perf_text_standard14` | 0.63; 28.9 -> **0.995; 0.45 pass** | 0.87; 15.2 -> 0.998; 0.58 | 0.86; 3.9 -> **0.989; 0.25 pass** |
+| `standard_fonts` (10 pages) | 0/10 -> 0/10 (0.927; 4.3) | 0/10 -> 0/10 (0.947; 2.8) | 0/10 -> **10/10** (0.989; 0.33) |
+| `bad-PageLabels` | 0.89; 7.9 -> **1.000 pass** | 0.93 -> **1.000 pass** | 0.96 -> **1.000 pass** |
+| `xref_command_missing` | 0.91; 7.8 -> **1.000 pass** | 0.95 -> 0.977; 2.8 | 0.95 -> **1.000 pass** |
+| `many_inferred_links` | 0.92; 8.5 -> **1.000 pass** | 0.95 -> **1.000 pass** | 0.94 -> **1.000 pass** |
+| `helloworld-bad` | 0.99; 0.67 -> **1.000 pass** | pass | pass |
+| `issue15893_reduced` | 0.94; 8.3 -> **1.000 pass** | - | 0.94 -> **1.000 pass** |
+| `perf_text_type3_vector` | 0.76; 16.1 -> 0.944; 8.9 | 0.86; 10.2 -> 0.979; 5.9 | 0.76 -> 0.76 (see below) |
+| `perf_text_type3_bitmap` | 0.58; 35.5 -> 0.964; 12.6 | 0.77; 21.5 -> 0.973; 11.7 | 0.71 -> 0.973; 11.7 |
+| `Type3WordSpacing` | 0.995; 5.1 -> 0.992; 3.3 | 0.93; 3.7 -> 0.996; 1.6 | 0.90 -> 0.93; 1.4 |
+| `shading_extend` | 0.987; 1.27 -> **0.995 pass** | 0.995 -> **0.997 pass** | pass |
+
+Whole corpus (page 1 of 125 documents x variants, `ReferenceCompare run`, SubstituteFont off -> on, same build): pages passing
+72-aa 56 -> **63**, 150-aa 62 -> **65**, 150-noaa 67 -> **82** (of 125). No page got worse by more than 0.1 % of pixels except the two CJK
+files listed below.
+
+### Residual (not solved)
+
+- `standard_fonts` aa: the glyphs match; the 150-aa/72-aa failure is the page's table rules (hairline strokes are one crisp pixel in the
+  reference, blurred over two pixels here), a graphics fidelity item, not a font one. `xref_command_missing` 150-aa (2.8 %) and
+  `perf_text_standard14` 150-aa (0.58 %) are anti-aliasing positioning residuals of the quarter pixel rule (the xm/ox/oy/size sweeps
+  were all worse).
+- `perf_text_type3_*`: the remaining 6 - 12 % is the reference's anti-aliasing of the scaled mask and small vector blobs (4 px
+  glyphs); noaa Type 3 vector glyphs in the reference are fatter (any covered pixel is set), ours are not.
+- `complex_ttf_font` (1.0 / 1.6 / 2.1 %, SSIM 0.9997) and `TrueType_without_cmap` (1.25 %, 0.982): embedded font, sub-tolerance coverage
+  differences on thin strokes at 20 px; none of the hinting/offset/step options changes them.
+
+### Known native defects found (the reference is wrong; our output is kept)
+
+| File | Reference behaviour | Why ours is right |
+|---|---|---|
+| `XiaoBiaoSong/1` (and the Chinese glyphs of `SimFang-variant`) | A non-embedded TrueType font named in GBK (`宋体`, `仿宋_GB2312`) is read as WinAnsi: the GBK bytes are drawn as Latin-1 characters ("¹ØÓÚº ...") in SimSun. | pdf.js builds a GBK composite font and the text is Chinese ("目 录", "关于红军作战的原则"); we draw it with the installed SimSun (test `NonEmbeddedGbkNamedFontDrawsTheChineseTextWithAnInstalledCjkFont`). SSIM stays 0.78 - 0.86 on purpose. |
+| `perf_text_cjk_nonembedded/1` | Draws no glyph at all for non-embedded CID fonts with a Japanese or Chinese CMap (not even the Latin letters). | The page text is CJK; pdf.js and PDFium draw it with a system font; we draw it with SimSun (test `NonEmbeddedCjkCidFontsAreDrawnEvenThoughTheReferenceDrawsNothing`). SSIM 0.96 -> 0.22 against the reference on purpose. |
+| `ContentStreamNoCycleType3insideType3/1` | The text inside the nested Type 3 glyph is drawn solid black: the colour glyph's pattern fill, blue stroke and 10 unit stroke are ignored (SSIM 0.99, the page is mostly white). | A d0 glyph keeps its own colours; pdf.js does the same as ours. |
+
+### Tests
+
+`Rendering/SubstituteFontTests.cs` (20 tests): option defaults, family mapping of the standard 14 fonts, Symbol/Dingbats keep Foxit,
+TrueType collection reading, CJK ranges, exact-pixel Type 3 tests (origin floor of vector and mask glyphs, mask rounding, d1 stroke
+colour, `CompileType3Masks` default), and corpus gates (`perf_text_standard14`, `helloworld-bad`, `bad-PageLabels`,
+`xref_command_missing`, `many_inferred_links`, `perf_text_type3_*`, the two CJK pages). The gates return early when the Windows fonts
+are not installed. `RenderSpeedRegressionTests` renders with `SystemFonts = false` so its pixel hashes do not depend on the machine's
+fonts; only `simpletype3font.pdf` was re-recorded (Type 3 origin floor).

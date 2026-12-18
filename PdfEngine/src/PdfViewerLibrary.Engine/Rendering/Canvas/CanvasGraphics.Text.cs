@@ -247,6 +247,11 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 int code = char.IsHighSurrogate(fontChar[0]) && fontChar.Length > 1 ? char.ConvertToUtf32(fontChar[0], fontChar[1]) : fontChar[0];
                 SubstituteFont sub = (h.SystemFonts ? SubstituteFont.ForSystem(font) : null) ?? SubstituteFont.For(font);
                 int gid = sub == null ? -1 : sub.GetGlyphId(code);
+                if (gid < 0 && h.SystemFonts && SubstituteFont.IsCjk(code))
+                {
+                    sub = SubstituteFont.ForCjk(code);
+                    gid = sub == null ? -1 : sub.GetGlyphId(code);
+                }
                 if (gid >= 0)
                 {
                     double[] gm = CanvasUtil.Mul(m, new[] { fontSize, 0, 0, -fontSize, x, y });
@@ -399,6 +404,13 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
 
         private void SetCharWidthAndBounds(double llx, double lly, double urx, double ury)
         {
+            // d1: an uncoloured glyph is painted, strokes included, with the current fill colour (PDF 32000 9.6.5).
+            if (_type3Depth > 0)
+            {
+                _current.StrokeColor = _current.FillColor;
+                _current.StrokePattern = _current.FillPattern;
+                _current.PatternStroke = _current.PatternFill;
+            }
             // The glyph bounding box clips the glyph description (d1), then endPath.
             ClipRect(new[] { llx, lly, urx, ury }, _ctm);
             ConsumePath(new CfxPath());
