@@ -40,6 +40,18 @@
             native engine opens. The user and owner passwords are known, so password handling can be asserted.
             </summary>
         </member>
+        <member name="M:PdfViewerLibrary.Test.EncryptedPdfBuilder.BuildForm">
+            <summary>
+            The <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" /> document encrypted like <see cref="M:PdfViewerLibrary.Test.EncryptedPdfBuilder.Build" />: every string and
+            stream is encrypted with the key of its object, the /Encrypt dictionary is the last object.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormTestPdfTests">
+            <summary>
+            The form fixtures of <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" /> and <see cref="M:PdfViewerLibrary.Test.EncryptedPdfBuilder.BuildForm" />
+            open through the library and render their page; later form tests build on them.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.HexEncodingCompressTests">
             <summary>
             Tests for <see cref="M:PdfViewerLibrary.HexEncoding.CompressHex(System.String)" />.
@@ -251,6 +263,19 @@
         </member>
         <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildWithImage(System.Int32)">
             <summary>One page that draws a 2x2 RGB image (red, green, blue, white) <paramref name="draws"/> times.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm">
+            <summary>
+            One page with an AcroForm that has one field of each kind: a text field, a check box (on), a radio group
+            with two widgets (Second on), a push button, a combo box, a list box and an unsigned signature field.
+            All but the push button and the signature field have a value and an appearance.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.FormObjects(System.Func{System.Int32,System.String,System.String},System.Func{System.Int32,System.String,System.String})">
+            <summary>
+            The objects of <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" />. The delegates write a string or a stream of the given object, so
+            that an encrypted variant can encrypt them with the key of that object.
+            </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.TestRecognizePdf">
             <summary>
