@@ -3,7 +3,7 @@
 // 79cabe3657648676ceaeb76d3677fd1abff73e77, Apache-2.0. Copyright Mozilla Foundation.
 // pdf.js does not parse SubmitForm: that part is original code. Part of PdfViewerLibrary.Engine, the C# PDF engine.
 //
-// What it does: reads the form action of a widget (its /A, else the /AA mouse up, else the mouse down action) into a
+// What it does: reads the form action of a widget (its /A, else the /AA mouse down, else the mouse up action, in the order of pdf.js) into a
 // <see cref="FormAction"/>, with the /Fields entries resolved to full field names (an indirect reference to a field or
 // widget becomes the name it has in the field tree). Carrying out the action (resetting, collecting the values to
 // submit) is the caller's job; nothing is sent anywhere.
@@ -80,8 +80,8 @@ namespace PdfViewerLibrary.Engine.Forms
     public static class FormActions
     {
         /// <summary>
-        /// The ResetForm or SubmitForm action of a widget: its /A action, else the /AA mouse up (/U) and then the mouse down (/D)
-        /// action. <see cref="FormActionKind.None"/> when there is none, or it is of another type.
+        /// The ResetForm or SubmitForm action of a widget: its /A action, else the /AA mouse down (/D) and then the mouse up (/U)
+        /// action (as pdf.js). <see cref="FormActionKind.None"/> when there is none, or it is of another type.
         /// </summary>
         public static FormAction ParseWidget(Dict widget)
         {
@@ -90,7 +90,7 @@ namespace PdfViewerLibrary.Engine.Forms
             if (action == null)
             {
                 var aa = widget.Get("AA") as Dict;
-                if (aa != null) action = (aa.Get("U") as Dict) ?? (aa.Get("D") as Dict);
+                if (aa != null) action = (aa.Get("D") as Dict) ?? (aa.Get("U") as Dict);
             }
             return action == null ? new FormAction() : Parse(action);
         }

@@ -27,6 +27,18 @@ namespace PdfViewerLibrary.Test
         public static bool FlattenAvailable => FormFlattenSeam.IsAvailable;
     }
 
+    /// <summary>Marks tests that only apply while the engine lacks flatten support; skipped once it is merged.</summary>
+    public sealed class NoFlattenFactAttribute : FactAttribute
+    {
+        public NoFlattenFactAttribute()
+        {
+            if (FlattenFactAttribute.FlattenAvailable)
+            {
+                Skip = "The engine supports flatten.";
+            }
+        }
+    }
+
     /// <summary>The form API (<see cref="IPdfForm" />) of the managed wrapper over the form fixtures of <see cref="TestPdfBuilder" />.</summary>
     public class PdfFormTests : IDisposable
     {
@@ -860,14 +872,9 @@ namespace PdfViewerLibrary.Test
             Assert.False(options.IncludeSignatures);
         }
 
-        [Fact]
+        [NoFlattenFact]
         public void Save_Flatten_WithoutEngineSupport_ThrowsNotSupported_AndKeepsTheChanges()
         {
-            if (FlattenFactAttribute.FlattenAvailable)
-            {
-                return;
-            }
-
             var form = Form();
             form.GetField("text").Value = "kept";
             Assert.Throws<NotSupportedException>(() => SaveToBytes(form, new PdfFormSaveOptions { Flatten = true }));

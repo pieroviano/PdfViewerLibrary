@@ -85,13 +85,13 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         }
 
         [Fact]
-        public void TheMouseUpActionIsUsedWhenThereIsNoActionEntry()
+        public void TheMouseDownActionComesBeforeMouseUpAsInPdfJs()
         {
             var b = new FormPdfBuilder();
             FormField push = b.PushButton("push").With("AA", new PDict()
                 .Set("D", new PDict().Set("S", Name.Get("SubmitForm")).Set("F", "http://down"))
                 .Set("U", new PDict().Set("S", Name.Get("ResetForm"))));
-            Assert.Equal(FormActionKind.ResetForm, Action(b, push).Kind);
+            Assert.Equal(FormActionKind.SubmitForm, Action(b, push).Kind);
 
             var c = new FormPdfBuilder();
             FormField push2 = c.PushButton("push").With("AA", new PDict().Set("D", new PDict().Set("S", Name.Get("SubmitForm")).Set("F", "http://down")));

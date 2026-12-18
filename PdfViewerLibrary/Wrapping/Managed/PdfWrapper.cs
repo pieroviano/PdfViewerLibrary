@@ -309,7 +309,15 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
             lock (_stateLock)
             {
+                if (_document != old)
+                {
+                    // Closed or loaded again meanwhile: the reload of the old file must not replace it.
+                    return;
+                }
+
                 _document = fresh;
+                _searcher = null;
+                _hits = null;
                 _info = null;
                 _currentPage = Clamp(_currentPage);
                 _renderEpoch++;

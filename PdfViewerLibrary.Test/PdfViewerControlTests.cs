@@ -702,6 +702,54 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
+        public void SettingAFieldValueThroughForm_RendersTheCurrentPageAgain()
+        {
+            Ui.Run(() =>
+            {
+                using (var files = new TestFiles())
+                {
+                    var path = files.PathFor("form.pdf");
+                    File.WriteAllBytes(path, TestPdfBuilder.BuildForm());
+                    var viewer = NewViewer(out var form);
+                    var result = false;
+                    viewer.LoadPdf(path, true, ref result);
+                    Assert.True(result);
+                    Ui.Pump();
+                    try
+                    {
+                        var pageView = Ui.Find<PageViewer>(viewer, "pageViewControl1");
+                        var wrapper = (PdfViewerLibrary.Wrapping.Managed.PdfWrapper)viewer.PdfDocument;
+                        Assert.Equal(viewer.PdfDocument.CurrentPage, wrapper.RenderedPageNumber);
+                        var before = DrawnDarkPixels(pageView);
+
+                        viewer.Form.GetField("text").Value = "Changed by the host application";
+                        Settle(viewer);
+
+                        Assert.Equal(viewer.PdfDocument.CurrentPage, wrapper.RenderedPageNumber);
+                        Assert.NotEqual(before, DrawnDarkPixels(pageView));
+                    }
+                    finally
+                    {
+                        if (!form.IsDisposed)
+                        {
+                            Settle(viewer);
+                            CloseSettled(viewer, form);
+                        }
+                    }
+                }
+            });
+        }
+
+        private static int DrawnDarkPixels(Control control)
+        {
+            using (var bitmap = new Bitmap(control.Width, control.Height))
+            {
+                control.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+                return ImageAssert.CountDarkPixels(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+            }
+        }
+
+        [Fact]
         public void Form_IsTheFormOfTheLoadedDocument_AndEmptyWhenItHasNone()
         {
             WithLoadedViewer((viewer, form, files) =>
