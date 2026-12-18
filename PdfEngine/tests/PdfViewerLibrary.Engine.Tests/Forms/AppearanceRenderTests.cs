@@ -120,6 +120,9 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             Assert.True(Render(file, intent).SameInside(original, box));
         }
 
+        // Fields of the full fixture whose widgets draw nothing: no appearance, or not shown.
+        private static readonly string[] DrawNothing = { "noAp", "hidden", "noView", "sigEmpty" };
+
         [Fact]
         public void AUntouchedFieldKeepsItsStoredAppearance()
         {
@@ -127,11 +130,30 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             Shot before = Render(file);
             file.AcroForm.SetValue("text", "Changed");
             Shot after = Render(file);
-            foreach (string name in new[] { "multiline", "centered", "right", "combo", "list" })
+            var boxes = new List<int[]>();
+            foreach (string name in FormFixtures.FullFieldNames)
             {
-                int[] box = before.Box(Widget(file.AcroForm, name).Rect);
-                Assert.True(before.SameInside(after, box), name + " was redrawn");
+                AcroFormField field = file.AcroForm.Fields.First(f => f.FullName == name);
+                int ink = 0;
+                foreach (FieldWidget fw in field.Widgets)
+                {
+                    int[] box = before.Box(fw.Annotation.Rect);
+                    // Every widget is on the page.
+                    Assert.True(box[2] > box[0] && box[3] > box[1], name + " is off the page: " + string.Join(",", fw.Annotation.Rect));
+                    boxes.Add(box);
+                    if (name == "text") continue;
+                    Assert.True(before.SameInside(after, box), name + " was redrawn");
+                    ink += before.Ink(box);
+                }
+                // Some widgets of a group are off and draw nothing: the field as a whole does draw.
+                if (name == "text") continue;
+                if (Array.IndexOf(DrawNothing, name) < 0) Assert.True(ink > 0, name + " draws nothing");
+                else Assert.True(ink == 0, name + " draws " + ink + " pixels");
             }
+            // The widgets do not overlap, so the pixel checks above are about one field each.
+            for (int i = 0; i < boxes.Count; i++)
+                for (int j = i + 1; j < boxes.Count; j++)
+                    Assert.False(boxes[i][0] < boxes[j][2] && boxes[j][0] < boxes[i][2] && boxes[i][1] < boxes[j][3] && boxes[j][1] < boxes[i][3], "widgets " + i + " and " + j + " overlap");
         }
 
         [Fact]

@@ -2,6 +2,7 @@
 // fixtures (FormFixtures.BuildFull in every xref and encryption variant), hand-built dictionaries and corpus files.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Document;
 using PdfViewerLibrary.Engine.Document.Annotations;
@@ -365,6 +366,10 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             Assert.Equal(2, field.Widgets.Count);
             Assert.Same(group, field.Dict);
             Assert.Equal(new[] { "a", "b" }, new[] { ((ButtonWidgetAnnotation)field.Widgets[0].Annotation).ButtonValue, ((ButtonWidgetAnnotation)field.Widgets[1].Annotation).ButtonValue });
+
+            IDictionary<string, IList<FieldObject>> objects = form.GetFieldObjects();
+            Assert.Equal(new[] { "grp" }, objects.Keys.ToArray());
+            Assert.Equal(new[] { "20R", "21R" }, objects["grp"].Select(o => o.Id).ToArray());
         }
 
         [Fact]

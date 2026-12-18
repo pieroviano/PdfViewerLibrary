@@ -10,7 +10,7 @@
 // the appearance is left out and /NeedAppearances true is written to the AcroForm. The Writing/ classes write the update.
 //
 // Deviation: when the last radio button of a group is switched off pdf.js leaves the group's /V as it was; here /V becomes /Off.
-// Left out: the XFA datasets, noView/noPrint flags of the storage, the flattening, signatures. Deviation: pdf.js only updates
+// Left out: the XFA datasets, noView/noPrint flags of the storage (the flattening is in FormFlattener.cs), signatures. Deviation: pdf.js only updates
 // the AcroForm when it is an indirect object; an inlined /AcroForm is updated through a new catalog object here.
 using System;
 using System.Collections.Generic;
@@ -29,20 +29,40 @@ namespace PdfViewerLibrary.Engine.Forms
         /// </summary>
         public PdfChangeSet CreateChangeSet(PdfFile file)
         {
+            return CreateChangeSet(file, null);
+        }
+
+        /// <summary>As <see cref="CreateChangeSet(PdfFile)"/>, optionally flattening the form (see <see cref="FormSaveOptions"/>).</summary>
+        public PdfChangeSet CreateChangeSet(PdfFile file, FormSaveOptions options)
+        {
             if (file == null) throw new ArgumentNullException("file");
             if (!ReferenceEquals(file.Catalog, Catalog)) throw new ArgumentException("The file is not the document of this form.", "file");
             var changes = new PdfChangeSet(file);
-            CreateChanges(file, changes);
+            CreateChanges(file, changes, options);
             return changes;
         }
 
         /// <summary>Adds the changes of the form to <paramref name="changes"/> (the document must be the one of the form).</summary>
         public void CreateChanges(PdfFile file, PdfChangeSet changes)
         {
+            CreateChanges(file, changes, null);
+        }
+
+        /// <summary>As <see cref="CreateChanges(PdfFile, PdfChangeSet)"/>, optionally flattening the form (see <see cref="FormSaveOptions"/>).</summary>
+        public void CreateChanges(PdfFile file, PdfChangeSet changes, FormSaveOptions options)
+        {
             if (file == null) throw new ArgumentNullException("file");
             if (changes == null) throw new ArgumentNullException("changes");
             if (!ReferenceEquals(file.Catalog, Catalog)) throw new ArgumentException("The file is not the document of this form.", "file");
 
+            FlattenPlan plan = options != null && options.Flatten ? FormFlattener.Plan(this, file, options) : null;
+            CreateValueChanges(file, changes, plan != null ? plan.FlattenedIds : null);
+            if (plan != null) FormFlattener.Apply(this, file, changes, plan, options);
+        }
+
+        // The values of the store as changed objects; widgets in `skip` are flattened and need no saved value.
+        private void CreateValueChanges(PdfFile file, PdfChangeSet changes, HashSet<string> skip)
+        {
             var remaining = new Dictionary<string, FormValueEntry>();
             foreach (KeyValuePair<string, FormValueEntry> kv in Entries()) remaining[kv.Key] = kv.Value;
             if (remaining.Count == 0) return;
@@ -56,6 +76,7 @@ namespace PdfViewerLibrary.Engine.Forms
                     FormValueEntry entry;
                     if (a == null || !remaining.TryGetValue(a.Id, out entry)) continue;
                     remaining.Remove(a.Id);
+                    if (skip != null && skip.Contains(a.Id)) continue;
                     needAppearances |= a.SaveInto(changes, entry, file.Xref);
                 }
             }
@@ -67,6 +88,7 @@ namespace PdfViewerLibrary.Engine.Forms
                     FormValueEntry entry;
                     if (a == null || !remaining.TryGetValue(a.Id, out entry)) continue;
                     remaining.Remove(a.Id);
+                    if (skip != null && skip.Contains(a.Id)) continue;
                     needAppearances |= a.SaveInto(changes, entry, file.Xref);
                 }
             }
@@ -91,14 +113,26 @@ namespace PdfViewerLibrary.Engine.Forms
         /// <summary>The document bytes with the changes of the form appended as an incremental update (the original bytes when there are none).</summary>
         public byte[] Save(PdfFile file)
         {
-            PdfChangeSet changes = CreateChangeSet(file);
+            return Save(file, (FormSaveOptions)null);
+        }
+
+        /// <summary>As <see cref="Save(PdfFile)"/>, optionally flattening the form.</summary>
+        public byte[] Save(PdfFile file, FormSaveOptions options)
+        {
+            PdfChangeSet changes = CreateChangeSet(file, options);
             return PdfDocumentWriter.SaveIncremental(file, PdfDocumentWriter.GetOriginalBytes(file), changes);
         }
 
         /// <summary>Saves the document with the changes of the form to <paramref name="path"/> (see <see cref="PdfDocumentWriter.SaveToFile(PdfFile, PdfChangeSet, string)"/>).</summary>
         public void Save(PdfFile file, string path)
         {
-            PdfChangeSet changes = CreateChangeSet(file);
+            Save(file, path, null);
+        }
+
+        /// <summary>As <see cref="Save(PdfFile, string)"/>, optionally flattening the form.</summary>
+        public void Save(PdfFile file, string path, FormSaveOptions options)
+        {
+            PdfChangeSet changes = CreateChangeSet(file, options);
             PdfDocumentWriter.SaveToFile(file, PdfDocumentWriter.GetOriginalBytes(file), changes, path);
         }
     }

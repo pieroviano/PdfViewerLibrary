@@ -41,10 +41,10 @@
         "hidden": false,
         "name": "multiline",
         "rect": [
-          40,
-          500,
-          240,
-          560
+          400,
+          600,
+          580,
+          660
         ],
         "actions": null,
         "page": 0,
@@ -238,9 +238,9 @@
         "name": "radio",
         "rect": [
           40,
-          502,
+          460,
           54,
-          516
+          474
         ],
         "hidden": false,
         "actions": null,
@@ -259,9 +259,9 @@
         "name": "radio",
         "rect": [
           40,
-          474,
+          432,
           54,
-          488
+          446
         ],
         "hidden": false,
         "actions": null,
@@ -280,9 +280,9 @@
         "name": "radio",
         "rect": [
           40,
-          446,
+          404,
           54,
-          460
+          418
         ],
         "hidden": false,
         "actions": null,
@@ -317,9 +317,9 @@
         "name": "unison",
         "rect": [
           40,
-          418,
+          376,
           54,
-          432
+          390
         ],
         "hidden": false,
         "actions": null,
@@ -338,9 +338,9 @@
         "name": "unison",
         "rect": [
           40,
-          390,
+          348,
           54,
-          404
+          362
         ],
         "hidden": false,
         "actions": null,
@@ -360,9 +360,9 @@
         "name": "push",
         "rect": [
           40,
-          284,
+          314,
           190,
-          304
+          334
         ],
         "hidden": false,
         "actions": null,
@@ -386,9 +386,9 @@
         "name": "combo",
         "rect": [
           40,
-          250,
+          280,
           190,
-          270
+          300
         ],
         "numItems": 1,
         "currentValueIndices": 1,
@@ -425,9 +425,9 @@
         "name": "comboEdit",
         "rect": [
           40,
-          216,
+          246,
           190,
-          236
+          266
         ],
         "numItems": 1,
         "currentValueIndices": 1,
@@ -460,9 +460,9 @@
         "name": "list",
         "rect": [
           40,
-          -458,
+          172,
           140,
-          -398
+          232
         ],
         "numItems": 1,
         "currentValueIndices": 1,
@@ -499,9 +499,9 @@
         "name": "multilist",
         "rect": [
           40,
-          -532,
+          98,
           140,
-          -472
+          158
         ],
         "numItems": 2,
         "currentValueIndices": [
@@ -580,10 +580,10 @@
         "hidden": false,
         "name": "inh.child",
         "rect": [
-          40,
-          46,
-          190,
-          66
+          220,
+          638,
+          370,
+          658
         ],
         "actions": null,
         "page": 0,
@@ -620,10 +620,10 @@
         "hidden": false,
         "name": "separate",
         "rect": [
-          40,
-          12,
-          190,
-          32
+          220,
+          604,
+          370,
+          624
         ],
         "actions": null,
         "page": 0,
@@ -647,10 +647,10 @@
         "hidden": false,
         "name": "noAp",
         "rect": [
-          40,
-          -22,
-          190,
-          -2
+          220,
+          570,
+          370,
+          590
         ],
         "actions": null,
         "page": 0,
@@ -674,10 +674,10 @@
         "hidden": true,
         "name": "hidden",
         "rect": [
-          40,
-          -56,
-          190,
-          -36
+          220,
+          536,
+          370,
+          556
         ],
         "actions": null,
         "page": 0,
@@ -701,10 +701,10 @@
         "hidden": true,
         "name": "noView",
         "rect": [
-          40,
-          -90,
-          190,
-          -70
+          220,
+          502,
+          370,
+          522
         ],
         "actions": null,
         "page": 0,
@@ -794,10 +794,10 @@
       "alternativeText": "",
       "fieldFlags": 4096,
       "rect": [
-        40,
-        500,
-        240,
-        560
+        400,
+        600,
+        580,
+        660
       ],
       "hidden": false,
       "readOnly": false,
@@ -1249,9 +1249,9 @@
       "fieldFlags": 49152,
       "rect": [
         40,
-        502,
+        460,
         54,
-        516
+        474
       ],
       "hidden": false,
       "readOnly": false,
@@ -1313,9 +1313,9 @@
       "fieldFlags": 49152,
       "rect": [
         40,
-        474,
+        432,
         54,
-        488
+        446
       ],
       "hidden": false,
       "readOnly": false,
@@ -1377,9 +1377,9 @@
       "fieldFlags": 49152,
       "rect": [
         40,
-        446,
+        404,
         54,
-        460
+        418
       ],
       "hidden": false,
       "readOnly": false,
@@ -1441,9 +1441,9 @@
       "fieldFlags": 33603584,
       "rect": [
         40,
-        418,
+        376,
         54,
-        432
+        390
       ],
       "hidden": false,
       "readOnly": false,
@@ -1505,9 +1505,9 @@
       "fieldFlags": 33603584,
       "rect": [
         40,
-        390,
+        348,
         54,
-        404
+        362
       ],
       "hidden": false,
       "readOnly": false,
@@ -1569,9 +1569,9 @@
       "fieldFlags": 65536,
       "rect": [
         40,
-        284,
+        314,
         190,
-        304
+        334
       ],
       "hidden": false,
       "readOnly": false,
@@ -1638,9 +1638,9 @@
       "fieldFlags": 131072,
       "rect": [
         40,
-        250,
+        280,
         190,
-        270
+        300
       ],
       "hidden": false,
       "readOnly": false,
@@ -1716,9 +1716,9 @@
       "fieldFlags": 393216,
       "rect": [
         40,
-        216,
+        246,
         190,
-        236
+        266
       ],
       "hidden": false,
       "readOnly": false,
@@ -1790,9 +1790,9 @@
       "fieldFlags": 0,
       "rect": [
         40,
-        -458,
+        172,
         140,
-        -398
+        232
       ],
       "hidden": false,
       "readOnly": false,
@@ -1869,9 +1869,9 @@
       "fieldFlags": 2097152,
       "rect": [
         40,
-        -532,
+        98,
         140,
-        -472
+        158
       ],
       "hidden": false,
       "readOnly": false,
@@ -1949,9 +1949,9 @@
       "fieldFlags": 0,
       "rect": [
         40,
-        -246,
+        44,
         190,
-        -206
+        84
       ],
       "hidden": false,
       "readOnly": false,
@@ -2008,10 +2008,10 @@
       "alternativeText": "",
       "fieldFlags": 0,
       "rect": [
-        40,
-        -300,
-        190,
-        -260
+        220,
+        672,
+        370,
+        712
       ],
       "hidden": false,
       "readOnly": false,
@@ -2068,10 +2068,10 @@
       "alternativeText": "",
       "fieldFlags": 4096,
       "rect": [
-        40,
-        46,
-        190,
-        66
+        220,
+        638,
+        370,
+        658
       ],
       "hidden": false,
       "readOnly": false,
@@ -2133,10 +2133,10 @@
       "alternativeText": "",
       "fieldFlags": 0,
       "rect": [
-        40,
-        12,
-        190,
-        32
+        220,
+        604,
+        370,
+        624
       ],
       "hidden": false,
       "readOnly": false,
@@ -2198,10 +2198,10 @@
       "alternativeText": "",
       "fieldFlags": 0,
       "rect": [
-        40,
-        -22,
-        190,
-        -2
+        220,
+        570,
+        370,
+        590
       ],
       "hidden": false,
       "readOnly": false,
@@ -2263,10 +2263,10 @@
       "alternativeText": "",
       "fieldFlags": 0,
       "rect": [
-        40,
-        -56,
-        190,
-        -36
+        220,
+        536,
+        370,
+        556
       ],
       "hidden": true,
       "readOnly": false,
@@ -2328,10 +2328,10 @@
       "alternativeText": "",
       "fieldFlags": 0,
       "rect": [
-        40,
-        -90,
-        190,
-        -70
+        220,
+        502,
+        370,
+        522
       ],
       "hidden": true,
       "readOnly": false,

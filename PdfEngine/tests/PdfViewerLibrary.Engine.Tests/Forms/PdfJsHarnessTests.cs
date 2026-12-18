@@ -218,7 +218,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             {
                 // Change the last digit of a direct /Length (the byte count of the file stays the same, so the xref stays valid).
                 string text = Encoding.GetEncoding(28591).GetString(data);
-                Match m = Regex.Match(text, @"/Length (\d+)(?! \d+ R)");
+                Match m = Regex.Match(text, @"/Length (\d+)(?!\d)(?!\s+\d+\s+R)");
                 Assert.True(m.Success, "the fixture has no stream with a direct /Length");
                 Group digits = m.Groups[1];
                 int last = digits.Index + digits.Length - 1;

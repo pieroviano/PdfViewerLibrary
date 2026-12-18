@@ -423,7 +423,7 @@ namespace PdfViewerLibrary.Engine.Forms
         /// The ResetForm action: sets the fields to their default values (/DV; empty text, no selection or "Off" without one).
         /// Without <paramref name="fields"/> every field is reset. <paramref name="fields"/> are full field names, a name also
         /// selects the fields below it ("a" selects "a.b"); with <paramref name="exclude"/> (the Include/Exclude flag of the action)
-        /// every field but those is reset. Read-only fields, push buttons and signatures are left alone. Unknown names are ignored.
+        /// every field but those is reset. Read-only fields are reset too (read-only guards edits through SetValue only); push buttons and signatures are left alone. Unknown names are ignored.
         /// </summary>
         public void ResetForm(IEnumerable<string> fields = null, bool exclude = false)
         {
@@ -437,7 +437,8 @@ namespace PdfViewerLibrary.Engine.Forms
                     if (listed == exclude) continue;
                 }
                 FieldInfo info = FieldInfo.Of(field);
-                if (info.ReadOnly || info.Widgets.Count == 0) continue;
+                // PDF 32000-1 12.7.5.3 and pdf.js reset read-only fields too: the read-only check is for the user's edits (SetValue).
+                if (info.Widgets.Count == 0) continue;
                 var plan = PlanReset(info);
                 if (plan != null) Commit(plan);
             }

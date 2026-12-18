@@ -18,7 +18,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
 {
     public class AppearanceSaveCorpusTests
     {
-        private static string SaveDir { get { return Path.Combine(Corpus.EngineDir(), "corpus", "pdfjs-oracle", "save"); } }
+        internal static string SaveDir { get { return Path.Combine(Corpus.EngineDir(), "corpus", "pdfjs-oracle", "save"); } }
 
         public static IEnumerable<object[]> Cases()
         {
@@ -33,7 +33,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             Assert.Equal(22, Directory.GetDirectories(SaveDir).Length);
         }
 
-        private static void Source(string name, out string path, out string password)
+        internal static void Source(string name, out string path, out string password)
         {
             password = null;
             string fixtures = Path.Combine(Corpus.EngineDir(), "corpus", "pdfjs-oracle", "fixtures");
