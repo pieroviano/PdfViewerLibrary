@@ -5,6 +5,10 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Document;
+using PdfViewerLibrary.Engine.Rendering;
+using PdfViewerLibrary.Engine.Rendering.Canvas;
+using PdfViewerLibrary.Engine.Rendering.Dib;
+using PdfViewerLibrary.Engine.Text;
 
 namespace PdfEngine.ReferenceCompare.Runner
 {
@@ -12,9 +16,11 @@ namespace PdfEngine.ReferenceCompare.Runner
     /// The managed engine as engine under test. Document data comes from <c>PdfFile</c>/<c>Catalog</c>; rendering and
     /// text extraction do not exist yet and report "not supported" so the runner skips them.
     /// </summary>
-    public sealed class ManagedEngine : IEngineUnderTest
+    public sealed class ManagedEngine : IEngineUnderTest, ITextEngineUnderTest
     {
         PdfFile _file;
+        DocumentText _text;
+        public double[] Shift;
 
         public string Name { get { return "managed (PdfViewerLibrary.Engine)"; } }
 
@@ -22,18 +28,49 @@ namespace PdfEngine.ReferenceCompare.Runner
         {
             _file = PdfFile.Open(pdf, password);
             var unused = _file.Catalog.NumPages;
+            _text = new DocumentText(_file);
         }
 
         public int GetPageCount() { return Require().Catalog.NumPages; }
 
         public PixelImage RenderPage(int page, int dpi, bool antiAlias)
         {
-            throw new EngineFeatureNotSupportedException("rendering");
+            var options = new PageRenderOptions { Dpi = dpi, AntiAlias = antiAlias };
+            if (Shift != null) { options.TextOffsetX = Shift[0]; options.TextOffsetY = Shift[1]; }
+            DibBitmap bmp = PageRenderer.Render(Require(), page - 1, options);
+            byte[] bgra = bmp.ToBgraBytes();
+            var rgb = new byte[bmp.Width * bmp.Height * 3];
+            for (int i = 0, o = 0; i < bgra.Length; i += 4, o += 3)
+            {
+                int a = bgra[i + 3];
+                rgb[o] = (byte)((bgra[i + 2] * a + 255 * (255 - a)) / 255);
+                rgb[o + 1] = (byte)((bgra[i + 1] * a + 255 * (255 - a)) / 255);
+                rgb[o + 2] = (byte)((bgra[i] * a + 255 * (255 - a)) / 255);
+            }
+            return new PixelImage(bmp.Width, bmp.Height, rgb);
         }
 
         public string GetPageText(int page)
         {
-            throw new EngineFeatureNotSupportedException("text extraction");
+            Require();
+            return _text.GetPage(page - 1).Text;
+        }
+
+        public IList<WordData> GetWords(int page)
+        {
+            Require();
+            var list = new List<WordData>();
+            foreach (TextWord w in _text.GetPage(page - 1).Words)
+            {
+                list.Add(new WordData { Text = w.Text, X = w.BoundsX, Y = w.BoundsY, Width = w.BoundsWidth, Height = w.BoundsHeight, FontName = w.FontName, FontSize = w.FontSize });
+            }
+            return list;
+        }
+
+        public string GetExportText(bool physicalLayout)
+        {
+            Require();
+            return _text.ExportText(physicalLayout);
         }
 
         public DocumentData GetDocumentData()

@@ -9,11 +9,12 @@ namespace PdfViewerLibrary.Test
     /// </summary>
     public class PdfWrapperSearchTests
     {
-        [Fact]
-        public void FindText_InTheWholeDocument_FindsEveryOccurrenceIgnoringCase()
+        [Theory]
+        [RenderingEngines]
+        public void FindText_InTheWholeDocument_FindsEveryOccurrenceIgnoringCase(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var found = wrapper.FindText("alpha", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true);
 
@@ -22,11 +23,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void SearchResults_PositionMatchesTheBoundsOfTheFoundWord()
+        [Theory]
+        [RenderingEngines]
+        public void SearchResults_PositionMatchesTheBoundsOfTheFoundWord(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 wrapper.FindText("Alpha", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true);
                 var alpha = wrapper.Pages[1].WordList.Single(w => w.Word == "Alpha");
@@ -35,43 +37,47 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void FindText_CaseSensitive_DoesNotMatchADifferentCase()
+        [Theory]
+        [RenderingEngines]
+        public void FindText_CaseSensitive_DoesNotMatchADifferentCase(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(0, wrapper.FindText("alpha", 1, PdfSearchOrder.PdfSearchFromBegin, true, false, true, true));
                 Assert.Equal(2, wrapper.FindText("Alpha", 1, PdfSearchOrder.PdfSearchFromBegin, true, false, true, true));
             }
         }
 
-        [Fact]
-        public void FindText_WholeWord_DoesNotMatchAPrefix()
+        [Theory]
+        [RenderingEngines]
+        public void FindText_WholeWord_DoesNotMatchAPrefix(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(0, wrapper.FindText("Alph", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true, true));
                 Assert.Equal(2, wrapper.FindText("Alpha", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true, true));
             }
         }
 
-        [Fact]
-        public void FindText_NotWholeWord_MatchesAPrefix()
+        [Theory]
+        [RenderingEngines]
+        public void FindText_NotWholeWord_MatchesAPrefix(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(2, wrapper.FindText("Alph", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true, false));
             }
         }
 
-        [Fact]
-        public void FindText_StopOnFirstPageResults_StopsAfterThePageWithAMatch()
+        [Theory]
+        [RenderingEngines]
+        public void FindText_StopOnFirstPageResults_StopsAfterThePageWithAMatch(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 var found = wrapper.FindText("alpha", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true, false, true);
 
@@ -79,22 +85,24 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void FindText_ForMissingText_FindsNothing()
+        [Theory]
+        [RenderingEngines]
+        public void FindText_ForMissingText_FindsNothing(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(0, wrapper.FindText("zzzz", 1, PdfSearchOrder.PdfSearchFromBegin, false, false, true, true));
                 Assert.Empty(wrapper.SearchResults);
             }
         }
 
-        [Fact]
-        public void FindFirstNextPrevious_ReportWhetherTheTextWasFound()
+        [Theory]
+        [RenderingEngines]
+        public void FindFirstNextPrevious_ReportWhetherTheTextWasFound(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.Equal(1, wrapper.FindFirst("Alpha", PdfSearchOrder.PdfSearchFromBegin, false, false));
                 Assert.Equal(1, wrapper.FindNext("Alpha"));
@@ -103,11 +111,12 @@ namespace PdfViewerLibrary.Test
             }
         }
 
-        [Fact]
-        public void SearchCaseSensitive_RoundTrips()
+        [Theory]
+        [RenderingEngines]
+        public void SearchCaseSensitive_RoundTrips(PdfEngineKind engine)
         {
             using (var files = new TestFiles())
-            using (var wrapper = TestFiles.Open(files.PdfPath))
+            using (var wrapper = TestFiles.Open(files.PdfPath, engine))
             {
                 Assert.False(wrapper.SearchCaseSensitive);
 

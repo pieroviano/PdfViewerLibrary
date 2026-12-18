@@ -61,43 +61,6 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         public IDictionary<object, OperatorList> CharProcOperatorLists { get; set; }
     }
 
-    /// <summary>The /SMask of a soft mask group (the <c>smask</c> member of the pdf.js group options).</summary>
-    public sealed class SoftMaskGroupInfo
-    {
-        /// <summary>"Alpha" or "Luminosity".</summary>
-        public string Subtype { get; set; }
-
-        /// <summary>The /BC backdrop as RGB bytes (or 3 numbers 0..255), or null.</summary>
-        public object Backdrop { get; set; }
-
-        /// <summary>The /TR transfer function sampled at 256 inputs, or null for identity.</summary>
-        public byte[] TransferMap { get; set; }
-    }
-
-    /// <summary>
-    /// The argument of <see cref="Ops.BeginGroup"/> / <see cref="Ops.EndGroup"/> (the group options object of pdf.js
-    /// <c>buildFormXObject</c>).
-    /// </summary>
-    public sealed class GroupOptions
-    {
-        /// <summary>The 6 entries of the form matrix, or null.</summary>
-        public double[] Matrix { get; set; }
-
-        /// <summary>The form bounding box [x0, y0, x1, y1], or null.</summary>
-        public double[] BBox { get; set; }
-
-        public bool Isolated { get; set; }
-        public bool Knockout { get; set; }
-        public bool NeedsIsolation { get; set; }
-        public bool HasSoftMask { get; set; }
-
-        /// <summary>The group colour space is DeviceGray: the rendered group is converted to grey.</summary>
-        public bool IsGray { get; set; }
-
-        /// <summary>Set when the group is the content of a soft mask.</summary>
-        public SoftMaskGroupInfo Smask { get; set; }
-    }
-
     /// <summary>A rendered soft mask group waiting to be applied (pdf.js <c>smaskStack</c> entry).</summary>
     internal sealed class SoftMaskState
     {
@@ -132,6 +95,11 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
         /// broken glyph or image does not lose the page).
         /// </summary>
         public IList<string> Errors { get; private set; }
+
+        /// <summary>Translation of every glyph in device pixels (see PageRenderOptions.TextOffsetX).</summary>
+        public double TextOffsetX { get; set; }
+
+        public double TextOffsetY { get; set; }
 
         /// <summary>When true an operator error is rethrown instead of recorded in <see cref="Errors"/>.</summary>
         public bool ThrowOnError { get; set; }

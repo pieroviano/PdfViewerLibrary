@@ -91,7 +91,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         [Fact]
         public void GroupBBoxClipsItsContent()
         {
-            var group = new GroupOptions { Isolated = true, NeedsIsolation = true, BBox = new double[] { 20, 20, 40, 40 } };
+            var group = new GroupOptions { Isolated = true, NeedsIsolation = true, BBox = new float[] { 20, 20, 40, 40 } };
             var list = new OpBuilder().GState(OpBuilder.G("ca", 0.5)).Op(Ops.BeginGroup, group).Fill("#000000").Rect(Ops.Fill, 0, 0, 100, 100)
                 .Op(Ops.EndGroup);
             DibBitmap bmp = K.Render(list);
@@ -103,7 +103,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         [Fact]
         public void SimpleGroupPaintsDirectlyAndRestoresTheClip()
         {
-            var group = new GroupOptions { BBox = new double[] { 10, 10, 30, 30 } };
+            var group = new GroupOptions { BBox = new float[] { 10, 10, 30, 30 } };
             var list = new OpBuilder().Op(Ops.BeginGroup, group).Fill("#ff0000").Rect(Ops.Fill, 0, 0, 100, 100).Op(Ops.EndGroup)
                 .Fill("#0000ff").Rect(Ops.Fill, 50, 50, 10, 10);
             DibBitmap bmp = K.Render(list);
@@ -143,9 +143,9 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
 
         // ---- Soft masks ----
 
-        private static OpBuilder SoftMasked(SoftMaskGroupInfo info, string maskFill, bool useMask = true)
+        private static OpBuilder SoftMasked(SoftMaskOptions info, string maskFill, bool useMask = true)
         {
-            var group = new GroupOptions { Isolated = true, NeedsIsolation = true, HasSoftMask = true, Smask = info };
+            var group = new GroupOptions { Isolated = true, NeedsIsolation = true, HasSoftMask = true, SMask = info };
             var b = new OpBuilder().Save().Op(Ops.BeginGroup, group).Fill(maskFill).Rect(Ops.Fill, 20, 20, 40, 40).Op(Ops.EndGroup);
             b.GState(OpBuilder.G("SMask", useMask));
             b.Fill("#ff0000").Rect(Ops.Fill, 0, 0, 100, 100);
@@ -155,7 +155,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         [Fact]
         public void LuminositySoftMaskLimitsPaintingToTheBrightArea()
         {
-            DibBitmap bmp = K.Render(SoftMasked(new SoftMaskGroupInfo { Subtype = "Luminosity" }, "#ffffff"));
+            DibBitmap bmp = K.Render(SoftMasked(new SoftMaskOptions { Subtype = "Luminosity" }, "#ffffff"));
             Assert.Equal(K.Red, K.Cell(bmp, 30, 30));
             Assert.Equal(K.White, K.Cell(bmp, 10, 10));
             Assert.Equal(K.White, K.Cell(bmp, 70, 70));
@@ -165,7 +165,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         [Fact]
         public void LuminosityOfAGreyMaskScalesThePainting()
         {
-            DibBitmap bmp = K.Render(SoftMasked(new SoftMaskGroupInfo { Subtype = "Luminosity" }, "#808080"));
+            DibBitmap bmp = K.Render(SoftMasked(new SoftMaskOptions { Subtype = "Luminosity" }, "#808080"));
             // 50 percent grey: the red is half transparent over white.
             Assert.True(K.Near(K.Cell(bmp, 30, 30), 0xFFFF7F7F, 4), K.Cell(bmp, 30, 30).ToString("X"));
         }
@@ -173,7 +173,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         [Fact]
         public void AlphaSoftMaskUsesTheGroupAlphaNotItsColour()
         {
-            DibBitmap bmp = K.Render(SoftMasked(new SoftMaskGroupInfo { Subtype = "Alpha" }, "#000000"));
+            DibBitmap bmp = K.Render(SoftMasked(new SoftMaskOptions { Subtype = "Alpha" }, "#000000"));
             Assert.Equal(K.Red, K.Cell(bmp, 30, 30));
             Assert.Equal(K.White, K.Cell(bmp, 10, 10));
         }
@@ -182,7 +182,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         public void LuminosityBackdropColourAppliesOutsideTheMaskContent()
         {
             // A white backdrop makes the empty part of the mask group fully opaque for painting.
-            var info = new SoftMaskGroupInfo { Subtype = "Luminosity", Backdrop = new byte[] { 255, 255, 255 } };
+            var info = new SoftMaskOptions { Subtype = "Luminosity", Backdrop = "#ffffff" };
             DibBitmap bmp = K.Render(SoftMasked(info, "#000000"));
             Assert.Equal(K.White, K.Cell(bmp, 30, 30));
             Assert.Equal(K.Red, K.Cell(bmp, 10, 10));
@@ -193,7 +193,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         {
             byte[] invert = new byte[256];
             for (int i = 0; i < 256; i++) invert[i] = (byte)(255 - i);
-            DibBitmap bmp = K.Render(SoftMasked(new SoftMaskGroupInfo { Subtype = "Luminosity", TransferMap = invert }, "#ffffff"));
+            DibBitmap bmp = K.Render(SoftMasked(new SoftMaskOptions { Subtype = "Luminosity", TransferMap = invert }, "#ffffff"));
             Assert.Equal(K.White, K.Cell(bmp, 30, 30));
             Assert.Equal(K.Red, K.Cell(bmp, 10, 10));
         }
@@ -201,7 +201,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         [Fact]
         public void SoftMaskNoneDisablesTheMaskAgain()
         {
-            var group = new GroupOptions { Isolated = true, NeedsIsolation = true, HasSoftMask = true, Smask = new SoftMaskGroupInfo { Subtype = "Luminosity" } };
+            var group = new GroupOptions { Isolated = true, NeedsIsolation = true, HasSoftMask = true, SMask = new SoftMaskOptions { Subtype = "Luminosity" } };
             var list = new OpBuilder().Save().Op(Ops.BeginGroup, group).Fill("#ffffff").Rect(Ops.Fill, 20, 20, 40, 40).Op(Ops.EndGroup)
                 .GState(OpBuilder.G("SMask", true)).Fill("#ff0000").Rect(Ops.Fill, 0, 0, 10, 10)
                 .GState(OpBuilder.G("SMask", false)).Fill("#0000ff").Rect(Ops.Fill, 80, 80, 10, 10);
@@ -215,7 +215,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         public void SoftMaskAppliesToImagesAndText()
         {
             var img = new PdfViewerLibrary.Engine.Images.ImageData { Width = 1, Height = 1, Kind = PdfViewerLibrary.Engine.Images.ImageKind.Rgb24Bpp, Data = new byte[] { 0, 0, 255 } };
-            var list = SoftMasked(new SoftMaskGroupInfo { Subtype = "Luminosity" }, "#ffffff");
+            var list = SoftMasked(new SoftMaskOptions { Subtype = "Luminosity" }, "#ffffff");
             list.Save().Cm(100, 0, 0, 100, 0, 0).Op(Ops.PaintInlineImageXObject, img).Restore();
             DibBitmap bmp = K.Render(list);
             Assert.Equal(K.Blue, K.Cell(bmp, 30, 30));
@@ -229,7 +229,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             DibBitmap builtMask = new DibBitmap();
             builtMask.Create(100, 100, FxDibFormat.Mask8bpp);
             compositor.BuildMask(Arg.Any<DibBitmap>(), Arg.Any<bool>(), Arg.Any<uint>(), Arg.Any<byte[]>()).Returns(builtMask);
-            var info = new SoftMaskGroupInfo { Subtype = "Luminosity", Backdrop = new double[] { 255, 0, 0 }, TransferMap = new byte[256] };
+            var info = new SoftMaskOptions { Subtype = "Luminosity", Backdrop = "#ff0000", TransferMap = new byte[256] };
             var list = SoftMasked(info, "#ffffff");
             K.Render(list, 100, 100, null, new CanvasRenderServices { SoftMaskCompositor = compositor, ThrowOnError = true });
             compositor.Received(1).BuildMask(Arg.Is<DibBitmap>(g => g.Width == 100 && g.Height == 100), true, 0xFFFF0000u, info.TransferMap);
@@ -381,7 +381,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         [Fact]
         public void SoftMaskGroupLayersAreReusedAcrossMasks()
         {
-            var group = new GroupOptions { Isolated = true, NeedsIsolation = true, HasSoftMask = true, Smask = new SoftMaskGroupInfo { Subtype = "Luminosity" } };
+            var group = new GroupOptions { Isolated = true, NeedsIsolation = true, HasSoftMask = true, SMask = new SoftMaskOptions { Subtype = "Luminosity" } };
             var b = new OpBuilder();
             for (int i = 0; i < 10; i++)
             {

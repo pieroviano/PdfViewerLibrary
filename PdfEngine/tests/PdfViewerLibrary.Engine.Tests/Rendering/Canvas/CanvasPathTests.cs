@@ -449,7 +449,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         public void PageRotateEntryAddsToTheRenderRotation()
         {
             var list = new OpBuilder().Fill("#ff0000").Rect(Ops.Fill, 0, 0, 10, 10);
-            DibBitmap bmp = PageRenderer.Render(list.List, new double[] { 0, 0, 40, 20 }, 90, 1, new PageRenderOptions { Rotation = 90 },
+            DibBitmap bmp = OperatorListRenderer.Render(list.List, new double[] { 0, 0, 40, 20 }, 90, 1, new PageRenderOptions { Rotation = 90 },
                 new CanvasRenderServices { ThrowOnError = true });
             Assert.Equal(40, bmp.Width);
             Assert.Equal(K.Red, Px.Get(bmp, 39, 0));
@@ -459,7 +459,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
         public void ViewBoxWithAnOffsetIsTranslated()
         {
             var list = new OpBuilder().Fill("#ff0000").Rect(Ops.Fill, 100, 200, 10, 10);
-            DibBitmap bmp = PageRenderer.Render(list.List, new double[] { 100, 200, 140, 220 }, 0, 1, null,
+            DibBitmap bmp = OperatorListRenderer.Render(list.List, new double[] { 100, 200, 140, 220 }, 0, 1, null,
                 new CanvasRenderServices { ThrowOnError = true });
             Assert.Equal(40, bmp.Width);
             Assert.Equal(20, bmp.Height);

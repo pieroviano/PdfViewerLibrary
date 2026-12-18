@@ -79,7 +79,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering.Canvas
             CanvasRenderServices services = null, int rotate = 0)
         {
             if (services == null) services = new CanvasRenderServices { ThrowOnError = true };
-            DibBitmap bmp = PageRenderer.Render(b.List, new double[] { 0, 0, w, h }, rotate, 1, options, services);
+            DibBitmap bmp = OperatorListRenderer.Render(b.List, new double[] { 0, 0, w, h }, rotate, 1, options, services);
             return bmp;
         }
 

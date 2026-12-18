@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using Newtonsoft.Json.Linq;
@@ -132,9 +133,12 @@ namespace PdfEngine.ReferenceCompare
             for (int page = 1; page <= pages; page++)
             {
                 result.Checks.Add(CompareText(engine, refDir, page, config.Options));
+                result.Checks.Add(CompareWords(engine, refDir, page));
                 foreach (string variant in ImageVariants)
                     result.Checks.Add(CompareImage(engine, refDir, name, page, variant, config, dists));
             }
+            result.Checks.Add(CompareExport(engine, refDir, false, config.Options));
+            result.Checks.Add(CompareExport(engine, refDir, true, config.Options));
         }
 
         static CheckResult CompareData(IEngineUnderTest engine, DocumentData refData, bool metadataCrashed, ComparisonOptions options)
@@ -207,6 +211,97 @@ namespace PdfEngine.ReferenceCompare
             }
             catch (EngineFeatureNotSupportedException ex) { c.Status = CheckStatus.Skip; c.Message = ex.Message; }
             catch (Exception ex) { c.Status = CheckStatus.Fail; c.Message = "render failed: " + ex.Message; }
+            return c;
+        }
+
+        static string StripSubset(string font)
+        {
+            if (font != null && font.Length > 7 && font[6] == '+') return font.Substring(7);
+            return font;
+        }
+
+        // Rules of ACCEPTANCE.md: the reference lacks the first word of the page and ends with an empty word. The words the
+        // reference returns must match in text and order, bounds within 2 px, font size within 0.1. Font names are
+        // compared without the subset prefix and reported in the metrics (fontNameMismatches), they do not fail the check.
+        static CheckResult CompareWords(IEngineUnderTest engine, string refDir, int page)
+        {
+            var c = new CheckResult { Kind = "words", Page = page };
+            string refFile = Path.Combine(refDir, "words-" + page.ToString("000") + ".json");
+            var textEngine = engine as ITextEngineUnderTest;
+            if (!File.Exists(refFile)) { c.Status = CheckStatus.Skip; c.Message = "no reference words"; return c; }
+            if (textEngine == null) { c.Status = CheckStatus.Skip; c.Message = "word lists are not supported yet"; return c; }
+            try
+            {
+                var expected = new List<JToken>();
+                foreach (JToken t in JArray.Parse(File.ReadAllText(refFile, Encoding.UTF8).TrimStart('\uFEFF')))
+                    if (!string.IsNullOrEmpty((string)t["text"])) expected.Add(t);
+                IList<WordData> all = textEngine.GetWords(page);
+                var actual = new List<WordData>();
+                foreach (WordData w in all) if (!string.IsNullOrEmpty(w.Text)) actual.Add(w);
+                bool skippedFirst = false;
+                if (actual.Count == expected.Count + 1) { actual.RemoveAt(0); skippedFirst = true; }
+                if (actual.Count != expected.Count)
+                {
+                    c.Status = CheckStatus.Fail;
+                    c.Message = string.Format("{0} word(s), the reference has {1}", actual.Count, expected.Count);
+                    AddWordDiff(c, expected, actual);
+                    return c;
+                }
+                int bad = 0, fonts = 0;
+                for (int i = 0; i < expected.Count; i++)
+                {
+                    JToken e = expected[i];
+                    WordData a = actual[i];
+                    JToken b = e["bounds"];
+                    bool ok = (string)e["text"] == a.Text
+                        && Math.Abs((double)b["x"] - a.X) <= 2 && Math.Abs((double)b["y"] - a.Y) <= 2
+                        && Math.Abs((double)b["width"] - a.Width) <= 2 && Math.Abs((double)b["height"] - a.Height) <= 2
+                        && Math.Abs((double)e["fontSize"] - a.FontSize) <= 0.1;
+                    if (!ok)
+                    {
+                        bad++;
+                        if (c.Details.Count < 8)
+                            c.Details.Add(string.Format(CultureInfo.InvariantCulture, "word {0}: expected '{1}' [{2},{3},{4},{5}] size {6}, got '{7}' [{8:F1},{9:F1},{10:F1},{11:F1}] size {12:F1}",
+                                i, (string)e["text"], (double)b["x"], (double)b["y"], (double)b["width"], (double)b["height"], (double)e["fontSize"],
+                                a.Text, a.X, a.Y, a.Width, a.Height, a.FontSize));
+                    }
+                    if (StripSubset((string)e["fontName"]) != StripSubset(a.FontName)) fonts++;
+                }
+                c.Metrics["fontNameMismatches"] = fonts;
+                c.Status = bad == 0 ? CheckStatus.Pass : CheckStatus.Fail;
+                c.Message = bad == 0 ? "words match" + (skippedFirst ? " (first word skipped)" : "") : bad + " of " + expected.Count + " word(s) differ";
+            }
+            catch (EngineFeatureNotSupportedException ex) { c.Status = CheckStatus.Skip; c.Message = ex.Message; }
+            catch (Exception ex) { c.Status = CheckStatus.Fail; c.Message = "word extraction failed: " + ex.Message; }
+            return c;
+        }
+
+        static void AddWordDiff(CheckResult c, List<JToken> expected, List<WordData> actual)
+        {
+            int n = Math.Min(expected.Count, actual.Count);
+            for (int i = 0; i < n && c.Details.Count < 8; i++)
+                if ((string)expected[i]["text"] != actual[i].Text)
+                    c.Details.Add("word " + i + ": expected '" + (string)expected[i]["text"] + "', got '" + actual[i].Text + "'");
+        }
+
+        static CheckResult CompareExport(IEngineUnderTest engine, string refDir, bool physical, ComparisonOptions options)
+        {
+            var c = new CheckResult { Kind = "export", Variant = physical ? "physlayout" : "reading" };
+            string refFile = Path.Combine(refDir, physical ? "export-text-physlayout.txt" : "export-text.txt");
+            var textEngine = engine as ITextEngineUnderTest;
+            if (!File.Exists(refFile)) { c.Status = CheckStatus.Skip; c.Message = "no reference export"; return c; }
+            if (textEngine == null) { c.Status = CheckStatus.Skip; c.Message = "export text is not supported yet"; return c; }
+            try
+            {
+                string actual = textEngine.GetExportText(physical);
+                var r = TextComparer.Compare(File.ReadAllText(refFile, Encoding.UTF8), actual, options.NormalizeText,
+                    "reference/" + Path.GetFileName(refFile), "actual");
+                c.Status = r.Equal ? CheckStatus.Pass : CheckStatus.Fail;
+                c.Message = r.Equal ? "export text matches" : string.Format("{0} line(s) removed, {1} added", r.RemovedLines, r.AddedLines);
+                if (!r.Equal) c.Details.Add(r.UnifiedDiff);
+            }
+            catch (EngineFeatureNotSupportedException ex) { c.Status = CheckStatus.Skip; c.Message = ex.Message; }
+            catch (Exception ex) { c.Status = CheckStatus.Fail; c.Message = "export text failed: " + ex.Message; }
             return c;
         }
 

@@ -22,6 +22,7 @@
     </ItemGroup>
     <ItemGroup>
         <EmbeddedResource Include="Fonts\BCMaps\*.bcmap" LogicalName="PdfViewerLibrary.Engine.Fonts.BCMaps.%(Filename)%(Extension)" />
+        <EmbeddedResource Include="Fonts\Substitute\*.cff" LogicalName="PdfViewerLibrary.Engine.Fonts.Substitute.%(Filename)%(Extension)" />
         <EmbeddedResource Include="Fonts\BCMaps\LICENSE" LogicalName="PdfViewerLibrary.Engine.Fonts.BCMaps.LICENSE" />
     </ItemGroup>
 </Project>

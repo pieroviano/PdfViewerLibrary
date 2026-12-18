@@ -15,8 +15,8 @@ namespace PdfViewerLibrary.Test
         /// <summary>Engines that implement loading, metadata, page sizes, outline, links and navigation state.</summary>
         public static readonly PdfEngineKind[] All = { PdfEngineKind.Native, PdfEngineKind.Managed };
 
-        /// <summary>Engines that can render, extract text, search and export (the native one only, for now).</summary>
-        public static readonly PdfEngineKind[] Rendering = { PdfEngineKind.Native };
+        /// <summary>Engines that can render, extract text, search and export text and JPEG.</summary>
+        public static readonly PdfEngineKind[] Rendering = { PdfEngineKind.Native, PdfEngineKind.Managed };
     }
 
     /// <summary>Runs a theory once per engine of <see cref="TestEngines.All" />.</summary>
