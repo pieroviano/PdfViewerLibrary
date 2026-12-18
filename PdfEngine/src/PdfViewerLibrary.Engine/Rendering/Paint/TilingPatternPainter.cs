@@ -5,8 +5,9 @@
 //
 // The pattern cell is rendered by a callback (the canvas renderer draws the operator list into a bitmap), folded into
 // an xstep by ystep tile as pdf.js does, and the tile is repeated over the clip by sampling it with wrap-around (the
-// canvas createPattern "repeat"). Left out: the single-tile drawPattern path used when isolation is needed
-// (canSkipPatternCanvas/drawPattern), the dependency tracker and the transfer-map fallback.
+// canvas createPattern "repeat"). Left out: the dependency tracker and the transfer-map fallback. The single-tile
+// drawPattern path (canSkipPatternCanvas) is done by the canvas renderer (CanvasGraphics.TryPaintTilingDirect), which
+// uses this painter for everything else.
 using System;
 using System.Globalization;
 using PdfViewerLibrary.Engine.Core;

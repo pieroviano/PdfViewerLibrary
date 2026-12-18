@@ -485,7 +485,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
 
         private void Stroke(CfxPath path, bool consume)
         {
-            bool started = BeginElement();
+            bool started = BeginElement(_current.StrokeAlpha);
             try
             {
                 if (_contentVisible) DrawStroke(path, _ctm, true);
@@ -499,7 +499,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
 
         private void FillStroke(CfxPath path, bool evenOdd)
         {
-            bool started = BeginElement();
+            bool started = BeginElement(Math.Min(_current.FillAlpha, _current.StrokeAlpha));
             try
             {
                 if (_contentVisible)
@@ -557,7 +557,7 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
                 try
                 {
                     drv.SetClipPathFill(path, cm, FillOptions(evenOdd, _antiAlias));
-                    PaintPattern(p, _current.FillAlpha);
+                    PaintPattern(p, _current.FillAlpha, true);
                 }
                 finally
                 {
@@ -828,9 +828,16 @@ namespace PdfViewerLibrary.Engine.Rendering.Canvas
             }
         }
 
-        private void PaintShadingNow(Shading.ShadingIR ir, double[] userToDevice, double alpha)
+        private void PaintShadingNow(Shading.ShadingIR ir, double[] userToDevice, double alpha, bool paintBackground = false)
         {
             if (ir == null || ir is Shading.DummyShadingIR || _services.ShadingPainter == null) return;
+            // A shading pattern fill (not the sh operator) also paints the mesh /Background.
+            Paint.IPatternShadingPainter patternPainter = _services.ShadingPainter as Paint.IPatternShadingPainter;
+            if (paintBackground && patternPainter != null)
+            {
+                patternPainter.PaintShading(_bmp, ir, CanvasUtil.ToCfx(userToDevice), _drv.GetClipRgn(), alpha, _antiAlias, true);
+                return;
+            }
             _services.ShadingPainter.PaintShading(_bmp, ir, CanvasUtil.ToCfx(userToDevice), _drv.GetClipRgn(), alpha, _antiAlias);
         }
 
