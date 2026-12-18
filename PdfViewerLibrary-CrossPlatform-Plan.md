@@ -73,7 +73,7 @@ and `Net4x.Configuration.Library`.
 | 1 | Packaging | **A new project, `PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj` → package `Net4x.PdfViewerLibrary.Gtk`, `net10.0` only**, linking the sources of `PdfViewerLibrary/`, as `InputBox.Gtk` does. Adding a `net10.0` TFM to the existing project was rejected. | (a) Gtk's `GtkConvertProject` rewrites the csproj that references it, and `ResxProcessor` edits the `.resx` files in the project directory. Neither may run on the Windows multi-target project. (b) The two builds are different binary contracts: the controls derive from different `Control` types in different assemblies. (c) The same pattern as the InputBoxLibrary keeps the organization consistent. |
 | 2 | Engine | Add a **`net10.0` TFM to `PdfViewerLibrary.Engine` with no `System.Drawing` reference.** On that TFM the `Bitmap` APIs are compiled out (`#if`), and the engine returns `DibBitmap` and raw image buffers. The Windows TFMs stay as they are. | The engine stays UI-agnostic and runs and tests headless on Linux without GTK. |
 | 3 | JPEG/PNG encoding on net10.0 | A **managed PNG encoder** (`DeflateStream` + CRC) and a **managed baseline JPEG encoder** (ITU T.81, quality tables) in the engine, used only on `net10.0`. | The output is deterministic on every OS, so test baselines hold. It also avoids depending on gdk-pixbuf savers, which vary by distro and by macOS runtime and currently ignore quality. The Windows TFMs keep GDI+, so the Windows output does not change. |
-| 4 | Drawing API | Add an interface **`IPdfPortableRendering`** (`DrawPage(Graphics)`, `FitToWidth(Size)`, `FitToHeight(Size)`, `RenderPage(Size, ...)`), implemented by `Managed.PdfWrapper`. The controls use it in **both** builds. `IPdfWrapper` is left unchanged. On GTK its `IntPtr` members throw `PlatformNotSupportedException`. | This keeps the public interface binary compatible for any external implementer. The Windows `DrawPageHdc` already wraps the HDC in a `Graphics`, so drawing on the `Graphics` directly does the same thing without the HDC round trip. The existing `PageViewer` and `ImageAssert` tests verify that. |
+| 4 | Drawing API | Add an interface **`IPdfPortableRendering`** (as shipped: `bool DrawPage(Graphics)`, `void FitToWidth(Size clientSize)`, `void FitToHeight(Size clientSize)`, `bool RenderPage(bool force, bool enableThread)`), implemented by `Managed.PdfWrapper`. The controls use it in **both** builds. `IPdfWrapper` is left unchanged. On GTK the `IntPtr` members (`DrawPageHdc`, `FitToWidth(IntPtr)`, `FitToHeight(IntPtr)`) throw `PlatformNotSupportedException`; the decision goes through `IPlatformServices.SupportsWindowHandles`. | This keeps the public interface binary compatible for any external implementer. The Windows `DrawPageHdc` already wraps the HDC in a `Graphics`, so drawing on the `Graphics` directly does the same thing without the HDC round trip. The existing `PageViewer` and `ImageAssert` tests verify that. `RenderPage` takes no size: the zoom is set by `FitToWidth`/`FitToHeight` or the zoom property, and the render uses the current zoom. |
 | 5 | Platform-specific code | A small internal **platform seam** (`Platform/IPlatformServices` with `Platform/Windows/*` and `Platform/Gtk/*`) for: activity check, opening URIs, the rubber band, raw printing and mouse hooks. Shared files stay free of `#if` except where a seam would be heavier than the condition. | Keeps the shared sources readable. The Windows implementations are the current code, moved without changing behaviour. |
 | 6 | Mouse hooks on GTK | **Control-level events** (`MouseDown/Up/Move` of `PageViewer`, already in client coordinates) instead of global hooks. `Hinstance`/`EntryAssembly` remain as no-ops on GTK. | Global hooks have no portable equivalent, and the handlers only need events inside the page view. GTK's implicit grab delivers drag moves outside the control (to verify, Phase 4). |
 | 7 | Rubber band and back buffer on GTK | Draw the selection frame as an **overlay in `OnPaint`** and call `Invalidate()` on mouse move. Use `DoubleBuffered = true` and `e.Graphics` instead of `BufferedGraphics` + `CreateGraphics()`. | `CreateGraphics()` is deferred on GTK and GTK 4 is double buffered by itself. Windows keeps its current XOR code behind the seam. Unifying the two is an optional follow-up. |
@@ -223,6 +223,7 @@ Total: about **15-22 weeks** (was 13-19).
 - Engine tests: add `net10.0` to `PdfViewerLibrary.Engine.Tests`. Replace the `System.Drawing` use in the
   10 test files that use it with `DibBitmap` comparisons, or keep it on the Windows TFMs only. Run the suite on Linux.
 
+
 **Exit:** the engine tests pass on `net10.0` on Windows and Linux with the same reference outputs (the system-font
 cases may be skipped when no substitute is present, and are listed). The Windows TFMs are unchanged and their tests
 still pass.
@@ -238,6 +239,13 @@ still pass.
   .NET Core it goes through `xdg-open` and `open` outside Windows.
 - Remove `Wrapping/x86`, `Wrapping/x64` and the `Net4x.PdfLibNetLibrary` reference (dead code after the native
   removal). The test project also references that package.
+
+**Behaviour change (done): `LoadPdf` no longer creates the control's handle.** Rendering used to need the HWND
+(`RenderPage(IntPtr, ...)`), so `PdfViewerControl.LoadPdf` forced `Handle` to be created. With `IPdfPortableRendering`
+it does not: a control that was never shown can load and render a document. The render-finished callbacks, which arrive
+on a worker thread, go through `InvokeFromRenderThread`, which does nothing while the handle does not exist or the
+control is disposed, and swallows `ObjectDisposedException` and `InvalidOperationException` raised by a handle destroyed
+in between. A consumer that relied on the handle being created as a side effect of `LoadPdf` has to create it itself.
 
 **Exit:** the full `PdfViewerLibrary.Tests` suite passes on `net10.0-windows`. The Windows build has no `#if GTK`
 outside `Platform/`.
