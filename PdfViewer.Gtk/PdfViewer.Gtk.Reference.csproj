@@ -25,8 +25,6 @@
 		<None Remove="Program.vb" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
-		<PackageReference Include="Net4x.InputBoxLibrary.BaseTypes" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
 		<PackageReference Include="Gtk.Windows.Forms.Base" Version="1.4.2464.*" />
 	</ItemGroup>
 	<ItemGroup>
