@@ -297,7 +297,7 @@ __pycache__/
 *.odx.cs
 *.xsd.cs
 *.tlog
-/Docs/PdfViewerLibrary/html
+/docs/PdfViewerLibrary/html
 *.lastbuildstate
 /PdfViewerLibrary/obj40
 obj_x64

@@ -23,7 +23,7 @@ differences of the GTK package are listed in its README.
 | `PdfEngine/` | The managed PDF engine (`src/PdfViewerLibrary.Engine`, a port of pdf.js and FreeType 2.4.3), its tests, its test corpus and the pdf.js reference harness (`tools/pdfjs-harness`). |
 | `PdfViewerLibrary.Test/`, `PdfViewerLibrary.Gtk.Tests/` | xUnit tests of the Windows and of the GTK library (unit, functional and UI tests; per-OS screenshot baselines for GTK). |
 | `PdfViewer/`, `PdfViewer.Gtk/`, `LoadStream/` | Sample applications. |
-| `Docs/` | Doxygen configuration and the [documentation index](Docs/README.md). |
+| `docs/` | Doxygen configuration, the GitHub Pages site and the [documentation index](docs/README.md). |
 
 ## Building
 

@@ -33,11 +33,11 @@ Index of the documentation of this repository. Start with the [repository README
 ## API reference (Doxygen)
 
 `PdfViewerLibrary/Doxyfile` in this folder generates the HTML (and HTML Help) API reference of `PdfViewerLibrary/` into
-`Docs/PdfViewerLibrary`. The generated files are not committed. From `Docs/PdfViewerLibrary`:
+`docs/PdfViewerLibrary`. The generated files are not committed. From `docs/PdfViewerLibrary`:
 
 ```
 doxygen Doxyfile
 ```
 
-The Doxyfile writes to `$(SolutionDir)Docs\PdfViewerLibrary`: set the `SolutionDir` environment variable to the repository
+The Doxyfile writes to `$(SolutionDir)docs\PdfViewerLibrary`: set the `SolutionDir` environment variable to the repository
 root (with a trailing separator) first.
