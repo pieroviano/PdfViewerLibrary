@@ -16,9 +16,16 @@ namespace PdfViewerLibrary.Platform
         /// <summary>Remembers the frame whose opposite corners are <paramref name="start" /> and <paramref name="end" />.</summary>
         public void Set(Control control, Color color, Point start, Point end)
         {
-            _frames.Remove(control);
+            Frame old;
+            var dirty = Bounds(new Frame(color, start, end));
+            if (_frames.TryGetValue(control, out old))
+            {
+                dirty = Rectangle.Union(dirty, Bounds(old));
+                _frames.Remove(control);
+            }
+
             _frames.Add(control, new Frame(color, start, end));
-            control.Invalidate();
+            control.Invalidate(dirty);
         }
 
         /// <summary>Draws the frame of <paramref name="control" />, if any.</summary>
@@ -43,8 +50,16 @@ namespace PdfViewerLibrary.Platform
             if (_frames.TryGetValue(control, out frame))
             {
                 _frames.Remove(control);
-                control.Invalidate();
+                control.Invalidate(Bounds(frame));
             }
+        }
+
+        // The frame and its 2 pixel pen, with a margin for rounding.
+        private static Rectangle Bounds(Frame frame)
+        {
+            var left = Math.Min(frame.Start.X, frame.End.X);
+            var top = Math.Min(frame.Start.Y, frame.End.Y);
+            return new Rectangle(left - 3, top - 3, Math.Abs(frame.End.X - frame.Start.X) + 6, Math.Abs(frame.End.Y - frame.Start.Y) + 6);
         }
 
         private sealed class Frame

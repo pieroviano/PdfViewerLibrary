@@ -139,6 +139,12 @@ namespace PdfViewerLibrary.Controls
             return pp;
         }
 
+        // In zoom mode a selection can start anywhere on the page, which is drawn at PageBounds, not at the origin.
+        private bool InZoomSelectionArea(Point p)
+        {
+            return IsActive && _pageViewerCursorStatus == PageViewerCursorStatus.Zoom && ClientRectangle.Contains(p);
+        }
+
         /// <summary>
         /// Mouses the in page.
         /// </summary>
@@ -222,7 +228,7 @@ namespace PdfViewerLibrary.Controls
         {
             PointerDown?.Invoke(this, e);
             var pos = e.Location; // PointToClient(e.Location);
-            if (MouseInPage(pos) && e.Button == MouseButtons.Left)
+            if (e.Button == MouseButtons.Left && (MouseInPage(pos) || InZoomSelectionArea(pos)))
             {
                 _pointCurrent = e.Location;
                 _pointStart = e.Location;
@@ -244,7 +250,7 @@ namespace PdfViewerLibrary.Controls
             PointerMove?.Invoke(this, e);
             var pos = e.Location; // PointToClient(e.Location);
 
-            if (MouseInPage(pos) && _bMouseCaptured)
+            if (_bMouseCaptured && (MouseInPage(pos) || InZoomSelectionArea(pos)))
             {
                 int offsetX;
                 int offsetY;
@@ -302,8 +308,8 @@ namespace PdfViewerLibrary.Controls
             {
                 _bMouseCaptured = false;
                 Cursor = Cursors.Cross;
-                var area = Rectangle.Intersect(SelectionRectangle(_pointStart, e.Location),
-                    new Rectangle(0, 0, CurrentView.Width, CurrentView.Height));
+                // The viewer that zooms clips the rectangle to the page.
+                var area = SelectionRectangle(_pointStart, e.Location);
                 ZoomRectangleSelected?.Invoke(this, new ZoomRectangleArgs(area));
                 base.OnMouseUp(e);
                 return;
@@ -327,8 +333,8 @@ namespace PdfViewerLibrary.Controls
         }
 
         /// <summary>
-        /// Raised when the left button is released after a drag in zoom mode, with the dragged rectangle clipped to the
-        /// page area. A click without a drag raises it with an empty rectangle.
+        /// Raised when the left button is released after a drag in zoom mode, with the dragged rectangle, which can reach
+        /// outside the page (the receiver clips it). A click without a drag raises it with an empty rectangle.
         /// </summary>
         internal event EventHandler<ZoomRectangleArgs> ZoomRectangleSelected;
 

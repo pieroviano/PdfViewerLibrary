@@ -154,7 +154,22 @@ namespace PdfViewerLibrary.Controls
         /// Gets the PDF document.
         /// </summary>
         /// <value>The PDF document.</value>
-        public IPdfWrapper PdfDocument { get; private set; }
+        public IPdfWrapper PdfDocument
+        {
+            get => _pdfDocument;
+            private set
+            {
+                if (!ReferenceEquals(_pdfDocument, value))
+                {
+                    // A selection mode of the old document does not carry over.
+                    ZoomRectangleMode = false;
+                }
+
+                _pdfDocument = value;
+            }
+        }
+
+        private IPdfWrapper _pdfDocument;
 
         private IPdfForm _emptyForm;
         private IPdfForm _watchedForm;

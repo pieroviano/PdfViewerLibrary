@@ -310,5 +310,76 @@ namespace PdfViewerLibrary.Test
                 Assert.Equal(before, s.Document.Zoom);
             });
         }
+
+        // Zooms out until the page is narrower than the view, so it is drawn centred, away from the origin.
+        private static void ZoomOutUntilCentred(Session s)
+        {
+            var zoomOut = typeof(PdfViewerControl).GetMethod("tsbZoomOut_Click", NonPublic);
+            for (var i = 0; i < 8 && s.Page.PageBounds.X <= 40; i++)
+            {
+                zoomOut.Invoke(s.Viewer, new object[] { null, EventArgs.Empty });
+                s.Settle();
+            }
+
+            Assert.True(s.Page.PageBounds.X > 0, "the page is not narrower than the view: " + s.Page.PageBounds);
+        }
+
+        [Fact]
+        public void SelectingOnTheRightOfAPageNarrowerThanTheView_ZoomsToTheWholeRectangle()
+        {
+            WithDocument(s =>
+            {
+                ZoomOutUntilCentred(s);
+                var bounds = s.Page.PageBounds;
+                var area = new Rectangle(bounds.Right - 70, bounds.Top + 20, 60, 60);
+                var before = s.Document.Zoom;
+                var availableWidth = s.Page.Width - s.Page.Margin.Size.Width - s.Page.ScrollBarSize.Width;
+                var availableHeight = s.Page.Height - s.Page.Margin.Size.Height - s.Page.ScrollBarSize.Height;
+                var expected = before * Math.Min(availableWidth / (double)area.Width, availableHeight / (double)area.Height);
+
+                s.Button.PerformClick();
+                s.Select(area);
+
+                Assert.False(s.Viewer.ZoomRectangleMode);
+                Assert.Equal(Math.Min(expected, Math.Max(600, before)), s.Document.Zoom, 1);
+            });
+        }
+
+        [Fact]
+        public void Escape_ThroughTheKeyMessagePath_LeavesTheMode_WhateverHasTheFocus()
+        {
+            WithDocument(s =>
+            {
+                s.Button.PerformClick();
+                Assert.True(s.Viewer.ZoomRectangleMode);
+
+                var key = new Message { Msg = 0x100, WParam = (IntPtr)(int)Keys.Escape };
+                typeof(PdfViewerControl).GetMethod("ProcessCmdKey", NonPublic)
+                    .Invoke(s.Viewer, new object[] { key, Keys.Escape });
+
+                Assert.False(s.Viewer.ZoomRectangleMode);
+                Assert.False(s.Button.Checked);
+            });
+        }
+
+        [Fact]
+        public void LoadingAnotherDocument_LeavesTheMode()
+        {
+            WithDocument(s =>
+            {
+                s.Button.PerformClick();
+                Assert.True(s.Viewer.ZoomRectangleMode);
+
+                using (var files = new TestFiles())
+                {
+                    var result = false;
+                    s.Viewer.LoadPdf(files.PdfPath, true, ref result);
+                    Assert.True(result);
+                }
+
+                Assert.False(s.Viewer.ZoomRectangleMode);
+                Assert.False(s.Button.Checked);
+            });
+        }
     }
 }

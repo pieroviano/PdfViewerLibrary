@@ -71,6 +71,19 @@ namespace PdfViewerLibrary.Controls
             tsbZoomRectangle.Checked = ZoomRectangleMode;
         }
 
+        /// <inheritdoc />
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            // Esc leaves the mode whichever child has the focus, and before a form's CancelButton takes it.
+            if (keyData == Keys.Escape && ZoomRectangleMode)
+            {
+                ZoomRectangleMode = false;
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         private void PageViewControl_KeyDownZoomRectangle(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape && ZoomRectangleMode)
