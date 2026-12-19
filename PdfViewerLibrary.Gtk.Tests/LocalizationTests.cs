@@ -9,7 +9,7 @@ using Xunit;
 namespace PdfViewerLibrary.Test
 {
     /// <summary>
-    /// The forms and controls are localised through satellite resources (it, es, and the neutral English). Switching
+    /// The forms and controls are localised through satellite resources (it, es, fr, de, pt, and the neutral English, which is also the fallback of a culture without satellite). Switching
     /// <see cref="CultureInfo.CurrentUICulture" /> before a form is created must give its translated strings on the GTK
     /// layer too.
     /// </summary>
@@ -45,7 +45,7 @@ namespace PdfViewerLibrary.Test
         [InlineData("it", "&Cerca primo", "Maiuscolo/minuscolo")]
         [InlineData("es", "&Buscar", "Coincidir Mayusculas")]
         [InlineData("en", "&Search first", "Match upper/lower case")]
-        [InlineData("fr", "&Search first", "Match upper/lower case")]
+        [InlineData("ja", "&Search first", "Match upper/lower case")]
         public void SearchDialog_ShowsTheStringsOfTheUiCulture(string culture, string search, string matchCase)
         {
             WithUiCulture(culture, () => Ui.Run(() =>
@@ -78,7 +78,7 @@ namespace PdfViewerLibrary.Test
 
         [Theory]
         [InlineData("it", "Informazioni")]
-        [InlineData("es", "About")]
+        [InlineData("es", "Acerca de")]
         [InlineData("en", "About")]
         public void AboutDialog_ShowsTheTitleOfTheUiCulture(string culture, string title)
         {
