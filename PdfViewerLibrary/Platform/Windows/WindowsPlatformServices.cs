@@ -110,11 +110,18 @@ namespace PdfViewerLibrary.Platform.Windows
         }
 
         /// <summary>
-        /// The raw PostScript path suits PostScript printers only. The printers installed by Windows itself ("Microsoft Print to
-        /// PDF", "Microsoft XPS Document Writer") have GDI/XPS drivers that discard it, and a file named in the settings is an
-        /// output of the GDI job (<c>lpszOutput</c>), so both go through <see cref="PrintDocument" />.
+        /// The raw PostScript path suits PostScript printers only: GDI/XPS drivers (the "Microsoft Print to PDF" and "Microsoft XPS
+        /// Document Writer" printers, most consumer printers) silently discard it. So GDI is the default and the raw path is kept
+        /// for drivers that accept PostScript passthrough. A file named in the settings is an output of the GDI job
+        /// (<c>lpszOutput</c>), so it always goes through <see cref="PrintDocument" />.
         /// </summary>
         internal static bool UsesGdiPrinting(PrinterSettings settings)
+        {
+            return UsesGdiPrinting(settings, SupportsPostScriptPassthrough);
+        }
+
+        /// <summary>Decides the print path; <paramref name="supportsPostScript" /> tells whether a printer accepts raw PostScript.</summary>
+        internal static bool UsesGdiPrinting(PrinterSettings settings, Func<string, bool> supportsPostScript)
         {
             if (settings == null)
             {
@@ -126,7 +133,58 @@ namespace PdfViewerLibrary.Platform.Windows
                 return true;
             }
 
-            return !string.IsNullOrEmpty(settings.PrinterName) && settings.PrinterName.StartsWith("Microsoft ", StringComparison.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(settings.PrinterName))
+            {
+                return false;
+            }
+
+            return !supportsPostScript(settings.PrinterName);
+        }
+
+        private const int QueryEscapeSupport = 8;
+        private const int PostScriptPassthrough = 4115;
+
+        [DllImport("gdi32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+        private static extern IntPtr CreateDC(string driver, string device, string output, IntPtr initData);
+
+        [DllImport("gdi32.dll")]
+        private static extern bool DeleteDC(IntPtr hdc);
+
+        [DllImport("gdi32.dll", SetLastError = true)]
+        private static extern int ExtEscape(IntPtr hdc, int escape, int inputSize, ref int input, int outputSize, IntPtr output);
+
+        /// <summary>Whether the driver of the printer supports the <c>POSTSCRIPT_PASSTHROUGH</c> escape. False when it cannot be determined.</summary>
+        private static bool SupportsPostScriptPassthrough(string printerName)
+        {
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+            {
+                return false;
+            }
+
+            IntPtr hdc;
+            try
+            {
+                hdc = CreateDC("WINSPOOL", printerName, null, IntPtr.Zero);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                return false;
+            }
+
+            if (hdc == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            try
+            {
+                var code = PostScriptPassthrough;
+                return ExtEscape(hdc, QueryEscapeSupport, sizeof(int), ref code, 0, IntPtr.Zero) > 0;
+            }
+            finally
+            {
+                DeleteDC(hdc);
+            }
         }
 
         private const double PrintUnitsPerInch = 100;
