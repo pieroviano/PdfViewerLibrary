@@ -75,7 +75,8 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             foreach (string dir in path.Split(Path.PathSeparator))
             {
                 if (dir.Length == 0) continue;
-                foreach (string name in new[] { "node.exe", "node" })
+                // Only a native node off Windows: a node.exe reached through /mnt/c on PATH cannot run the harness.
+                foreach (string name in Path.DirectorySeparatorChar == '\\' ? new[] { "node.exe", "node" } : new[] { "node" })
                 {
                     try
                     {
