@@ -34,6 +34,9 @@ namespace PdfViewerLibrary.Test
                             Ui.Pump();
                         }
 
+                        // The window gets its size on a later frame, which can take longer than a fixed number of pumps.
+                        Ui.WaitForAllocation(form);
+
                         if (Os == "windows")
                         {
                             BaselineStore.InProjectDirectory().Verify(form, "main-form-windows");

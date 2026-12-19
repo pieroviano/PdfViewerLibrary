@@ -92,16 +92,19 @@ namespace PdfViewerLibrary.Test
         /// <summary>Renders what the control shows on screen (the GTK equivalent of <c>DrawToBitmap</c>).</summary>
         public static Bitmap Capture(Control control)
         {
+            WaitForAllocation(control);
+            return UiCapture.Capture(control);
+        }
+
+        /// <summary>Pumps until the widget of the control has a size (the first window of a process can take a few frames).</summary>
+        public static void WaitForAllocation(Control control)
+        {
             Pump();
-            // The first window of a process can take a few frames to get its allocation.
             if (control.GtkControl is Gtk.Widget widget)
             {
-#pragma warning disable CS0612
-                PumpUntil(() => widget.AllocatedWidth > 0 && widget.AllocatedHeight > 0);
-#pragma warning restore CS0612
+                // The same test UiCapture applies to the widget.
+                PumpUntil(() => widget.Width > 0 && widget.Height > 0);
             }
-
-            return UiCapture.Capture(control);
         }
 
         public static Func<bool> WhenShown<T>(Action<T> handler) where T : Form
