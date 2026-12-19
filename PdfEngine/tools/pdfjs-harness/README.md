@@ -8,7 +8,7 @@ no npm dependencies.
 
 ## Setup
 
-1. Node 22.15 or newer (developed with Node 26.13.1). Needs `module.registerHooks`.
+1. A Node with `module.registerHooks`, `Promise.try` and `Uint8Array.prototype.toHex` (Node 22 and 24 lack the last ones; developed with Node 26.13.1).
 2. The pdf.js checkout: `PdfEngine/external/pdf.js` (`git submodule update --init`), or point `PDFENGINE_PDFJS_DIR`
    at any checkout of that commit (only `src/` and, for the corpus, `test/pdfs/` are read).
 3. Nothing to install. No `npm install`, no build: the scripts import `src/pdf.js` and `src/core/worker.js` directly.
@@ -98,7 +98,7 @@ text). A widget pdf.js decides not to touch (unchanged value, or no appearance i
 
 `tests/PdfViewerLibrary.Engine.Tests/Forms/PdfJsHarness.cs`: `PdfJsHarness.Run("check.mjs", args)` returns exit code,
 stdout and stderr (`HarnessResult.Json` parses stdout). `[PdfJsHarnessFact]` / `[PdfJsHarnessTheory]` skip with a message when node
-(PATH or `PDFENGINE_NODE`, 22.15+) or the pdf.js sources are missing. Smoke tests are in `PdfJsHarnessTests.cs`.
+(PATH or `PDFENGINE_NODE`, with the features above) or the pdf.js sources are missing. Smoke tests are in `PdfJsHarnessTests.cs`.
 
 ## Shims needed to run pdf.js `src` in Node (all in `lib/setup.mjs`)
 

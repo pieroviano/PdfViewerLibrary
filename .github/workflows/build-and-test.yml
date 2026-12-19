@@ -68,8 +68,8 @@ jobs:
       # The pdf.js harness tests skip without node >= 22.15.
       - uses: actions/setup-node@v4
         with:
-          # pdf.js calls Promise.try, which Node 22 lacks.
-          node-version: '24'
+          # pdf.js calls Promise.try and Uint8Array.prototype.toHex, which Node 22 and 24 lack.
+          node-version: '26'
 
       - name: Install GTK 4 (Linux)
         if: runner.os == 'Linux'

@@ -55,10 +55,10 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
                 if (node == null) { _reason = "node was not found (put it on PATH or set PDFENGINE_NODE)"; return; }
                 HarnessResult v = Execute(node, "--version", null);
                 if (v.ExitCode != 0) { _reason = "node --version failed: " + v.StdErr; return; }
-                // module.registerHooks needs Node 22.15 / 23.5 or newer.
-                string[] parts = v.StdOut.Trim().TrimStart('v').Split('.');
-                int major = int.Parse(parts[0]), minor = int.Parse(parts[1]);
-                if (major < 22 || (major == 22 && minor < 15)) { _reason = "node " + v.StdOut.Trim() + " is too old (22.15 or newer needed)"; return; }
+                // The harness needs module.registerHooks; the pinned pdf.js sources call Promise.try and
+                // Uint8Array.prototype.toHex. Probe the features rather than guess the version that has them all.
+                HarnessResult f = Execute(node, "-p \"typeof require('node:module').registerHooks === 'function' && typeof Promise.try === 'function' && typeof Uint8Array.prototype.toHex === 'function'\"", null);
+                if (f.ExitCode != 0 || f.StdOut.Trim() != "true") { _reason = "node " + v.StdOut.Trim() + " is too old (it lacks module.registerHooks, Promise.try or Uint8Array.prototype.toHex)"; return; }
                 _node = node;
             }
             catch (Exception e)
