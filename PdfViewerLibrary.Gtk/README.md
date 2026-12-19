@@ -14,7 +14,7 @@ on Linux and macOS.
 | OS | Status |
 |---|---|
 | Windows 10/11 | Built and tested (unit tests and screenshots). |
-| Linux | Built and tested on Ubuntu 24.04 under WSL2, with ICU and a headless Broadway display (`gtk4-broadwayd`, `GDK_BACKEND=broadway`): the test suite of this package passed twice there. Real desktops (WSLg, X11, Wayland) and `xvfb` were not covered by the latest run; the sample was only checked to start. Other distributions with GTK 4 should work but were not tested. |
+| Linux | Built and tested on Ubuntu 24.04 under WSL2, with ICU and a headless Broadway display (`gtk4-broadwayd`, `GDK_BACKEND=broadway`): the test suite of this package passed twice there. The suite also passes under `xvfb` (`GDK_BACKEND=x11`). Real desktops (WSLg, Wayland) were not covered; the sample was only checked to start. Other distributions with GTK 4 should work but were not tested. |
 | macOS | Not tested. GTK on macOS must run on the process main thread and there is no test host for it yet: treat it as build-only. |
 
 ## Requirements
@@ -45,10 +45,7 @@ on Linux and macOS.
   are no global mouse hooks. Link hover and link clicks use the mouse events of the page view.
 - **`IsActive`.** The control reacts to the mouse while its form is the active one or the control has focus. On Windows the
   corresponding check never succeeds and the viewer works through the control events only.
-- **Rubber band.** The zoom rectangle mode cannot be entered in the product, on this package or on the Windows one: nothing
-  assigns the cursor status `Zoom` (the field is read-only and fixed to `Move`). The frame is drawn as an overlay of the page
-  view paint, not as an XOR line, but it is reached only by tests that set the status by reflection. This is pre-existing dead
-  code, pending a decision on whether to remove it or to give it an entry point.
+- **Rubber band.** The zoom selection frame is an overlay of the page view paint, not an XOR line. It is reachable through the "Zoom area" toolbar button (`PdfViewerControl.ZoomRectangleMode`): drag a rectangle on the page to zoom to it, Esc cancels.
 - **Printing.** Printing goes through `PrintDocument`: each page is the engine's bitmap drawn at the printer resolution
   (clamped to 150-300 dpi, 300 by default) and fitted into the page margins. The layer keeps every page of a job in memory
   until it is printed, so the resolution of a long job is lowered (never below 100 dpi) to stay within about 512 MB; a job of
@@ -73,8 +70,8 @@ The package depends on packages that exist only in the local feed until they are
 - `Net4x.InputBoxLibrary.BaseTypes` and `Net4x.InputBoxLibrary.Common` (2.0.0.26352) and `Net4x.WindowsFormsLibrary.Gtk`
   (2.0.0.26352). The package itself requires `Net4x.InputBoxLibrary.Gtk` 2.0.0.26350, which is on nuget.org.
 
-The Gtk packages are versioned by date, so two different builds of the layer can carry the same number. Publish the set that
-was built from one layer commit, and do not restore an earlier build under the same number.
+The Gtk packages are versioned by date. Repacking at the same version is fine: `Net4x.NuGetUtility` evicts the cached package
+on build and these packages are not on nuget.org. After a repack, copy the whole set built from one layer commit into every feed.
 
 ## License
 

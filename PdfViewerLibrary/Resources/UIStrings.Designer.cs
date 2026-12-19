@@ -320,5 +320,23 @@ namespace PdfViewerLibrary.Resources {
                 return ResourceManager.GetString("FormSaveErrorMessage", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Zoom area.
+        /// </summary>
+        internal static string ZoomRectangleButton {
+            get {
+                return ResourceManager.GetString("ZoomRectangleButton", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Zoom to a rectangle: drag a rectangle on the page (Esc cancels).
+        /// </summary>
+        internal static string ZoomRectangleToolTip {
+            get {
+                return ResourceManager.GetString("ZoomRectangleToolTip", resourceCulture);
+            }
+        }
     }
 }

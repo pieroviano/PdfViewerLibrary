@@ -79,7 +79,8 @@ namespace PdfViewerLibrary.Controls
         {
             get
             {
-                if (_disposed || !_owner.FormFillingEnabled || Document == null)
+                // The fields are not used while a rectangle is being selected to zoom to.
+                if (_disposed || !_owner.FormFillingEnabled || _owner.ZoomRectangleMode || Document == null)
                 {
                     return false;
                 }
@@ -271,7 +272,7 @@ namespace PdfViewerLibrary.Controls
         {
             // The widget is found where the button went down: the page viewer may scroll before the click is raised.
             _downPoint = e.Location;
-            _downWidget = e.Button == MouseButtons.Left ? HitTest(e.Location) : null;
+            _downWidget = e.Button == MouseButtons.Left && !_owner.ZoomRectangleMode ? HitTest(e.Location) : null;
             _downRecorded = e.Button == MouseButtons.Left;
         }
 
@@ -355,6 +356,12 @@ namespace PdfViewerLibrary.Controls
         /// </summary>
         internal bool UpdateCursor(Point client)
         {
+            if (_owner.ZoomRectangleMode)
+            {
+                SetTip(null);
+                return false;
+            }
+
             var widget = HitTest(client);
             SetTip(widget == null ? null : widget.AlternateName);
             if (widget != null && widget.IsInteractive)

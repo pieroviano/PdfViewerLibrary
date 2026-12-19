@@ -139,6 +139,12 @@ namespace PdfViewerLibrary.Controls
             return pp;
         }
 
+        // In zoom mode a selection can start anywhere on the page, which is drawn at PageBounds, not at the origin.
+        private bool InZoomSelectionArea(Point p)
+        {
+            return IsActive && _pageViewerCursorStatus == PageViewerCursorStatus.Zoom && ClientRectangle.Contains(p);
+        }
+
         /// <summary>
         /// Mouses the in page.
         /// </summary>
@@ -222,7 +228,7 @@ namespace PdfViewerLibrary.Controls
         {
             PointerDown?.Invoke(this, e);
             var pos = e.Location; // PointToClient(e.Location);
-            if (MouseInPage(pos) && e.Button == MouseButtons.Left)
+            if (e.Button == MouseButtons.Left && (MouseInPage(pos) || InZoomSelectionArea(pos)))
             {
                 _pointCurrent = e.Location;
                 _pointStart = e.Location;
@@ -244,7 +250,7 @@ namespace PdfViewerLibrary.Controls
             PointerMove?.Invoke(this, e);
             var pos = e.Location; // PointToClient(e.Location);
 
-            if (MouseInPage(pos) && _bMouseCaptured)
+            if (_bMouseCaptured && (MouseInPage(pos) || InZoomSelectionArea(pos)))
             {
                 int offsetX;
                 int offsetY;
@@ -270,9 +276,7 @@ namespace PdfViewerLibrary.Controls
                         ScrollPosition = new Point(_pointX, _pointY);
                         break;
                     case PageViewerCursorStatus.Zoom:
-                        Cursor = Cursors.SizeAll;
-                        offsetX = e.X - _pointCurrent.X;
-                        offsetY = e.Y - _pointCurrent.Y;
+                        Cursor = Cursors.Cross;
                         _pointCurrent = e.Location; //Update current Point
                         DrawRubberFrame();
                         break;
@@ -299,6 +303,18 @@ namespace PdfViewerLibrary.Controls
                 PlatformServices.Current.EndRubberLine(this);
             }
 
+            // The selection ends where the button is released, also outside of the page area.
+            if (_bMouseCaptured && e.Button == MouseButtons.Left && GetCursorStatus(e) == PageViewerCursorStatus.Zoom)
+            {
+                _bMouseCaptured = false;
+                Cursor = Cursors.Cross;
+                // The viewer that zooms clips the rectangle to the page.
+                var area = SelectionRectangle(_pointStart, e.Location);
+                ZoomRectangleSelected?.Invoke(this, new ZoomRectangleArgs(area));
+                base.OnMouseUp(e);
+                return;
+            }
+
             var pos = e.Location; // PointToClient(e.Location);
             if (MouseInPage(pos) && _bMouseCaptured)
             {
@@ -309,11 +325,49 @@ namespace PdfViewerLibrary.Controls
                         break;
                 }
 
-                Cursor = Cursors.Default;
+                Cursor = _pageViewerCursorStatus == PageViewerCursorStatus.Zoom ? Cursors.Cross : Cursors.Default;
                 _bMouseCaptured = false;
                 base.OnMouseUp(e);
             }
 
+        }
+
+        /// <summary>
+        /// Raised when the left button is released after a drag in zoom mode, with the dragged rectangle, which can reach
+        /// outside the page (the receiver clips it). A click without a drag raises it with an empty rectangle.
+        /// </summary>
+        internal event EventHandler<ZoomRectangleArgs> ZoomRectangleSelected;
+
+        /// <summary>
+        /// Gets or sets what dragging the left button does: <see cref="PageViewerCursorStatus.Move" /> (the default) pans
+        /// the page, <see cref="PageViewerCursorStatus.Zoom" /> draws a selection frame and raises
+        /// <see cref="ZoomRectangleSelected" /> when the button is released. Setting it cancels a drag in progress.
+        /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        internal PageViewerCursorStatus CursorStatus
+        {
+            get => _pageViewerCursorStatus;
+            set
+            {
+                if (_pageViewerCursorStatus == value)
+                {
+                    return;
+                }
+
+                _pageViewerCursorStatus = value;
+                if (_bMouseCaptured)
+                {
+                    _bMouseCaptured = false;
+                }
+
+                PlatformServices.Current.EndRubberLine(this);
+                Cursor = value == PageViewerCursorStatus.Zoom ? Cursors.Cross : Cursors.Default;
+            }
+        }
+
+        private static Rectangle SelectionRectangle(Point a, Point b)
+        {
+            return Rectangle.FromLTRB(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y));
         }
 
         /// <summary>
@@ -615,7 +669,7 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// The page viewer cursor status
         /// </summary>
-        private readonly PageViewerCursorStatus _pageViewerCursorStatus = PageViewerCursorStatus.Move;
+        private PageViewerCursorStatus _pageViewerCursorStatus = PageViewerCursorStatus.Move;
         /// <summary>
         /// The point start
         /// </summary>

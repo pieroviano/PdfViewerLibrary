@@ -24,6 +24,24 @@ namespace PdfViewerLibrary.Test
             _output = output;
         }
 
+        private static readonly Size BaselineArea = new Size(654, 584);
+
+        private static void ResizeFormUntil(Control control, Size area)
+        {
+            var form = control.FindForm();
+            var watch = Stopwatch.StartNew();
+            while (control.Size != area && watch.Elapsed < TimeSpan.FromSeconds(10))
+            {
+                form.Size += area - control.Size;
+                for (var i = 0; i < 10; i++)
+                {
+                    Ui.Pump();
+                }
+            }
+
+            Assert.Equal(area, control.Size);
+        }
+
         private static string Os => RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "windows" : "linux";
 
         private static void WithPageView(Action<PdfViewerControl, PageViewer> test)
@@ -61,6 +79,12 @@ namespace PdfViewerLibrary.Test
         {
             WithPageView((viewer, pageView) =>
             {
+                // The window the form is given is a few pixels off its client size on some display servers (X11 without a
+                // window manager, xvfb), which changes the width of the page view. Size the form until the page view
+                // has the area of the baselines, so the capture is the same on every backend.
+                ResizeFormUntil(pageView, BaselineArea);
+                Ui.PumpUntil(() => !viewer.PdfDocument.IsBusy);
+                for (int i = 0; i < 10; i++) Ui.Pump();
                 BaselineStore.InProjectDirectory().Verify(pageView, "page-view-" + Os);
             });
         }

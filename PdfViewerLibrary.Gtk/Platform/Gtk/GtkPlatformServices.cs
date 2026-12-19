@@ -31,7 +31,7 @@ namespace PdfViewerLibrary.Platform.Gtk
 
         private readonly object _lock = new object();
         private readonly List<MouseSubscription> _subscriptions = new List<MouseSubscription>();
-        private readonly ConditionalWeakTable<Control, RubberLine> _lines = new ConditionalWeakTable<Control, RubberLine>();
+        private readonly RubberFrameOverlay _overlay = new RubberFrameOverlay();
         private readonly ConditionalWeakTable<ComboBox, StrongBox<bool>> _droppedDown = new ConditionalWeakTable<ComboBox, StrongBox<bool>>();
 
         /// <inheritdoc />
@@ -99,33 +99,19 @@ namespace PdfViewerLibrary.Platform.Gtk
         /// <inheritdoc />
         public void DrawRubberLine(Control control, Color color, Point start, Point end)
         {
-            _lines.Remove(control);
-            _lines.Add(control, new RubberLine(color, start, end));
-            control.Invalidate();
+            _overlay.Set(control, color, start, end);
         }
 
         /// <inheritdoc />
         public void PaintOverlay(Control control, Graphics graphics)
         {
-            RubberLine line;
-            if (_lines.TryGetValue(control, out line))
-            {
-                using (var pen = new Pen(line.Color, 2))
-                {
-                    graphics.DrawLine(pen, line.Start, line.End);
-                }
-            }
+            _overlay.Paint(control, graphics);
         }
 
         /// <inheritdoc />
         public void EndRubberLine(Control control)
         {
-            RubberLine line;
-            if (_lines.TryGetValue(control, out line))
-            {
-                _lines.Remove(control);
-                control.Invalidate();
-            }
+            _overlay.Clear(control);
         }
 
         /// <inheritdoc />
@@ -393,22 +379,6 @@ namespace PdfViewerLibrary.Platform.Gtk
                     yield return viewer;
                 }
             }
-        }
-
-        private sealed class RubberLine
-        {
-            public RubberLine(Color color, Point start, Point end)
-            {
-                Color = color;
-                Start = start;
-                End = end;
-            }
-
-            public Color Color { get; }
-
-            public Point Start { get; }
-
-            public Point End { get; }
         }
 
         /// <summary>

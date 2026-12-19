@@ -71,31 +71,30 @@ namespace PdfViewerLibrary.Platform
         bool IsActive(Control control);
 
         /// <summary>
-        /// Draws the line of the zoom selection frame between two client points of <paramref name="control" />, directly on
-        /// the control. The Windows implementation draws it with an XOR raster operation, so that drawing it again erases it.
-        /// The GTK implementation cannot draw outside a paint event: it has to remember the line, invalidate the control
-        /// and draw the line in the next paint (see <see cref="Controls.PageViewer" />).
+        /// Shows the zoom selection frame: the rectangle whose opposite corners are two client points of
+        /// <paramref name="control" /> (a line when it has no width or no height). Neither implementation draws outside a
+        /// paint event (no XOR drawing, no device context): the frame is remembered, the control is invalidated and
+        /// <see cref="PaintOverlay" /> draws it at the end of the next paint of <see cref="Controls.PageViewer" />.
+        /// Calling it again moves the frame.
         /// </summary>
         /// <param name="control">The control to draw on.</param>
-        /// <param name="color">The color of the line.</param>
-        /// <param name="start">The start point, in client coordinates.</param>
-        /// <param name="end">The end point, in client coordinates.</param>
+        /// <param name="color">The color of the frame.</param>
+        /// <param name="start">One corner, in client coordinates.</param>
+        /// <param name="end">The opposite corner, in client coordinates.</param>
         void DrawRubberLine(Control control, Color color, Point start, Point end);
 
         /// <summary>
-        /// Called at the end of every paint of <see cref="Controls.PageViewer" />, after the page was rendered, so that an
-        /// implementation that cannot draw outside a paint event can draw its overlay (the rubber line) on
-        /// <paramref name="graphics" />. The Windows implementation does nothing.
+        /// Called at the end of every paint of <see cref="Controls.PageViewer" />, after the page was rendered, to draw the
+        /// frame set with <see cref="DrawRubberLine" /> on <paramref name="graphics" />.
         /// </summary>
         /// <param name="control">The control being painted.</param>
         /// <param name="graphics">The graphics of the paint.</param>
         void PaintOverlay(Control control, Graphics graphics);
 
         /// <summary>
-        /// Ends the rubber line started with <see cref="DrawRubberLine" />: the GTK implementation forgets the line and
-        /// invalidates the control. The Windows implementation does nothing.
+        /// Ends the frame started with <see cref="DrawRubberLine" />: it is forgotten and the control is invalidated.
         /// </summary>
-        /// <param name="control">The control the line was drawn on.</param>
+        /// <param name="control">The control the frame was drawn on.</param>
         void EndRubberLine(Control control);
 
         /// <summary>
