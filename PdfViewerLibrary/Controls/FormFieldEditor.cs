@@ -410,16 +410,7 @@ namespace PdfViewerLibrary.Controls
                 }
 
                 var list = (ListBox) control;
-                // GetSelected, not SelectedItems: the GTK layer's SelectedItems getter recurses while an item is selected.
-                var values = new List<string>();
-                for (var i = 0; i < list.Items.Count; i++)
-                {
-                    if (list.GetSelected(i))
-                    {
-                        values.Add(((PdfFormOption) list.Items[i]).ExportValue);
-                    }
-                }
-
+                var values = list.SelectedItems.Cast<PdfFormOption>().Select(o => o.ExportValue).ToList();
                 if (string.Join("\n", values.ToArray()) != _initial)
                 {
                     field.Values = values;
