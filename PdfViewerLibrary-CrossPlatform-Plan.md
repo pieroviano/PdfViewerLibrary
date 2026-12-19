@@ -482,6 +482,11 @@ the consumer check. The tests and the sample already existed from Phases 3 to 5.
 Note: a `ProjectReference` build of the library from the sample or the tests deletes the freshly packed nupkg from the worktree's `Packages/` (Net4x.CleanCache): the copy there was
 deleted by the test run and restored from the central feed.
 
+**Correction (w4-docs, 2026-12-19).** The package that this phase put in `C:\CommonLibrary\Packages` did not stay there: it was overwritten by a same-version pack (`3.0.0.26353`, the date-based
+version collides) made from the main checkout, which carried the old README. The Phase 6 result therefore did not describe what the feed held. The package was packed again from the merged tree (see "Repack of the package"
+below). Other corrections to this section: the Linux `PdfViewerLibrary.Gtk.Tests` result (526 passed, 4 failed, Broadway) was superseded by the merge run (629 passed, 2 skipped, 0 failed, twice); the `node.exe` condition and the engine
+figures are in the next section.
+
 **Consumer check (throw-away, not committed).** A project outside the repository with a `NuGet.config` pointing at the local feed and nothing but
 `<PackageReference Include="Net4x.PdfViewerLibrary.Gtk" Version="3.0.0.26353" />`, the sample's `Program.cs` and `App.config`:
 - Windows: `dotnet build -c Release` 0 warnings, 0 errors (the package restores `Net4x.Configuration.Library` transitively); `PdfViewer.Gtk.Consumer.exe stampeFineGiornata.pdf` stayed up until
@@ -510,12 +515,12 @@ The layer suites (`Gtk.Drawing.Tests`, `Gtk.Windows.Forms.Tests`) were not re-ru
 | Phase | Criterion | Status | Evidence and limits |
 |---|---|---|---|
 | 0 | Compile-error list, resx answer and bridge timing written in the plan; Phases 3-5 re-estimated | **Met** | "Phase 0 findings" (43 errors listed by root cause, the resx answer, the timings table, the re-estimate). Limit: the 1:1 paint cost of the bridge was extrapolated, not measured. |
-| 1 | Engine tests pass on `net10.0` on Windows and Linux with the same reference outputs; Windows TFMs unchanged and passing | **Met, with the ICU condition** | Windows 4527 passed, 4 skipped; Linux 4504 passed, 21 skipped, 0 failed with ICU. Without ICU, 13 tests fail (documented requirement). The Windows TFM suites were not re-run in this phase. |
+| 1 | Engine tests pass on `net10.0` on Windows and Linux with the same reference outputs; Windows TFMs unchanged and passing | **Met, with the ICU condition** | Windows `net10.0` 4527 passed, 4 skipped, 0 failed (also after the merge of the w4 tracks); `net8.0-windows` 4554 passed, 4 skipped; Linux 4504 passed, 21 skipped, 0 failed, with ICU (`LD_LIBRARY_PATH` to a user-space ICU, no invariant mode). Without ICU 13 tests fail (documented requirement). Limits: the Linux engine suite was not re-run after the merge of the w4 tracks; the 21 Linux skips were not examined; the pdf.js harness tests skipped or failed when WSL put `node.exe` on `PATH` until `PdfJsHarness.FindNode` was changed to look only for `node` off Windows (`fea7a5f`, merged). |
 | 2 | Full `PdfViewerLibrary.Tests` passes on `net10.0-windows`; the library has no GTK preprocessor condition outside `Platform/` | **Met** | Branch `xplat/w4-seam`: grep for `#if`/`#elif` with GTK in `PdfViewerLibrary` and `PdfViewerLibrary.Gtk` finds only `Platform/PlatformServices.cs:36` (`PlatformServices.Create()`, allowed). Windows full suite: 575 passed, 1 skipped (`FormCorpusUiTests`), 0 failed. The former spots (`FormFieldEditor`, `PdfViewerControl`, `PdfToTextUtilityInternal`, `EngineBitmaps`, `ManagedRendering`, `PdfWrapper`) now use `IPlatformServices` or per-platform files. |
 | 3 | The package builds on Windows and on Linux with `dotnet build` (no MSBuild or VS) | **Met** | Windows and Linux builds and packs of this phase: 0 errors. |
-| 4 | The sample opens, renders, scrolls, zooms (with the rubber band), searches, follows links, shows the outline and thumbnails, exports JPG and text, and prints, on Windows and Linux | **Partly met** | Per the Phase 4 table: opens, renders, scrolls, zooms, searches, outline, thumbnails, exports verified; the rubber band mode is unreachable in the product (readonly cursor status, dead code on Windows too) and is tested only through reflection; link following is tested through the pointer events of the page view since the merge of the w4 tracks (see that section); printing only to a PDF file, no physical printer. Linux evidence is from the Phase 4 run; this phase could not repeat the UI tests on a healthy WSLg (see above). Nobody looked at the sample window in this phase. |
-| 5 | The platform-neutral functional tests pass in the GTK test project | **Met on Windows; not confirmed on Linux in this phase** | Windows 530 passed. The `PdfWrapper*`/export tests are among the 526 that passed on Linux under Broadway; the four failures are UI render-count tests, not exports. |
-| 6 | Both test suites pass on Windows and Linux, and the package and the sample are published to the local `Packages/` feed | **Partly met** | Windows: both suites pass. Linux: `PdfViewerLibrary.Gtk.Tests` passes under Broadway twice after the merge of the w4 tracks (see that section); not re-run under WSLg or `xvfb` there. The package is in `C:\CommonLibrary\Packages` and the worktree feed. The sample is not a package (`GeneratePackageOnBuild` is false); it builds on both OSes and a consumer with a plain `PackageReference` builds and starts on both. CI, README and `CLAUDE.md` are done. macOS: untested. |
+| 4 | The sample opens, renders, scrolls, zooms (with the rubber band), searches, follows links, shows the outline and thumbnails, exports JPG and text, and prints, on Windows and Linux | **Partly met (not met for the rubber band)** | Per the Phase 4 table: opens, renders, scrolls, zooms, searches, outline, thumbnails, exports verified; the rubber band mode is unreachable in the product (readonly cursor status, dead code on Windows too) and is tested only through reflection; link following is tested through the pointer events of the page view since the merge of the w4 tracks (see that section); printing only to a PDF file, no physical printer. Linux evidence is from the Phase 4 run; this phase could not repeat the UI tests on a healthy WSLg (see above). Nobody looked at the sample window in this phase. |
+| 5 | The platform-neutral functional tests pass in the GTK test project | **Met** | Windows 629 passed, 2 skipped, 0 failed; Linux (Broadway, ICU) 629 passed, 2 skipped, 0 failed in two runs after the merge of the w4 tracks. The Phase 6 run had 4 render-count failures under Broadway; they were test-harness captures (`DrawToBitmap`), fixed by `Ui.Capture`. |
+| 6 | Both test suites pass on Windows and Linux, and the package and the sample are published to the local `Packages/` feed | **Partly met** | Windows: `PdfViewerLibrary.Gtk.Tests` 629 passed, `PdfViewerLibrary.Test` 582 passed. Linux: `PdfViewerLibrary.Gtk.Tests` passes under Broadway twice after the merge of the w4 tracks (see that section); not run under a healthy WSLg or `xvfb` (not installed), and the Linux engine suite was not re-run after the merge. The package in `C:\CommonLibrary\Packages` was repacked from the merged tree (see "Repack of the package"); the earlier copy had been overwritten. The sample is not a package (`GeneratePackageOnBuild` is false); it builds on both OSes and a consumer with a plain `PackageReference` builds and starts on both. CI, README and `CLAUDE.md` are done. macOS: untested. |
 
 ##### CI note
 
@@ -619,3 +624,38 @@ Findings recorded by the tracks:
 - Open: a rare link-test timeout seen under WSLg in review (about 2 in 21 batch runs) was not reproduced and has no known cause; the failure message now reports the page right after the click.
   On GTK, `TestRecognizePdf` still waits a fixed 4 s for the abandoned recognition worker. The layer's default GApplication id is shared by every app (a second process times out in `Register`),
   and `ViewerHostingFunctionalTests` of the layer fail intermittently under Broadway.
+
+## Final status of Phase 6 and of the phase exit criteria (branch `xplat/w4-docs`, 2026-12-19)
+
+Docs changed in this branch: `PdfViewerLibrary.Gtk/README.md` (`RenderPage(IntPtr, ...)` does not throw, the handle is ignored; only `DrawPageHdc`, `FitToWidth(IntPtr)` and `FitToHeight(IntPtr)` throw. The
+`Net4x.InputBoxLibrary.Gtk` requirement is the 2.0.0.26350 of the nuspec, from nuget.org. The Linux row says what was run), the GTK section of `CLAUDE.md` (invariant globalization only for the GTK UI suite on a host
+without ICU; the engine suite needs ICU through `LD_LIBRARY_PATH`; Broadway is the headless option used here).
+
+Evidence per phase, after the merge of the w4 tracks and this branch:
+
+| Phase | Status | Evidence |
+|---|---|---|
+| 0 | Met | Findings section of the plan. |
+| 1 | Met, with the ICU condition | Windows `net10.0` 4527 passed / 4 skipped; `net8.0-windows` 4554 passed / 4 skipped; Linux 4504 passed / 21 skipped with ICU. Linux engine suite not re-run after the w4 merge. |
+| 2 | Met, with the criterion amended | The amended criterion (no GTK condition outside `Platform/`, the one allowed spot being `PlatformServices.Create()`; type differences split by file; behaviour through `IPlatformServices`) is merged with `xplat/w4-seam`. grep finds only `Platform/PlatformServices.cs:36`. Windows suite 582 passed. |
+| 3 | Met | Windows and Linux `dotnet build` and pack, 0 errors. |
+| 4 | Partly met | Rubber-band zoom is not reachable in the product on either build (`CursorStatus.Zoom` is never assigned): it cannot be called met and nothing was invented. Everything else was verified as in the Phase 4 table; printing only to a PDF file. |
+| 5 | Met | 629 passed on Windows and on Linux (Broadway). |
+| 6 | Partly met | Suites pass on Windows and Linux (Broadway only). Not covered: WSLg, `xvfb`, macOS, a physical printer, the Linux engine suite after the merge, the layer suites after the `gtk4` merge. The Windows consumer run below was made while `LogonUI.exe` was running (locked session): it shows only that the process starts and stays up. |
+
+### Repack of the package
+
+`Net4x.PdfViewerLibrary.Gtk` was packed again from the `xplat/w4-docs` tree (the merged `xplat/integration` plus the two doc commits), Release, `dotnet build PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj -c Release
+-p:SolutionDir=<worktree>/` run top-level and last (0 errors, 19 warnings).
+
+- Version `3.0.0.26353`. SHA256 of the `.nupkg`: `34faee3e183c328e5bf6b9e5f863eeb689a92f41e380a58b3f3034ee6ef22617` (2234152 bytes).
+- Nuspec checked after unzipping: depends on `Gtk.Drawing`, `Gtk.Resources.Extensions` and `Gtk.Windows.Forms.Base` `>= 1.4.2464.26354`, `Net4x.InputBoxLibrary.Gtk` 2.0.0.26350, `Net4x.WindowsFormsLibrary.Gtk` 2.0.0.26352,
+  `Net4x.UtilityLibrary` 1.5.1.26350, `System.Configuration.ConfigurationManager` 10.0.16. `README.md` in the package is byte-identical to the new one in the tree.
+- Dedicated scratch feed (not overwritten by other builds): `C:\Users\PieroViano\AppData\Local\Temp\claude\s\884391994699\scratchpad\w4-feed` (nupkg and snupkg).
+- Consumer check (throw-away project, `PackageReference` only, package source mapping: the package from the scratch feed, `Gtk.*`, `Net4x.InputBoxLibrary.BaseTypes/Common` and `Net4x.WindowsFormsLibrary.Gtk` from
+  `C:\CommonLibrary\Packages`, the rest from nuget.org; the restored package's content hash equals the scratch nupkg's): Windows `dotnet build -c Release` 0 warnings, 0 errors, the sample `Program.cs` ran until the 20 s timeout
+  (exit 124), no exception in the output (session locked, see above). Linux (WSL Ubuntu, Broadway): 0 warnings, 0 errors, same behaviour, no exception. Nobody looked at the window.
+- Central feed: `C:\CommonLibrary\Packages\Net4x.PdfViewerLibrary.Gtk.3.0.0.26353.nupkg` held a different file (SHA256 `ee0e0596a4e70b0d9b1c6f62638c65ac9a2fd597b2f431c9e069f7795d42bb0d`, 2274814 bytes, written 09:01, older
+  than this pack at 09:59), so it was replaced by the new one (and the `.snupkg`); the old pair is in `...\scratchpad\w4-feed-backup-central`. Because the version number is the same, a NuGet cache that restored the
+  old file keeps it: delete `%USERPROFILE%\.nuget\packages\net4x.pdfviewerlibrary.gtk` before restoring. The date-based version will collide again with any pack made on the same day from another checkout.
+- The `Gtk.*` 26354 packages were not touched.

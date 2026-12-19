@@ -14,7 +14,7 @@ on Linux and macOS.
 | OS | Status |
 |---|---|
 | Windows 10/11 | Built and tested (unit tests and screenshots). |
-| Linux | Built and tested on Ubuntu (WSL2 with WSLg). Any distribution with GTK 4 should work. |
+| Linux | Built and tested on Ubuntu 24.04 under WSL2, with ICU and a headless Broadway display (`gtk4-broadwayd`, `GDK_BACKEND=broadway`): the test suite of this package passed twice there. Real desktops (WSLg, X11, Wayland) and `xvfb` were not covered by the latest run; the sample was only checked to start. Other distributions with GTK 4 should work but were not tested. |
 | macOS | Not tested. GTK on macOS must run on the process main thread and there is no test host for it yet: treat it as build-only. |
 
 ## Requirements
@@ -36,11 +36,11 @@ on Linux and macOS.
 
 ## Differences from the Windows package
 
-- **Window handles and device contexts.** The `IntPtr` members of `IPdfWrapper` (`DrawPageHdc`, `FitToWidth(IntPtr)`,
-  `FitToHeight(IntPtr)`, `RenderPage(IntPtr, ...)`) throw `PlatformNotSupportedException`, as do
-  `Graphics.GetHdc`/`FromHdc`/`FromHwnd` of the layer. Use `IPdfPortableRendering` (`DrawPage(Graphics)`,
-  `FitToWidth(Size)`, `FitToHeight(Size)`, `RenderPage(bool, bool)`), which `Wrapping/Managed/PdfWrapper` implements and
-  which works in the Windows package too.
+- **Window handles and device contexts.** `DrawPageHdc`, `FitToWidth(IntPtr)` and `FitToHeight(IntPtr)` of `IPdfWrapper`
+  throw `PlatformNotSupportedException`, as do `Graphics.GetHdc`/`FromHdc`/`FromHwnd` of the layer. The `RenderPage(IntPtr, ...)`
+  overloads do not throw: the handle is ignored and the page is rendered as `RenderPage(bool, bool)` does. Use
+  `IPdfPortableRendering` (`DrawPage(Graphics)`, `FitToWidth(Size)`, `FitToHeight(Size)`, `RenderPage(bool, bool)`), which
+  `Wrapping/Managed/PdfWrapper` implements and which works in the Windows package too.
 - **Hooks.** `PdfViewerControl.Hinstance` and `PdfViewerControl.EntryAssembly` keep the value you set and ignore it: there
   are no global mouse hooks. Link hover, link clicks and the zoom frame use the mouse events of the page view.
 - **`IsActive`.** The control reacts to the mouse while its form is the active one or the control has focus. On Windows the
@@ -67,8 +67,8 @@ The package depends on packages that exist only in the local feed until they are
 
 - `Gtk.Drawing`, `Gtk.Windows.Forms.Base` and `Gtk.Resources.Extensions` at the build that this package requires
   (`[1.4.2464.26354,)`), and `Gtk.Windows.Forms.Automation.Xunit` at the same build for the tests.
-- `Net4x.InputBoxLibrary.BaseTypes`, `Net4x.InputBoxLibrary.Common`, `Net4x.InputBoxLibrary.Gtk` and
-  `Net4x.WindowsFormsLibrary.Gtk` (2.0.0.26352 or later).
+- `Net4x.InputBoxLibrary.BaseTypes` and `Net4x.InputBoxLibrary.Common` (2.0.0.26352) and `Net4x.WindowsFormsLibrary.Gtk`
+  (2.0.0.26352). The package itself requires `Net4x.InputBoxLibrary.Gtk` 2.0.0.26350, which is on nuget.org.
 
 The Gtk packages are versioned by date, so two different builds of the layer can carry the same number. Publish the set that
 was built from one layer commit, and do not restore an earlier build under the same number.
