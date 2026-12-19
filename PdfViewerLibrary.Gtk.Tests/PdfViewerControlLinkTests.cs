@@ -89,6 +89,23 @@ namespace PdfViewerLibrary.Test
             released.Invoke(control, new object[] { button, false, (double)location.X, (double)location.Y });
         }
 
+        // Waits for the destination page; on a timeout the failure says what the click did (the page right after it).
+        private static void WaitForPage2(PdfViewerControl viewer)
+        {
+            var afterClick = viewer.PdfDocument.CurrentPage;
+            try
+            {
+                Ui.PumpUntil(() => viewer.PdfDocument.CurrentPage == 2);
+            }
+            catch (TimeoutException error)
+            {
+                throw new Xunit.Sdk.XunitException(
+                    $"the page was {afterClick} right after the click and is {viewer.PdfDocument.CurrentPage} now: {error.Message}");
+            }
+
+            Assert.Equal(2, viewer.PdfDocument.CurrentPage);
+        }
+
         [Fact]
         public void ClickingAGoToLink_ShowsTheDestinationPage()
         {
@@ -102,8 +119,7 @@ namespace PdfViewerLibrary.Test
 
                 mouseDown.Invoke(viewer, new object[] { viewer, new MouseEventArgs(MouseButtons.Left, 1, onLink.X, onLink.Y, 0) });
 
-                Ui.PumpUntil(() => viewer.PdfDocument.CurrentPage == 2);
-                Assert.Equal(2, viewer.PdfDocument.CurrentPage);
+                WaitForPage2(viewer);
             });
         }
 
@@ -127,8 +143,7 @@ namespace PdfViewerLibrary.Test
 
                 Click(pageView, MouseButtons.Left, onLink);
 
-                Ui.PumpUntil(() => viewer.PdfDocument.CurrentPage == 2);
-                Assert.Equal(2, viewer.PdfDocument.CurrentPage);
+                WaitForPage2(viewer);
             });
         }
     }
