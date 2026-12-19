@@ -80,9 +80,11 @@ namespace PdfViewerLibrary.Test
             WithPageView((viewer, pageView) =>
             {
                 // The window the form is given is a few pixels off its client size on some display servers (X11 without a
-                // window manager, Broadway), which changes the width of the page view. Size the form until the page view
+                // window manager, xvfb), which changes the width of the page view. Size the form until the page view
                 // has the area of the baselines, so the capture is the same on every backend.
                 ResizeFormUntil(pageView, BaselineArea);
+                Ui.PumpUntil(() => !viewer.PdfDocument.IsBusy);
+                for (int i = 0; i < 10; i++) Ui.Pump();
                 BaselineStore.InProjectDirectory().Verify(pageView, "page-view-" + Os);
             });
         }

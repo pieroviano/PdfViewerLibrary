@@ -70,8 +70,8 @@ The package depends on packages that exist only in the local feed until they are
 - `Net4x.InputBoxLibrary.BaseTypes` and `Net4x.InputBoxLibrary.Common` (2.0.0.26352) and `Net4x.WindowsFormsLibrary.Gtk`
   (2.0.0.26352). The package itself requires `Net4x.InputBoxLibrary.Gtk` 2.0.0.26350, which is on nuget.org.
 
-The Gtk packages are versioned by date, so two different builds of the layer can carry the same number. Publish the set that
-was built from one layer commit, and do not restore an earlier build under the same number.
+The Gtk packages are versioned by date. Repacking at the same version is fine: `Net4x.NuGetUtility` evicts the cached package
+on build and these packages are not on nuget.org. After a repack, copy the whole set built from one layer commit into every feed.
 
 ## License
 
