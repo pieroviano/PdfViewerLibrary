@@ -164,7 +164,14 @@ temporary Cairo surface. Measured:
 | every later `DrawImage` in `Panel.OnPaint` (viewport 800x1000, 1:1 crop or scaled to fit) | 105-150 ms |
 | Cairo directly: wrap the BGRA buffer as `ImageSurface(Rgb24)` (zero copy), paint scaled to 800x1000 | 0.01 ms wrap, 90-110 ms paint with the default filter, **1.5-2 ms with `Filter.Fast`** (nearest neighbour: acceptable only for transient states such as live zoom, not for text in fit-to-page views) |
 
-The 'draw to Bitmap' timings include the eager PNG re-encode of the target when `Graphics` is disposed (`Graphics.cs:1748` sets `image.Pixbuf`, and the setter encodes). The 1:1 figure of about 2 ms per paint below is **extrapolated, not measured**: still to measure are a 1:1 integer-offset Cairo paint of an 800x1000 viewport and a scaled paint with `Good`/`Bilinear` filtering.
+The 'draw to Bitmap' timings include the eager PNG re-encode of the target when `Graphics` is disposed (`Graphics.cs:1748` sets `image.Pixbuf`, and the setter encodes). The 1:1 figure of about 2 ms per paint below was extrapolated in Phase 0 and is now **measured** through the layer's own `Graphics` (`PdfViewerLibrary.Gtk.Tests/BridgePaintCostTests.cs`, a measurement with a bound of 2 s, not a timing gate): a 1587x2245 opaque page from `EngineBitmaps.ToBitmap`, painted into an 800x1000 target through `GtkPlatformServices.DrawImageSection` (the product path), 15 paints in one `Graphics`, Debug build, `Gtk.*` 26354; the Linux run overlapped a Windows test run, so treat the figures as indicative.
+
+| Platform | first paint | 1:1 paint, median (min-max) | scaled to the fit width (800x1131), median (min-max) |
+|---|---|---|---|
+| Windows (GTK on Windows) | 34 ms | 1.2 ms (1.0-2.1) | 94.6 ms (82-124) |
+| Linux (WSL Ubuntu, Broadway, Cairo renderer) | 55 ms | 1.0 ms (0.9-2.6) | 68.4 ms (61-125) |
+
+So the layer, as it is now, already paints 1:1 in about 1 ms (the extrapolation held: no PNG round trip remains on the paint path), but a **scaled** paint still costs 70-95 ms (about 10-14 fps) because of the default Cairo filter, as the Phase 0 `Filter.Fast` comparison showed. The timing includes only the draw calls: the PNG encode of the target that happens when the `Graphics` is disposed is not part of a widget paint and is excluded.
 
 The swizzle is correct for the current Gtk.Drawing RGBA `LockBits`, which deviates from GDI+ (see Phase 4) (pixel check against the synthetic pattern; Cairo `Rgb24`/`Argb32` is B,G,R,A bytes on
 little-endian, which is exactly the engine's `DibBitmap` layout, so no conversion and no premultiplication is needed
@@ -624,6 +631,26 @@ Findings recorded by the tracks:
 - Open: a rare link-test timeout seen under WSLg in review (about 2 in 21 batch runs) was not reproduced and has no known cause; the failure message now reports the page right after the click.
   On GTK, `TestRecognizePdf` still waits a fixed 4 s for the abandoned recognition worker. The layer's default GApplication id is shared by every app (a second process times out in `Register`),
   and `ViewerHostingFunctionalTests` of the layer fail intermittently under Broadway.
+
+## Wave 5 follow-ups (branch `xplat/w5-pdfv`, 2026-12-19)
+
+- **`TestRecognizePdf` on GTK no longer sleeps 4 s.** `PdfToTextUtilityInternal.ExtractText` counts its running workers and exposes `internal static bool WaitForWorkers(int timeOut)`; the two time-out tests wait on it (60 s bound) before the file goes away.
+  The Windows path (`RecognizeWithViewer`) is untouched. Windows `PdfViewerLibrary.Tests` `net10.0-windows`, `TestRecognizePdf`: 3 passed.
+- **Skipped engine tests, Linux (net10.0, ICU, WSL): 21; Windows: 4.** The four on Windows are the generators, skipped on both: `AnnotationCompareReportTests.WriteComparisonTable` (`[Fact(Skip)]`; set `PDFENGINE_WRITE_ANNOTATION_COMPARE=1` after removing it),
+  `FormsCorpusTests.RegenerateFormsJson` (`PDFENGINE_GENERATE_FORMS_JSON=1`), `PdfJsHarnessTests.ExportFormFixtures` (`PDFENGINE_EXPORT_FORM_FIXTURES`), `FormFuzzTests.FormFuzzCampaign` (`PDFENGINE_FUZZ_FORM_ITERATIONS`).
+  The 17 more on Linux are environment, not probe bugs, and are correct skips:
+  - 10 in `PdfJsHarnessTests` (`CheckScriptReadsAFixtureAndReportsItsFieldValues`, `CheckScriptFailsOnACorruptedChoiceAppearanceStream`, `CheckScriptAcceptsAnIncrementalFileThatRedefinesAnIndirectLength`, `CheckScriptFailsOnABogusStartXref`,
+    `CheckScriptReportsAnErrorForAFileThatIsNotAPdf`, `SaveScriptSetsAStringCheckBoxValueOnlyOnTheMatchingExportValue`, `SaveScriptWritesValuesAndAppearancesThatCheckReadsBack`,
+    `CheckScriptStillFailsWhenTheRedefinedIndirectLengthIsWrongForItsRevision`, `CheckScriptFailsOnAWrongStreamLength`, `CheckScriptFailsOnACorruptedAppearanceStream`): "pdf.js harness unavailable: node was not found". WSL Ubuntu here has no node
+    (`command -v node` is empty, and `/mnt/c` is off PATH on purpose). The probe is right; installing Node >= 22.15 in WSL would run them.
+  - 7 in `SubstituteFontTests` (`NonEmbeddedStandardFontPagesMatchTheReference`, `NonEmbeddedTextAboveTheHintingLimitKeepsTheInstalledFont`, `StandardFontsMapToTheMatchingWindowsFamilies`, `SymbolAndDingbatsKeepTheFoxitFonts`: `arial.ttf` not installed;
+    `NonEmbeddedCjkTextAboveTheHintingLimitIsStillDrawn`, `NonEmbeddedGbkNamedFontDrawsTheChineseTextWithAnInstalledCjkFont`, `NonEmbeddedCjkCidFontsAreDrawnEvenThoughTheReferenceDrawsNothing`: `simsun.ttc` not installed): "these tests are calibrated with the Windows system fonts".
+- **Bridge paint cost** measured: see the Phase 0 findings (1:1 about 1 ms on Windows and Linux; scaled 70-95 ms).
+- **`PdfViewerLibrary.Gtk/README.md`**: the rubber band entry now says that the zoom rectangle mode cannot be entered in the product (pre-existing dead code, pending the user's decision), instead of describing the overlay as reachable.
+- **Wave 4 audit results** (at `050a86f`): Linux GTK suite (`PdfViewerLibrary.Gtk.Tests`, Broadway, ICU) 629 passed / 2 skipped / 0 failed; Linux engine suite 4504 passed / 21 skipped / 0 failed. Layer suites (Gtk4.Windows.Forms `gtk4`, Linux with ICU):
+  Drawing 1334 passed / 0 failed; Forms 3052 passed / 22 skipped / 3 failed, all 3 in `ViewerHostingFunctionalTests` (the intermittent Broadway tests already listed as open above).
+- **Results on `xplat/w5-pdfv`** (adds `BridgePaintCostTests`): `PdfViewerLibrary.Gtk.Tests` Windows 630 passed / 2 skipped / 0 failed; Linux (Broadway) 630 / 2 / 0; Windows engine `net10.0` 4527 / 4 / 0; Linux engine 4504 / 21 / 0.
+  The Windows run was made while `LogonUI.exe` was listed by `tasklist`; the Gtk suite passed all the same, but the session state was not verified otherwise.
 
 ## Final status of Phase 6 and of the phase exit criteria (branch `xplat/w4-docs`, 2026-12-19)
 
