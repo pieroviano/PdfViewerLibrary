@@ -1,6 +1,5 @@
-﻿#if GTK
-using CoreLibrary.StringManipulation;
-#endif
+﻿using CoreLibrary.StringManipulation;
+using PdfViewerLibrary.Platform;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -18,9 +17,7 @@ namespace PdfViewerLibrary
         /// <summary>
         ///     The output
         /// </summary>
-#if !GTK
         private string _output;
-#endif
 
         /// <summary>
         ///     recognize files as an asynchronous operation.
@@ -79,14 +76,11 @@ namespace PdfViewerLibrary
         /// <returns>Task&lt;System.String&gt;.</returns>
         private string DoRecognizeFile(string fileName, int timeOut)
         {
-#if GTK
-            return ExtractText(fileName, timeOut);
-#else
-            return RecognizeWithViewer(fileName, timeOut);
-#endif
+            return PlatformServices.Current.CanShowFormsOnWorkerThreads
+                ? RecognizeWithViewer(fileName, timeOut)
+                : ExtractText(fileName, timeOut);
         }
 
-#if GTK
         /// <summary>
         /// Extracts the text straight from the document. GTK cannot host the viewer form on a second thread (the host
         /// crashes), and the form is only a means to load the document, so no form is created.
@@ -133,12 +127,16 @@ namespace PdfViewerLibrary
 
             if (error != null)
             {
+#if NET40
+                throw new System.Reflection.TargetInvocationException(error);
+#else
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+#endif
             }
 
             return text;
         }
-#else
+
         private string RecognizeWithViewer(string fileName, int timeOut)
         {
             var guard = new TimeoutGuard();
@@ -182,9 +180,7 @@ namespace PdfViewerLibrary
 
             return _output;
         }
-#endif
 
-#if !GTK
         /// <summary>
         ///     Stops a recognition that ran out of time: aborts the worker thread (.NET Framework) or closes the viewer
         ///     (.NET Core, where <see cref="Thread.Abort()" /> is not supported). <see cref="TimeoutGuard" /> runs it at most once,
@@ -232,6 +228,5 @@ namespace PdfViewerLibrary
             _output = string.Join("\n", pdfViewer.PdfToText());
             pdfViewer.Close();
         }
-#endif
     }
 }

@@ -203,6 +203,121 @@ namespace PdfViewerLibrary.Test
             }
         }
 
+        [Fact]
+        public void WindowsServices_MaskPasswordsAndAcceptReturn()
+        {
+            var services = new WindowsPlatformServices();
+            using (var box = new TextBox { Multiline = true })
+            {
+                Assert.False(box.UseSystemPasswordChar);
+                Assert.False(box.AcceptsReturn);
+
+                services.MaskPassword(box);
+                services.AcceptReturnInMultiline(box);
+
+                Assert.True(box.UseSystemPasswordChar);
+                Assert.True(box.AcceptsReturn);
+            }
+        }
+
+        [Fact]
+        public void WindowsServices_SubscribeSelectionCommitted_AndIsDroppedDown()
+        {
+            var services = new WindowsPlatformServices();
+            using (var combo = new ComboBox())
+            {
+                Assert.Equal(combo.DroppedDown, services.IsDroppedDown(combo));
+                Assert.False(services.IsDroppedDown(combo));
+
+                var calls = 0;
+                services.SubscribeSelectionCommitted(combo, (s, e) => calls++);
+                var raise = typeof(ComboBox).GetMethod("OnSelectionChangeCommitted", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(raise);
+                raise.Invoke(combo, new object[] { EventArgs.Empty });
+
+                Assert.Equal(1, calls);
+            }
+        }
+
+        [Fact]
+        public void WindowsServices_ResizeSourceIsTheViewer_AndFormsCanBeShownOnWorkerThreads()
+        {
+            var services = new WindowsPlatformServices();
+            using (var viewer = new Panel())
+            using (var page = new Panel())
+            {
+                Assert.Same(viewer, services.GetResizeSource(viewer, page));
+            }
+
+            Assert.True(services.CanShowFormsOnWorkerThreads);
+        }
+
+        [Fact]
+        public void WindowsServices_DrawImageSection_PaintsTheFullSection()
+        {
+            var services = new WindowsPlatformServices();
+            using (var image = new System.Drawing.Bitmap(10, 10))
+            using (var target = new System.Drawing.Bitmap(20, 20))
+            using (var graphics = System.Drawing.Graphics.FromImage(target))
+            {
+                using (var g = System.Drawing.Graphics.FromImage(image))
+                {
+                    g.Clear(System.Drawing.Color.Red);
+                }
+
+                graphics.Clear(System.Drawing.Color.White);
+                services.DrawImageSection(graphics, image, new System.Drawing.Rectangle(5, 5, 10, 10), new System.Drawing.Rectangle(0, 0, 10, 10));
+
+                Assert.Equal(System.Drawing.Color.Red.ToArgb(), target.GetPixel(5, 5).ToArgb());
+                Assert.Equal(System.Drawing.Color.Red.ToArgb(), target.GetPixel(14, 14).ToArgb());
+                Assert.Equal(System.Drawing.Color.White.ToArgb(), target.GetPixel(4, 4).ToArgb());
+                Assert.Equal(System.Drawing.Color.White.ToArgb(), target.GetPixel(15, 15).ToArgb());
+            }
+        }
+
+        [Fact]
+        public void PdfViewerControl_ResizeSource_GoesThroughThePlatformServices()
+        {
+            WithServices(substitute =>
+            {
+                Ui.Run(() =>
+                {
+                    var viewer = new PdfViewerControl();
+                    var form = Ui.Host(viewer);
+                    try
+                    {
+                        var property = typeof(PdfViewerControl).GetProperty("ResizeSource", BindingFlags.Instance | BindingFlags.NonPublic);
+                        Assert.NotNull(property);
+                        // The substitute returns null: the viewer falls back to itself.
+                        Assert.Same(viewer, property.GetValue(viewer));
+                        substitute.Received(1).GetResizeSource(viewer, Arg.Any<Control>());
+                    }
+                    finally
+                    {
+                        form.Close();
+                    }
+                });
+            });
+        }
+
+        [Fact]
+        public void PdfToTextUtility_WithoutFormsOnWorkerThreads_ExtractsTheTextDirectly()
+        {
+            using (var files = new TestFiles())
+            {
+                WithServices(substitute =>
+                {
+                    substitute.CanShowFormsOnWorkerThreads.Returns(false);
+
+                    var text = PdfToTextUtility.CreateInstance().RecognizeFile(files.PdfPath);
+
+                    Assert.Contains(TestPdfBuilder.Page1Line1, text);
+                    Assert.Contains(TestPdfBuilder.Page2Line2, text);
+                    var unused = substitute.Received().CanShowFormsOnWorkerThreads;
+                });
+            }
+        }
+
         private static void WithServices(Action<IPlatformServices> test)
         {
             var original = PlatformServices.Current;

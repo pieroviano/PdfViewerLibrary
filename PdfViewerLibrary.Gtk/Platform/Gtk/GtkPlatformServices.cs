@@ -32,6 +32,7 @@ namespace PdfViewerLibrary.Platform.Gtk
         private readonly object _lock = new object();
         private readonly List<MouseSubscription> _subscriptions = new List<MouseSubscription>();
         private readonly ConditionalWeakTable<Control, RubberLine> _lines = new ConditionalWeakTable<Control, RubberLine>();
+        private readonly ConditionalWeakTable<ComboBox, StrongBox<bool>> _droppedDown = new ConditionalWeakTable<ComboBox, StrongBox<bool>>();
 
         /// <inheritdoc />
         public bool SupportsWindowHandles => false;
@@ -179,6 +180,61 @@ namespace PdfViewerLibrary.Platform.Gtk
             }
 
             return true;
+        }
+
+        /// <inheritdoc />
+        public void MaskPassword(TextBox box)
+        {
+            box.PasswordChar = '\u25CF';
+        }
+
+        /// <inheritdoc />
+        public void AcceptReturnInMultiline(TextBox box)
+        {
+            // GTK's multi-line text view always takes Enter.
+        }
+
+        /// <inheritdoc />
+        public void SubscribeSelectionCommitted(ComboBox combo, EventHandler handler)
+        {
+            var state = _droppedDown.GetValue(combo, c => new StrongBox<bool>());
+            // The GTK layer has no SelectionChangeCommitted: the handler is attached after the initial selection, so
+            // SelectedIndexChanged only reports the user's choices; DroppedDown is tracked through the drop-down events.
+            combo.DropDown += (s, e) => state.Value = true;
+            combo.DropDownClosed += (s, e) => state.Value = false;
+            combo.SelectedIndexChanged += handler;
+        }
+
+        /// <inheritdoc />
+        public bool IsDroppedDown(ComboBox combo)
+        {
+            StrongBox<bool> state;
+            return _droppedDown.TryGetValue(combo, out state) && state.Value;
+        }
+
+        /// <inheritdoc />
+        public Control GetResizeSource(Control viewer, Control pageView)
+        {
+            // GTK allocates nested controls over several frames, so the viewer's own Resize can be raised
+            // before the page view has its new size; the page view's Resize is the one that carries it.
+            return pageView;
+        }
+
+        /// <inheritdoc />
+        public bool CanShowFormsOnWorkerThreads => false;
+
+        /// <inheritdoc />
+        public void DrawImageSection(Graphics graphics, Image image, Rectangle destination, Rectangle source)
+        {
+            // Paint only the visible slice of the page: the GTK graphics has no device clip that discards the rest.
+            var visible = Rectangle.Intersect(destination, Rectangle.Truncate(graphics.VisibleClipBounds));
+            if (visible.IsEmpty)
+            {
+                return;
+            }
+
+            source = new Rectangle(source.X + visible.X - destination.X, source.Y + visible.Y - destination.Y, visible.Width, visible.Height);
+            graphics.DrawImage(image, visible, source, GraphicsUnit.Pixel);
         }
 
         /// <summary>The resolution the engine renders the pages at: the printer's, kept within a range that is both sharp and affordable.</summary>

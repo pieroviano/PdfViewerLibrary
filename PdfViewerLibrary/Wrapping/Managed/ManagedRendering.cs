@@ -7,6 +7,7 @@ using System.Text;
 using PdfViewerLibrary.Engine.Document.Annotations;
 using PdfViewerLibrary.Engine.Rendering;
 using PdfViewerLibrary.Engine.Text;
+using PdfViewerLibrary.Platform;
 
 namespace PdfViewerLibrary.Wrapping.Managed
 {
@@ -84,7 +85,6 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
         }
 
-#if GTK
         public byte[] RenderJpeg(int pageNumber, double dpi, int quality)
         {
             lock (SyncRoot)
@@ -94,11 +94,9 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     throw new ObjectDisposedException("The document was closed.");
                 }
 
-                var options = new PageRenderOptions { Dpi = dpi, AntiAlias = true };
-                return EngineBitmaps.RenderJpeg(_document.File, pageNumber - 1, options, quality);
+                return EngineBitmaps.RenderJpeg(_document.File, pageNumber - 1, dpi, quality);
             }
         }
-#endif
 
         public int CountImages(int pageNumber)
         {

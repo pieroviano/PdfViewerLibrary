@@ -231,6 +231,144 @@ namespace PdfViewerLibrary.Test
             Assert.Equal("3, 4, 5, 6", converter.ConvertToInvariantString(new Padding(3, 4, 5, 6)));
         }
 
+        [Fact]
+        public void MaskPassword_UsesThePasswordCharacter_AndAcceptReturnLeavesTheBoxUnchanged()
+        {
+            var services = new GtkPlatformServices();
+            using (var box = new TextBox { Multiline = true })
+            {
+                var accepts = box.AcceptsReturn;
+                services.AcceptReturnInMultiline(box);
+                Assert.Equal(accepts, box.AcceptsReturn);
+                Assert.True(box.Multiline);
+
+                services.MaskPassword(box);
+                Assert.Equal('\u25CF', box.PasswordChar);
+            }
+        }
+
+        [Fact]
+        public void SubscribeSelectionCommitted_ReportsOnlyTheChangesAfterTheSubscription()
+        {
+            var services = new GtkPlatformServices();
+            using (var combo = new ComboBox())
+            {
+                combo.Items.Add("a");
+                combo.Items.Add("b");
+                combo.Items.Add("c");
+                combo.SelectedIndex = 0;
+                var calls = 0;
+
+                services.SubscribeSelectionCommitted(combo, (s, e) => calls++);
+                Assert.Equal(0, calls);
+
+                combo.SelectedIndex = 2;
+                Assert.Equal(1, calls);
+            }
+        }
+
+        [Fact]
+        public void IsDroppedDown_FollowsTheDropDownEvents_OfSubscribedCombosOnly()
+        {
+            var services = new GtkPlatformServices();
+            using (var combo = new ComboBox())
+            using (var other = new ComboBox())
+            {
+                Assert.False(services.IsDroppedDown(combo));
+                services.SubscribeSelectionCommitted(combo, (s, e) => { });
+                Assert.False(services.IsDroppedDown(combo));
+
+                RaiseCombo(combo, "OnDropDown");
+                Assert.True(services.IsDroppedDown(combo));
+                Assert.False(services.IsDroppedDown(other));
+
+                RaiseCombo(combo, "OnDropDownClosed");
+                Assert.False(services.IsDroppedDown(combo));
+            }
+        }
+
+        [Fact]
+        public void GetResizeSource_IsThePageView_AndFormsCannotBeShownOnWorkerThreads()
+        {
+            var services = new GtkPlatformServices();
+            using (var viewer = new Panel())
+            using (var page = new Panel())
+            {
+                Assert.Same(page, services.GetResizeSource(viewer, page));
+            }
+
+            Assert.False(services.CanShowFormsOnWorkerThreads);
+        }
+
+        [Fact]
+        public void DrawImageSection_WithAClip_PaintsOnlyTheVisibleSlice()
+        {
+            var services = new GtkPlatformServices();
+            var clip = new Rectangle(10, 10, 5, 5);
+            using (var image = new Bitmap(20, 20))
+            using (var clipped = new Bitmap(30, 30))
+            using (var plain = new Bitmap(30, 30))
+            {
+                using (var g = Graphics.FromImage(image))
+                {
+                    g.Clear(Color.Red);
+                }
+
+                foreach (var target in new[] { clipped, plain })
+                {
+                    using (var g = Graphics.FromImage(target))
+                    {
+                        g.Clear(Color.White);
+                    }
+                }
+
+                using (var g = Graphics.FromImage(clipped))
+                {
+                    g.SetClip(clip);
+                    services.DrawImageSection(g, image, new Rectangle(5, 5, 20, 20), new Rectangle(0, 0, 20, 20));
+                }
+
+                using (var g = Graphics.FromImage(plain))
+                {
+                    g.DrawImage(image, new Rectangle(5, 5, 20, 20), new Rectangle(0, 0, 20, 20), GraphicsUnit.Pixel);
+                }
+
+                for (var y = 0; y < 30; y++)
+                {
+                    for (var x = 0; x < 30; x++)
+                    {
+                        var expected = clip.Contains(x, y) ? plain.GetPixel(x, y) : Color.White;
+                        Assert.Equal(expected.ToArgb(), clipped.GetPixel(x, y).ToArgb());
+                    }
+                }
+
+                Assert.Equal(Color.Red.ToArgb(), clipped.GetPixel(12, 12).ToArgb());
+            }
+        }
+
+        [Fact]
+        public void DrawImageSection_OutsideTheClip_PaintsNothing()
+        {
+            var services = new GtkPlatformServices();
+            using (var image = new Bitmap(10, 10))
+            using (var target = new Bitmap(30, 30))
+            using (var g = Graphics.FromImage(target))
+            {
+                g.Clear(Color.White);
+                g.SetClip(new Rectangle(20, 20, 5, 5));
+                services.DrawImageSection(g, image, new Rectangle(0, 0, 10, 10), new Rectangle(0, 0, 10, 10));
+
+                Assert.Equal(Color.White.ToArgb(), target.GetPixel(5, 5).ToArgb());
+            }
+        }
+
+        private static void RaiseCombo(ComboBox combo, string method)
+        {
+            var info = typeof(ComboBox).GetMethod(method, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(info);
+            info.Invoke(combo, new object[] { EventArgs.Empty });
+        }
+
         private static void Raise(Control control, string method, MouseEventArgs args)
         {
             var info = typeof(Control).GetMethod(method, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);

@@ -7,16 +7,16 @@ using PdfViewerLibrary.Engine.Rendering;
 using PdfViewerLibrary.Engine.Rendering.Canvas;
 using PdfViewerLibrary.Engine.Rendering.Dib;
 
-namespace PdfViewerLibrary.Wrapping.Managed
+namespace PdfViewerLibrary.Platform
 {
     /// <summary>
-    /// Turns the engine output into <see cref="Bitmap" />s. The Windows engine returns GDI+ bitmaps itself. The
-    /// engine of the GTK build (<c>net10.0</c>, no <c>System.Drawing</c>) returns <see cref="DibBitmap" /> and raw image
-    /// data, which are converted here, once per render, into the bitmaps of <c>Gtk.Drawing</c>.
+    /// Turns the engine output into <see cref="Bitmap" />s. The engine of the GTK build (<c>net10.0</c>, no
+    /// <c>System.Drawing</c>) returns <see cref="DibBitmap" /> and raw image data, which are converted here, once per
+    /// render, into the bitmaps of <c>Gtk.Drawing</c>. The Windows build compiles <c>Platform/Windows/EngineBitmaps.cs</c>
+    /// instead, with the same surface.
     /// </summary>
     internal static class EngineBitmaps
     {
-#if GTK
         private static readonly object InitLock = new object();
         private static volatile bool _initialized;
 
@@ -139,8 +139,9 @@ namespace PdfViewerLibrary.Wrapping.Managed
         }
 
         /// <summary>Baseline JPEG data of the page (0-based), from the engine's managed encoder.</summary>
-        public static byte[] RenderJpeg(PdfViewerLibrary.Engine.Core.PdfFile file, int pageIndex, PageRenderOptions options, int quality)
+        public static byte[] RenderJpeg(PdfViewerLibrary.Engine.Core.PdfFile file, int pageIndex, double dpi, int quality)
         {
+            var options = new PageRenderOptions { Dpi = dpi, AntiAlias = true };
             var dib = PageRenderer.Render(file, pageIndex, options);
             var direct = dib.Format == FxDibFormat.Bgra;
             var bgra = direct ? dib.GetBuffer() : dib.ToBgraBytes();
@@ -220,20 +221,5 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 handle.Free();
             }
         }
-#else
-        public static void EnsureInitialized()
-        {
-        }
-
-        public static Bitmap Render(PdfViewerLibrary.Engine.Core.PdfFile file, int pageIndex, PageRenderOptions options)
-        {
-            return PageRenderer.RenderToBitmap(file, pageIndex, options);
-        }
-
-        public static Bitmap GetImage(PdfViewerLibrary.Engine.Export.PageImageList images, int index)
-        {
-            return images.GetImage(index);
-        }
-#endif
     }
 }

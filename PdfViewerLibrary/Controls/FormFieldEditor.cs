@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using PdfViewerLibrary.Enums;
+using PdfViewerLibrary.Platform;
 
 namespace PdfViewerLibrary.Controls
 {
@@ -35,9 +36,6 @@ namespace PdfViewerLibrary.Controls
         private FormWidgetInfo _widget;
         private string _initial;
 
-#if GTK
-        private bool _comboDroppedDown;
-#endif
         private bool _closing;
         private readonly List<KeyValuePair<Control, Font>> _pending = new List<KeyValuePair<Control, Font>>();
 
@@ -90,9 +88,6 @@ namespace PdfViewerLibrary.Controls
 
             _widget = widget;
             _control = control;
-#if GTK
-            _comboDroppedDown = false;
-#endif
             _closing = false;
             control.KeyDown += Control_KeyDown;
             control.PreviewKeyDown += Control_PreviewKeyDown;
@@ -187,19 +182,12 @@ namespace PdfViewerLibrary.Controls
 
             if (password)
             {
-#if GTK
-                box.PasswordChar = '\u25CF';
-#else
-                box.UseSystemPasswordChar = true;
-#endif
+                PlatformServices.Current.MaskPassword(box);
             }
             else if (multiline)
             {
                 box.Multiline = true;
-#if !GTK
-                // GTK's multi-line text view always takes Enter.
-                box.AcceptsReturn = true;
-#endif
+                PlatformServices.Current.AcceptReturnInMultiline(box);
                 box.ScrollBars = ScrollBars.Vertical;
             }
 
@@ -234,21 +222,13 @@ namespace PdfViewerLibrary.Controls
                 combo.Text = value;
             }
 
-#if GTK
-            // The GTK layer has no SelectionChangeCommitted: the handler is attached after the initial selection, so
-            // SelectedIndexChanged only reports the user's choices; DroppedDown is tracked through the drop-down events.
-            combo.DropDown += (s, e) => _comboDroppedDown = true;
-            combo.DropDownClosed += (s, e) => _comboDroppedDown = false;
-            combo.SelectedIndexChanged += (s, e) =>
-#else
-            combo.SelectionChangeCommitted += (s, e) =>
-#endif
+            PlatformServices.Current.SubscribeSelectionCommitted(combo, (s, e) =>
             {
                 if ((flags & PdfFormFieldFlags.CommitOnSelChange) != 0)
                 {
                     Close(true, false);
                 }
-            };
+            });
             return combo;
         }
 
@@ -518,11 +498,7 @@ namespace PdfViewerLibrary.Controls
         private void Control_LostFocus(object sender, EventArgs e)
         {
             var combo = _control as ComboBox;
-#if GTK
-            if (combo != null && _comboDroppedDown)
-#else
-            if (combo != null && combo.DroppedDown)
-#endif
+            if (combo != null && PlatformServices.Current.IsDroppedDown(combo))
             {
                 return;
             }
