@@ -179,7 +179,7 @@ namespace PdfViewerLibrary.Engine.Rendering
             services.GlyphHinting = options.GlyphHinting;
             try
             {
-                OperatorList list = page.GetOperatorList();
+                OperatorList list = page.GetOperatorList(options.Intent, options.DrawAnnotations);
                 DibBitmap bitmap = OperatorListRenderer.Render(list, page, options, services);
                 if (errors != null)
                 {

@@ -1,0 +1,15 @@
+{
+  "source": "crypt_filters.pdf",
+  "widgets": [
+    {
+      "id": "12R",
+      "fieldName": "field",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": false,
+      "as": null,
+      "apRef": null,
+      "streams": {}
+    }
+  ]
+}

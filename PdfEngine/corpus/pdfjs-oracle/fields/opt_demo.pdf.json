@@ -1,0 +1,992 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "fruit": [
+      {
+        "id": "5R",
+        "actions": null,
+        "name": "fruit",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "6R",
+          "7R",
+          "8R"
+        ],
+        "page": -1,
+        "rotation": 0
+      },
+      {
+        "id": "6R",
+        "value": "Banane",
+        "defaultValue": "Banane",
+        "exportValues": "りんご",
+        "editable": true,
+        "name": "fruit",
+        "rect": [
+          50,
+          300,
+          70,
+          320
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "this.getField(\"result\").value = \"fruit = [\" + this.getField(\"fruit\").value + \"]\";"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "7R",
+        "value": "Banane",
+        "defaultValue": "Banane",
+        "exportValues": "Banane",
+        "editable": true,
+        "name": "fruit",
+        "rect": [
+          50,
+          270,
+          70,
+          290
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "this.getField(\"result\").value = \"fruit = [\" + this.getField(\"fruit\").value + \"]\";"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "8R",
+        "value": "Banane",
+        "defaultValue": "Banane",
+        "exportValues": "Cherry",
+        "editable": true,
+        "name": "fruit",
+        "rect": [
+          50,
+          240,
+          70,
+          260
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "this.getField(\"result\").value = \"fruit = [\" + this.getField(\"fruit\").value + \"]\";"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      }
+    ],
+    "shared": [
+      {
+        "id": "9R",
+        "actions": null,
+        "name": "shared",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "10R",
+          "11R"
+        ],
+        "page": -1,
+        "rotation": 0
+      },
+      {
+        "id": "10R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "same",
+        "editable": true,
+        "name": "shared",
+        "rect": [
+          50,
+          178,
+          70,
+          198
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "this.getField(\"result\").value = \"shared = [\" + this.getField(\"shared\").value + \"]\";"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "11R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "same",
+        "editable": true,
+        "name": "shared",
+        "rect": [
+          50,
+          148,
+          70,
+          168
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "this.getField(\"result\").value = \"shared = [\" + this.getField(\"shared\").value + \"]\";"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      }
+    ],
+    "agree": [
+      {
+        "id": "12R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "I Agree to terms",
+        "editable": true,
+        "name": "agree",
+        "rect": [
+          50,
+          86,
+          70,
+          106
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "this.getField(\"result\").value = \"agree = [\" + this.getField(\"agree\").value + \"]\";"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "checkbox"
+      }
+    ],
+    "result": [
+      {
+        "id": "19R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": false,
+        "hidden": false,
+        "name": "result",
+        "rect": [
+          330,
+          218,
+          530,
+          243
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          242,
+          242,
+          242
+        ],
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ],
+    "veg": [
+      {
+        "id": "22R",
+        "value": "Potato",
+        "defaultValue": "Potato",
+        "exportValues": "Carrot",
+        "editable": true,
+        "name": "veg",
+        "rect": [
+          330,
+          148,
+          350,
+          168
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "this.getField(\"result\").value = \"veg = [\" + this.getField(\"veg\").value + \"]\";"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "23R",
+        "value": "Potato",
+        "defaultValue": "Potato",
+        "exportValues": "Potato",
+        "editable": true,
+        "name": "veg",
+        "rect": [
+          330,
+          118,
+          350,
+          138
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "this.getField(\"result\").value = \"veg = [\" + this.getField(\"veg\").value + \"]\";"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "radiobutton"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "6R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "fruit",
+      "fieldType": "Btn",
+      "fieldValue": "Banane",
+      "defaultFieldValue": "Banane",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        50,
+        300,
+        70,
+        320
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "りんご",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "7R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "fruit",
+      "fieldType": "Btn",
+      "fieldValue": "Banane",
+      "defaultFieldValue": "Banane",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        50,
+        270,
+        70,
+        290
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Banane",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "8R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "fruit",
+      "fieldType": "Btn",
+      "fieldValue": "Banane",
+      "defaultFieldValue": "Banane",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        50,
+        240,
+        70,
+        260
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Cherry",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "10R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "shared",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        50,
+        178,
+        70,
+        198
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "same",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "11R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "shared",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        50,
+        148,
+        70,
+        168
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "same",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "12R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "agree",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        50,
+        86,
+        70,
+        106
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": true,
+      "radioButton": false,
+      "pushButton": false,
+      "exportValue": "I Agree to terms",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "19R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "result",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 1,
+      "rect": [
+        330,
+        218,
+        530,
+        243
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        242,
+        242,
+        242
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 11,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 11,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "22R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "veg",
+      "fieldType": "Btn",
+      "fieldValue": "Potato",
+      "defaultFieldValue": "Potato",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        330,
+        148,
+        350,
+        168
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Carrot",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "23R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "veg",
+      "fieldType": "Btn",
+      "fieldValue": "Potato",
+      "defaultFieldValue": "Potato",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        330,
+        118,
+        350,
+        138
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "Potato",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

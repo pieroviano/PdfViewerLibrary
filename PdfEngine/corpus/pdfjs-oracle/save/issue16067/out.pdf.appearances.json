@@ -1,0 +1,29 @@
+{
+  "source": "issue16067.pdf",
+  "widgets": [
+    {
+      "id": "6R",
+      "fieldName": "Combo",
+      "fieldType": "Ch",
+      "value": "No",
+      "changed": true,
+      "as": null,
+      "apRef": "99R",
+      "streams": {
+        "": "/Tx BMC q 1 g 0 0 72.14300000000001 20.01800000000003 re f BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.94 Td (No) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "44R",
+      "fieldName": "SelectedValue",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "98R",
+      "streams": {
+        "": "/Tx BMC q BT /Helv 13.9 Tf 0 g 1 0 0 1 0 0 Tm 2 6.84 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    }
+  ]
+}

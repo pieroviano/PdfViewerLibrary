@@ -4,6 +4,7 @@
 // FreeType glyph hinting merged (it changes text pixels by design); the other files kept their pre-speed-work hashes.
 // The 8 files with images (S2, TAMReview, alphatrans, blendmode, cmykjpeg, colorspace_cos, pdfjs_wikipedia, smaskdim)
 // were re-recorded after the image scaling of the replaced engine was matched (dest rectangle and source windows).
+// ZapfDingbats.pdf was re-recorded after annotation appearances were drawn (its AcroForm widgets: header text and URL).
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
@@ -36,7 +37,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
             { "tiling-pattern-box.pdf", "57FAFF72C8FB86926E0C86842B8BBA865E0F14F2:1240x1753" },
             { "shading_extend.pdf", "204DDA7655E9121773E890BD464F5B0ABF57C0D2:1240x1753" },
             { "arial_unicode_en_cidfont.pdf", "07360CA9B39661BC452B61715830C64BC03BE214:1239x1754" },
-            { "ZapfDingbats.pdf", "9D4FB736FA86A1420F7E274CE7EFDB78D58D8FE7:1200x1650" },
+            { "ZapfDingbats.pdf", "47343561312D82E2365184ECB4E95FAB5C26C5DD:1200x1650" },
             { "glyph_accent.pdf", "D99EA0C549F92F520285A7B36F0902D83F50DBF1:416x104" },
             { "pdfjs_wikipedia.pdf", "214F4571F04A214E905A04AB688B34E8C5472C23:1275x1650" },
             { "S2.pdf", "C0F2F07C1DD26698F9D766A267532EFB290215EE:1125x1500" },

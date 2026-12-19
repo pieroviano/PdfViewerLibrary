@@ -1,0 +1,109 @@
+{
+  "source": "opt_demo.pdf",
+  "widgets": [
+    {
+      "id": "6R",
+      "fieldName": "fruit",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "0",
+      "apRef": null,
+      "streams": {
+        "0": "0 0 0 rg 16 10 m 16 13.31 13.31 16 10 16 c 6.69 16 4 13.31 4 10 c 4 6.69 6.69 4 10 4 c 13.31 4 16 6.69 16 10 c f",
+        "Off": ""
+      }
+    },
+    {
+      "id": "7R",
+      "fieldName": "fruit",
+      "fieldType": "Btn",
+      "value": false,
+      "changed": true,
+      "as": "Off",
+      "apRef": null,
+      "streams": {
+        "1": "0 0 0 rg 16 10 m 16 13.31 13.31 16 10 16 c 6.69 16 4 13.31 4 10 c 4 6.69 6.69 4 10 4 c 13.31 4 16 6.69 16 10 c f",
+        "Off": ""
+      }
+    },
+    {
+      "id": "8R",
+      "fieldName": "fruit",
+      "fieldType": "Btn",
+      "value": false,
+      "changed": false,
+      "as": "Off",
+      "apRef": null,
+      "streams": {
+        "2": "0 0 0 rg 16 10 m 16 13.31 13.31 16 10 16 c 6.69 16 4 13.31 4 10 c 4 6.69 6.69 4 10 4 c 13.31 4 16 6.69 16 10 c f",
+        "Off": ""
+      }
+    },
+    {
+      "id": "10R",
+      "fieldName": "shared",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "0",
+      "apRef": null,
+      "streams": {
+        "0": "0 0 0 rg 16 10 m 16 13.31 13.31 16 10 16 c 6.69 16 4 13.31 4 10 c 4 6.69 6.69 4 10 4 c 13.31 4 16 6.69 16 10 c f",
+        "Off": ""
+      }
+    },
+    {
+      "id": "11R",
+      "fieldName": "shared",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "1",
+      "apRef": null,
+      "streams": {
+        "1": "0 0 0 rg 16 10 m 16 13.31 13.31 16 10 16 c 6.69 16 4 13.31 4 10 c 4 6.69 6.69 4 10 4 c 13.31 4 16 6.69 16 10 c f",
+        "Off": ""
+      }
+    },
+    {
+      "id": "12R",
+      "fieldName": "agree",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "0",
+      "apRef": null,
+      "streams": {
+        "0": "0 0 0 RG 2 w 4 10 m 9 5 l 16 16 l S",
+        "Off": ""
+      }
+    },
+    {
+      "id": "22R",
+      "fieldName": "veg",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "0",
+      "apRef": null,
+      "streams": {
+        "0": "0 0 0 rg 16 10 m 16 13.31 13.31 16 10 16 c 6.69 16 4 13.31 4 10 c 4 6.69 6.69 4 10 4 c 13.31 4 16 6.69 16 10 c f",
+        "Off": ""
+      }
+    },
+    {
+      "id": "23R",
+      "fieldName": "veg",
+      "fieldType": "Btn",
+      "value": false,
+      "changed": true,
+      "as": "Off",
+      "apRef": null,
+      "streams": {
+        "1": "0 0 0 rg 16 10 m 16 13.31 13.31 16 10 16 c 6.69 16 4 13.31 4 10 c 4 6.69 6.69 4 10 4 c 13.31 4 16 6.69 16 10 c f",
+        "Off": ""
+      }
+    }
+  ]
+}

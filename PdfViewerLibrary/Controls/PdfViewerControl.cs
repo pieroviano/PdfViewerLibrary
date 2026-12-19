@@ -13,6 +13,7 @@ using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
@@ -109,6 +110,7 @@ namespace PdfViewerLibrary.Controls
                 LoggerFactory.Instance.MessageBox = new MessageBoxUtility();
             }
             InitializeComponent();
+            InitializeFormSave();
 
             //Update path to xpdfrc
             if (ConfigurationManager.AppSettings.Get("xpdfrc") == "xpdfrc")
@@ -152,6 +154,99 @@ namespace PdfViewerLibrary.Controls
         /// <value>The PDF document.</value>
         public IPdfWrapper PdfDocument { get; private set; }
 
+        private IPdfForm _emptyForm;
+        private IPdfForm _watchedForm;
+
+        // Follows FieldChanged of the loaded document, so a value set through Form shows without navigating.
+        private void WatchForm()
+        {
+            UnwatchForm();
+            _watchedForm = (PdfDocument as IPdfFormDocument)?.Form;
+            if (_watchedForm != null)
+            {
+                _watchedForm.FieldChanged += Form_FieldChanged;
+                _watchedForm.FieldChanged += FormSave_FieldChanged;
+                var managed = _watchedForm as Wrapping.Managed.ManagedForm;
+                if (managed != null)
+                {
+                    managed.ModifiedStateChanged += FormSave_StateChanged;
+                }
+            }
+        }
+
+        private void UnwatchForm()
+        {
+            if (_watchedForm != null)
+            {
+                _watchedForm.FieldChanged -= Form_FieldChanged;
+                _watchedForm.FieldChanged -= FormSave_FieldChanged;
+                var managed = _watchedForm as Wrapping.Managed.ManagedForm;
+                if (managed != null)
+                {
+                    managed.ModifiedStateChanged -= FormSave_StateChanged;
+                }
+
+                _watchedForm = null;
+            }
+        }
+
+        private int _formRefreshPending;
+
+        // Coalesces the refresh: a Reset raises one event per field but the page is rendered once.
+        private void Form_FieldChanged(object sender, PdfFormFieldChangedArgs e)
+        {
+            if (IsDisposed || !IsHandleCreated)
+            {
+                return;
+            }
+
+            if (System.Threading.Interlocked.CompareExchange(ref _formRefreshPending, 1, 0) != 0)
+            {
+                return;
+            }
+
+            try
+            {
+                BeginInvoke(new Action(RefreshAfterFormChange));
+            }
+            catch (InvalidOperationException)
+            {
+                // The handle went away meanwhile.
+                System.Threading.Interlocked.Exchange(ref _formRefreshPending, 0);
+            }
+        }
+
+        private void RefreshAfterFormChange()
+        {
+            System.Threading.Interlocked.Exchange(ref _formRefreshPending, 0);
+            var document = PdfDocument;
+            if (document == null || IsDisposed)
+            {
+                return;
+            }
+
+            document.RenderPage(pageViewControl1.Handle);
+            pageViewControl1.Invalidate();
+
+            // The thumbnails are owner-drawn from the page caches that the form already dropped.
+            listView2.Invalidate();
+        }
+
+        /// <summary>
+        /// Gets the interactive form of the loaded document. Never <c>null</c>: without a document, or with a wrapper that
+        /// does not implement <see cref="IPdfFormDocument" />, it is an empty form (<see cref="IPdfForm.HasForm" /> is
+        /// <c>false</c>). The form object belongs to the loaded document: read this property again after loading another one.
+        /// </summary>
+        /// <value>The form.</value>
+        public IPdfForm Form
+        {
+            get
+            {
+                var form = (PdfDocument as IPdfFormDocument)?.Form;
+                return form ?? (_emptyForm ?? (_emptyForm = new Wrapping.Managed.ManagedForm(null)));
+            }
+        }
+
         /// <summary>
         /// Gets or sets the current tab.
         /// </summary>
@@ -175,11 +270,19 @@ namespace PdfViewerLibrary.Controls
         /// Loads the stream.
         /// </summary>
         /// <param name="fileStream">The file stream.</param>
-        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
+        /// <returns><c>true</c> if XXXX, <c>false</c> otherwise. It is also <c>false</c> when
+        /// <see cref="PromptToSaveOnLoad" /> is set and the user cancelled the question about unsaved form changes.</returns>
         public bool LoadStream(Stream fileStream)
         {
+            if (!ConfirmLoad())
+            {
+                return false;
+            }
+
+            _formFileName = null;
             if (PdfDocument != null)
             {
+                UnwatchForm();
                 PdfDocument?.Dispose();
                 PdfDocument = null;
             }
@@ -190,6 +293,7 @@ namespace PdfViewerLibrary.Controls
             PdfDocument.RenderNotifyFinished += PdfDocument_RenderNotifyFinished;
             PdfDocument.PdfLoadCompeted += PdfDocument_PDFLoadCompeted;
             PdfDocument.PdfLoadBegin += PdfDocument_PDFLoadBegin;
+            WatchForm();
 
             try
             {
@@ -231,6 +335,10 @@ namespace PdfViewerLibrary.Controls
                 }
 
                 throw ex;
+            }
+            finally
+            {
+                UpdateFormSaveState();
             }
         }
 
@@ -366,6 +474,7 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void PdfDocument_PDFLoadCompeted(object sender, EventArgs e)
         {
+            UpdateFormSaveState();
             tvwOutline.BeforeExpand += tvwOutline_BeforeExpand;
             tvwOutline.NodeMouseClick += tvwOutline_NodeMouseClick;
             Resize += frmPDFViewer_Resize;
@@ -585,6 +694,7 @@ namespace PdfViewerLibrary.Controls
         {
             if (PdfDocument != null)
             {
+                UnwatchForm();
                 PdfDocument?.Dispose();
                 PdfDocument = null;
             }
@@ -599,6 +709,11 @@ namespace PdfViewerLibrary.Controls
         /// <param name="e">The <see cref="FormClosingEventArgs"/> instance containing the event data.</param>
         private void frmPDFViewer_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (e.Cancel)
+            {
+                return;
+            }
+
             try
             {
                 if (OpenVisible)
@@ -932,6 +1047,7 @@ namespace PdfViewerLibrary.Controls
             listView2.Items.Clear();
             if (PdfDocument != null)
             {
+                UnwatchForm();
                 PdfDocument?.Dispose();
                 PdfDocument = null;
             }
@@ -1010,6 +1126,29 @@ namespace PdfViewerLibrary.Controls
             LoadPdf(ref result, null);
         }
 
+        // Saving unsaved changes overwrites PdfFileName, so the chosen file is set again after the prompt.
+        internal void LoadChosenFile(string chosen, string previousName, out bool result)
+        {
+            result = false;
+            if (ConfirmUnsavedFormChanges())
+            {
+                PdfFileName = chosen;
+                _loadConfirmed = true;
+                try
+                {
+                    TryLoad(out result);
+                }
+                finally
+                {
+                    _loadConfirmed = false;
+                }
+            }
+            else
+            {
+                PdfFileName = previousName;
+            }
+        }
+
         /// <summary>
         /// Loads the PDF.
         /// </summary>
@@ -1022,11 +1161,26 @@ namespace PdfViewerLibrary.Controls
             {
                 if (!string.IsNullOrEmpty(fileName))
                 {
+                    if (!ConfirmLoad())
+                    {
+                        result = false;
+                        return PdfFileName;
+                    }
+
                     PdfFileName = fileName;
-                    TryLoad(out result);
+                    _loadConfirmed = true;
+                    try
+                    {
+                        TryLoad(out result);
+                    }
+                    finally
+                    {
+                        _loadConfirmed = false;
+                    }
                 }
                 else
                 {
+                    var previousName = PdfFileName;
                     _openFileDialog = new System.Windows.Forms.OpenFileDialog
                     {
                         InitialDirectory = PdfInitialDirectory,
@@ -1034,7 +1188,7 @@ namespace PdfViewerLibrary.Controls
                     };
                     if (_openFileDialog.ShowDialog() == DialogResult.OK)
                     {
-                        TryLoad(out result);
+                        LoadChosenFile(_openFileDialog.FileName, previousName, out result);
                     }
                 }
             }
@@ -1087,8 +1241,16 @@ namespace PdfViewerLibrary.Controls
         /// <param name="pdfFileName">Name of the PDF file.</param>
         /// <param name="render">if set to <c>true</c> [render].</param>
         /// <param name="result">if set to <c>true</c> [result].</param>
+        /// <remarks>With <see cref="PromptToSaveOnLoad" /> set, the user is asked about unsaved form changes first;
+        /// if the user cancels, nothing is loaded and <paramref name="result" /> is <c>false</c>.</remarks>
         public void LoadPdf(string pdfFileName, bool render, ref bool result)
         {
+            if (!ConfirmLoad())
+            {
+                result = false;
+                return;
+            }
+
             var pdfTryLoader = new PdfTryLoader();
             pdfTryLoader.AutoEvent.Reset();
 
@@ -1116,6 +1278,7 @@ namespace PdfViewerLibrary.Controls
             result = true;
 
             PdfFullPath = pdfFileName;
+            _formFileName = Path.GetFullPath(pdfFileName);
             if (PdfFileName != pdfFileName)
             {
                 PdfFileName = Path.GetFileName(pdfFileName);
@@ -1123,6 +1286,7 @@ namespace PdfViewerLibrary.Controls
             PdfInitialDirectory = Path.GetDirectoryName(pdfFileName);
             if (PdfDocument != null)
             {
+                UnwatchForm();
                 PdfDocument?.Dispose();
                 PdfDocument = null;
             }
@@ -1132,35 +1296,44 @@ namespace PdfViewerLibrary.Controls
             PdfDocument.PdfLoadCompeted += PdfDocument_PDFLoadCompeted;
             PdfDocument.PdfLoadBegin += PdfDocument_PDFLoadBegin;
             PdfDocument.PdfLoadCompeted += PdfDocument_PdfLoadCompeted;
+            WatchForm();
             var ts = Environment.TickCount;
-            using (var sb = new StatusBusy(this, UIStrings.StatusLoadingFile))
+            try
             {
-                if (LoadFile(pdfFileName, PdfDocument) && render)
+                using (var sb = new StatusBusy(this, UIStrings.StatusLoadingFile))
                 {
-                    Text = string
-                        .Format(
-                            string.IsNullOrEmpty(_text) ? UIStrings.StatusFormCaption : _text + ": {0} - {1}",
-                            PdfDocument.Author, PdfDocument.Title).Replace(":  -", ":");
-                    FillTree();
-                    PdfDocument.CurrentPage = 1;
-                    UpdateText(PdfDocument.CurrentPage);
-
-                    PdfDocument.Portable().FitToWidth(pageViewControl1.ClientSize);
-                    PdfDocument.Portable().RenderPage(false, false);
-
-                    Render(null, null);
-
-                    var pg = PdfDocument.Pages[1];
-                    listView2.TileSize = new Size(134, (int)(128 * pg.Height / pg.Width) + 10);
-                    listView2.BeginUpdate();
-                    listView2.Clear();
-                    for (var i = 0; i < PdfDocument.PageCount; ++i)
+                    if (LoadFile(pdfFileName, PdfDocument) && render)
                     {
-                        listView2.Items.Add((i + 1).ToString());
-                    }
+                        Text = string
+                            .Format(
+                                string.IsNullOrEmpty(_text) ? UIStrings.StatusFormCaption : _text + ": {0} - {1}",
+                                PdfDocument.Author, PdfDocument.Title).Replace(":  -", ":");
+                        FillTree();
+                        PdfDocument.CurrentPage = 1;
+                        UpdateText(PdfDocument.CurrentPage);
 
-                    listView2.EndUpdate();
+                        PdfDocument.Portable().FitToWidth(pageViewControl1.ClientSize);
+                        PdfDocument.Portable().RenderPage(false, false);
+
+                        Render(null, null);
+
+                        var pg = PdfDocument.Pages[1];
+                        listView2.TileSize = new Size(134, (int)(128 * pg.Height / pg.Width) + 10);
+                        listView2.BeginUpdate();
+                        listView2.Clear();
+                        for (var i = 0; i < PdfDocument.PageCount; ++i)
+                        {
+                            listView2.Items.Add((i + 1).ToString());
+                        }
+
+                        listView2.EndUpdate();
+                    }
                 }
+            }
+            finally
+            {
+                // The old document is gone even when the new one did not load: the Save button and the title follow.
+                UpdateFormSaveState();
             }
 
             SaveToText.Enabled = true;
@@ -1665,6 +1838,10 @@ namespace PdfViewerLibrary.Controls
                         if (link != null)
                         {
                             pageViewControl1.Cursor = Cursors.Hand;
+                        }
+                        else if (UpdateFormCursor(pos))
+                        {
+                            // Over a form field: the cursor is set.
                         }
                         else
                         {
@@ -2212,8 +2389,10 @@ namespace PdfViewerLibrary.Controls
 
         public void ClosePdf()
         {
+            _formFileName = null;
             if (this.PdfDocument != null)
             {
+                this.UnwatchForm();
                 this.PdfDocument.Dispose();
                 this.PdfDocument = null;
                 if (this.PdfClosed != null)
@@ -2223,6 +2402,7 @@ namespace PdfViewerLibrary.Controls
             }
             this.pageViewControl1.Invalidate();
             this.FileName = null;
+            UpdateFormSaveState();
         }
 
         private void PreparePdfLoad()
@@ -2231,19 +2411,36 @@ namespace PdfViewerLibrary.Controls
             this.PdfDocument.RenderNotifyFinished += this.PdfDocument_RenderNotifyFinished;
             this.PdfDocument.PdfLoadCompeted += this.PdfDocument_PDFLoadCompeted;
             this.PdfDocument.PdfLoadBegin += this.PdfDocument_PDFLoadBegin;
+            this.WatchForm();
             int tickCount = Environment.TickCount;
         }
 
+        /// <summary>Opens a file. With <see cref="PromptToSaveOnLoad" /> set, the user is asked about unsaved form changes
+        /// first; if the user cancels, nothing happens.</summary>
+        /// <param name="fileName">The file name.</param>
         public void OpenPdf(string fileName)
         {
+            if (!ConfirmLoad())
+            {
+                return;
+            }
+
             this.ClosePdf();
             this.PreparePdfLoad();
-            using (StatusBusy statusBusy = new StatusBusy(this, UIStrings.PdfViewerControl_OpenPdf_Loading_File))
+            _formFileName = Path.GetFullPath(fileName);
+            try
             {
-                if (this.LoadFile(fileName, this.PdfDocument))
+                using (StatusBusy statusBusy = new StatusBusy(this, UIStrings.PdfViewerControl_OpenPdf_Loading_File))
                 {
-                    this.PostLoad();
+                    if (this.LoadFile(fileName, this.PdfDocument))
+                    {
+                        this.PostLoad();
+                    }
                 }
+            }
+            finally
+            {
+                UpdateFormSaveState();
             }
             if (this.PdfOpened != null)
             {
@@ -2251,16 +2448,32 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
+        /// <summary>Opens a stream. With <see cref="PromptToSaveOnLoad" /> set, the user is asked about unsaved form changes
+        /// first; if the user cancels, nothing happens.</summary>
+        /// <param name="fileStream">The stream.</param>
+        /// <param name="fileName">The name reported in <see cref="PdfOpened" />.</param>
         public void OpenPdf(Stream fileStream, string fileName)
         {
+            if (!ConfirmLoad())
+            {
+                return;
+            }
+
             this.ClosePdf();
             this.PreparePdfLoad();
-            using (StatusBusy statusBusy = new StatusBusy(this, UIStrings.PdfViewerControl_OpenPdf_Loading_File))
+            try
             {
-                if (this.LoadFile(fileStream, this.PdfDocument))
+                using (StatusBusy statusBusy = new StatusBusy(this, UIStrings.PdfViewerControl_OpenPdf_Loading_File))
                 {
-                    this.PostLoad();
+                    if (this.LoadFile(fileStream, this.PdfDocument))
+                    {
+                        this.PostLoad();
+                    }
                 }
+            }
+            finally
+            {
+                UpdateFormSaveState();
             }
             if (this.PdfOpened != null)
             {

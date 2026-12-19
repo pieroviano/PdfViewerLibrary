@@ -40,6 +40,73 @@
             native engine opens. The user and owner passwords are known, so password handling can be asserted.
             </summary>
         </member>
+        <member name="M:PdfViewerLibrary.Test.EncryptedPdfBuilder.BuildForm">
+            <summary>
+            The <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" /> document encrypted like <see cref="M:PdfViewerLibrary.Test.EncryptedPdfBuilder.Build" />: every string and
+            stream is encrypted with the key of its object, the /Encrypt dictionary is the last object.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.CorpusTheoryAttribute">
+            <summary>
+            A <c>Theory</c> that is skipped, with a message, when the pdf.js corpus (PDFENGINE_PDFJS_DIR, or the
+            PdfEngine/external/pdf.js submodule) or PdfEngine/corpus/forms.json is not available.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.CorpusTheoryAttribute.#ctor">
+            <summary>Initializes a new instance of the <see cref="T:PdfViewerLibrary.Test.CorpusTheoryAttribute" /> class.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormCorpus">
+            <summary>Where the form corpus of the engine is.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormCorpus.Largest">
+            <summary>The name of the corpus form with the most fields.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormCorpusUiTests">
+            <summary>
+            Opens real corpus forms in a <see cref="T:PdfViewerLibrary.Controls.PdfViewerControl" />, off-screen, and drives them: enumerating fields,
+            hit-testing every widget, editing a text and a choice field through the editor, the Tab order, the rendering
+            before and after a change, and a save followed by a reload.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormCorpusUiTests.#ctor(Xunit.Abstractions.ITestOutputHelper)">
+            <summary>Initializes a new instance of the <see cref="T:PdfViewerLibrary.Test.FormCorpusUiTests" /> class.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormCorpusUiTests.Files">
+            <summary>The corpus files that are opened; <c>*</c> is the form with the most fields in forms.json.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormCorpusUiTests.CorpusForm_CanBeExploredEditedSavedAndReloaded(System.String)">
+            <summary>Opens a corpus form and checks fields, hit testing, editing, Tab, rendering, saving and reloading.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormFillingUiTests">
+            <summary>
+            Filling a form on the page of a <see cref="T:PdfViewerLibrary.Controls.PdfViewerControl" />, off-screen: the mouse and keyboard events are
+            raised on the page viewer and on the floating editor as the window system would.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormHitTesterTests">
+            <summary>The geometry of the form filling: user space to device space, hit testing and the tab order.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormPerformanceTests">
+            <summary>
+            The form APIs of the viewer on a form of 600 widgets over 10 pages (the busiest page has 60). Each operation must be
+            well under 200 ms; the bound here is 5 times that so that a slow machine does not fail the run. The medians are printed.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormPerformanceTests.BuildLargeForm">
+            <summary>The form fixture with 10 pages of 60 widgets, mixed kinds; the first page keeps the 8 widgets of the base fixture.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormSaveUiTests">
+            <summary>The Save UI of the form support: toolbar buttons, Save/Save As API, dirty marker and unsaved-changes prompts.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormSaveUiTests.FakeInteraction">
+            <summary>Answers the questions from code and records them.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.FormTestPdfTests">
+            <summary>
+            The form fixtures of <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" /> and <see cref="M:PdfViewerLibrary.Test.EncryptedPdfBuilder.BuildForm" />
+            open through the library and render their page; later form tests build on them.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.HexEncodingCompressTests">
             <summary>
             Tests for <see cref="M:PdfViewerLibrary.HexEncoding.CompressHex(System.String)" />.
@@ -167,6 +234,9 @@
             Engine creation, password handling, and the members the managed engine does not support yet.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.PdfFormTests">
+            <summary>The form API (<see cref="T:PdfViewerLibrary.IPdfForm" />) of the managed wrapper over the form fixtures of <see cref="T:PdfViewerLibrary.Test.TestPdfBuilder" />.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.PdfImagesThumbViewTests">
             <summary>
             Tests of <see cref="T:PdfViewerLibrary.Controls.PdfImagesThumbView" />, which lists the images of a page as thumbnails.
@@ -261,6 +331,25 @@
         </member>
         <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildWithImage(System.Int32)">
             <summary>One page that draws a 2x2 RGB image (red, green, blue, white) <paramref name="draws"/> times.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm">
+            <summary>
+            One page with an AcroForm that has one field of each kind: a text field, a check box (on), a radio group
+            with two widgets (Second on), a push button, a combo box, a list box and an unsigned signature field.
+            All but the push button and the signature field have a value and an appearance.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm(System.Action{System.Collections.Generic.IList{System.String}})">
+            <summary>
+            <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" /> after <paramref name="customize" /> changed its objects (the object number n is the
+            list index n - 1), for tests that need other flags, actions or fields. The list may grow.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.TestPdfBuilder.FormObjects(System.Func{System.Int32,System.String,System.String},System.Func{System.Int32,System.String,System.String})">
+            <summary>
+            The objects of <see cref="M:PdfViewerLibrary.Test.TestPdfBuilder.BuildForm" />. The delegates write a string or a stream of the given object, so
+            that an encrypted variant can encrypt them with the key of that object.
+            </summary>
         </member>
         <member name="T:PdfViewerLibrary.Test.TestRecognizePdf">
             <summary>

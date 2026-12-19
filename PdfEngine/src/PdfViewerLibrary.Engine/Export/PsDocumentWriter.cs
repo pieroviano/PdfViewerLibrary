@@ -14,6 +14,7 @@ using Stream = System.IO.Stream;
 using System.Text;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Document;
+using PdfViewerLibrary.Engine.Document.Annotations;
 using PdfViewerLibrary.Engine.Evaluator;
 using PdfViewerLibrary.Engine.Rendering;
 using PdfViewerLibrary.Engine.Rendering.Canvas;
@@ -240,7 +241,7 @@ namespace PdfViewerLibrary.Engine.Export
             out string reason)
         {
             reason = null;
-            OperatorList list = page.GetOperatorList();
+            OperatorList list = page.GetOperatorList(RenderingIntent.Print, true);
             CanvasRenderServices services = PageRenderer.CreateServices(page);
             MemoryStream body = new MemoryStream();
             PsRenderer renderer = new PsRenderer(tracker, encoders);
@@ -268,6 +269,7 @@ namespace PdfViewerLibrary.Engine.Export
         {
             PageRenderOptions render = new PageRenderOptions();
             render.Dpi = options.FallbackDpi;
+            render.Intent = RenderingIntent.Print;
             DibBitmap bitmap = PageRenderer.Render(page, render, null);
             DibBitmap rgb = bitmap.ConvertTo(FxDibFormat.Bgr);
             MemoryStream body = new MemoryStream();

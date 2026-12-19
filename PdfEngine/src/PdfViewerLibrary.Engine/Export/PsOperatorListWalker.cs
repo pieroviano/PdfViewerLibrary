@@ -117,6 +117,7 @@ namespace PdfViewerLibrary.Engine.Export
         private int _depth;
         private int _stackFloor;
         private readonly List<int> _groupDepth = new List<int>();
+        private readonly double[] _baseMatrix;
 
         public PsOperatorListWalker(PsRenderer renderer, IRenderObjectStore objects, IOptionalContentVisibility optionalContent,
             Dictionary<object, EnginePsFont> fontCache, double[] baseMatrix)
@@ -125,6 +126,7 @@ namespace PdfViewerLibrary.Engine.Export
             _objects = objects;
             _optionalContent = optionalContent;
             _fonts = fontCache;
+            _baseMatrix = baseMatrix;
             _state = new State { Ctm = baseMatrix };
             Errors = new List<string>();
         }
@@ -264,6 +266,8 @@ namespace PdfViewerLibrary.Engine.Export
                     break;
                 }
                 case Ops.PaintFormXObjectEnd: Restore(); break;
+                case Ops.BeginAnnotation: BeginAnnotation(a); break;
+                case Ops.EndAnnotation: Restore(); break;
                 case Ops.BeginGroup: BeginGroup(At(a, 0) as GroupOptions); break;
                 case Ops.EndGroup: EndGroup(); break;
                 case Ops.PaintImageMaskXObject: PaintImageMask(At(a, 0), _state.Ctm); break;
@@ -324,6 +328,22 @@ namespace PdfViewerLibrary.Engine.Export
             _stack.RemoveAt(_stack.Count - 1);
             _renderer.RestoreState(false);
             _pendingClip = 0;
+        }
+
+        // pdf.js beginAnnotation: the annotation is drawn after the page content, on a fresh state, clipped to its rect.
+        private void BeginAnnotation(object[] a)
+        {
+            _stackFloor = 0;
+            _groupDepth.Clear();
+            while (_stack.Count > 0) Restore();
+            Save();
+            _state = new State { Ctm = _baseMatrix };
+            double[] rect = CanvasUtil.ToDoubles(At(a, 1));
+            double[] transform = CanvasUtil.ToMatrix(At(a, 2));
+            double[] matrix = CanvasUtil.ToMatrix(At(a, 3));
+            if (rect != null && rect.Length >= 4) ClipRect(rect);
+            if (transform != null) _state.Ctm = CanvasUtil.Mul(_state.Ctm, transform);
+            if (matrix != null) _state.Ctm = CanvasUtil.Mul(_state.Ctm, matrix);
         }
 
         private void SetDash(object dashArray, double phase)

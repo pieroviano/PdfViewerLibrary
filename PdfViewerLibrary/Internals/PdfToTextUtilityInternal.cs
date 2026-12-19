@@ -85,7 +85,7 @@ namespace PdfViewerLibrary
                             var worker = Thread.CurrentThread;
                             if (timeOut > 0)
                             {
-                                guard.Start(timeOut, worker.Abort);
+                                guard.Start(timeOut, () => OnTimeout(worker, (Form)pdfViewer));
                             }
                             pdfViewer.OpenVisible = false;
                             pdfViewer.PdfFileName = fileName;
@@ -96,8 +96,8 @@ namespace PdfViewerLibrary
                             }
                             finally
                             {
-                                // If Complete() returns true the timeout action never runs. If it returns false the timeout won: the abort may still
-                                // arrive after this block, and the caller reports a TimeoutException.
+                                // If Complete() returns true the timeout action never runs. If it returns false the timeout won: the
+                                // viewer may still be closed (or the thread aborted) after this block, and the caller reports a TimeoutException.
                                 guard.Complete();
                             }
                         }
@@ -114,6 +114,29 @@ namespace PdfViewerLibrary
             }
 
             return _output;
+        }
+
+        /// <summary>
+        ///     Stops a recognition that ran out of time: aborts the worker thread (.NET Framework) or closes the viewer
+        ///     (.NET Core, where <see cref="Thread.Abort()" /> is not supported). <see cref="TimeoutGuard" /> runs it at most once,
+        ///     and never after the recognition completed.
+        /// </summary>
+        /// <param name="worker">The thread running the viewer.</param>
+        /// <param name="viewer">The viewer form running the recognition.</param>
+        private static void OnTimeout(Thread worker, Form viewer)
+        {
+#if NETFRAMEWORK
+            worker.Abort();
+#else
+            try
+            {
+                viewer.BeginInvoke(new Action(viewer.Close));
+            }
+            catch (InvalidOperationException)
+            {
+                // The viewer has no handle any more: it is already closing.
+            }
+#endif
         }
 
         /// <summary>

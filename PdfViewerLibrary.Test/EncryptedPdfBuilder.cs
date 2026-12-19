@@ -62,6 +62,49 @@ namespace PdfViewerLibrary.Test
             return Encoding.ASCII.GetBytes(builder.ToString());
         }
 
+        /// <summary>
+        /// The <see cref="TestPdfBuilder.BuildForm" /> document encrypted like <see cref="Build" />: every string and
+        /// stream is encrypted with the key of its object, the /Encrypt dictionary is the last object.
+        /// </summary>
+        public static byte[] BuildForm()
+        {
+            var id = Encoding.ASCII.GetBytes("0123456789abcdef");
+            var owner = ComputeOwnerEntry(OwnerPassword, UserPassword);
+            var key = ComputeKey(UserPassword, owner, id);
+            var user = ComputeUserEntry(key, id);
+            var latin1 = Encoding.GetEncoding(28591);
+
+            var objects = TestPdfBuilder.FormObjects(
+                (objectNumber, text) => Hex(Rc4(ObjectKey(key, objectNumber), latin1.GetBytes(text))),
+                (objectNumber, content) =>
+                {
+                    var data = Rc4(ObjectKey(key, objectNumber), latin1.GetBytes(content));
+                    return "<< /Length " + data.Length.ToString(CultureInfo.InvariantCulture) + " >>\nstream\n" +
+                           latin1.GetString(data) + "\nendstream";
+                });
+            objects.Add("<< /Filter /Standard /V 2 /R 3 /Length 128 /P " + Permissions.ToString(CultureInfo.InvariantCulture) +
+                        " /O " + Hex(owner) + " /U " + Hex(user) + " >>");
+
+            var builder = new StringBuilder("%PDF-1.4\n");
+            var offsets = new List<int>();
+            for (var i = 0; i < objects.Count; i++)
+            {
+                offsets.Add(builder.Length);
+                builder.Append(i + 1).Append(" 0 obj\n").Append(objects[i]).Append("\nendobj\n");
+            }
+
+            var xref = builder.Length;
+            builder.Append("xref\n0 ").Append(objects.Count + 1).Append('\n').Append("0000000000 65535 f\r\n");
+            foreach (var offset in offsets)
+            {
+                builder.Append(offset.ToString("D10", CultureInfo.InvariantCulture)).Append(" 00000 n\r\n");
+            }
+
+            builder.Append("trailer\n<< /Size ").Append(objects.Count + 1).Append(" /Root 1 0 R /Encrypt ").Append(objects.Count)
+                .Append(" 0 R /ID [").Append(Hex(id)).Append(Hex(id)).Append("] >>\nstartxref\n").Append(xref).Append("\n%%EOF\n");
+            return latin1.GetBytes(builder.ToString());
+        }
+
         private static byte[] ComputeOwnerEntry(string owner, string user)
         {
             var key = Md5(Pad(owner.Length == 0 ? user : owner));

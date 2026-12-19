@@ -156,4 +156,42 @@
   <data name="TitleSelectSWFSDirs" xml:space="preserve">
     <value>Selecciona el directorio swfs</value>
   </data>
+  <data name="FormSaveToolTip" xml:space="preserve">
+    <value>Guardar los cambios en el archivo PDF</value>
+  </data>
+  <data name="FormSaveAsToolTip" xml:space="preserve">
+    <value>Guardar el PDF como un archivo nuevo</value>
+  </data>
+  <data name="FormSaveAsTitle" xml:space="preserve">
+    <value>Guardar PDF como</value>
+  </data>
+  <data name="FormSaveOptionsTitle" xml:space="preserve">
+    <value>Opciones de guardado</value>
+  </data>
+  <data name="FormSaveOptionsFlatten" xml:space="preserve">
+    <value>&amp;Acoplar los campos del formulario (los valores pasan a ser contenido fijo de la página)</value>
+  </data>
+  <data name="FormSaveOptionsIncludeSignatures" xml:space="preserve">
+    <value>&amp;Incluir los campos de firma</value>
+  </data>
+  <data name="FormSaveOptionsOk" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="FormSaveOptionsCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="FormUnsavedChangesPrompt" xml:space="preserve">
+    <value>El formulario tiene cambios sin guardar. ¿Desea guardarlos?</value>
+  </data>
+  <data name="FormUnsavedChangesCaption" xml:space="preserve">
+    <value>Cambios sin guardar</value>
+  </data>
+  <data name="FormSaveErrorCaption" xml:space="preserve">
+    <value>El PDF no se guardó</value>
+  </data>
+  <data name="FormSaveErrorMessage" xml:space="preserve">
+    <value>No se pudo guardar el PDF: {0}
+
+Se conservan el documento y los cambios.</value>
+  </data>
 </root>

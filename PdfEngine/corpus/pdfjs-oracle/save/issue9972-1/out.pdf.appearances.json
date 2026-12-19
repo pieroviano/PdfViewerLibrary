@@ -1,0 +1,65 @@
+{
+  "source": "issue9972-1.pdf",
+  "widgets": [
+    {
+      "id": "36R",
+      "fieldName": "B SLEEP RITUALS",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": null,
+      "streams": {}
+    },
+    {
+      "id": "40R",
+      "fieldName": "how much",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": null,
+      "streams": {}
+    },
+    {
+      "id": "42R",
+      "fieldName": "undefined",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": null,
+      "streams": {}
+    },
+    {
+      "id": "44R",
+      "fieldName": "what",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": null,
+      "streams": {}
+    },
+    {
+      "id": "46R",
+      "fieldName": "C SLEEP SCHEDULE",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": null,
+      "streams": {}
+    },
+    {
+      "id": "48R",
+      "fieldName": "D STRATEGIC NAPPING",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": null,
+      "streams": {}
+    }
+  ]
+}
