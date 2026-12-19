@@ -87,19 +87,39 @@ namespace PdfViewerLibrary.Test
                     var onPaint = typeof(PageViewer).GetMethod("OnPaint", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
                     var times = new double[15];
                     using (var bitmap = new Bitmap(pageView.Width, pageView.Height))
-                    using (var graphics = Graphics.FromImage(bitmap))
                     {
-                        for (var i = 0; i < times.Length; i++)
+                        using (var graphics = Graphics.FromImage(bitmap))
                         {
-                            var args = new PaintEventArgs(graphics, new Rectangle(Point.Empty, bitmap.Size));
-                            var watch = Stopwatch.StartNew();
-                            onPaint.Invoke(pageView, new object[] { args });
-                            times[i] = watch.Elapsed.TotalMilliseconds;
+                            for (var i = 0; i < times.Length; i++)
+                            {
+                                var args = new PaintEventArgs(graphics, new Rectangle(Point.Empty, bitmap.Size));
+                                var watch = Stopwatch.StartNew();
+                                onPaint.Invoke(pageView, new object[] { args });
+                                times[i] = watch.Elapsed.TotalMilliseconds;
+                            }
                         }
+
+                        // A paint that draws nothing is fast too: the page text must be there (read after the graphics is disposed, which flushes it).
+                        var dark = 0;
+                        for (var y = 0; y < bitmap.Height; y += 2)
+                        {
+                            for (var x = 0; x < bitmap.Width; x += 2)
+                            {
+                                var pixel = bitmap.GetPixel(x, y);
+                                if (pixel.A > 200 && pixel.R < 100 && pixel.G < 100 && pixel.B < 100)
+                                {
+                                    dark++;
+                                }
+                            }
+                        }
+
+                        Assert.True(dark > 0, $"OnPaint drew no dark (text) pixel at zoom {viewer.PdfDocument.Zoom:F0}");
                     }
 
                     var median = times.OrderBy(t => t).ElementAt(times.Length / 2);
-                    _output.WriteLine($"zoom {viewer.PdfDocument.Zoom:F0}: page {pageView.PageBounds.Size}, view {pageView.Size}, median OnPaint {median:F1} ms (min {times.Min():F1}, max {times.Max():F1})");
+                    var line = $"zoom {viewer.PdfDocument.Zoom:F0}: page {pageView.PageBounds.Size}, view {pageView.Size}, median OnPaint {median:F1} ms (min {times.Min():F1}, max {times.Max():F1})";
+                    _output.WriteLine(line);
+                    Console.WriteLine(line);
                     Assert.True(median < 60, $"OnPaint takes {median:F1} ms at zoom {viewer.PdfDocument.Zoom:F0}");
                 }
             });
