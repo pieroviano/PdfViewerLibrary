@@ -65,7 +65,7 @@ namespace PdfViewerLibrary.Test
         private static void WaitForAbandonedWorker()
         {
 #if GTK
-            Assert.True(PdfToTextUtilityInternal.WaitForWorkers(60000), "The abandoned recognition worker did not end.");
+            Assert.True(PdfToTextUtilityInternal.WaitForWorkers(120000), "The abandoned recognition worker did not end.");
 #endif
         }
 

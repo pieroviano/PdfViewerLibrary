@@ -68,12 +68,6 @@ namespace PdfViewerLibrary
             return recognizeFile;
         }
 
-        /// <summary>
-        ///     recognize file as an asynchronous operation.
-        /// </summary>
-        /// <param name="fileName">Name of the file.</param>
-        /// <param name="timeOut">The time out.</param>
-        /// <returns>Task&lt;System.String&gt;.</returns>
         private static readonly object WorkerLock = new object();
         private static int _runningWorkers;
 
@@ -100,6 +94,12 @@ namespace PdfViewerLibrary
             }
         }
 
+        /// <summary>
+        ///     recognize file as an asynchronous operation.
+        /// </summary>
+        /// <param name="fileName">Name of the file.</param>
+        /// <param name="timeOut">The time out.</param>
+        /// <returns>Task&lt;System.String&gt;.</returns>
         private string DoRecognizeFile(string fileName, int timeOut)
         {
             return PlatformServices.Current.CanShowFormsOnWorkerThreads
