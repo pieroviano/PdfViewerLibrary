@@ -291,6 +291,21 @@ namespace PdfViewerLibrary.Test
                         // The substitute returns null: the viewer falls back to itself.
                         Assert.Same(viewer, property.GetValue(viewer));
                         substitute.Received(1).GetResizeSource(viewer, Arg.Any<Control>());
+
+                        // A non-null source is used as returned.
+                        var other = new Panel();
+                        substitute.GetResizeSource(Arg.Any<Control>(), Arg.Any<Control>()).Returns(other);
+                        var viewer2 = new PdfViewerControl();
+                        var form2 = Ui.Host(viewer2);
+                        try
+                        {
+                            Assert.Same(other, property.GetValue(viewer2));
+                        }
+                        finally
+                        {
+                            form2.Close();
+                            other.Dispose();
+                        }
                     }
                     finally
                     {
