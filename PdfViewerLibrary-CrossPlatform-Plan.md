@@ -312,9 +312,10 @@ HDC/window-handle-only tests that have GTK counterparts.
   initializes GTK on the test thread before each test (without it a JPEG export, whose first `Image` is created by a pool thread, kills the host with "OleInitialize failed").
   New GTK tests: `GtkPlatformServicesTests`, `EngineBitmapsTests`, `PortableRenderingGtkTests`.
   - **Not linked** (they need WinForms or GDI+ specifics): `ColorControlsTests`, `DialogTests`, `ManagedStressTests`, `ManagedUiTests`, `PageViewerTests`, `PdfImagesThumbViewTests`,
-    `PdfViewerControlTests`, `PdfViewerCtrlTests`, (the four form UI tests are linked since `xplat/w4-formsui`, see the last section)
+    `PdfViewerControlTests`, `PdfViewerCtrlTests`,
     `Ui` (its helper), `DrawingUtilityTests` (uses `GdiInterop`, the Win32 GDI wrapper), `PdfPortableRenderingTests` (compares with `DrawPageHdc`/`FitToWidth(Handle)`; replaced by
     `PortableRenderingGtkTests`), `PlatformSeamTests` (`WindowsPlatformServices` and `Ui`; replaced by `GtkPlatformServicesTests`), `TestCollectionBehavior` (the Gtk assembly has its own).
+    The four form UI tests are linked since `xplat/w4-formsui` (see "Form UI tests on GTK").
   - **Skipped on GTK** (`#if GTK` `Skip` in the shared test files): `DrawPageHdc_PaintsThePageText` and `FitToWidthAndHeight_ShrinkTheZoomToTheWindow` (HDC and window handle members throw
     `PlatformNotSupportedException` on GTK) and the four `PdfToTextUtility` tests (`RecognizeFile` x2, `RecognizeFiles`, `TestRecognize`): the utility builds a `PdfViewer` form on a
     second thread, which crashes the host on GTK. Phase 5 has to extract the text without the form.
@@ -512,9 +513,9 @@ The layer suites (`Gtk.Drawing.Tests`, `Gtk.Windows.Forms.Tests`) were not re-ru
 | 1 | Engine tests pass on `net10.0` on Windows and Linux with the same reference outputs; Windows TFMs unchanged and passing | **Met, with the ICU condition** | Windows 4527 passed, 4 skipped; Linux 4504 passed, 21 skipped, 0 failed with ICU. Without ICU, 13 tests fail (documented requirement). The Windows TFM suites were not re-run in this phase. |
 | 2 | Full `PdfViewerLibrary.Tests` passes on `net10.0-windows`; the library has no GTK preprocessor condition outside `Platform/` | **Met** | Branch `xplat/w4-seam`: grep for `#if`/`#elif` with GTK in `PdfViewerLibrary` and `PdfViewerLibrary.Gtk` finds only `Platform/PlatformServices.cs:36` (`PlatformServices.Create()`, allowed). Windows full suite: 575 passed, 1 skipped (`FormCorpusUiTests`), 0 failed. The former spots (`FormFieldEditor`, `PdfViewerControl`, `PdfToTextUtilityInternal`, `EngineBitmaps`, `ManagedRendering`, `PdfWrapper`) now use `IPlatformServices` or per-platform files. |
 | 3 | The package builds on Windows and on Linux with `dotnet build` (no MSBuild or VS) | **Met** | Windows and Linux builds and packs of this phase: 0 errors. |
-| 4 | The sample opens, renders, scrolls, zooms (with the rubber band), searches, follows links, shows the outline and thumbnails, exports JPG and text, and prints, on Windows and Linux | **Partly met** | Per the Phase 4 table: opens, renders, scrolls, zooms, searches, outline, thumbnails, exports verified; the rubber band mode is unreachable in the product (readonly cursor status) and is tested only through reflection; link following only through reflection; printing only to a PDF file, no physical printer. Linux evidence is from the Phase 4 run; this phase could not repeat the UI tests on a healthy WSLg (see above). Nobody looked at the sample window in this phase. |
+| 4 | The sample opens, renders, scrolls, zooms (with the rubber band), searches, follows links, shows the outline and thumbnails, exports JPG and text, and prints, on Windows and Linux | **Partly met** | Per the Phase 4 table: opens, renders, scrolls, zooms, searches, outline, thumbnails, exports verified; the rubber band mode is unreachable in the product (readonly cursor status, dead code on Windows too) and is tested only through reflection; link following is tested through the pointer events of the page view since the merge of the w4 tracks (see that section); printing only to a PDF file, no physical printer. Linux evidence is from the Phase 4 run; this phase could not repeat the UI tests on a healthy WSLg (see above). Nobody looked at the sample window in this phase. |
 | 5 | The platform-neutral functional tests pass in the GTK test project | **Met on Windows; not confirmed on Linux in this phase** | Windows 530 passed. The `PdfWrapper*`/export tests are among the 526 that passed on Linux under Broadway; the four failures are UI render-count tests, not exports. |
-| 6 | Both test suites pass on Windows and Linux, and the package and the sample are published to the local `Packages/` feed | **Partly met** | Windows: both suites pass. Linux: not confirmed (4 failures under Broadway, see above). The package is in `C:\CommonLibrary\Packages` and the worktree feed. The sample is not a package (`GeneratePackageOnBuild` is false); it builds on both OSes and a consumer with a plain `PackageReference` builds and starts on both. CI, README and `CLAUDE.md` are done. macOS: untested. |
+| 6 | Both test suites pass on Windows and Linux, and the package and the sample are published to the local `Packages/` feed | **Partly met** | Windows: both suites pass. Linux: `PdfViewerLibrary.Gtk.Tests` passes under Broadway twice after the merge of the w4 tracks (see that section); not re-run under WSLg or `xvfb` there. The package is in `C:\CommonLibrary\Packages` and the worktree feed. The sample is not a package (`GeneratePackageOnBuild` is false); it builds on both OSes and a consumer with a plain `PackageReference` builds and starts on both. CI, README and `CLAUDE.md` are done. macOS: untested. |
 
 ##### CI note
 
@@ -590,5 +591,31 @@ and use the GTK `Ui` (through `Ui.Capture`, `Ui.Pump`, `Ui.PumpUntil`) with smal
   `FormFieldEditor.Apply` now reads the selection with `GetSelected(i)` (same result on WinForms) and the tests do the same; `CheckBox.CheckedChanged` is raised only while the control is visible
   (`FormSaveOptionsDialog.Flatten` now refreshes the enabled state itself); `TextBox.Text` is truncated to `MaxLength` on assignment (the test clears `MaxLength` to reach the refusal of the form API).
 - Platform difference, not a layer gap: the atomic save replaces the file by renaming a temporary one, so a read-only file does not make the save fail on Linux. The three failing-save tests make the folder unwritable there (`BlockWrites`).
-- Results: Linux (WSL, Broadway, ICU): 87 form tests pass; the whole project 613/614 passed, 2 skipped, 3 to 4 failed in two runs, the failures being the known blank-capture render-count tests
+- Results: Linux (WSL, Broadway, ICU): 87 form tests pass; the whole project in two runs: 614 passed, 3 failed, 2 skipped, then 613 passed, 4 failed, 2 skipped, the failures being the known blank-capture render-count tests
   (`SettingAFieldValueThroughForm_RendersTheCurrentPageAgain`, `ResettingTheForm_RendersTheCurrentPageOnce`, in `PdfViewerControlTests` and `ManagedPdfViewerControlTests`). Windows: 617 passed, 2 skipped, 0 failed.
+
+## Merge of the w4 tracks (2026-12-19)
+
+`xplat/w4-gtktests`, `xplat/w4-seam` and `xplat/w4-formsui` were merged into `xplat/integration` in that order, with no conflicts; the layer branch `xplat/w4-layer`
+(GTK initialization from any Windows thread, CI on `gtk4`) was merged into `gtk4` of Gtk4.Windows.Forms (not repacked: PdfViewerLibrary still uses the `Gtk.*` 26354 packages).
+After the merge, grep for `#if`/`#elif` with GTK in `PdfViewerLibrary` and `PdfViewerLibrary.Gtk` finds only `Platform/PlatformServices.cs`.
+
+| Suite | Windows (session unlocked) | Linux (WSL Ubuntu, Broadway, ICU, Debug) |
+|---|---|---|
+| `PdfViewerLibrary.Gtk.Tests` | 629 passed, 2 skipped, 0 failed | two runs: 629 passed, 2 skipped, 0 failed each |
+| `PdfViewerLibrary.Test` (`net10.0-windows`) | 582 passed, 0 failed | n/a |
+| `PdfViewerLibrary.Engine.Tests` (`net10.0`) | 4527 passed, 4 skipped, 0 failed | not re-run |
+
+The four render-count tests that failed under Broadway now pass: they capture through `Ui.Capture` instead of `DrawToBitmap`, which on GTK could render a stale, blank node.
+
+Findings recorded by the tracks:
+- **Pointer-path mouse handling on GTK was broken before `xplat/w4-gtktests`.** `GtkPlatformServices.FindViewers` did not walk `SplitContainer.Panel1/Panel2` or `TabControl.TabPages`
+  (whose `Controls` are empty on the layer), so `SubscribeMouseEvents` found no `PageViewer` and link following and the other `HookManager_*` handlers never ran through real pointer events.
+  The unsubscription matched with a `Parent` walk that has the same gap, so the handlers were never detached (a leak); it now uses the same walk. Both are tested.
+- **Rubber-band zoom is pre-existing dead code on both builds.** `_cursorStatus` (`PdfViewerControl`) and `_pageViewerCursorStatus` (`PageViewer`) have been `readonly` and fixed to `Move`
+  since the first commits that have them; nothing assigns `Zoom`. `DrawRubberFrame` and the Zoom branches are reached only by the reflection-based tests.
+- Layer gaps found by the form UI tests, open in Gtk4.Windows.Forms: `ListBox.SelectedItems`/`SelectedIndices` recurse (stack overflow; worked around in `FormFieldEditor.Apply`),
+  `CheckBox.CheckedChanged` is raised only while visible, `Control.Cursor` is `null` by default, `TextBox.Text` is truncated to `MaxLength`, no `TextBox.AcceptsReturn`/`UseSystemPasswordChar`.
+- Open: a rare link-test timeout seen under WSLg in review (about 2 in 21 batch runs) was not reproduced and has no known cause; the failure message now reports the page right after the click.
+  On GTK, `TestRecognizePdf` still waits a fixed 4 s for the abandoned recognition worker. The layer's default GApplication id is shared by every app (a second process times out in `Register`),
+  and `ViewerHostingFunctionalTests` of the layer fail intermittently under Broadway.
