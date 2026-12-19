@@ -299,7 +299,38 @@ namespace PdfViewerLibrary.Platform.Gtk
                 yield break;
             }
 
+            var children = new List<Control>();
             foreach (Control child in owner.Controls)
+            {
+                children.Add(child);
+            }
+
+            // On GTK the controls of a split container live in its panels, not in its own collection.
+            // (The page viewer of the PdfViewerControl is in a tab page of a tab control of a split panel.)
+            if (owner is SplitContainer split)
+            {
+                foreach (var panel in new Control[] { split.Panel1, split.Panel2 })
+                {
+                    if (panel != null && !children.Contains(panel))
+                    {
+                        children.Add(panel);
+                    }
+                }
+            }
+
+            // Likewise the tab pages of a tab control.
+            if (owner is TabControl tabs)
+            {
+                foreach (TabPage page in tabs.TabPages)
+                {
+                    if (!children.Contains(page))
+                    {
+                        children.Add(page);
+                    }
+                }
+            }
+
+            foreach (var child in children)
             {
                 foreach (var viewer in FindViewers(child))
                 {
