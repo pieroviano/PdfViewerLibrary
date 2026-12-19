@@ -1,0 +1,77 @@
+{
+  "source": "annotation-button-widget.pdf",
+  "widgets": [
+    {
+      "id": "105R",
+      "fieldName": "formulier1[0].#subform[0].Selectievakje1[0]",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "1",
+      "apRef": null,
+      "streams": {
+        "1": "q\n1 1 8 8 re\nW\nn\n0.5 w\n2 8 m\n8 2 l\n8 8 m\n2 2 l\ns\nQ\n"
+      }
+    },
+    {
+      "id": "107R",
+      "fieldName": "formulier1[0].#subform[0].Selectievakje3[0]",
+      "fieldType": "Btn",
+      "value": false,
+      "changed": true,
+      "as": "Off",
+      "apRef": null,
+      "streams": {
+        "1": "q\n1 1 8 8 re\nW\nn\n0.5 w\n2 8 m\n8 2 l\n8 8 m\n2 2 l\ns\nQ\n"
+      }
+    },
+    {
+      "id": "108R",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[0]",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "0",
+      "apRef": null,
+      "streams": {
+        "0": "q\n1 0 0 1 5 5 cm\n2 0 m\n2 1.1046 1.1046 2 0 2 c\n-1.1046 2 -2 1.1046 -2 0 c\n-2 -1.1046 -1.1046 -2 0 -2 c\n1.1046 -2 2 -1.1046 2 0 c\nf\nQ\n"
+      }
+    },
+    {
+      "id": "109R",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[0]",
+      "fieldType": "Btn",
+      "value": false,
+      "changed": true,
+      "as": "Off",
+      "apRef": null,
+      "streams": {
+        "1": "q\n1 0 0 1 5 5 cm\n2 0 m\n2 1.1046 1.1046 2 0 2 c\n-1.1046 2 -2 1.1046 -2 0 c\n-2 -1.1046 -1.1046 -2 0 -2 c\n1.1046 -2 2 -1.1046 2 0 c\nf\nQ\n"
+      }
+    },
+    {
+      "id": "110R",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[1]",
+      "fieldType": "Btn",
+      "value": true,
+      "changed": true,
+      "as": "0",
+      "apRef": null,
+      "streams": {
+        "0": "q\n1 0 0 1 5 5 cm\n2 0 m\n2 1.1046 1.1046 2 0 2 c\n-1.1046 2 -2 1.1046 -2 0 c\n-2 -1.1046 -1.1046 -2 0 -2 c\n1.1046 -2 2 -1.1046 2 0 c\nf\nQ\n"
+      }
+    },
+    {
+      "id": "111R",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[1]",
+      "fieldType": "Btn",
+      "value": false,
+      "changed": false,
+      "as": "Off",
+      "apRef": null,
+      "streams": {
+        "1": "q\n1 0 0 1 5 5 cm\n2 0 m\n2 1.1046 1.1046 2 0 2 c\n-1.1046 2 -2 1.1046 -2 0 c\n-2 -1.1046 -1.1046 -2 0 -2 c\n1.1046 -2 2 -1.1046 2 0 c\nf\nQ\n"
+      }
+    }
+  ]
+}

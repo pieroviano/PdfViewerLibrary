@@ -162,4 +162,42 @@
   <data name="PdfViewerControl_OpenPdf_Loading_File" xml:space="preserve">
 	  <value>Loading File</value>
   </data>
+  <data name="FormSaveToolTip" xml:space="preserve">
+    <value>Save the changes to the PDF file</value>
+  </data>
+  <data name="FormSaveAsToolTip" xml:space="preserve">
+    <value>Save the PDF as a new file</value>
+  </data>
+  <data name="FormSaveAsTitle" xml:space="preserve">
+    <value>Save PDF as</value>
+  </data>
+  <data name="FormSaveOptionsTitle" xml:space="preserve">
+    <value>Save options</value>
+  </data>
+  <data name="FormSaveOptionsFlatten" xml:space="preserve">
+    <value>&amp;Flatten form fields (the values become fixed page content)</value>
+  </data>
+  <data name="FormSaveOptionsIncludeSignatures" xml:space="preserve">
+    <value>&amp;Include signature fields</value>
+  </data>
+  <data name="FormSaveOptionsOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="FormSaveOptionsCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="FormUnsavedChangesPrompt" xml:space="preserve">
+    <value>The form has unsaved changes. Do you want to save them?</value>
+  </data>
+  <data name="FormUnsavedChangesCaption" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="FormSaveErrorCaption" xml:space="preserve">
+    <value>The PDF was not saved</value>
+  </data>
+  <data name="FormSaveErrorMessage" xml:space="preserve">
+    <value>The PDF could not be saved: {0}
+
+The document and your changes are kept.</value>
+  </data>
 </root>

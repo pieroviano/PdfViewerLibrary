@@ -88,18 +88,24 @@ namespace PdfViewerLibrary
                             _thread = Thread.CurrentThread;
                             if (timeOut > 0)
                             {
-                                _timer = new Timer(p =>
-                                {
-                                    _timer.Dispose();
-                                    var worker = _thread;
-                                    _thread = null;
-                                    worker.Abort();
-                                }, null, TimeSpan.FromMilliseconds(timeOut), TimeSpan.FromMilliseconds(timeOut));
+                                _timer = new Timer(p => OnTimeout((Form)pdfViewer), null, TimeSpan.FromMilliseconds(timeOut), TimeSpan.FromMilliseconds(timeOut));
                             }
                             pdfViewer.OpenVisible = false;
                             pdfViewer.PdfFileName = fileName;
                             pdfViewer.HandleAvailable += PdfViewer_Load;
-                            ((Form)pdfViewer).ShowDialog();
+                            try
+                            {
+                                ((Form)pdfViewer).ShowDialog();
+                            }
+                            finally
+                            {
+                                // The recognition is over: a timer left running would fire later on a finished thread.
+                                var timer = Interlocked.Exchange(ref _timer, null);
+                                if (timer != null)
+                                {
+                                    timer.Dispose();
+                                }
+                            }
                         }
                     });
                     thread.SetApartmentState(ApartmentState.STA);
@@ -121,6 +127,37 @@ namespace PdfViewerLibrary
             }
 
             return _output;
+        }
+
+        /// <summary>
+        ///     Stops a recognition that ran out of time: marks it as timed out, then aborts the worker thread
+        ///     (.NET Framework) or closes the viewer (.NET Core, where <see cref="Thread.Abort()" /> is not supported).
+        /// </summary>
+        /// <param name="viewer">The viewer form running the recognition.</param>
+        private void OnTimeout(Form viewer)
+        {
+            var timer = Interlocked.Exchange(ref _timer, null);
+            if (timer == null)
+            {
+                // The recognition finished first.
+                return;
+            }
+
+            timer.Dispose();
+            var worker = _thread;
+            _thread = null;
+#if NETFRAMEWORK
+            worker.Abort();
+#else
+            try
+            {
+                viewer.BeginInvoke(new Action(viewer.Close));
+            }
+            catch (InvalidOperationException)
+            {
+                // The viewer has no handle any more: it is already closing.
+            }
+#endif
         }
 
         /// <summary>

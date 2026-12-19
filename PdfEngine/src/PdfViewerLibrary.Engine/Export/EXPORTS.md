@@ -16,6 +16,7 @@ Differences, on purpose:
 
 * The paper is the page's own size (via a guarded `setpagedevice`), not always Letter. Rotation and UserUnit are applied. `%%Page:` and `%%PageBoundingBox` are written.
 * Text is drawn as Type 3 glyph procedures (PDFium's `DrawTextAsType3Font` path). Type 42 generation is ported and tested but is not used for real fonts.
+* Annotation appearances are exported with the Print intent: only annotations with the Print flag that are not Hidden are written (`PsOperatorListWalker` handles BeginAnnotation/EndAnnotation like the canvas). The HTML background image uses the Display intent.
 * A page that PostScript cannot express (transparency, blend modes, soft masks, shadings, pattern colours) is written as a 150 dpi image of the managed rendering (`PsExportResult.RasterPages`).
 * 1 bit images are written uncompressed (no CCITT encoder). Colour images use ASCII85 (level 2) or Flate (level 3), with run length for masks.
 * Stroked text is painted filled.

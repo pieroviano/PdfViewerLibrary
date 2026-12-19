@@ -19,6 +19,13 @@ namespace PdfViewerLibrary.Engine.Core
     public interface ICipherTransform
     {
         string DecryptString(string s);
+
+        /// <summary>Encrypts a string (Latin-1 bytes); the inverse of <see cref="DecryptString"/>, with a random IV for AES.</summary>
+        string EncryptString(string s);
+
+        /// <summary>Encrypts stream bytes (Latin-1); <paramref name="cryptFilterName"/> overrides the stream default (a /Crypt filter).</summary>
+        string EncryptStream(string s, Dict dict, Name cryptFilterName = null);
+
         BaseStream CreateStream(BaseStream stream, int length, Name cryptName = null);
     }
 }

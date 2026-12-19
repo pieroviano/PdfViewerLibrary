@@ -1,0 +1,75 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "Signature1": [
+      {
+        "id": "8R",
+        "value": null,
+        "page": 0,
+        "type": "signature"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "8R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Signature1",
+      "fieldType": "Sig",
+      "fieldValue": null,
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        96,
+        601,
+        272,
+        660
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 132,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

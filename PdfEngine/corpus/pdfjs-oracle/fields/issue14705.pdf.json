@@ -1,0 +1,206 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "chk_set_textfield": [
+      {
+        "id": "27R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "checked",
+        "editable": true,
+        "name": "chk_set_textfield",
+        "rect": [
+          19.3787,
+          743.805,
+          37.3787,
+          761.805
+        ],
+        "hidden": false,
+        "actions": {
+          "Action": [
+            "checked = this.getField('chk_set_textfield');\r\ntxt_field = this.getField('txt_field');\r\nif(checked.value == \"checked\"){\r\n    txt_field.value = \"checked\";\r\n    //app.alert(\"Checkbox Checked\");\r\n}else{\r\n    txt_field.value = \"unchecked\";\r\n    //app.alert(\"Checkbox Unchecked\");\r\n}"
+          ]
+        },
+        "page": 0,
+        "strokeColor": [
+          0,
+          0,
+          0
+        ],
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "checkbox"
+      }
+    ],
+    "txt_field": [
+      {
+        "id": "29R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "txt_field",
+        "rect": [
+          42.3627,
+          741.608,
+          192.363,
+          763.608
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "27R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "chk_set_textfield",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        19.3787,
+        743.805,
+        37.3787,
+        761.805
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": true,
+      "radioButton": false,
+      "pushButton": false,
+      "exportValue": "checked",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": [
+        0,
+        0,
+        0
+      ],
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "29R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "txt_field",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        42.3627,
+        741.608,
+        192.363,
+        763.608
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

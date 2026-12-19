@@ -1,0 +1,29 @@
+{
+  "source": "acroform_calculation_order.pdf",
+  "widgets": [
+    {
+      "id": "7R",
+      "fieldName": "group",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "10R",
+      "streams": {
+        "": "/Tx BMC q BT /F1 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "8R",
+      "fieldName": "group",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "11R",
+      "streams": {
+        "": "/Tx BMC q BT /F1 12 Tf 0 g 1 0 0 1 0 0 Tm 2 6.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    }
+  ]
+}

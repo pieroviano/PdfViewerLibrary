@@ -1,0 +1,77 @@
+{
+  "source": "annotation-text-widget.pdf",
+  "widgets": [
+    {
+      "id": "61R",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld1[0]",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "85R",
+      "streams": {
+        "": "/Tx BMC q BT /MyriadPro-Regular 10.00 Tf 0 g 1 0 0 1 2 6.41 Tm (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "62R",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld2[0]",
+      "fieldType": "Tx",
+      "value": "Café Über ",
+      "changed": true,
+      "as": null,
+      "apRef": "86R",
+      "streams": {
+        "": "/Tx BMC q BT /MyriadPro-Regular 10.00 Tf 0 g 1 0 0 1 2 6.41 Tm (Café Über) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "63R",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld3[0]",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "87R",
+      "streams": {
+        "": "/Tx BMC q BT /MyriadPro-Regular 10.00 Tf 0 g 1 0 0 1 0 0 Tm 186.91 6.41 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "64R",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld4[0]",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "88R",
+      "streams": {
+        "": "/Tx BMC q BT /MyriadPro-Regular 10.00 Tf 0 g 1 0 0 1 0 0 Tm 371.83 6.41 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "66R",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld6[0]",
+      "fieldType": "Tx",
+      "value": "A1B2C3D4E5F6G7H8I9",
+      "changed": true,
+      "as": null,
+      "apRef": "89R",
+      "streams": {
+        "": "/Tx BMC q 1 w 0 G 0 0 445.482 19.841999999999985 re S BT /MyriadPro-Regular 10.00 Tf 0 g 1 0 0 1 0 6.41 Tm 5.51 0 Td (A) Tj 17.63 0 Td (1) Tj 16.99 0 Td (B) Tj 17.28 0 Td (2) Tj 16.8 0 Td (C) Tj 17.47 0 Td (3) Tj 16.37 0 Td (D) Tj 17.9 0 Td (4) Tj 17.24 0 Td (E) Tj 17.03 0 Td (5) Tj 17.26 0 Td (F) Tj 17 0 Td (6) Tj 16.47 0 Td (G) Tj 17.8 0 Td (7) Tj 16.44 0 Td (H) Tj 17.83 0 Td (8) Tj 18.5 0 Td (I) Tj 15.76 0 Td (9) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "67R",
+      "fieldName": "formulier1[0].#subform[0].Tekstveld7[0]",
+      "fieldType": "Tx",
+      "value": "The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump!\nSecond paragraph after a line break, with more words to wrap.",
+      "changed": true,
+      "as": null,
+      "apRef": "90R",
+      "streams": {
+        "": "/Tx BMC q BT /MyriadPro-Regular 10.00 Tf 0 g 1 0 0 1 0 48.33 Tm 2 -12.44 Td (The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick) Tj\n0 -15.44 Td ( daft zebras jump!) Tj\n0 -15.44 Td (Second paragraph after a line break, with more words to wrap.) Tj ET Q EMC"
+      }
+    }
+  ]
+}

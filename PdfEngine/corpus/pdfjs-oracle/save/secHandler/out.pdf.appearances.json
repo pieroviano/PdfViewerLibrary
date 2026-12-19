@@ -1,0 +1,17 @@
+{
+  "source": "secHandler.pdf",
+  "widgets": [
+    {
+      "id": "25R",
+      "fieldName": "Text3",
+      "fieldType": "Tx",
+      "value": "Café Über ñ £5 ½",
+      "changed": true,
+      "as": null,
+      "apRef": "31R",
+      "streams": {
+        "": "/Tx BMC q 1 w 0 G 0 0 149.99970000000002 22 re S BT /Helv 12 Tf 0 g 1 0 0 1 0 0 Tm 2 7.93 Td (Café Über ñ £5 ½) Tj ET Q EMC"
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 // thread with a deadline, and reports the exceptions that are not engine errors.
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Fonts;
@@ -59,13 +60,15 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
         public static List<FuzzFailure> Execute(byte[] data, SeedKind kind)
         {
             if (kind == SeedKind.BinaryCMap) return ExecuteBinaryCMap(data);
+            if (kind == SeedKind.Form) return FormFuzz.Run(data);
             return FuzzDriver.Run(data);
         }
 
-        /// <summary>Regression files: ".bcmap" is a binary CMap, anything else a PDF.</summary>
+        /// <summary>Regression files: ".bcmap" is a binary CMap, "form-*" a form document, anything else a PDF.</summary>
         public static SeedKind KindOfFile(string path)
         {
-            return path.EndsWith(".bcmap", StringComparison.OrdinalIgnoreCase) ? SeedKind.BinaryCMap : SeedKind.Raw;
+            if (path.EndsWith(".bcmap", StringComparison.OrdinalIgnoreCase)) return SeedKind.BinaryCMap;
+            return Path.GetFileName(path).StartsWith("form-", StringComparison.OrdinalIgnoreCase) ? SeedKind.Form : SeedKind.Raw;
         }
 
         private static List<FuzzFailure> ExecuteBinaryCMap(byte[] data)

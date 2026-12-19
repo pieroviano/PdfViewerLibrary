@@ -139,6 +139,112 @@ namespace PdfViewerLibrary.Test
             return Serialize(objects, 0);
         }
 
+        public const string FormTextField = "text";
+        public const string FormCheckField = "check";
+        public const string FormRadioField = "radio";
+        public const string FormPushField = "push";
+        public const string FormComboField = "combo";
+        public const string FormListField = "list";
+        public const string FormSignatureField = "signature";
+        public const string FormTextValue = "Hello form";
+        public const string FormCheckOnState = "Yes";
+        public const string FormRadioOnState = "Second";
+        public const string FormComboValue = "two";
+        public const string FormListValue = "green";
+
+        /// <summary>
+        /// One page with an AcroForm that has one field of each kind: a text field, a check box (on), a radio group
+        /// with two widgets (Second on), a push button, a combo box, a list box and an unsigned signature field.
+        /// All but the push button and the signature field have a value and an appearance.
+        /// </summary>
+        public static byte[] BuildForm()
+        {
+            return Serialize(FormObjects((objectNumber, text) => "(" + EscapeString(text) + ")", (objectNumber, content) => Stream(content)), 0);
+        }
+
+        /// <summary>
+        /// <see cref="BuildForm()" /> after <paramref name="customize" /> changed its objects (the object number n is the
+        /// list index n - 1), for tests that need other flags, actions or fields. The list may grow.
+        /// </summary>
+        public static byte[] BuildForm(System.Action<IList<string>> customize)
+        {
+            var objects = FormObjects((objectNumber, text) => "(" + EscapeString(text) + ")", (objectNumber, content) => Stream(content));
+            customize(objects);
+            return Serialize(objects, 0);
+        }
+
+        /// <summary>
+        /// The objects of <see cref="BuildForm()" />. The delegates write a string or a stream of the given object, so
+        /// that an encrypted variant can encrypt them with the key of that object.
+        /// </summary>
+        internal static IList<string> FormObjects(System.Func<int, string, string> writeString, System.Func<int, string, string> writeStream)
+        {
+            const string da = "/Helv 12 Tf 0 g";
+            const string resources = "/Resources << /Font << /Helv 4 0 R /ZaDb 6 0 R >> >>";
+
+            string Appearance(int objectNumber, string content, int width, int height)
+            {
+                // Insert the form entries after the leading "<< " of the stream dictionary.
+                return writeStream(objectNumber, content).Insert(3, "/Type /XObject /Subtype /Form /BBox [0 0 " + width + " " + height + "] " + resources + " ");
+            }
+
+            string Widget(string rect, string extra)
+            {
+                return "<< /Type /Annot /Subtype /Widget /Rect [" + rect + "] /F 4 /P 3 0 R " + extra + " >>";
+            }
+
+            return new List<string>
+            {
+                // 1 catalog
+                "<< /Type /Catalog /Pages 2 0 R /AcroForm 5 0 R >>",
+                // 2 page tree
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                // 3 page
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 7 0 R /Annots [8 0 R 9 0 R 11 0 R 12 0 R 13 0 R 14 0 R 15 0 R 16 0 R] >>",
+                // 4 Helvetica
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+                // 5 AcroForm
+                "<< /Fields [8 0 R 9 0 R 10 0 R 13 0 R 14 0 R 15 0 R 16 0 R] /DA " + writeString(5, "/Helv 0 Tf 0 g") + " /DR << /Font << /Helv 4 0 R /ZaDb 6 0 R >> >> >>",
+                // 6 ZapfDingbats
+                "<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>",
+                // 7 page content
+                writeStream(7, "BT /F1 18 Tf 72 740 Td (Form) Tj ET"),
+                // 8 text field
+                Widget("72 680 272 704", "/FT /Tx /T " + writeString(8, FormTextField) + " /V " + writeString(8, FormTextValue) + " /DA " + writeString(8, da) + " /AP << /N 17 0 R >>"),
+                // 9 check box, on
+                Widget("72 640 92 660", "/FT /Btn /T " + writeString(9, FormCheckField) + " /V /" + FormCheckOnState + " /AS /" + FormCheckOnState + " /DA " + writeString(9, "/ZaDb 0 Tf 0 g") + " /AP << /N << /" + FormCheckOnState + " 18 0 R /Off 19 0 R >> >>"),
+                // 10 radio group (parent of 11 and 12): radio + no-toggle-to-off
+                "<< /FT /Btn /Ff 49152 /T " + writeString(10, FormRadioField) + " /V /" + FormRadioOnState + " /Kids [11 0 R 12 0 R] >>",
+                // 11 first radio widget, off
+                Widget("72 600 92 620", "/Parent 10 0 R /AS /Off /AP << /N << /First 18 0 R /Off 19 0 R >> >>"),
+                // 12 second radio widget, on
+                Widget("112 600 132 620", "/Parent 10 0 R /AS /" + FormRadioOnState + " /AP << /N << /" + FormRadioOnState + " 18 0 R /Off 19 0 R >> >>"),
+                // 13 push button
+                Widget("72 560 172 584", "/FT /Btn /Ff 65536 /T " + writeString(13, FormPushField) + " /MK << /CA " + writeString(13, "Push") + " >>"),
+                // 14 combo box
+                Widget("72 520 272 544", "/FT /Ch /Ff 131072 /T " + writeString(14, FormComboField) + " /Opt [" + writeString(14, "one") + " " + writeString(14, "two") + " " + writeString(14, "three") + "] /V " + writeString(14, FormComboValue) + " /DA " + writeString(14, da) + " /AP << /N 20 0 R >>"),
+                // 15 list box
+                Widget("72 440 272 500", "/FT /Ch /T " + writeString(15, FormListField) + " /Opt [" + writeString(15, "red") + " " + writeString(15, "green") + " " + writeString(15, "blue") + "] /V " + writeString(15, FormListValue) + " /DA " + writeString(15, da) + " /AP << /N 21 0 R >>"),
+                // 16 signature field, unsigned
+                Widget("72 380 272 420", "/FT /Sig /T " + writeString(16, FormSignatureField)),
+                // 17 text appearance
+                Appearance(17, "/Tx BMC q BT /Helv 12 Tf 0 g 2 6 Td (" + FormTextValue + ") Tj ET Q EMC", 200, 24),
+                // 18 check mark appearance
+                Appearance(18, "q BT /ZaDb 12 Tf 0 g 2 4 Td (4) Tj ET Q", 20, 20),
+                // 19 empty (off) appearance
+                Appearance(19, "q Q", 20, 20),
+                // 20 combo appearance
+                Appearance(20, "/Tx BMC q BT /Helv 12 Tf 0 g 2 6 Td (" + FormComboValue + ") Tj ET Q EMC", 200, 24),
+                // 21 list appearance
+                Appearance(21, "/Tx BMC q BT /Helv 12 Tf 0 g 2 46 Td (" + FormListValue + ") Tj ET Q EMC", 200, 60)
+            };
+        }
+
+        private static string EscapeString(string text)
+        {
+            return text.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
+        }
+
         public static string WriteToTempFile()
         {
             var path = Path.Combine(Path.GetTempPath(), "PdfViewerLibraryTests_" + System.Guid.NewGuid().ToString("N") + ".pdf");
