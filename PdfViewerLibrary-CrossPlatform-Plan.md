@@ -367,6 +367,35 @@ Fixes already known to be needed or likely:
 **Exit:** the sample app (Phase 6) opens, renders, scrolls, zooms (including with the rubber band), searches,
 follows links, shows the outline and thumbnails, exports JPG and text, and prints on Windows and Linux.
 
+#### Phase 4 results (date 2026-12-19, branch `xplat/phase4`; layer branch `xplat/p4-layer` of Gtk4.Windows.Forms)
+
+Windows and Linux (WSL, GTK 4.22.4, WSLg): `PdfViewerLibrary.Gtk.Tests` 518 tests, 512 passed, 6 skipped (the Phase 3 skips), 0 failed, on both OSes.
+Exit items, with what each is backed by:
+
+| Exit item | Status | Evidence and limits |
+|---|---|---|
+| Opens, renders | Verified | `PdfViewerFormScreenshotTests` (main form, **Windows baseline only**: a Linux one depends on the pointer) and `PageViewerPaintTests` (page view baseline per OS). |
+| Scrolls | Verified | The linked `PageViewerTests` (wheel and scroll bars). |
+| Zooms | Verified for the buttons and `ZoomIn`/`ZoomOut` | The linked `PdfViewerControlTests`. |
+| Zoom with the rubber band | **Not applicable** | The mode is unreachable in the product on both builds: `_cursorStatus`/`_pageViewerCursorStatus` are readonly and fixed to `Move`. The overlay itself is tested (`ZoomRubberBand_...`, which selects the mode through reflection). |
+| Searches, outline, thumbnails | Verified | The linked control tests; thumbnail view screenshot. |
+| Follows links | **Partly verified** | The test calls the private `HookManager_MouseDown` through reflection: the `GtkPlatformServices` pointer path is not exercised, and nothing checks whether `PageViewer`'s own `MouseDown` also starts a pan on the same click. |
+| Exports JPG, text | Verified | `ExportJpg` dialog on a real document, `SaveAsText` tests. |
+| Prints | **Partly verified** | PDF export through `PrintOperation` (`Print_ThroughPrintDocumentToAFile_...`, `PrintMemoryTests`). No physical printer, no PostScript path. |
+
+Decisions and behaviour to know:
+
+- **`IsActive`** differs by design: Windows compares the foreground handle with a child handle (always false, so the hook handlers never act); GTK is true when the form is active or the control has focus, so the link, zoom-on-mouse-up and cursor handlers run for the first time. Documented in `GtkPlatformServices`.
+- **Wayland:** `FormStartPosition.CenterScreen` is a no-op (the compositor places the window); screenshots do not depend on the position.
+- **`ResizeSource`** (`#if GTK` in `PdfViewerControl`): GTK allocates nested controls over several frames, so the control refits when the page view is resized. Windows keeps `this`. Difference: on GTK moving the splitter refits the page to the width; on Windows it does not. Accepted and recorded here; a late multi-frame Resize after a zoom click can reset the zoom to fit width (the suspected cause of a `ZoomButtons_ChangeTheZoom` flake, not reproduced in 423/423 runs on both OSes). Moving the choice behind `IPlatformServices` is a possible follow-up.
+- **Printing memory.** The layer records every page of a job (Cairo snapshots each bitmap that a page draws) before GTK prints the first one; GTK paginates before it draws, so a lazy `PrintPage` needs the handlers raised twice, and freeing a recording after `draw-page` would neither lower the peak nor survive the dialog preview. Measured with a 60-page Letter document printed to a file at 300 dpi: **2151 MB** of private memory growth without a budget, **268 MB** (Windows) and **233 MB** (Linux) with it. The viewer therefore lowers the resolution of a job until the page bitmaps fit in 512 MB (`GtkPlatformServices.PrintMemoryBudget`: Letter pages, 100 pages -> 120 dpi), never below 100 dpi; a document beyond about 600 pages still exceeds the budget. Covered by `PrintMemoryTests`. Recorded in the layer's EMULATION-GAPS 2.5.
+- **Same-version package hazard.** The Gtk packages version by date (`1.4.2464.<yyddd>`), so two different builds can carry the same number; a restore that finds the older one breaks every designer form (no Padding converter) without a clear message. All `Gtk.*` were repacked from the layer branch as **26354** (`-p:VersionSuffix=26354 -p:BuildProjectReferences=false`, one project at a time in dependency order: Drawing, Windows.Forms (Base), Resources.Extensions, FormsDesigner, Automation, Automation.Xunit) and copied into `C:\CommonLibrary\Packages`, the phase worktrees' `Packages/` and the global cache was evicted. `PdfViewerLibrary.Gtk` requires build `$(GtkWindowsFormsMinBuild)` = 26354. Rebuild at a new number whenever the layer changes, and publish the whole set together.
+- **Merge with the user's `PdfViewer.Gtk.Reference`.** The two samples collided in `PdfViewer.Gtk/`. The user's project (`PdfViewer.Gtk.Reference.csproj`, `App.config`, `Program.cs`) is kept; the file argument handling and the engine `ProjectReference` were folded into it; phase 4's own csproj was removed.
+- **Localisation** after the merge: the tests expect the French (`Search.fr`, `About.fr`), Spanish (`About.es`: "Acerca de") and Portuguese satellites; a culture without a satellite (`ja`) tests the English fallback. The user's `ExportJpg.{de,fr,it,pt}.resx` had a save filter without `|*.jpg`, which made `FileDialog.Filter` throw (on Windows too); fixed. **Open:** the French `.resx` files are double-encoded or invalid UTF-8 (`Search.fr`, `ExportJpg.fr`, `Password.fr`, `UIStrings.fr`, `PdfViewerControl.fr` show `Ã©`; `About.fr` has a lone Latin-1 byte). Not touched: they are the user's files.
+- **Build host note (ICU).** A Linux host without ICU silently drops all satellite assemblies unless `DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=false` is set **at build time**, not only at test time (8 `LocalizationTests` failed with no `PdfViewerLibrary.Gtk.resources.dll` in `it/` and `es/`). Same requirement as the runtime ICU one in Phase 1.
+- Layer fixes of this phase (Gtk4.Windows.Forms, `docs/EMULATION-GAPS.md`): Padding converter, Resize on `ClientSize`, modal `DialogResult`, `PrintDocument.Print` to a PDF, `LockBits`/image fixes, one-pixel pens (the half-pixel shift now only under a translation), `Pen`/print page units, and a pack that fails when the `Gtk.Resources.Extensions` dependency cannot be added to the nuspec.
+- Linux layer test run: `TheConverterHonoursTheCultureListSeparator` fails on the no-ICU host (culture data); not related to this phase.
+
 ### 5. Exports and utilities on GTK (1–2 weeks)
 
 `PdfToImageHelper`, `PdfToTextUtility`, `ExportJpg`, `ExportHtml`, `PrintToFile` and `GetImage`. Public methods that
