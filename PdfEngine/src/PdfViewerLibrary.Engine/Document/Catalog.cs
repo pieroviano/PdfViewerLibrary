@@ -12,6 +12,12 @@ using PdfViewerLibrary.Engine.Forms;
 
 namespace PdfViewerLibrary.Engine.Document
 {
+    /// <summary>The page index is beyond the pages of the page tree (the /Count of the tree claims more pages than it holds).</summary>
+    public sealed class PageIndexNotFoundException : PdfException
+    {
+        public PageIndexNotFoundException(string message) : base(message) { }
+    }
+
     /// <summary>A page dictionary together with the reference it was fetched through (null when inlined).</summary>
     public sealed class PageDictResult
     {
@@ -441,7 +447,7 @@ namespace PdfViewerLibrary.Engine.Document
                 for (int last = kids.Count - 1; last >= 0; last--) nodesToVisit.Add(kids[last]);
             }
 
-            throw new PdfException("Page index " + pageIndex.ToString(CultureInfo.InvariantCulture) + " not found.");
+            throw new PageIndexNotFoundException("Page index " + pageIndex.ToString(CultureInfo.InvariantCulture) + " not found.");
         }
 
         /// <summary>Zero-based index of the page <paramref name="pageRef"/>, by walking up /Parent links.</summary>

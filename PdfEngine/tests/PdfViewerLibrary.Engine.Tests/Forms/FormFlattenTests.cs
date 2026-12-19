@@ -188,6 +188,7 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
         private static void AssertAppendedContentIsEncrypted(int originalLength, byte[] saved, PdfFile reopened)
         {
             string tail = Encoding.GetEncoding(28591).GetString(saved, originalLength, saved.Length - originalLength);
+            bool found = false;
             for (int p = 0; p < reopened.Catalog.NumPages; p++)
             {
                 var contents = reopened.Catalog.GetPage(p).PageDict.GetRaw("Contents") as List<object>;
@@ -203,8 +204,10 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
                 int end = tail.IndexOf("endstream", start, StringComparison.Ordinal);
                 Assert.True(start > 0 && end > start);
                 Assert.DoesNotContain("FlatAnnot", tail.Substring(start, end - start));
-                return;
+                found = true;
+                break;
             }
+            Assert.True(found, "no flattened content stream (a decoded last /Contents stream drawing /FlatAnnot) was found");
         }
 
         private static PdfFile FullFixture(FormPdfBuilder b = null)
@@ -251,6 +254,58 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
             PdfFile flat = PdfFile.Open(file.AcroForm.Save(file, new FormSaveOptions { Flatten = true }));
             Assert.DoesNotContain(flat.AcroForm.Fields, f => f.FullName == "hidden" || f.FullName == "noView");
             Assert.Empty(RemainingWidgets(flat));
+
+            // Nothing is drawn for them: their appearance streams are not among the FlatAnnot XObjects.
+            var hiddenAppearances = new List<string>();
+            foreach (string name in new[] { "hidden", "noView" })
+            {
+                Dict ap = file.AcroForm.FindField(name).Widgets[0].Dict.Get("AP") as Dict;
+                Assert.NotNull(ap);
+                var n = ap.GetRaw("N") as Ref;
+                Assert.NotNull(n);
+                hiddenAppearances.Add(n.ToString());
+            }
+            int drawn = 0;
+            for (int p = 0; p < flat.Catalog.NumPages; p++)
+            {
+                var xo = flat.Catalog.GetPage(p).Resources.Get("XObject") as Dict;
+                if (xo == null) continue;
+                foreach (KeyValuePair<string, object> kv in xo.GetRawEntries())
+                {
+                    if (!kv.Key.StartsWith("FlatAnnot", StringComparison.Ordinal)) continue;
+                    drawn++;
+                    Assert.DoesNotContain(kv.Value.ToString(), hiddenAppearances);
+                }
+            }
+            Assert.True(drawn > 0);
+        }
+
+        [Fact]
+        public void AFormWithOnlyHiddenAndNoViewWidgetsDrawsNothingAndRendersBlank()
+        {
+            var b = new FormPdfBuilder();
+            b.Text("hidden", value: "hidden text", rect: new[] { 40.0, 700, 240, 740 }).WidgetFlags(FormFlags.AnnotHidden);
+            b.Text("noView", value: "noview text", rect: new[] { 40.0, 640, 240, 680 }).WidgetFlags(FormFlags.AnnotPrint | FormFlags.AnnotNoView);
+            PdfFile file = PdfFile.Open(b.Build(), b.Password);
+            DibBitmap before = Render(file, 0);
+            file.AcroForm.SetValue("hidden", "changed");
+            file.AcroForm.SetValue("noView", "changed");
+            PdfFile flat = PdfFile.Open(file.AcroForm.Save(file, new FormSaveOptions { Flatten = true }));
+            Assert.Empty(RemainingWidgets(flat));
+            Page page = flat.Catalog.GetPage(0);
+            var xo = page.Resources.Get("XObject") as Dict;
+            Assert.True(xo == null || !xo.GetRawEntries().Any(kv => kv.Key.StartsWith("FlatAnnot", StringComparison.Ordinal)), "a hidden widget was drawn");
+            var contents = page.PageDict.Get("Contents");
+            var parts = contents as List<object> ?? new List<object> { contents };
+            foreach (object part in parts)
+            {
+                var s = flat.Xref.FetchIfRef(part) as BaseStream;
+                if (s != null) Assert.DoesNotContain("FlatAnnot", s.GetString());
+            }
+            // The pixels are those of the unfilled page: nothing was drawn.
+            DibBitmap after = Render(flat, 0);
+            RenderCompare.Result r = RenderCompare.Compare(RenderCompare.ToRgb(before), RenderCompare.ToRgb(after), after.Width, after.Height);
+            Assert.Equal(0.0, r.DifferingPercent);
         }
 
         [Fact]
@@ -398,7 +453,8 @@ namespace PdfViewerLibrary.Engine.Tests.Forms
                     if (((Ref)kv.Value).Num < size) reused++; else created++;
                 }
             }
-            Assert.True(reused > created, reused + " reused, " + created + " created");
+            Assert.Equal(20, reused);
+            Assert.Equal(0, created);
         }
 
         [Fact]

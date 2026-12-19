@@ -100,8 +100,9 @@ namespace PdfViewerLibrary.Engine.Tests.Document
             var xref = new FakeXRef();
             Ref[] pages;
             Catalog catalog = NestedTree(xref, out pages);
-            Assert.Throws<PdfException>(() => catalog.GetPageDict(4));
-            Assert.Throws<PdfException>(() => catalog.GetPageDict(-1));
+            // PageIndexNotFoundException (a PdfException) tells the form scans that /Count claims pages the tree lacks.
+            Assert.Throws<PageIndexNotFoundException>(() => catalog.GetPageDict(4));
+            Assert.Throws<PageIndexNotFoundException>(() => catalog.GetPageDict(-1));
         }
 
         [Fact]

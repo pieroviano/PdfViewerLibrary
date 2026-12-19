@@ -259,7 +259,9 @@ namespace PdfViewerLibrary.Engine.Writing
                 buffer.Append(NumberToPdfString(Convert.ToDouble(value, CultureInfo.InvariantCulture)));
                 return;
             }
+            // Keep the output well formed (a dictionary key or an array element without a value shifts every later token).
             PdfLog.Warn("Unhandled value in writer: " + value.GetType().Name + ", please file a bug.");
+            buffer.Append("null");
         }
 
         private static void WriteArray(byte[] array, StringBuilder buffer, ICipherTransform transform)

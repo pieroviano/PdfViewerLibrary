@@ -1,6 +1,7 @@
 ﻿// Seed corpus of the fuzzer: the corpus PDFs as they are, normalised copies (simple filters removed), focused
 // per-object documents (a font, an image, a shading, ... with everything it references; once decoded, once with the
-// original filters so the decoders get real encoded input), a few synthetic documents and the built-in binary CMaps.
+// original filters so the decoders get real encoded input), a few synthetic documents, the built-in binary CMaps and the
+// form documents (every fixture variant, corpus forms, and filled and saved outputs of them).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +18,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
         FocusedRaw,
         Synthetic,
         BinaryCMap,
+        Form,
     }
 
     internal sealed class FuzzSeed
@@ -33,12 +35,13 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
         // Percentage weight of each kind when a case picks its seed.
         private static readonly KeyValuePair<SeedKind, int>[] Weights =
         {
-            new KeyValuePair<SeedKind, int>(SeedKind.Raw, 10),
-            new KeyValuePair<SeedKind, int>(SeedKind.Normalized, 22),
-            new KeyValuePair<SeedKind, int>(SeedKind.FocusedDecoded, 32),
-            new KeyValuePair<SeedKind, int>(SeedKind.FocusedRaw, 24),
+            new KeyValuePair<SeedKind, int>(SeedKind.Raw, 8),
+            new KeyValuePair<SeedKind, int>(SeedKind.Normalized, 18),
+            new KeyValuePair<SeedKind, int>(SeedKind.FocusedDecoded, 28),
+            new KeyValuePair<SeedKind, int>(SeedKind.FocusedRaw, 22),
             new KeyValuePair<SeedKind, int>(SeedKind.Synthetic, 8),
             new KeyValuePair<SeedKind, int>(SeedKind.BinaryCMap, 4),
+            new KeyValuePair<SeedKind, int>(SeedKind.Form, 12),
         };
 
         /// <summary>The PDFs of the PDFENGINE_FUZZ_CORPUS folder, or else the corpus of the manifest.</summary>
@@ -92,6 +95,7 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
                 }
             }
             foreach (KeyValuePair<string, byte[]> s in Synthetic()) set.Add(SeedKind.Synthetic, s.Key, s.Value);
+            foreach (KeyValuePair<string, byte[]> s in FormFuzzSeeds.Build()) set.Add(SeedKind.Form, s.Key, s.Value);
             try
             {
                 foreach (string name in BuiltInCMaps.Names)

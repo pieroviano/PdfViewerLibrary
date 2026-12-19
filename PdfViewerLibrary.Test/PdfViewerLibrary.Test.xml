@@ -55,6 +55,15 @@
         <member name="T:PdfViewerLibrary.Test.FormHitTesterTests">
             <summary>The geometry of the form filling: user space to device space, hit testing and the tab order.</summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.FormPerformanceTests">
+            <summary>
+            The form APIs of the viewer on a form of 600 widgets over 10 pages (the busiest page has 60). Each operation must be
+            well under 200 ms; the bound here is 5 times that so that a slow machine does not fail the run. The medians are printed.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.FormPerformanceTests.BuildLargeForm">
+            <summary>The form fixture with 10 pages of 60 widgets, mixed kinds; the first page keeps the 8 widgets of the base fixture.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.FormSaveUiTests">
             <summary>The Save UI of the form support: toolbar buttons, Save/Save As API, dirty marker and unsaved-changes prompts.</summary>
         </member>
