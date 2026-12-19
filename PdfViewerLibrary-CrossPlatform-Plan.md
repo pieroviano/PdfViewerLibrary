@@ -251,8 +251,16 @@ on a worker thread, go through `InvokeFromRenderThread`, which does nothing whil
 control is disposed, and swallows `ObjectDisposedException` and `InvalidOperationException` raised by a handle destroyed
 in between. A consumer that relied on the handle being created as a side effect of `LoadPdf` has to create it itself.
 
-**Exit:** the full `PdfViewerLibrary.Tests` suite passes on `net10.0-windows`. The Windows build has no `#if GTK`
-outside `Platform/`.
+**Exit:** the full `PdfViewerLibrary.Tests` suite passes on `net10.0-windows`. No preprocessor condition on GTK (`#if GTK`,
+`#if !GTK`, `#elif` or combined forms) in the library sources outside `Platform/` (`PdfViewerLibrary/Platform/` and
+`PdfViewerLibrary.Gtk/Platform/`). The only allowed remaining spot is `PdfViewerLibrary/Platform/PlatformServices.cs`,
+`PlatformServices.Create()`, the composition root that picks `Windows.WindowsPlatformServices` or `Gtk.GtkPlatformServices`.
+Code that differs by type or assembly is split by file, not by condition: `Platform/Windows/*` (excluded from the GTK project)
+and `PdfViewerLibrary.Gtk/Platform/Gtk/*` (for example `EngineBitmaps`, the GDI+ vs Gtk.Drawing bitmap bridge). UI and
+behaviour differences go through `IPlatformServices`. Framework conditions (`NETFRAMEWORK`, `NET40`, `NET5_0`/`NET6_0`) are
+not platform conditions and are allowed. The shared test sources in `PdfViewerLibrary.Test` are outside this criterion and may
+use `#if GTK` for harness differences only: input injection, screen capture, waits for deferred GTK mapping, and `Skip` of
+HDC/window-handle-only tests that have GTK counterparts.
 
 ### 3. Gtk project and dependencies (1–2 weeks)
 
@@ -291,8 +299,7 @@ outside `Platform/`.
   point to screen with `PointToScreen`, because the handlers of `PdfViewerControl` convert back with `pageViewControl1.PointToClient`; the pair is consistent
   whatever the absolute origin is. Activity is `Form.ActiveForm == FindForm() || ContainsFocus`. Printing is a `PrintDocument` whose `PrintPage` draws
   `IPdfPage.GetBitmap(dpi)` (dpi = printer resolution clamped to 150-300, default 300) fitted into `MarginBounds`; print to file stays PostScript.
-- **Bitmap bridge** (`Wrapping/Managed/EngineBitmaps.cs`, the only `#if GTK` in the shared library code besides the visible-slice clamp in
-  `PdfWrapper.DrawPage`): `DibBitmap` (BGRA) -> `new Bitmap(w, h, stride, Format32bppArgb, scan0)`, the new Gtk.Drawing constructor that copies once into the Pixbuf with the
+- **Bitmap bridge** (`PdfViewerLibrary/Platform/Windows/EngineBitmaps.cs` for GDI+, `PdfViewerLibrary.Gtk/Platform/Gtk/EngineBitmaps.cs` for Gtk.Drawing; split by file, no `#if GTK`; the visible-slice clamp now sits behind `IPlatformServices.DrawImageSection`): `DibBitmap` (BGRA) -> `new Bitmap(w, h, stride, Format32bppArgb, scan0)`, the new Gtk.Drawing constructor that copies once into the Pixbuf with the
   channel swap; `RawImageData` Gray8 -> 8bppIndexed (rows padded to 4 bytes), Rgb24 -> 24bppRgb BGR. One conversion per render, stored as `_rendered`;
   Gtk.Drawing keeps the Cairo surface cached until the pixels change, and `DrawPage` hands `Graphics.DrawImage` only the visible slice of the
   page (clip = `VisibleClipBounds`). Not measured here: the per-paint cost (Phase 4 step 1).
@@ -504,7 +511,7 @@ The layer suites (`Gtk.Drawing.Tests`, `Gtk.Windows.Forms.Tests`) were not re-ru
 |---|---|---|---|
 | 0 | Compile-error list, resx answer and bridge timing written in the plan; Phases 3-5 re-estimated | **Met** | "Phase 0 findings" (43 errors listed by root cause, the resx answer, the timings table, the re-estimate). Limit: the 1:1 paint cost of the bridge was extrapolated, not measured. |
 | 1 | Engine tests pass on `net10.0` on Windows and Linux with the same reference outputs; Windows TFMs unchanged and passing | **Met, with the ICU condition** | Windows 4527 passed, 4 skipped; Linux 4504 passed, 21 skipped, 0 failed with ICU. Without ICU, 13 tests fail (documented requirement). The Windows TFM suites were not re-run in this phase. |
-| 2 | Full `PdfViewerLibrary.Tests` passes on `net10.0-windows`; the Windows build has no `#if GTK` outside `Platform/` | **Partly met** | 572 passed, 0 failed. But `#if GTK` also appears in `Controls/FormFieldEditor.cs` (6), `Controls/PdfViewerControl.cs` (1), `Internals/PdfToTextUtilityInternal.cs` (5), `Wrapping/Managed/EngineBitmaps.cs`, `ManagedRendering.cs` and `PdfWrapper.cs` (1, 1, 2). They compile out on the Windows TFMs (so there is no behaviour change there), but the criterion as written is not met. |
+| 2 | Full `PdfViewerLibrary.Tests` passes on `net10.0-windows`; the library has no GTK preprocessor condition outside `Platform/` | **Met** | Branch `xplat/w4-seam`: grep for `#if`/`#elif` with GTK in `PdfViewerLibrary` and `PdfViewerLibrary.Gtk` finds only `Platform/PlatformServices.cs:36` (`PlatformServices.Create()`, allowed). Windows full suite: 575 passed, 1 skipped (`FormCorpusUiTests`), 0 failed. The former spots (`FormFieldEditor`, `PdfViewerControl`, `PdfToTextUtilityInternal`, `EngineBitmaps`, `ManagedRendering`, `PdfWrapper`) now use `IPlatformServices` or per-platform files. |
 | 3 | The package builds on Windows and on Linux with `dotnet build` (no MSBuild or VS) | **Met** | Windows and Linux builds and packs of this phase: 0 errors. |
 | 4 | The sample opens, renders, scrolls, zooms (with the rubber band), searches, follows links, shows the outline and thumbnails, exports JPG and text, and prints, on Windows and Linux | **Partly met** | Per the Phase 4 table: opens, renders, scrolls, zooms, searches, outline, thumbnails, exports verified; the rubber band mode is unreachable in the product (readonly cursor status) and is tested only through reflection; link following only through reflection; printing only to a PDF file, no physical printer. Linux evidence is from the Phase 4 run; this phase could not repeat the UI tests on a healthy WSLg (see above). Nobody looked at the sample window in this phase. |
 | 5 | The platform-neutral functional tests pass in the GTK test project | **Met on Windows; not confirmed on Linux in this phase** | Windows 530 passed. The `PdfWrapper*`/export tests are among the 526 that passed on Linux under Broadway; the four failures are UI render-count tests, not exports. |

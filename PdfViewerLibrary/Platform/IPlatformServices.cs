@@ -107,5 +107,63 @@ namespace PdfViewerLibrary.Platform
         /// <param name="settings">The settings chosen in the print dialog.</param>
         /// <returns><c>true</c> if the document was sent to the printer.</returns>
         bool Print(Control owner, IPdfWrapper document, PrinterSettings settings);
+
+        /// <summary>
+        /// Masks the characters of a single-line text box that holds a password. Windows sets
+        /// <c>UseSystemPasswordChar = true</c>; GTK sets <c>PasswordChar = '\u25CF'</c> because the layer has no system
+        /// password character.
+        /// </summary>
+        /// <param name="box">The text box.</param>
+        void MaskPassword(TextBox box);
+
+        /// <summary>
+        /// Makes a multi-line text box take the Enter key. Windows sets <c>AcceptsReturn = true</c>; GTK does nothing, because
+        /// its multi-line text view always takes Enter.
+        /// </summary>
+        /// <param name="box">The multi-line text box.</param>
+        void AcceptReturnInMultiline(TextBox box);
+
+        /// <summary>
+        /// Calls <paramref name="handler" /> when the user commits a choice in <paramref name="combo" />. The caller must
+        /// subscribe after it has set the initial selection. Windows uses <c>SelectionChangeCommitted</c>; GTK has no such
+        /// event and uses <c>SelectedIndexChanged</c>, which is why the initial selection must come first, and tracks the
+        /// drop-down state for <see cref="IsDroppedDown" />.
+        /// </summary>
+        /// <param name="combo">The combo box.</param>
+        /// <param name="handler">The handler.</param>
+        void SubscribeSelectionCommitted(ComboBox combo, EventHandler handler);
+
+        /// <summary>
+        /// Returns whether the drop-down list of <paramref name="combo" /> is open. Answers only for combo boxes subscribed
+        /// through <see cref="SubscribeSelectionCommitted" />.
+        /// </summary>
+        /// <param name="combo">The combo box.</param>
+        bool IsDroppedDown(ComboBox combo);
+
+        /// <summary>
+        /// Gets the control whose <c>Resize</c> event carries the new layout of the viewer. Windows returns
+        /// <paramref name="viewer" />; GTK returns <paramref name="pageView" />, because it allocates nested controls over
+        /// several frames and the viewer's own Resize can be raised before the page view has its new size.
+        /// </summary>
+        /// <param name="viewer">The viewer control.</param>
+        /// <param name="pageView">The page view inside the viewer.</param>
+        Control GetResizeSource(Control viewer, Control pageView);
+
+        /// <summary>
+        /// Gets whether a form can be shown on a worker thread. <c>true</c> on Windows; GTK returns <c>false</c>, because the
+        /// host crashes when a form is shown on a second thread.
+        /// </summary>
+        bool CanShowFormsOnWorkerThreads { get; }
+
+        /// <summary>
+        /// Draws <paramref name="source" /> of <paramref name="image" /> 1:1 into <paramref name="destination" />, in
+        /// <see cref="GraphicsUnit.Pixel" />. The GTK implementation first limits the section to the visible clip of
+        /// <paramref name="graphics" />, which has no device clip that discards the rest.
+        /// </summary>
+        /// <param name="graphics">The graphics to draw on.</param>
+        /// <param name="image">The image.</param>
+        /// <param name="destination">The destination rectangle.</param>
+        /// <param name="source">The section of the image.</param>
+        void DrawImageSection(Graphics graphics, Image image, Rectangle destination, Rectangle source);
     }
 }

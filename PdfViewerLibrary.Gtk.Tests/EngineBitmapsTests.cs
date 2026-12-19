@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using PdfViewerLibrary.Engine.Export;
 using PdfViewerLibrary.Engine.Rendering.Dib;
-using PdfViewerLibrary.Wrapping.Managed;
+using PdfViewerLibrary.Platform;
 using Xunit;
 
 namespace PdfViewerLibrary.Test

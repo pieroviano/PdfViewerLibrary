@@ -728,13 +728,10 @@ namespace PdfViewerLibrary.Controls
             }
         }
 
-#if GTK
-        // GTK allocates nested controls over several frames, so this control's own Resize can be raised
-        // before the page view has its new size; the page view's Resize is the one that carries it.
-        private Control ResizeSource => pageViewControl1;
-#else
-        private Control ResizeSource => this;
-#endif
+        private Control _resizeSource;
+
+        // Cached, so that subscribing and unsubscribing always use the same control.
+        private Control ResizeSource => _resizeSource ?? (_resizeSource = PlatformServices.Current.GetResizeSource(this, pageViewControl1) ?? this);
 
         /// <summary>
         /// Handles the Resize event of the frmPDFViewer control.

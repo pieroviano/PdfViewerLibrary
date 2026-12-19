@@ -432,18 +432,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
                 var destination = new Rectangle(ClientBounds.X, ClientBounds.Y, width, height);
                 var source = new Rectangle(sourceX, sourceY, width, height);
-#if GTK
-                // Paint only the visible slice of the page: the GTK graphics has no device clip that discards the rest.
-                var visible = Rectangle.Intersect(destination, Rectangle.Truncate(graphics.VisibleClipBounds));
-                if (visible.IsEmpty)
-                {
-                    return true;
-                }
-
-                source = new Rectangle(source.X + visible.X - destination.X, source.Y + visible.Y - destination.Y, visible.Width, visible.Height);
-                destination = visible;
-#endif
-                graphics.DrawImage(_rendered, destination, source, GraphicsUnit.Pixel);
+                PdfViewerLibrary.Platform.PlatformServices.Current.DrawImageSection(graphics, _rendered, destination, source);
                 return true;
             }
         }
@@ -1061,30 +1050,17 @@ namespace PdfViewerLibrary.Wrapping.Managed
         {
             try
             {
-                var codec = ImageCodecInfo.GetImageEncoders().First(e => e.FormatID == ImageFormat.Jpeg.Guid);
-                using (var parameters = new EncoderParameters(1))
+                for (var page = first; page <= last && !_cancelJpg && !document.Pages.Closed; page++)
                 {
-                    parameters.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, (long) Math.Max(0, Math.Min(100, quality)));
-                    for (var page = first; page <= last && !_cancelJpg && !document.Pages.Closed; page++)
+                    var handlers = ExportJpgProgress;
+                    if (handlers != null)
                     {
-                        var handlers = ExportJpgProgress;
-                        if (handlers != null)
-                        {
-                            var args = new ExportJpgProgressArgs(last - first + 1, page - first + 1);
-                            // The native engine ignores the handler's return value; only CancelJpgExport stops the export.
-                            handlers(this, args);
-                        }
-
-#if GTK
-                        // The engine's managed encoder, as the HTML export: the same bytes on every OS, no gdk-pixbuf saver.
-                        File.WriteAllBytes(JpgPath(fileName, page), document.Pages.RenderJpeg(page, dpi, quality));
-#else
-                        using (var bitmap = document.Pages.Render(page, dpi, true))
-                        {
-                            bitmap.Save(JpgPath(fileName, page), codec, parameters);
-                        }
-#endif
+                        var args = new ExportJpgProgressArgs(last - first + 1, page - first + 1);
+                        // The native engine ignores the handler's return value; only CancelJpgExport stops the export.
+                        handlers(this, args);
                     }
+
+                    File.WriteAllBytes(JpgPath(fileName, page), document.Pages.RenderJpeg(page, dpi, quality));
                 }
             }
             catch (Exception)

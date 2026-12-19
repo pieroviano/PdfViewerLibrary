@@ -103,5 +103,47 @@ namespace PdfViewerLibrary.Platform.Windows
                 }
             }
         }
+
+        /// <inheritdoc />
+        public void MaskPassword(TextBox box)
+        {
+            box.UseSystemPasswordChar = true;
+        }
+
+        /// <inheritdoc />
+        public void AcceptReturnInMultiline(TextBox box)
+        {
+            box.AcceptsReturn = true;
+        }
+
+        /// <inheritdoc />
+        public void SubscribeSelectionCommitted(ComboBox combo, EventHandler handler)
+        {
+            combo.SelectionChangeCommitted += handler;
+        }
+
+        /// <inheritdoc />
+        public bool IsDroppedDown(ComboBox combo)
+        {
+            return combo.DroppedDown;
+        }
+
+        /// <inheritdoc />
+        public Control GetResizeSource(Control viewer, Control pageView)
+        {
+            return viewer;
+        }
+
+        /// <inheritdoc />
+        public bool CanShowFormsOnWorkerThreads
+        {
+            get { return true; }
+        }
+
+        /// <inheritdoc />
+        public void DrawImageSection(Graphics graphics, Image image, Rectangle destination, Rectangle source)
+        {
+            graphics.DrawImage(image, destination, source, GraphicsUnit.Pixel);
+        }
     }
 }

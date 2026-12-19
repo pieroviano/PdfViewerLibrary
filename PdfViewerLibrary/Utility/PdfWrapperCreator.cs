@@ -11,7 +11,7 @@ namespace PdfViewerLibrary
         /// <returns>IPdfWrapper.</returns>
         public IPdfWrapper GetPdfWrapper()
         {
-            Wrapping.Managed.EngineBitmaps.EnsureInitialized();
+            Platform.EngineBitmaps.EnsureInitialized();
             return new Wrapping.Managed.PdfWrapper();
         }
     }
