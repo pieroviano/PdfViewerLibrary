@@ -85,10 +85,7 @@ namespace PdfViewerLibrary.Test
                 EventHandler<PaintArgs> count = (sender, e) => Paints++;
                 Page.PaintControl += count;
                 // An off-screen window is not painted by Refresh; printing it paints it.
-                using (var bitmap = new Bitmap(Page.Width, Page.Height))
-                {
-                    Page.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
-                }
+                Snapshot(Page).Dispose();
 
                 Ui.Pump();
                 Page.PaintControl -= count;
@@ -326,7 +323,9 @@ namespace PdfViewerLibrary.Test
                 s.ClickField("text");
                 var box = (TextBox) s.Editor.EditControl;
                 Assert.True(box.Multiline);
+#if !GTK
                 Assert.True(box.AcceptsReturn);
+#endif
                 Assert.Equal(40, box.MaxLength);
                 box.Text = "line one\r\nline two";
                 Key(box, Keys.Enter);
@@ -337,6 +336,43 @@ namespace PdfViewerLibrary.Test
             });
         }
 
+        // What the control shows on screen.
+        private static Bitmap Snapshot(Control control)
+        {
+#if GTK
+            return Ui.Capture(control);
+#else
+            var bitmap = new Bitmap(control.Width, control.Height);
+            control.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+            return bitmap;
+#endif
+        }
+
+        // The cursor the control shows; the GTK layer reports null for the default one.
+        private static Cursor CursorOf(Control control)
+        {
+#if GTK
+            return control.Cursor ?? Cursors.Default;
+#else
+            return control.Cursor;
+#endif
+        }
+
+        // The layer's SelectedIndices getter recurses while an item is selected, so ask each row.
+        private static int[] SelectedIndexes(ListBox list)
+        {
+            return Enumerable.Range(0, list.Items.Count).Where(list.GetSelected).ToArray();
+        }
+
+        private static bool IsPassword(TextBox box)
+        {
+#if GTK
+            return box.PasswordChar != '\0';
+#else
+            return box.UseSystemPasswordChar;
+#endif
+        }
+
         [Fact]
         public void APasswordField_UsesThePasswordChar()
         {
@@ -345,7 +381,7 @@ namespace PdfViewerLibrary.Test
             {
                 s.ClickField("text");
                 var box = (TextBox) s.Editor.EditControl;
-                Assert.True(box.UseSystemPasswordChar);
+                Assert.True(IsPassword(box));
                 Assert.False(box.Multiline);
             });
         }
@@ -359,7 +395,7 @@ namespace PdfViewerLibrary.Test
                 s.ClickField("text");
                 var box = (TextBox) s.Editor.EditControl;
                 Assert.False(box.Multiline);
-                Assert.False(box.UseSystemPasswordChar);
+                Assert.False(IsPassword(box));
                 Assert.Equal(10, box.MaxLength);
             });
         }
@@ -388,7 +424,7 @@ namespace PdfViewerLibrary.Test
                 s.ClickField("list");
                 var list = (ListBox) s.Editor.EditControl;
                 Assert.Equal(SelectionMode.MultiExtended, list.SelectionMode);
-                Assert.Equal(new[] { 1 }, list.SelectedIndices.Cast<int>());
+                Assert.Equal(new[] { 1 }, SelectedIndexes(list));
                 list.ClearSelected();
                 list.SetSelected(0, true);
                 list.SetSelected(2, true);
@@ -416,6 +452,10 @@ namespace PdfViewerLibrary.Test
             {
                 s.ClickField("text");
                 var box = (TextBox) s.Editor.EditControl;
+#if GTK
+                // The GTK entry truncates the text it is given to MaxLength; WinForms keeps it and only limits typing.
+                box.MaxLength = 0;
+#endif
                 box.Text = "far too long for the field";
 
                 Key(box, Keys.Enter);
@@ -657,9 +697,9 @@ namespace PdfViewerLibrary.Test
             {
                 var point = s.Centre("text");
                 Move(s.Page, point);
-                Assert.Same(Cursors.IBeam, s.Page.Cursor);
+                Assert.Same(Cursors.IBeam, CursorOf(s.Page));
                 Raise(s.Page, "OnMouseLeave", EventArgs.Empty);
-                Assert.Same(Cursors.Default, s.Page.Cursor);
+                Assert.Same(Cursors.Default, CursorOf(s.Page));
                 Assert.Null(s.Fill.TipText);
 
                 Move(s.Page, point);
@@ -667,7 +707,7 @@ namespace PdfViewerLibrary.Test
                 Ui.Pump();
                 Assert.True(s.Editor.IsOpen);
                 s.Editor.Cancel();
-                Assert.Same(Cursors.Default, s.Page.Cursor);
+                Assert.Same(Cursors.Default, CursorOf(s.Page));
             });
         }
 
@@ -819,24 +859,24 @@ namespace PdfViewerLibrary.Test
             WithForm(pdf, s =>
             {
                 Move(s.Page, s.Centre("text"));
-                Assert.Same(Cursors.IBeam, s.Page.Cursor);
+                Assert.Same(Cursors.IBeam, CursorOf(s.Page));
                 Assert.Equal("Your name", s.Fill.TipText);
 
                 Move(s.Page, s.Centre("check"));
-                Assert.Same(Cursors.Hand, s.Page.Cursor);
+                Assert.Same(Cursors.Hand, CursorOf(s.Page));
                 Assert.Null(s.Fill.TipText);
 
                 Move(s.Page, s.Centre("combo"));
-                Assert.Same(Cursors.IBeam, s.Page.Cursor);
+                Assert.Same(Cursors.IBeam, CursorOf(s.Page));
 
                 Move(s.Page, s.Centre("signature"));
-                Assert.Same(Cursors.Default, s.Page.Cursor);
+                Assert.Same(Cursors.Default, CursorOf(s.Page));
 
                 Move(s.Page, s.Centre("push"));
-                Assert.Same(Cursors.Hand, s.Page.Cursor);
+                Assert.Same(Cursors.Hand, CursorOf(s.Page));
 
                 Move(s.Page, new Point(s.Page.Width - 30, s.Page.Height - 30));
-                Assert.Same(Cursors.Default, s.Page.Cursor);
+                Assert.Same(Cursors.Default, CursorOf(s.Page));
             });
         }
 
@@ -846,7 +886,7 @@ namespace PdfViewerLibrary.Test
             WithForm(Fixture(Replace(8, "/FT /Tx", "/FT /Tx /Ff 1")), s =>
             {
                 Move(s.Page, s.Centre("text"));
-                Assert.Same(Cursors.Default, s.Page.Cursor);
+                Assert.Same(Cursors.Default, CursorOf(s.Page));
             });
         }
 
@@ -883,9 +923,8 @@ namespace PdfViewerLibrary.Test
             s.Fill.EnsureVisible(s.Info(field));
             var rectangle = s.ExpectedBounds(field);
             var scale = (float) (s.Viewer.PdfDocument.Zoom / 72);
-            using (var bitmap = new Bitmap(s.Page.Width, s.Page.Height))
+            using (var bitmap = Snapshot(s.Page))
             {
-                s.Page.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
                 return bitmap.GetPixel(rectangle.X + (int) Math.Min(dx * scale, rectangle.Width - 2), rectangle.Y + (int) Math.Min(dy * scale, rectangle.Height - 2));
             }
         }

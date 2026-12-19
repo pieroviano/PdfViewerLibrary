@@ -27,7 +27,7 @@
          WinForms viewer through Ui (the form API tests PdfFormTests and FormPerformanceTests run here). -->
     <ItemGroup>
         <Compile Include="..\PdfViewerLibrary.Test\*.cs"
-                 Exclude="..\PdfViewerLibrary.Test\DrawingUtilityTests.cs;..\PdfViewerLibrary.Test\PdfPortableRenderingTests.cs;..\PdfViewerLibrary.Test\Ui.cs;..\PdfViewerLibrary.Test\PlatformSeamTests.cs;..\PdfViewerLibrary.Test\TestCollectionBehavior.cs;..\PdfViewerLibrary.Test\FormCorpusUiTests.cs;..\PdfViewerLibrary.Test\FormFillingUiTests.cs;..\PdfViewerLibrary.Test\FormHitTesterTests.cs;..\PdfViewerLibrary.Test\FormSaveUiTests.cs"
+                 Exclude="..\PdfViewerLibrary.Test\DrawingUtilityTests.cs;..\PdfViewerLibrary.Test\PdfPortableRenderingTests.cs;..\PdfViewerLibrary.Test\Ui.cs;..\PdfViewerLibrary.Test\PlatformSeamTests.cs;..\PdfViewerLibrary.Test\TestCollectionBehavior.cs"
                  Link="Shared\%(Filename)%(Extension)" />
         <None Include="..\PdfViewerLibrary.Test\FilesToRecognize\stampeFineGiornata.pdf" Link="FilesToRecognize\stampeFineGiornata.pdf">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

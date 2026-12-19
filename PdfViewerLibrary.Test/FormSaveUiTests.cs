@@ -57,6 +57,23 @@ namespace PdfViewerLibrary.Test
             return viewer;
         }
 
+        // Makes saving to the file fail; the returned action undoes it. The read-only attribute is enough on Windows. Elsewhere the
+        // save replaces the file by renaming a temporary one, which a read-only file does not stop: the folder is made unwritable.
+        private static Action BlockWrites(string path)
+        {
+#if GTK
+            if (!OperatingSystem.IsWindows())
+            {
+                var folder = Path.GetDirectoryName(path);
+                var mode = File.GetUnixFileMode(folder);
+                File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+                return () => File.SetUnixFileMode(folder, mode);
+            }
+#endif
+            File.SetAttributes(path, FileAttributes.ReadOnly);
+            return () => File.SetAttributes(path, FileAttributes.Normal);
+        }
+
         private static string WriteForm(TestFiles files, string name)
         {
             var path = files.PathFor(name);
@@ -383,14 +400,14 @@ namespace PdfViewerLibrary.Test
                 Assert.IsAssignableFrom<IOException>(viewer.LastFormSaveError);
 
                 var readOnly = WriteForm(files, "readonly.pdf");
-                File.SetAttributes(readOnly, FileAttributes.ReadOnly);
+                var unblock = BlockWrites(readOnly);
                 try
                 {
                     Assert.False(viewer.SaveFormAs(readOnly, null));
                 }
                 finally
                 {
-                    File.SetAttributes(readOnly, FileAttributes.Normal);
+                    unblock();
                 }
 
                 Assert.NotNull(viewer.LastFormSaveError);
@@ -416,14 +433,14 @@ namespace PdfViewerLibrary.Test
                 Load(viewer, path);
                 viewer.Form.GetField("text").Value = Changed;
 
-                File.SetAttributes(path, FileAttributes.ReadOnly);
+                var unblock = BlockWrites(path);
                 try
                 {
                     Assert.False(viewer.SaveForm());
                 }
                 finally
                 {
-                    File.SetAttributes(path, FileAttributes.Normal);
+                    unblock();
                 }
 
                 Assert.Single(interaction.Errors);
@@ -552,7 +569,7 @@ namespace PdfViewerLibrary.Test
                 Load(viewer, path);
                 viewer.Form.GetField("text").Value = Changed;
                 interaction.Confirm = DialogResult.Yes;
-                File.SetAttributes(path, FileAttributes.ReadOnly);
+                var unblock = BlockWrites(path);
                 try
                 {
                     form.Close();
@@ -562,7 +579,7 @@ namespace PdfViewerLibrary.Test
                 }
                 finally
                 {
-                    File.SetAttributes(path, FileAttributes.Normal);
+                    unblock();
                 }
             });
         }

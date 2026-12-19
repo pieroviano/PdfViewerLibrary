@@ -149,9 +149,13 @@ namespace PdfViewerLibrary.Test
         private static Bitmap Snapshot(PageViewer page)
         {
             Ui.Pump();
+#if GTK
+            return Ui.Capture(page);
+#else
             var bitmap = new Bitmap(page.Width, page.Height);
             page.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
             return bitmap;
+#endif
         }
 
         // The pixels that differ between two bitmaps of the same size.

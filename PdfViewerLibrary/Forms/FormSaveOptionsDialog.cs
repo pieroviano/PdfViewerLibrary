@@ -88,7 +88,12 @@ namespace PdfViewerLibrary.Forms
         public bool Flatten
         {
             get { return _flatten.Checked; }
-            set { _flatten.Checked = value; }
+            set
+            {
+                // The GTK layer raises CheckedChanged only while the check box is visible.
+                _flatten.Checked = value;
+                UpdateEnabledState();
+            }
         }
 
         /// <summary>
