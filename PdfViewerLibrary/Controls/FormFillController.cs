@@ -52,7 +52,8 @@ namespace PdfViewerLibrary.Controls
             viewer.MouseDown += Viewer_MouseDown;
             viewer.MouseClick += Viewer_MouseClick;
             viewer.MouseDoubleClick += Viewer_MouseDoubleClick;
-            viewer.MouseMove += Viewer_MouseMove;
+            // PointerMove, unlike MouseMove, is raised outside the page area too, so the field cursor is reset there.
+            viewer.PointerMove += Viewer_MouseMove;
             viewer.MouseLeave += Viewer_MouseLeave;
             viewer.KeyDown += Viewer_KeyDown;
             viewer.PreviewKeyDown += Viewer_PreviewKeyDown;
@@ -99,7 +100,7 @@ namespace PdfViewerLibrary.Controls
             _viewer.MouseDown -= Viewer_MouseDown;
             _viewer.MouseClick -= Viewer_MouseClick;
             _viewer.MouseDoubleClick -= Viewer_MouseDoubleClick;
-            _viewer.MouseMove -= Viewer_MouseMove;
+            _viewer.PointerMove -= Viewer_MouseMove;
             _viewer.MouseLeave -= Viewer_MouseLeave;
             _viewer.KeyDown -= Viewer_KeyDown;
             _viewer.PreviewKeyDown -= Viewer_PreviewKeyDown;

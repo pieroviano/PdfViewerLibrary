@@ -420,13 +420,17 @@ namespace PdfViewerLibrary.Engine.Tests.Annotations
             {
                 HtmlExporter.Export(PdfFile.Open(pdf), Path.Combine(dir, "out.html"), 1, 1, new HtmlExportOptions());
                 int dark = 0;
+#if ENGINE_NO_GDI
+                using (var image = new RefImage(Path.Combine(dir, "out001.png")))
+#else
                 using (var image = new System.Drawing.Bitmap(Path.Combine(dir, "out001.png")))
+#endif
                 {
                     for (int y = 0; y < image.Height; y++)
                     {
                         for (int x = 0; x < image.Width; x++)
                         {
-                            System.Drawing.Color c = image.GetPixel(x, y);
+                            var c = image.GetPixel(x, y);
                             if (c.R < 128 && c.G < 128 && c.B < 128) dark++;
                         }
                     }

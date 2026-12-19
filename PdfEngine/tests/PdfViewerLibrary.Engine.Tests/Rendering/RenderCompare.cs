@@ -1,7 +1,9 @@
 // Original test helper (Apache-2.0): compares a render with a reference PNG by SSIM and by the share of pixels that differ.
 using System;
+#if !ENGINE_NO_GDI
 using System.Drawing;
 using System.Drawing.Imaging;
+#endif
 using PdfViewerLibrary.Engine.Rendering.Canvas;
 using PdfViewerLibrary.Engine.Rendering.Dib;
 
@@ -46,6 +48,26 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
 
         public static byte[] LoadRgb(string png, out int width, out int height)
         {
+#if ENGINE_NO_GDI
+            using (var image = new RefImage(png))
+            {
+                width = image.Width;
+                height = image.Height;
+                var rgb = new byte[width * height * 3];
+                for (int y = 0; y < height; y++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        RefColor c = image.GetPixel(x, y);
+                        int o = (y * width + x) * 3;
+                        rgb[o] = (byte)((c.R * c.A + 255 * (255 - c.A)) / 255);
+                        rgb[o + 1] = (byte)((c.G * c.A + 255 * (255 - c.A)) / 255);
+                        rgb[o + 2] = (byte)((c.B * c.A + 255 * (255 - c.A)) / 255);
+                    }
+                }
+                return rgb;
+            }
+#else
             using (var bmp = new Bitmap(png))
             {
                 width = bmp.Width;
@@ -74,6 +96,7 @@ namespace PdfViewerLibrary.Engine.Tests.Rendering
                     bmp.UnlockBits(data);
                 }
             }
+#endif
         }
 
         public static Result Compare(byte[] a, byte[] b, int width, int height)
