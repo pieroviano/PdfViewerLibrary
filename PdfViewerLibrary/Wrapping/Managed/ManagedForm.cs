@@ -42,6 +42,12 @@ namespace PdfViewerLibrary.Wrapping.Managed
 
         public event EventHandler<PdfFormSubmitArgs> SubmitRequested;
 
+        /// <summary>
+        /// Raised after a save and after a reset, outside every lock: both can change <see cref="IsModified" /> without a
+        /// field change event, and the control follows it to keep the Save button and the dirty state right.
+        /// </summary>
+        internal event EventHandler ModifiedStateChanged;
+
         internal int Generation => _generation;
 
         internal int Epoch => _epoch;
@@ -464,6 +470,7 @@ namespace PdfViewerLibrary.Wrapping.Managed
             }
 
             Publish(changes);
+            ModifiedStateChanged?.Invoke(this, EventArgs.Empty);
         }
 
         // Called under the gate and the document lock. Returns what changed; the caller publishes it after unlocking.
@@ -581,6 +588,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
                 write(bytes);
                 _wrapper?.ReloadSaved(bytes);
             }
+
+            ModifiedStateChanged?.Invoke(this, EventArgs.Empty);
         }
 
         // Writes through a temporary file in the same folder, then replaces the target (as the engine writer does).

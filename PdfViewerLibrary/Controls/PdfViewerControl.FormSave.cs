@@ -54,8 +54,10 @@ namespace PdfViewerLibrary.Controls
         public bool PromptToSaveOnClose { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether a load that the host asks for with a file name
-        /// (<c>LoadPdf</c>) asks about unsaved form changes first. The default is <c>false</c>: a load requested by
+        /// Gets or sets a value indicating whether a load that the host asks for with code asks about unsaved form
+        /// changes first: <c>LoadPdf(ref bool, string)</c> with a file name, <c>LoadPdf(string, bool, ref bool)</c>,
+        /// <c>LoadStream</c>, <c>OpenPdf(string)</c> and <c>OpenPdf(Stream, string)</c>. If the user cancels, nothing is
+        /// loaded (the result is <c>false</c> where there is one). The default is <c>false</c>: a load requested by
         /// code replaces the document silently, as it always did. A load that the user starts with the Open button
         /// (or with <c>LoadPdf</c> without a file name, which shows the open dialog) always asks.
         /// </summary>
@@ -81,8 +83,9 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// Saves the form changes over the file that the document was loaded from. A document that was loaded from a
         /// stream has no file: it is saved like <see cref="SaveFormAs(string, PdfFormSaveOptions)" /> after asking the
-        /// file and the options through <see cref="FormSaveInteraction" />. A failure (for example a read-only file) is
-        /// reported through <see cref="FormSaveInteraction" /> and the document and its changes are kept.
+        /// file and the options through <see cref="FormSaveInteraction" />. This is the Save button's action: a failure
+        /// (for example a read-only file) is reported through <see cref="FormSaveInteraction" /> and the document and
+        /// its changes are kept.
         /// </summary>
         /// <returns><c>true</c> if the document was saved; <c>false</c> if there is no document, the user cancelled or
         /// saving failed.</returns>
@@ -95,14 +98,15 @@ namespace PdfViewerLibrary.Controls
 
             return string.IsNullOrEmpty(_formFileName)
                 ? SaveFormAsInteractive()
-                : SaveFormAs(_formFileName, null);
+                : SaveFormAsCore(_formFileName, null, true);
         }
 
         /// <summary>
         /// Saves the document, with its form changes, to <paramref name="fileName" /> without asking anything. On
-        /// success the control's current file becomes <paramref name="fileName" />. A failure (an
-        /// <see cref="IOException" />, an <see cref="UnauthorizedAccessException" /> or an engine error) is reported
-        /// through <see cref="FormSaveInteraction" /> and the document and its changes are kept.
+        /// success the control's current file becomes <paramref name="fileName" />. This method has no user interface:
+        /// a failure (an <see cref="IOException" />, an <see cref="UnauthorizedAccessException" /> or an engine error)
+        /// shows no message and returns <c>false</c>; the exception is available in <see cref="LastFormSaveError" />.
+        /// The document and its changes are kept.
         /// </summary>
         /// <param name="fileName">The file to write.</param>
         /// <param name="options">The save options, for example flattening; <c>null</c> for the defaults.</param>
@@ -110,11 +114,26 @@ namespace PdfViewerLibrary.Controls
         /// <exception cref="ArgumentException"><paramref name="fileName" /> is <c>null</c> or empty.</exception>
         public bool SaveFormAs(string fileName, PdfFormSaveOptions options)
         {
+            return SaveFormAsCore(fileName, options, false);
+        }
+
+        /// <summary>
+        /// Gets the exception of the last failed <see cref="SaveForm" /> or <see cref="SaveFormAs(string, PdfFormSaveOptions)" />,
+        /// or <c>null</c> when the last save succeeded (or none was tried).
+        /// </summary>
+        /// <value>The last save error.</value>
+        [Browsable(false)]
+        public Exception LastFormSaveError { get; private set; }
+
+        // report: whether a failure is shown through FormSaveInteraction (the interactive paths) or only recorded.
+        private bool SaveFormAsCore(string fileName, PdfFormSaveOptions options, bool report)
+        {
             if (string.IsNullOrEmpty(fileName))
             {
                 throw new ArgumentException("A file name is required.", nameof(fileName));
             }
 
+            LastFormSaveError = null;
             var document = PdfDocument as IPdfFormDocument;
             if (document == null)
             {
@@ -129,7 +148,12 @@ namespace PdfViewerLibrary.Controls
             }
             catch (Exception ex)
             {
-                FormSaveInteraction.ShowError(this, fileName, ex);
+                LastFormSaveError = ex;
+                if (report)
+                {
+                    FormSaveInteraction.ShowError(this, fileName, ex);
+                }
+
                 return false;
             }
 
@@ -176,7 +200,15 @@ namespace PdfViewerLibrary.Controls
                 }
             }
 
-            return SaveFormAs(fileName, options);
+            return SaveFormAsCore(fileName, options, true);
+        }
+
+        // Set while a load that already asked the question runs, so the nested loads do not ask again.
+        private bool _loadConfirmed;
+
+        private bool ConfirmLoad()
+        {
+            return _loadConfirmed || !PromptToSaveOnLoad || ConfirmUnsavedFormChanges();
         }
 
         // Asks what to do with unsaved changes. Returns false when the operation must be aborted.
@@ -252,6 +284,27 @@ namespace PdfViewerLibrary.Controls
         private void FormSave_FieldChanged(object sender, PdfFormFieldChangedArgs e)
         {
             UpdateFormSaveState();
+        }
+
+        // A save or a reset through the form API changed IsModified.
+        private void FormSave_StateChanged(object sender, EventArgs e)
+        {
+            UpdateFormSaveState();
+        }
+
+        private void DisposeFormSave()
+        {
+            if (_closingHookForm != null)
+            {
+                _closingHookForm.FormClosing -= HostForm_FormClosing;
+                _closingHookForm = null;
+            }
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            HookClosingForm();
         }
 
         protected override void OnParentChanged(EventArgs e)

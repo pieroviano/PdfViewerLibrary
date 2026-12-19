@@ -34,6 +34,10 @@ namespace PdfViewerLibrary
         /// <summary>
         /// Gets a value indicating whether a value was changed since the document was loaded or last saved.
         /// </summary>
+        /// <remarks>It compares the values with those of the loaded (or last saved) document, field by field: setting a
+        /// field back to its saved value, or a <see cref="Reset()" /> that ends on the saved values, leaves it <c>false</c>.
+        /// A reset sets the fields to their default values, which differ from the saved ones when the field has no
+        /// default or a different one.</remarks>
         /// <value><c>true</c> if the form has unsaved changes; otherwise, <c>false</c>.</value>
         bool IsModified { get; }
 
