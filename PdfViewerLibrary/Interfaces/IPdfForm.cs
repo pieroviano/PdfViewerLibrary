@@ -61,7 +61,7 @@ namespace PdfViewerLibrary
         IPdfFormField GetField(string fullName);
 
         /// <summary>
-        /// Gets the widgets (the places where fields are drawn) of a page, in the order of the page's /Annots array (the page's /Tabs tab order is not applied yet; Phase 6).
+        /// Gets the widgets (the places where fields are drawn) of a page, in the order of the page's /Annots array (the page's /Tabs tab order is not applied here; the viewer applies it for the Tab key).
         /// </summary>
         /// <param name="page">The page number, 1-based.</param>
         /// <returns>The widgets; empty for a page without widgets or an invalid page number.</returns>
@@ -105,7 +105,6 @@ namespace PdfViewerLibrary
         /// <param name="fileName">The target file; written through a temporary file, so a failure leaves it untouched.</param>
         /// <param name="options">The options, or <c>null</c> for the defaults.</param>
         /// <exception cref="InvalidOperationException">No document is loaded.</exception>
-        /// <exception cref="NotSupportedException">Flattening was requested and is not available.</exception>
         void Save(string fileName, PdfFormSaveOptions options);
 
         /// <summary>
@@ -116,7 +115,6 @@ namespace PdfViewerLibrary
         /// <param name="options">The options, or <c>null</c> for the defaults.</param>
         /// <exception cref="ArgumentNullException"><paramref name="stream" /> is <c>null</c>.</exception>
         /// <exception cref="InvalidOperationException">No document is loaded.</exception>
-        /// <exception cref="NotSupportedException">Flattening was requested and is not available.</exception>
         void Save(Stream stream, PdfFormSaveOptions options);
 
         /// <summary>
