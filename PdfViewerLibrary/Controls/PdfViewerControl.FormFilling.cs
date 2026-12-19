@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
+using PdfViewerLibrary.Resources;
 
 namespace PdfViewerLibrary.Controls
 {
@@ -9,7 +10,7 @@ namespace PdfViewerLibrary.Controls
     {
         private FormFillController _formFill;
         private bool _formFillingEnabled = true;
-        private bool _highlightFormFields;
+        private bool _highlightFormFields = true;
 
         /// <summary>
         /// Gets or sets a value indicating whether the user can fill in the form fields of the displayed page: click a
@@ -35,11 +36,12 @@ namespace PdfViewerLibrary.Controls
 
         /// <summary>
         /// Gets or sets a value indicating whether the fillable form fields of the current page are marked with a
-        /// translucent overlay. The default is <c>false</c>.
+        /// translucent overlay. The default is <c>true</c>. The toolbar's fields button, shown while the document has a
+        /// form, switches it.
         /// </summary>
         /// <value><c>true</c> to highlight the form fields; otherwise, <c>false</c>.</value>
         [Category("Appearance")]
-        [DefaultValue(false)]
+        [DefaultValue(true)]
         public bool HighlightFormFields
         {
             get => _highlightFormFields;
@@ -48,9 +50,24 @@ namespace PdfViewerLibrary.Controls
                 if (_highlightFormFields != value)
                 {
                     _highlightFormFields = value;
+                    tsbHighlightFields.Checked = value;
                     _formFill?.SettingsChanged();
                 }
             }
+        }
+
+        /// <summary>The toolbar button that switches <see cref="HighlightFormFields" />; for tests.</summary>
+        internal ToolStripButton HighlightFieldsButton => tsbHighlightFields;
+
+        private void InitializeFormFilling()
+        {
+            tsbHighlightFields.Text = UIStrings.FormHighlightFieldsButton;
+            tsbHighlightFields.ToolTipText = UIStrings.FormHighlightFieldsToolTip;
+        }
+
+        private void tsbHighlightFields_Click(object sender, EventArgs e)
+        {
+            HighlightFormFields = tsbHighlightFields.Checked;
         }
 
         /// <summary>The form filling of this control, created with its handle; for tests.</summary>

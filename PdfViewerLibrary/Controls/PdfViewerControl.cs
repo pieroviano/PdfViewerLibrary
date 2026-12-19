@@ -111,6 +111,7 @@ namespace PdfViewerLibrary.Controls
             }
             InitializeComponent();
             InitializeFormSave();
+            InitializeFormFilling();
 
             //Update path to xpdfrc
             if (ConfigurationManager.AppSettings.Get("xpdfrc") == "xpdfrc")

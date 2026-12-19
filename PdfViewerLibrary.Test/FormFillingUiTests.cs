@@ -851,29 +851,63 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
-        public void HighlightFormFields_IsOffByDefault_AndTintsTheFillableWidgetsWhenOn()
+        public void HighlightFormFields_IsOnByDefault_AndTintsOnlyTheFillableWidgets()
         {
             WithForm(TestPdfBuilder.BuildForm(), s =>
             {
-                Assert.False(s.Viewer.HighlightFormFields);
+                Assert.True(s.Viewer.HighlightFormFields);
                 s.Paint();
-                var plain = Pixel(s, "list", 190, 35);
-                var pushPlain = Pixel(s, "push", 10, 10);
-                var signaturePlain = Pixel(s, "signature", 10, 10);
-
-                s.Viewer.HighlightFormFields = true;
-                s.Paint();
-
                 var tinted = Pixel(s, "list", 190, 35);
-                Assert.NotEqual(plain, tinted);
-                Assert.True(tinted.B > tinted.R, tinted.ToString());
-                // Push buttons and signatures are not fillable.
-                Assert.Equal(pushPlain, Pixel(s, "push", 10, 10));
-                Assert.Equal(signaturePlain, Pixel(s, "signature", 10, 10));
+                var pushTinted = Pixel(s, "push", 10, 10);
+                var signatureTinted = Pixel(s, "signature", 10, 10);
 
                 s.Viewer.HighlightFormFields = false;
                 s.Paint();
-                Assert.Equal(plain, Pixel(s, "list", 190, 35));
+
+                var plain = Pixel(s, "list", 190, 35);
+                Assert.NotEqual(plain, tinted);
+                Assert.True(tinted.B > tinted.R, tinted.ToString());
+                // Push buttons and signatures are not fillable.
+                Assert.Equal(pushTinted, Pixel(s, "push", 10, 10));
+                Assert.Equal(signatureTinted, Pixel(s, "signature", 10, 10));
+
+                s.Viewer.HighlightFormFields = true;
+                s.Paint();
+                Assert.Equal(tinted, Pixel(s, "list", 190, 35));
+            });
+        }
+
+        [Fact]
+        public void HighlightFieldsButton_IsShownForAForm_AndSwitchesTheHighlight()
+        {
+            WithForm(TestPdfBuilder.BuildForm(), s =>
+            {
+                var button = s.Viewer.HighlightFieldsButton;
+                Assert.True(button.Visible);
+                Assert.True(button.Checked);
+                Assert.False(string.IsNullOrEmpty(button.Text));
+
+                button.PerformClick();
+                Assert.False(button.Checked);
+                Assert.False(s.Viewer.HighlightFormFields);
+
+                button.PerformClick();
+                Assert.True(button.Checked);
+                Assert.True(s.Viewer.HighlightFormFields);
+
+                // Setting the property in code keeps the button in step.
+                s.Viewer.HighlightFormFields = false;
+                Assert.False(button.Checked);
+            });
+        }
+
+        [Fact]
+        public void HighlightFieldsButton_IsHiddenForADocumentWithoutAForm()
+        {
+            WithForm(TestPdfBuilder.Build(), s =>
+            {
+                Assert.False(s.Viewer.Form.HasForm);
+                Assert.False(s.Viewer.HighlightFieldsButton.Visible);
             });
         }
 

@@ -159,6 +159,12 @@
   <data name="FormSaveToolTip" xml:space="preserve">
     <value>Salva le modifiche nel file PDF</value>
   </data>
+  <data name="FormHighlightFieldsButton" xml:space="preserve">
+    <value>Campi</value>
+  </data>
+  <data name="FormHighlightFieldsToolTip" xml:space="preserve">
+    <value>Evidenzia i campi del modulo</value>
+  </data>
   <data name="FormSaveAsToolTip" xml:space="preserve">
     <value>Salva il PDF come nuovo file</value>
   </data>

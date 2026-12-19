@@ -91,7 +91,7 @@ using PdfViewerLibrary;
 using PdfViewerLibrary.Controls;
 using System.Windows.Forms;
 
-var viewer = new PdfViewerControl { HighlightFormFields = true };   // FormFillingEnabled is true by default
+var viewer = new PdfViewerControl();                                // FormFillingEnabled and HighlightFormFields default to true
 viewer.PromptToSaveOnClose = true;                                  // default: ask before the host form closes
 viewer.PromptToSaveOnLoad = true;                                   // default false: ask before LoadPdf(file) replaces it
 viewer.FormModifiedChanged += (s, e) => saveButton.Enabled = viewer.IsFormModified;
@@ -105,7 +105,8 @@ viewer.SaveFormAs(@"C:\forms\flat.pdf", new PdfFormSaveOptions { Flatten = true 
 ```
 
 - `FormFillingEnabled` switches filling by the user on or off; `HighlightFormFields` marks the fillable fields with a
-  translucent overlay (default off). `FormSaveVisible` shows or hides the Save and Save As buttons.
+  translucent blue overlay (default on). While the document has a form, the toolbar shows a "Fields" toggle button that
+  switches the highlight. `FormSaveVisible` shows or hides the Save and Save As buttons.
 - `SaveForm` and `SaveFormAs` return `false` when there is no document, the user cancels or saving fails; failures and
   questions go through `FormSaveInteraction` (derive from `PdfFormSaveInteraction` to answer them from code instead of
   showing dialogs). `PdfViewer` shows `*` after the title while the form has unsaved changes.

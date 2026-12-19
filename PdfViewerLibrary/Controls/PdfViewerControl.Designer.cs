@@ -74,6 +74,7 @@ namespace PdfViewerLibrary.Controls
             this.tsbOpen = new System.Windows.Forms.ToolStripButton();
             this.tsbSave = new System.Windows.Forms.ToolStripButton();
             this.tsbSaveAs = new System.Windows.Forms.ToolStripButton();
+            this.tsbHighlightFields = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonSaveImages = new System.Windows.Forms.ToolStripButton();
             this.SaveToText = new System.Windows.Forms.ToolStripButton();
             this.tsbPrintAs = new System.Windows.Forms.ToolStripButton();
@@ -307,6 +308,7 @@ namespace PdfViewerLibrary.Controls
             this.tsbOpen,
             this.tsbSave,
             this.tsbSaveAs,
+            this.tsbHighlightFields,
             this.toolStripButtonSaveImages,
             this.SaveToText,
             this.tsbPrintAs,
@@ -351,6 +353,16 @@ namespace PdfViewerLibrary.Controls
             this.tsbSaveAs.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbSaveAs.Name = "tsbSaveAs";
             this.tsbSaveAs.Click += new System.EventHandler(this.tsbSaveAs_Click);
+            //
+            // tsbHighlightFields
+            //
+            this.tsbHighlightFields.Checked = true;
+            this.tsbHighlightFields.CheckOnClick = true;
+            this.tsbHighlightFields.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.tsbHighlightFields.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.tsbHighlightFields.Name = "tsbHighlightFields";
+            this.tsbHighlightFields.Visible = false;
+            this.tsbHighlightFields.Click += new System.EventHandler(this.tsbHighlightFields_Click);
             // 
             // toolStripButtonSaveImages
             // 
@@ -578,6 +590,7 @@ namespace PdfViewerLibrary.Controls
         private System.Windows.Forms.ToolStripButton tsbOpen;
         private System.Windows.Forms.ToolStripButton tsbSave;
         private System.Windows.Forms.ToolStripButton tsbSaveAs;
+        private System.Windows.Forms.ToolStripButton tsbHighlightFields;
         /// <summary>
         /// The TSB previous
         /// </summary>

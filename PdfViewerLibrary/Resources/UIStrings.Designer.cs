@@ -205,6 +205,24 @@ namespace PdfViewerLibrary.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Fields.
+        /// </summary>
+        internal static string FormHighlightFieldsButton {
+            get {
+                return ResourceManager.GetString("FormHighlightFieldsButton", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Highlight the form fields.
+        /// </summary>
+        internal static string FormHighlightFieldsToolTip {
+            get {
+                return ResourceManager.GetString("FormHighlightFieldsToolTip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Save the PDF as a new file.
         /// </summary>
         internal static string FormSaveAsToolTip {
