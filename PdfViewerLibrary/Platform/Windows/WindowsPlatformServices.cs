@@ -83,6 +83,11 @@ namespace PdfViewerLibrary.Platform.Windows
         /// <inheritdoc />
         public bool Print(Control owner, IPdfWrapper document, PrinterSettings settings)
         {
+            if (UsesGdiPrinting(settings))
+            {
+                return PrintWithGdi(document, settings);
+            }
+
             var fileName = Path.GetTempPath() + Guid.NewGuid() + ".ps";
             try
             {
@@ -101,6 +106,115 @@ namespace PdfViewerLibrary.Platform.Windows
                 catch (UnauthorizedAccessException)
                 {
                 }
+            }
+        }
+
+        /// <summary>
+        /// The raw PostScript path suits PostScript printers only. The printers installed by Windows itself ("Microsoft Print to
+        /// PDF", "Microsoft XPS Document Writer") have GDI/XPS drivers that discard it, and a file named in the settings is an
+        /// output of the GDI job (<c>lpszOutput</c>), so both go through <see cref="PrintDocument" />.
+        /// </summary>
+        internal static bool UsesGdiPrinting(PrinterSettings settings)
+        {
+            if (settings == null)
+            {
+                return false;
+            }
+
+            if (settings.PrintToFile && !string.IsNullOrEmpty(settings.PrintFileName))
+            {
+                return true;
+            }
+
+            return !string.IsNullOrEmpty(settings.PrinterName) && settings.PrinterName.StartsWith("Microsoft ", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private const double PrintUnitsPerInch = 100;
+        private const double MinPrintDpi = 150;
+        private const double MaxPrintDpi = 300;
+
+        private static bool PrintWithGdi(IPdfWrapper document, PrinterSettings settings)
+        {
+            if (document == null)
+            {
+                throw new ArgumentNullException(nameof(document));
+            }
+
+            var pageCount = document.PageCount;
+            if (pageCount < 1)
+            {
+                return false;
+            }
+
+            var dpi = 300.0;
+            try
+            {
+                var resolution = settings.DefaultPageSettings.PrinterResolution;
+                if (resolution != null && resolution.X > 0)
+                {
+                    dpi = Math.Min(MaxPrintDpi, Math.Max(MinPrintDpi, resolution.X));
+                }
+            }
+            catch (InvalidPrinterException)
+            {
+            }
+
+            var page = 1;
+            var queried = 1;
+            using (var printDocument = new PrintDocument())
+            {
+                printDocument.PrinterSettings = settings;
+                printDocument.QueryPageSettings += (sender, e) =>
+                {
+                    IPdfPage queryPage;
+                    if (document.Pages.TryGetValue(queried, out queryPage))
+                    {
+                        e.PageSettings.Landscape = queryPage.Width > queryPage.Height;
+                    }
+
+                    queried++;
+                };
+                printDocument.PrintPage += (sender, e) =>
+                {
+                    PrintPage(document, page, dpi, e);
+                    page++;
+                    e.HasMorePages = page <= pageCount;
+                };
+                printDocument.Print();
+            }
+
+            return true;
+        }
+
+        private static void PrintPage(IPdfWrapper document, int pageNumber, double dpi, PrintPageEventArgs e)
+        {
+            IPdfPage pdfPage;
+            if (!document.Pages.TryGetValue(pageNumber, out pdfPage))
+            {
+                return;
+            }
+
+            using (var bitmap = pdfPage.GetBitmap(dpi))
+            {
+                if (bitmap == null)
+                {
+                    return;
+                }
+
+                // The page at its physical size at the page origin, shrunk to fit the paper only when larger.
+                var w = (int)Math.Round(pdfPage.Width * PrintUnitsPerInch / 72);
+                var h = (int)Math.Round(pdfPage.Height * PrintUnitsPerInch / 72);
+                var x = (int)Math.Round(-e.PageSettings.HardMarginX);
+                var y = (int)Math.Round(-e.PageSettings.HardMarginY);
+                var bounds = e.PageBounds;
+                if (w > 0 && h > 0 && bounds.Width > 0 && bounds.Height > 0 && (w > bounds.Width || h > bounds.Height))
+                {
+                    var scale = Math.Min((double)bounds.Width / w, (double)bounds.Height / h);
+                    w = Math.Max(1, (int)Math.Round(w * scale));
+                    h = Math.Max(1, (int)Math.Round(h * scale));
+                }
+
+                e.Graphics.DrawImage(bitmap, new Rectangle(x, y, w, h));
             }
         }
 
