@@ -328,3 +328,140 @@ reviewer checks them against the pdf.js code paths, not against xpdf. The fixtur
 | Writer bugs corrupt user files. | Incremental-only design, temp-file replacement, a round-trip test for every fixture, an independent reader check, and fuzzing. |
 | Merge conflicts with `gtk-windows-forms` in `PdfViewerControl`/`PageViewer`. | Keep the form UI in new files (`Controls/FormFieldEditor.cs`, `Controls/FormHitTester.cs`), touch the existing controls minimally, and merge after or rebase onto that branch. |
 | Signed documents: users may expect signatures to stay "valid". | Document that any save invalidates the signed state ("modified after signing"); flatten keeps signatures by default. |
+
+## Results (2026-12-19)
+
+Phases 0 to 7 are done on `feature/acroforms`. The one open exit item is the merge into `develop`, which waits for the
+user's go-ahead and has to be ordered with `gtk-windows-forms`.
+
+Final verification on `feature/acroforms`:
+
+- `PdfEngine.sln` builds with 0 errors.
+- Engine tests: 4517 passed, 4 skipped and 0 failed, on net8.0 and on net48. The skips are opt-in generators and the
+  gated fuzz campaign.
+- Library: MSBuild Release builds with no errors. `PdfViewerLibrary.Tests` passes 537 of 537 on net10.0-windows, run
+  with the pdf.js corpus available.
+
+### Per phase
+
+- **0. Fixtures and oracles.**
+  - `FormPdfBuilder` builds the engine fixtures, and `TestPdfBuilder.BuildForm` / `EncryptedPdfBuilder.BuildForm` build
+    the library ones. Variants: xref table, xref stream with object streams, and no encryption, RC4-40, RC4-128,
+    AES-128 or AES-256.
+  - `PdfEngine/corpus/forms.json` lists 42 files.
+  - The plan's counts came from a byte scan. The engine finds 5 signature PDFs (not 6) and 9 readable encrypted forms
+    (not 10); `poppler-395-0-fuzzed.pdf` and `poppler-742-0-fuzzed.pdf` are unreadable.
+  - The oracle data comes from the pinned pdf.js, run in Node by `PdfEngine/tools/pdfjs-harness`, and is stored in
+    `PdfEngine/corpus/pdfjs-oracle`.
+- **1. Annotation drawing.** `Page.GetOperatorList(intent, includeAnnotations)` draws appearances on screen, in
+  PostScript and in the managed adapter. The reference comparison (`PdfEngine/corpus/ANNOTATIONS-COMPARE.md`) found
+  1 file improved (`issue17215.pdf`), 0 regressed and 91 unchanged. The `annotation-*.pdf` files have no reference
+  renders, so `AnnotationDrawingTests` checks them by pixel position.
+- **2. Field model.** It matches pdf.js `fieldObjects` and widget data for all 50 comparable oracle files, with 0
+  differences and an empty allow-list that is enforced both ways. Orphan widgets and XFA dataset values (`bug1815476`)
+  are handled.
+- **3. Values and appearances.** All 56 oracle appearance cases and all 22 save-corpus cases match after normalising
+  numbers. See the deviations below for how the pixel exit criterion was handled.
+- **4. Writer and flatten.**
+  - The writer_spec bytes match exactly.
+  - Round trips pass for every fixture variant (xref kinds × encryption) and for the corpus subset. The 11
+    password-protected corpus files are skipped there, as an explicit list, so encryption is covered by the fixtures.
+  - The independent reader is the pinned pdf.js through `check.mjs`, used by `AppearanceSaveCorpusTests` and
+    `FormFlattenTests`. Those tests skip when Node or the submodule is missing.
+- **5. Library API.** `IPdfFormDocument`, `IPdfForm`, `IPdfFormField` and `IPdfFormWidget` are implemented in
+  `Wrapping/Managed`, along with `PdfViewerControl.Form`. The API tests are `PdfFormTests`.
+- **6. Viewer filling.**
+  - Implemented in new files: `FormHitTester`, `FormTabOrder`, `FormFieldEditor`, `FormFillController` and the
+    partials `PdfViewerControl.FormFilling.cs` and `PdfViewerControl.FormSave.cs`.
+  - Save, Save As with a Flatten option, a dirty marker, and prompts before close and before load.
+  - No new P/Invoke, hooks or HDC.
+  - UI tests: `FormFillingUiTests`, `FormSaveUiTests` and `FormHitTesterTests`.
+- **7. Hardening and docs.** The fuzz, performance and docs results are below. The docs are the README Forms section,
+  `CLAUDE.md`, and `DIFFERENCES.md` (form limits).
+
+### Manual check replaced by an automated test
+
+The Phase 6 manual check is now `FormCorpusUiTests`. It runs on `annotation-text-widget.pdf`,
+`annotation-choice-widget.pdf` and the largest form in `forms.json`. For each file it:
+
+- enumerates the fields;
+- hit-tests and renders page 1;
+- tabs through the fields;
+- fills, saves and reloads.
+
+It found no bug. It skips with a message when the pdf.js corpus is missing (`PDFENGINE_PDFJS_DIR`). Real keyboard focus
+in a visible window is still only covered by reflection-driven events.
+
+### Fuzzing
+
+`Fuzz/FormFuzz.cs` adds a form target, and form seeds make up 12% of the generated cases. The seeds are the fixture
+variants, corpus forms, and saved and flattened outputs.
+
+- **What a case does:** it fills every field, saves, saves flattened, resets, saves again, and reopens every output.
+  Only engine exceptions may escape. `SetValue` validation errors are allowed only when the engine's Forms code threw
+  them.
+- **Campaigns:** 5 campaigns, about 51,000 iterations in total. They found 7 bugs in `Forms/` and `Writing/`:
+  - widget and field type mismatch;
+  - recovered xref above `/Size`;
+  - object-number overflow;
+  - generation out of range;
+  - a huge `/Count` page scan;
+  - unwritable values;
+  - duplicate generations.
+- **Result:** all 7 are fixed, each with a regression file in `Fuzz/Regressions/form-*.pdf`. The final campaign ran
+  15,000 iterations with no failures.
+- **Normal test runs** use 250 deterministic form cases. Set `PDFENGINE_FUZZ_FORM_ITERATIONS` (optionally
+  `PDFENGINE_FUZZ_FORM_SEED` and `PDFENGINE_FUZZ_FORM_OUT`) to run a campaign through the `FormFuzzCampaign` test.
+- **Not fixed:** two reader limitations in `Core/`, listed under open items.
+
+### Performance
+
+The fixture has 600 widgets and 480 fields on 10 pages. Medians on the dev machine (net8.0, Release, warm, 7 runs);
+the two numbers are from the coder's run and the reviewer's run.
+
+| Operation | Median |
+|---|---|
+| Open + enumerate fields | 50 to 63 ms |
+| Set one value + regenerate its appearance | ≤ 0.1 ms |
+| Incremental save, 1 value / 200 values | 0.6 to 1.0 ms / 20 to 25 ms |
+| Flattened save, untouched / 200 values | 32 to 38 ms / 40 to 50 ms |
+| Library `GetWidgets(page)`, 60 widgets | 0.1 ms |
+| Library hit test, per call on 60 widgets | 0.5 to 1.1 ms |
+
+Everything is well under the 200 ms target. The tests assert a 1000 ms bound so they stay stable on slower machines.
+
+### Deviations from the plan or from pdf.js
+
+- **Phase 3 pixel exit:**
+  - pdf.js cannot render to a canvas under plain Node, so appearances are compared as streams, not as pdf.js pixel
+    renders.
+  - The engine's own renders are checked with `RenderCompare` inside the widget rectangles.
+- **Radios:** when the last radio of a group is turned off, the saved `/V` becomes `/Off`. pdf.js leaves it unchanged.
+- **Text the font cannot encode:**
+  - On screen, it is drawn with the fallback font, using Helvetica glyph widths because there is no canvas to measure
+    with.
+  - When saved, it gets no appearance, and `/NeedAppearances` is set instead.
+  - With flatten on, such a field is left in the file.
+- **Inline `/AcroForm`:** `/NeedAppearances` is written through a new catalog object; pdf.js skips this case.
+- **Flatten:**
+  - A visible widget without an appearance is removed without drawing anything.
+  - Flatten uses the display intent.
+  - A widget is kept when its page has unbalanced `q`/`Q`, when its page's `/Annots` does not list it, or when it is a
+    `/PMD` barcode.
+  - Flattened widgets end up below the annotations that stay on the page.
+- **Read-only:** `IsReadOnly` is the ReadOnly flag or a document permission that forbids filling forms. `Reset` and the
+  ResetForm action also reset read-only fields, as PDF 32000-1 12.7.5.3 and pdf.js do.
+- **Out-of-range page index:** `Catalog.GetPageDict` now throws `PageIndexNotFoundException`, a `PdfException`
+  subclass. One ported test was changed to expect it.
+
+### Open items (not blocking)
+
+- **Reader (`Core/`) limitations found by fuzzing:**
+  - An encrypted file whose xref is rebuilt by recovery can decrypt objects with the wrong key.
+  - In a damaged object stream, which objects can be read depends on the order they are read in.
+- **Tests that are weaker than they look:**
+  - The dispose-detach test in `FormSaveUiTests` cannot catch a regression, because WinForms already unhooks the
+    handler when the control leaves its parent.
+  - `FormCorpusUiTests` tabs through `MoveFocus` directly rather than real key events.
+- **Library hit test:** it converts every widget rectangle on each call. It is fast enough at 600 widgets, but could
+  be cached.
