@@ -462,6 +462,96 @@ All exports and utilities run on GTK. `PdfViewerLibrary.Gtk.Tests` passes on Win
 **Exit:** both test suites pass on Windows and Linux, and the package and sample are published to the local
 `Packages/` feed.
 
+#### Phase 6 results (date 2026-12-19, branch `xplat/phase6`)
+
+Done in this phase: the package README (`PdfViewerLibrary.Gtk/README.md`, packed), the GTK section of `CLAUDE.md`, the CI note below, the pack and
+the consumer check. The tests and the sample already existed from Phases 3 to 5.
+
+**Pack.** `dotnet build PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj -c Release -p:SolutionDir=<worktree>/` (restore first) on Windows gave
+`Net4x.PdfViewerLibrary.Gtk.3.0.0.26353.nupkg` (0 errors, 19 warnings: CS0436 type conflicts with the layer, CA1416, CA2200). It contains `lib/net10.0/PdfViewerLibrary.Gtk.dll`,
+`PdfViewerLibrary.Engine.dll`, the satellite assemblies and `README.md`, and depends on `Gtk.Drawing`, `Gtk.Windows.Forms.Base` and `Gtk.Resources.Extensions` `>= 1.4.2464.26354`,
+`Net4x.InputBoxLibrary.Gtk` 2.0.0.26350 (floating: the newest on nuget.org), `Net4x.WindowsFormsLibrary.Gtk` 2.0.0.26352, `Net4x.UtilityLibrary` and
+`System.Configuration.ConfigurationManager`. It was copied into `C:\CommonLibrary\Packages`. The same build on Linux (WSL) also packs (0 errors).
+Note: a `ProjectReference` build of the library from the sample or the tests deletes the freshly packed nupkg from the worktree's `Packages/` (Net4x.CleanCache): the copy there was
+deleted by the test run and restored from the central feed.
+
+**Consumer check (throw-away, not committed).** A project outside the repository with a `NuGet.config` pointing at the local feed and nothing but
+`<PackageReference Include="Net4x.PdfViewerLibrary.Gtk" Version="3.0.0.26353" />`, the sample's `Program.cs` and `App.config`:
+- Windows: `dotnet build -c Release` 0 warnings, 0 errors (the package restores `Net4x.Configuration.Library` transitively); `PdfViewer.Gtk.Consumer.exe stampeFineGiornata.pdf` stayed up until
+  the 20 s timeout (exit 124), no exception in the output.
+- Linux (WSL, package packed on Linux): `dotnet build -c Release` 0 errors; `dotnet PdfViewer.Gtk.Consumer.dll <pdf>` stayed up until the 20 s timeout, no "exception" in the log. Only
+  that the process starts and stays up was checked. I did not look at the window.
+
+**Suites, run once more on the Phase 6 tree** (the code is the one of `xplat/integration`; this phase changed only the README, `CLAUDE.md` and this plan):
+
+| Suite | Windows | Linux (WSL Ubuntu) |
+|---|---|---|
+| `PdfViewerLibrary.Gtk.Tests` | 530 passed, 2 skipped, 0 failed | **Environment-blocked, see below**: 526 passed, 2 skipped, 4 failed under Broadway; not a pass |
+| `PdfViewerLibrary.Test` (`net10.0-windows`) | 572 passed, 0 failed | n/a (Windows only) |
+| `PdfViewerLibrary.Engine.Tests` (`net10.0`) | 4527 passed, 4 skipped, 0 failed | 4504 passed, 21 skipped, 0 failed (ICU needed: see below) |
+| `PdfViewer.Gtk.Reference` build | 0 errors | 0 errors (`-p:NuGetUtilityVersion=0.0.0-skip`) |
+
+The layer suites (`Gtk.Drawing.Tests`, `Gtk.Windows.Forms.Tests`) were not re-run: the layer did not change since the merge run (`gtk4` `643f6998`: 1334 and 3053 passed on Windows).
+
+- **Windows** ran with the session unlocked at 05:55 (`LogonUI.exe` absent when the runs started; it was running again at 06:38, after the Windows runs had finished at 06:13).
+- **Linux engine tests** pass only with ICU. The first run used invariant globalization, as the Gtk run does, and failed 13 tests: the SaslPrep and NFKC tests (the documented ICU requirement) and a few corpus tests (page rendering, text content, evaluator) whose cause I did not examine. With the user-space ICU in `~/icu/lib` (`LD_LIBRARY_PATH`) and no invariant mode: 0 failed. The 21 skips (Windows: 4) were not examined.
+- **Linux `PdfViewerLibrary.Gtk.Tests` could not be completed cleanly in this session.** The first run (WSLg) was started at 06:00 and stood still (testhost idle at 0% CPU) for 17 minutes, so I killed it. Then the WSLg compositor (`weston`) crashed twice with signal 11 (06:40 and 06:42, see `/mnt/wslg/stderr.log`; the WSL VM had restarted at 06:38) while the Windows session was locked, and the test host died with it. Repeated WSLg runs failed 2 to 5 tests, different ones each time, and one aborted the host. With a headless Broadway display (`gtk4-broadwayd :5`, `GDK_BACKEND=broadway`; `xvfb` is not installed) the whole suite ran: **526 passed, 2 skipped, 4 failed**: `PdfViewerControlTests` and `ManagedPdfViewerControlTests` `SettingAFieldValueThroughForm_RendersTheCurrentPageAgain` and `ResettingTheForm_RendersTheCurrentPageOnce`, which compare `DrawnDarkPixels(pageView)` and got 0 (the page view capture is blank). The same four passed in the merge run of 2026-12-19 (530 passed under a working WSLg), on identical library code, so I treat them as caused by the display and not as a regression, but **this is unverified**: re-run them on a healthy Linux desktop or under `xvfb-run` before relying on the Linux result. The Linux screenshot baselines (`page-view-linux`) passed under Broadway.
+- The Windows run of the same tests passed, so the Windows result stands.
+
+**Exit criteria of every phase, with evidence.** "Met" means that the evidence was produced and checked; the sources are the "results" sections above and the runs of this phase.
+
+| Phase | Criterion | Status | Evidence and limits |
+|---|---|---|---|
+| 0 | Compile-error list, resx answer and bridge timing written in the plan; Phases 3-5 re-estimated | **Met** | "Phase 0 findings" (43 errors listed by root cause, the resx answer, the timings table, the re-estimate). Limit: the 1:1 paint cost of the bridge was extrapolated, not measured. |
+| 1 | Engine tests pass on `net10.0` on Windows and Linux with the same reference outputs; Windows TFMs unchanged and passing | **Met, with the ICU condition** | Windows 4527 passed, 4 skipped; Linux 4504 passed, 21 skipped, 0 failed with ICU. Without ICU, 13 tests fail (documented requirement). The Windows TFM suites were not re-run in this phase. |
+| 2 | Full `PdfViewerLibrary.Tests` passes on `net10.0-windows`; the Windows build has no `#if GTK` outside `Platform/` | **Partly met** | 572 passed, 0 failed. But `#if GTK` also appears in `Controls/FormFieldEditor.cs` (6), `Controls/PdfViewerControl.cs` (1), `Internals/PdfToTextUtilityInternal.cs` (5), `Wrapping/Managed/EngineBitmaps.cs`, `ManagedRendering.cs` and `PdfWrapper.cs` (1, 1, 2). They compile out on the Windows TFMs (so there is no behaviour change there), but the criterion as written is not met. |
+| 3 | The package builds on Windows and on Linux with `dotnet build` (no MSBuild or VS) | **Met** | Windows and Linux builds and packs of this phase: 0 errors. |
+| 4 | The sample opens, renders, scrolls, zooms (with the rubber band), searches, follows links, shows the outline and thumbnails, exports JPG and text, and prints, on Windows and Linux | **Partly met** | Per the Phase 4 table: opens, renders, scrolls, zooms, searches, outline, thumbnails, exports verified; the rubber band mode is unreachable in the product (readonly cursor status) and is tested only through reflection; link following only through reflection; printing only to a PDF file, no physical printer. Linux evidence is from the Phase 4 run; this phase could not repeat the UI tests on a healthy WSLg (see above). Nobody looked at the sample window in this phase. |
+| 5 | The platform-neutral functional tests pass in the GTK test project | **Met on Windows; not confirmed on Linux in this phase** | Windows 530 passed. The `PdfWrapper*`/export tests are among the 526 that passed on Linux under Broadway; the four failures are UI render-count tests, not exports. |
+| 6 | Both test suites pass on Windows and Linux, and the package and the sample are published to the local `Packages/` feed | **Partly met** | Windows: both suites pass. Linux: not confirmed (4 failures under Broadway, see above). The package is in `C:\CommonLibrary\Packages` and the worktree feed. The sample is not a package (`GeneratePackageOnBuild` is false); it builds on both OSes and a consumer with a plain `PackageReference` builds and starts on both. CI, README and `CLAUDE.md` are done. macOS: untested. |
+
+##### CI note
+
+PdfViewerLibrary is hosted on Bitbucket and has no CI. No pipeline was added: the jobs need an interactive desktop on Windows (a locked or service session fails with "A generic error occurred in GDI+"),
+a Linux host with GTK 4, and a feed with the `Gtk.*` packages that are not published yet. Commands that a job must run (from the repository root, after `git submodule update --init PdfEngine/external/pdf.js`
+for the engine tests):
+
+Both jobs, first: create `Packages/` and copy the `Gtk.*` 1.4.2464.26354, `Net4x.InputBoxLibrary.BaseTypes`/`.Common` and `Net4x.WindowsFormsLibrary.Gtk` 2.0.0.26352 nupkgs into it (until they are published; `NuGet.config` restores from it), then
+`dotnet restore PdfViewerLibrary.Gtk.Tests/PdfViewerLibrary.Gtk.Tests.csproj PdfViewer.Gtk/PdfViewer.Gtk.Reference.csproj`.
+
+Windows (self-hosted runner with an unlocked interactive session, .NET 10 SDK, Visual Studio build tools for the Windows package):
+```
+dotnet test PdfViewerLibrary.Gtk.Tests/PdfViewerLibrary.Gtk.Tests.csproj -p:GeneratePackageOnBuild=false
+dotnet test PdfViewerLibrary.Test/PdfViewerLibrary.Tests.csproj -f net10.0-windows -p:GeneratePackageOnBuild=false
+dotnet test PdfEngine/tests/PdfViewerLibrary.Engine.Tests -f net10.0
+dotnet build PdfViewer.Gtk/PdfViewer.Gtk.Reference.csproj -c Release -p:GeneratePackageOnBuild=false
+dotnet build PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj -c Release -p:SolutionDir=%CD%\     (packs into Packages/)
+```
+plus the MSBuild steps of `CLAUDE.md` for the multi-target Windows package. Restore again after a build (NuGetUtility deletes packages from the global cache), and do not commit the
+`Directory.NuGet.props`/`Directory.Build.*` rewrites.
+
+Linux (Ubuntu, .NET 10 SDK on `PATH`, build from a Linux file system):
+```
+sudo apt-get install -y --no-install-recommends libgtk-4-1 libicu-dev xvfb      # libicu is mandatory: no invariant globalization
+export DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=false GDK_BACKEND=x11 GSK_RENDERER=cairo
+xvfb-run -a dotnet test PdfViewerLibrary.Gtk.Tests/PdfViewerLibrary.Gtk.Tests.csproj -p:SolutionDir=$PWD/ -p:GeneratePackageOnBuild=false
+dotnet test PdfEngine/tests/PdfViewerLibrary.Engine.Tests -f net10.0
+dotnet build PdfViewer.Gtk/PdfViewer.Gtk.Reference.csproj -c Release -p:SolutionDir=$PWD/ -p:NuGetUtilityVersion=0.0.0-skip
+dotnet build PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj -c Release -p:SolutionDir=$PWD/
+```
+Keep the default NuGet package folder (not `NUGET_PACKAGES`). The Linux screenshot baselines were recorded under WSLg and passed under Broadway; they have not been run under `xvfb`, so the first
+CI run may need new baselines (`BaselineStore`). macOS: build only (`brew install gtk4`, `dotnet build PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj`), untested. On Bitbucket Pipelines the Linux job is
+a normal Docker step (image with the .NET 10 SDK), the Windows job needs a self-hosted Windows runner.
+
+**Gtk4.Windows.Forms CI** (`.github/workflows/build-and-test.yml`, read, not run). It runs on `windows-latest`, `ubuntu-latest` and `macos-latest`: it restores and builds `Gtk.Windows.Forms.GitHub.sln`
+(Linux and macOS use `Gtk.Windows.Forms.NonWindows.slnf`), installs `libgtk-4-1` and `xvfb` on Ubuntu, and runs `Gtk.Drawing.Tests`, `Gtk.Windows.Forms.Tests`, `Gtk.Windows.FormsDesigner.Tests`,
+`ResxProcessor.Tests`, `AutoClosingMessageBox.Tests` and `Gtk.Windows.Forms.Automation.Tests` (the last is skipped on macOS) under `xvfb-run` with the X11 backend. So the layer code that Phases 3 to 5 changed (Drawing,
+Forms, printing, Padding converter) is covered by the two main suites on Ubuntu. Gaps, recorded as open issues, nothing pushed:
+- The workflow triggers only on pushes and pull requests to `main`. The layer work is on `gtk4`, so the commits of Phases 3 to 5 have never run in CI.
+- No job restores or tests `PdfViewerLibrary.Gtk.Tests` against the layer, and none packs: the pack-time checks (the `Gtk.Resources.Extensions` dependency in the nuspec, the same-version hazard) are not exercised.
+- `ubuntu-latest` has ICU, so the 20 no-ICU failures seen under WSL should not appear there; the layout tests that also fail on the base in WSL (`ListViewRowRendering` ScrollArea, TextBox and RichTextBox layout) may
+  fail under `xvfb`. Unknown until the workflow runs.
+
 ## Estimate and risks
 
 About **15–22 weeks**, re-estimated after Phase 0 (see "Phase 0 findings"). Phase 4 dominates and depends on how many Gtk4.Windows.Forms
