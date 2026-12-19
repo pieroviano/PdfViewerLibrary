@@ -1,5 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-	<Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
+	<Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props') and $([MSBuild]::IsOSPlatform('Windows'))" />
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
@@ -32,5 +32,5 @@
 		<!-- The library embeds the engine in its package; a ProjectReference does not flow it to the consumer. -->
 		<ProjectReference Include="..\PdfEngine\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" />
 	</ItemGroup>
-	<Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
+	<Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets') and $([MSBuild]::IsOSPlatform('Windows'))" />
 </Project>
