@@ -565,6 +565,21 @@ namespace PdfViewerLibrary.Test
                 Ui.Find<TabControl>(viewer, "tabControl1").SelectedIndex = 1;
                 var thumbnails = Ui.Find<ListView>(viewer, "listView2");
                 Ui.Pump();
+#if GTK
+                // The tab page is mapped a few frames after it is selected.
+                Ui.PumpUntil(() =>
+                {
+                    try
+                    {
+                        Snapshot(thumbnails).Dispose();
+                        return true;
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        return false;
+                    }
+                });
+#endif
 
                 using (var bitmap = Snapshot(thumbnails))
                 {
