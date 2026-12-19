@@ -86,13 +86,19 @@ jobs:
           build=$(sed -n 's:.*<GtkWindowsFormsMinBuild>\([0-9]*\)</GtkWindowsFormsMinBuild>.*:\1:p' PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj)
           echo "Gtk.* build: 1.4.2464.$build"
           mkdir -p Packages
-          # One project at a time, in dependency order, each packing on build into $(SolutionDir)Packages/.
+          # One project at a time, in dependency order, each packing on build into Packages/. Only the first builds its
+          # references: Net4x.CleanCache deletes a project's fresh nupkg when another build rebuilds it as a reference.
+          refs=true
           for p in Gtk.Drawing Gtk.Windows.Forms Gtk.Resources.Extensions Gtk.Windows.FormsDesigner \
                    Gtk.Windows.Forms.Automation Gtk.Windows.Forms.Automation.Xunit; do
-            dotnet build "_layer/$p/$p.csproj" -c Release -p:VersionSuffix=$build \
+            dotnet build "_layer/$p/$p.csproj" -c Release -p:VersionSuffix=$build -p:BuildProjectReferences=$refs \
               -p:SolutionDir="$GITHUB_WORKSPACE/_layer/" -p:PackageOutputPath="$GITHUB_WORKSPACE/Packages/"
+            refs=false
           done
           ls -l Packages
+          for p in Gtk.Drawing Gtk.Windows.Forms.Base Gtk.Resources.Extensions Gtk.Windows.Forms.Automation.Xunit; do
+            test -f "Packages/$p.1.4.2464.$build.nupkg" || { echo "::error::Packages/$p.1.4.2464.$build.nupkg is missing"; exit 1; }
+          done
 
       - name: Build
         run: |
