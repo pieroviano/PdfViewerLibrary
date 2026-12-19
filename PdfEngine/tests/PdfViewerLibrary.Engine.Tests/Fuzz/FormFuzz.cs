@@ -129,10 +129,21 @@ namespace PdfViewerLibrary.Engine.Tests.Fuzz
                 catch (Exception ex)
                 {
                     Type t = ex.GetType();
-                    if (t == typeof(ArgumentException) || t == typeof(InvalidOperationException) || FuzzClassifier.IsAcceptable(ex)) continue;
+                    // Validation errors only: the same exception types thrown by a collection (duplicate key,
+                    // modified while enumerating) are bugs.
+                    bool validation = (t == typeof(ArgumentException) || t == typeof(InvalidOperationException)) && ThrownByForms(ex);
+                    if (validation || FuzzClassifier.IsAcceptable(ex)) continue;
                     if (onBug != null) onBug("set-value " + n, ex);
                 }
             }
+        }
+
+        private static bool ThrownByForms(Exception ex)
+        {
+            var site = ex.TargetSite;
+            Type type = site == null ? null : site.DeclaringType;
+            while (type != null && type.DeclaringType != null) type = type.DeclaringType;
+            return type != null && type.Namespace == "PdfViewerLibrary.Engine.Forms";
         }
 
         /// <summary>The sorted full names of the fields of an open document.</summary>

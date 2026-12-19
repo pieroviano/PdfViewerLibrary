@@ -98,8 +98,8 @@ that of pdf.js (commit `79cabe36`, ported and checked against recorded pdf.js ou
   - kept with their field: signature fields (unless `IncludeSignatures`), barcode (`/PMD`) widgets, widgets whose text
     the font cannot encode, widgets that no page lists, and pages whose content has a restore (`Q`) without a save;
   - links, markup annotations and popups stay; the structure tree is not updated.
-- **Widget actions:** a widget's own `/A` wins; else `/AA` mouse down (`/D`), then mouse up (`/U`), the order of pdf.js
-  (viewers that act on mouse up would run `/U` first when both exist). The `/Dest` dictionary is also honoured.
+- **Widget actions:** a widget's own `/A` wins; else its `/Dest`; else `/AA` mouse down (`/D`), then mouse up (`/U`), the
+  order of pdf.js (viewers that act on mouse up would run `/U` first when both exist).
 - **`/V null`:** an explicit null and a missing key cannot be told apart in the engine dictionaries, so a `/V null` does not
   stop the lookup in the parent fields the way it does in pdf.js.
 - **Empty choice value:** gives an empty appearance (pdf.js asserts).

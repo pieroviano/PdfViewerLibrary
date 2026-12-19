@@ -25,7 +25,8 @@ managed `IPdfWrapper`; `IPdfWrapper` itself is unchanged) and through `PdfViewer
   options of a multiple selection list box) and `Checked` (check box, radio group). Setting a value validates it: the
   wrong type, an option that is not in a non-editable choice field, a text longer than `MaxLength` or a `null` throw
   `ArgumentException`; a read-only field (the flag, or an encrypted document that forbids filling in forms) throws
-  `InvalidOperationException`. Setting the value a field already has changes nothing.
+  `InvalidOperationException`, and so does setting a value on a push button or a signature field, which have no value.
+  Setting the value a field already has changes nothing.
 - **Appearances** of the changed fields are regenerated, also for text the field font cannot encode.
 - **Push buttons:** a ResetForm action resets the fields; a SubmitForm action raises `SubmitRequested` with the URL, the
   flags and the values to submit. The library sends nothing: the host decides. Other actions are ignored.
@@ -87,6 +88,7 @@ the viewer. The form raises its events on the calling thread, outside its intern
 ### In the viewer
 
 ```csharp
+using PdfViewerLibrary;
 using PdfViewerLibrary.Controls;
 using System.Windows.Forms;
 

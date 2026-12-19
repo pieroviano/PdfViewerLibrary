@@ -122,6 +122,9 @@ namespace PdfViewerLibrary.Engine.Forms
         }
 
         // Whether the page /Annots lists the reference; the set of each page is built once.
+        // Exact for any generation: a damaged ref may carry a generation outside 0..65535.
+        private static long RefKey(Ref r) { return ((long)r.Num << 32) | (uint)r.Gen; }
+
         private static bool ListsAnnotation(Dictionary<int, HashSet<long>> cache, int pageIndex, Page page, Ref r)
         {
             HashSet<long> set;
@@ -131,11 +134,11 @@ namespace PdfViewerLibrary.Engine.Forms
                 foreach (object o in page.Annotations)
                 {
                     var x = o as Ref;
-                    if (x != null) set.Add((long)x.Num * 65536L + x.Gen);
+                    if (x != null) set.Add(RefKey(x));
                 }
                 cache[pageIndex] = set;
             }
-            return set.Contains((long)r.Num * 65536L + r.Gen);
+            return set.Contains(RefKey(r));
         }
 
         // pdf.js getUnbalancedOperators; null when the content has a restore without a save.
