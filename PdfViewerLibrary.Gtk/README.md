@@ -45,10 +45,7 @@ on Linux and macOS.
   are no global mouse hooks. Link hover and link clicks use the mouse events of the page view.
 - **`IsActive`.** The control reacts to the mouse while its form is the active one or the control has focus. On Windows the
   corresponding check never succeeds and the viewer works through the control events only.
-- **Rubber band.** The zoom rectangle mode cannot be entered in the product, on this package or on the Windows one: nothing
-  assigns the cursor status `Zoom` (the field is read-only and fixed to `Move`). The frame is drawn as an overlay of the page
-  view paint, not as an XOR line, but it is reached only by tests that set the status by reflection. This is pre-existing dead
-  code, pending a decision on whether to remove it or to give it an entry point.
+- **Rubber band.** The zoom selection frame is an overlay of the page view paint, not an XOR line. It is reachable through the "Zoom area" toolbar button (`PdfViewerControl.ZoomRectangleMode`): drag a rectangle on the page to zoom to it, Esc cancels.
 - **Printing.** Printing goes through `PrintDocument`: each page is the engine's bitmap drawn at the printer resolution
   (clamped to 150-300 dpi, 300 by default) and fitted into the page margins. The layer keeps every page of a job in memory
   until it is printed, so the resolution of a long job is lowered (never below 100 dpi) to stay within about 512 MB; a job of

@@ -90,8 +90,10 @@ namespace PdfViewerLibrary.Test
             });
         }
 
+        // The zoom-rectangle button and the pointer events of the GTK layer (press, motion, release), as a user's hand
+        // delivers them: the frame is an overlay of the page view paint and the release zooms to the rectangle.
         [Fact]
-        public void ZoomRubberBand_IsShownWhileDraggingAndGoneAfterTheButtonIsReleased()
+        public void ZoomRectangle_ThroughTheButtonAndThePointerEvents_ShowsTheFrameAndZooms()
         {
             Ui.Run(() =>
             {
@@ -102,38 +104,44 @@ namespace PdfViewerLibrary.Test
                     var result = false;
                     viewer.LoadPdf(files.PdfPath, true, ref result);
                     Assert.True(result);
-                    Ui.PumpUntil(() => !viewer.PdfDocument.IsBusy);
-                    Ui.Pump();
+                    var pageView = Ui.Find<PageViewer>(viewer, "pageViewControl1");
                     try
                     {
-                        var pageView = Ui.Find<PageViewer>(viewer, "pageViewControl1");
-                        // The Zoom cursor status is fixed to Move in the library; select it to exercise the rubber band.
-                        typeof(PageViewer).GetField("_pageViewerCursorStatus", NonPublic)
-                            .SetValue(pageView, PageViewerCursorStatus.Zoom);
-                        var down = typeof(PageViewer).GetMethod("OnMouseDown", NonPublic);
-                        var move = typeof(PageViewer).GetMethod("OnMouseMove", NonPublic);
-                        var up = typeof(PageViewer).GetMethod("OnMouseUp", NonPublic);
-                        var centre = new Point(pageView.PageBounds.X + pageView.PageBounds.Width / 2,
-                            pageView.PageBounds.Y + pageView.PageBounds.Height / 2);
-                        var area = new Rectangle(centre.X - 60, centre.Y - 3, 120, 6);
+                        Ui.WaitForAllocation(pageView);
+                        Ui.PumpUntil(() => !viewer.PdfDocument.IsBusy);
+                        Ui.Pump();
+                        var pressed = typeof(Control).GetMethod("HandlePointerPressed", NonPublic);
+                        var motion = typeof(Control).GetMethod("HandlePointerMotion", NonPublic);
+                        var released = typeof(Control).GetMethod("HandlePointerReleased", NonPublic);
+                        Assert.True(pressed != null && motion != null && released != null, "the pointer handlers of the GTK control layer were not found");
+                        Assert.Equal(2, motion.GetParameters().Length);
+
+                        var button = viewer.ZoomRectangleButton;
+                        button.PerformClick();
+                        Assert.True(viewer.ZoomRectangleMode);
+
+                        var start = new Point(pageView.ClientBounds.Left + 40, pageView.ClientBounds.Top + 40);
+                        var end = new Point(start.X + 200, start.Y + 120);
+                        var area = new Rectangle(start.X + 20, start.Y - 1, 160, 4);
+                        var zoom = viewer.PdfDocument.Zoom;
                         using (var before = Ui.Capture(pageView))
                         {
-                            down.Invoke(pageView, new object[] { new MouseEventArgs(MouseButtons.Left, 1, centre.X - 50, centre.Y, 0) });
-                            move.Invoke(pageView, new object[] { new MouseEventArgs(MouseButtons.Left, 0, centre.X + 50, centre.Y, 0) });
+                            pressed.Invoke(pageView, new object[] { MouseButtons.Left, 1, (double)start.X, (double)start.Y });
+                            motion.Invoke(pageView, new object[] { (double)end.X, (double)end.Y });
                             Ui.Pump();
                             using (var during = Ui.Capture(pageView))
                             {
-                                Assert.True(Changed(before, during, area) > 60,
-                                    "the rubber band is not drawn over the page");
+                                Assert.True(Changed(before, during, area) > 40, "the rubber band is not drawn over the page");
                             }
 
-                            up.Invoke(pageView, new object[] { new MouseEventArgs(MouseButtons.Left, 1, centre.X + 50, centre.Y, 0) });
+                            released.Invoke(pageView, new object[] { MouseButtons.Left, false, (double)end.X, (double)end.Y });
+                            Ui.PumpUntil(() => !viewer.PdfDocument.IsBusy);
                             Ui.Pump();
-                            using (var after = Ui.Capture(pageView))
-                            {
-                                Assert.Equal(0, Changed(before, after, area));
-                            }
                         }
+
+                        Assert.True(viewer.PdfDocument.Zoom > zoom * 1.5, "the release did not zoom to the rectangle");
+                        Assert.False(viewer.ZoomRectangleMode);
+                        Assert.False(button.Checked);
                     }
                     finally
                     {

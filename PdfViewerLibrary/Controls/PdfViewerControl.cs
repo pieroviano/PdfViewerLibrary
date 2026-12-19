@@ -112,6 +112,7 @@ namespace PdfViewerLibrary.Controls
             InitializeComponent();
             InitializeFormSave();
             InitializeFormFilling();
+            InitializeZoomRectangle();
 
             //Update path to xpdfrc
             if (ConfigurationManager.AppSettings.Get("xpdfrc") == "xpdfrc")
@@ -153,7 +154,22 @@ namespace PdfViewerLibrary.Controls
         /// Gets the PDF document.
         /// </summary>
         /// <value>The PDF document.</value>
-        public IPdfWrapper PdfDocument { get; private set; }
+        public IPdfWrapper PdfDocument
+        {
+            get => _pdfDocument;
+            private set
+            {
+                if (!ReferenceEquals(_pdfDocument, value))
+                {
+                    // A selection mode of the old document does not carry over.
+                    ZoomRectangleMode = false;
+                }
+
+                _pdfDocument = value;
+            }
+        }
+
+        private IPdfWrapper _pdfDocument;
 
         private IPdfForm _emptyForm;
         private IPdfForm _watchedForm;
@@ -1762,7 +1778,7 @@ namespace PdfViewerLibrary.Controls
         /// <summary>
         /// The cursor status
         /// </summary>
-        private readonly CursorStatus _cursorStatus = CursorStatus.Move;
+        private CursorStatus _cursorStatus = CursorStatus.Move;
         /// <summary>
         /// The point start
         /// </summary>
@@ -1915,28 +1931,8 @@ namespace PdfViewerLibrary.Controls
             var pos = pageViewControl1.PointToClient(e.Location);
             if (PdfDocument != null && MouseInPage(pos) && _bMouseCaptured)
             {
-                switch (GetCursorStatus(e))
-                {
-                    case CursorStatus.Move:
-
-                        break;
-                    case CursorStatus.Zoom:
-                        if (!_pointCurrent.Equals(EmptyPoint))
-                        {
-                            if (e.Button == MouseButtons.Left && PdfDocument != null)
-                            {
-                                PdfDocument.ZoomIn();
-                            }
-                            else if (e.Button == MouseButtons.Right && PdfDocument != null)
-                            {
-                                PdfDocument.ZoomOut();
-                            }
-                        }
-
-                        break;
-                }
-
-                pageViewControl1.Cursor = Cursors.Default;
+                // In zoom-rectangle mode the page viewer itself raises ZoomRectangleSelected on the release.
+                pageViewControl1.Cursor = GetCursorStatus(e) == CursorStatus.Zoom ? Cursors.Cross : Cursors.Default;
             }
 
             _bMouseCaptured = false;
@@ -1950,7 +1946,8 @@ namespace PdfViewerLibrary.Controls
         private void HookManager_MouseDown(object sender, MouseEventArgs e)
         {
             var pos = pageViewControl1.PointToClient(e.Location);
-            if (PdfDocument != null && MouseInPage(pos) && e.Button == MouseButtons.Left)
+            // A press in zoom-rectangle mode starts a selection: it does not follow links.
+            if (PdfDocument != null && MouseInPage(pos) && e.Button == MouseButtons.Left && GetCursorStatus(e) == CursorStatus.Move)
             {
                 var link = SearchLink(e.Location);
                 if (link != null)

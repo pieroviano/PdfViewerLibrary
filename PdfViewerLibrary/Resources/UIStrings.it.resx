@@ -200,4 +200,10 @@
 
 Il documento e le modifiche sono state mantenute.</value>
   </data>
+  <data name="ZoomRectangleButton" xml:space="preserve">
+    <value>Zoom area</value>
+  </data>
+  <data name="ZoomRectangleToolTip" xml:space="preserve">
+    <value>Ingrandisci un rettangolo: trascina un rettangolo sulla pagina (Esc annulla)</value>
+  </data>
 </root>
