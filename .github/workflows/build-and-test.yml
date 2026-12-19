@@ -1,0 +1,142 @@
+name: Build and test
+
+# Builds and tests PdfViewerLibrary on Windows, Linux and macOS.
+#
+# Dependencies that are not on nuget.org at the builds this repository needs:
+#   - Gtk.* (Gtk4.Windows.Forms): built here from https://github.com/gtksharp4/Gtk4.Windows.Forms (branch gtk4)
+#     into Packages/, the 'Local' feed of NuGet.config, at the build PdfViewerLibrary.Gtk requires
+#     (GtkWindowsFormsMinBuild in PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj).
+#   - Net4x.InputBoxLibrary.* and Net4x.WindowsFormsLibrary.Gtk float on 2.0.0.*: CI restores the newest build on
+#     nuget.org, which can be older than the one used locally.
+#
+# Per OS:
+#   - Windows: the WinForms library tests (net10.0-windows), the GTK build tests and the engine tests. GitHub's
+#     Windows runners have an interactive desktop, which the WinForms UI tests need.
+#   - Linux: GTK 4 from apt, the GTK tests under xvfb with the X11 backend, the engine tests. ICU is required.
+#   - macOS: GTK 4 from Homebrew; builds everything and runs the engine tests. The GTK UI suite does not run there:
+#     GTK must own the process main thread, which under 'dotnet test' belongs to vstest's testhost.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # pdf.js holds the engine test corpus; freetype is only needed to regenerate reference data.
+          submodules: false
+
+      - name: Fetch the pdf.js submodule
+        run: git submodule update --init --depth 1 PdfEngine/external/pdf.js
+
+      - uses: actions/checkout@v4
+        with:
+          repository: gtksharp4/Gtk4.Windows.Forms
+          ref: gtk4
+          path: _layer
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      # The pdf.js harness tests skip without node >= 22.15.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install GTK 4 (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libicu-dev xvfb
+
+      - name: Install GTK 4 (macOS)
+        if: runner.os == 'macOS'
+        run: brew install gtk4
+
+      - name: Build the Gtk4.Windows.Forms packages
+        run: |
+          set -eo pipefail
+          build=$(sed -n 's:.*<GtkWindowsFormsMinBuild>\([0-9]*\)</GtkWindowsFormsMinBuild>.*:\1:p' PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj)
+          echo "Gtk.* build: 1.4.2464.$build"
+          mkdir -p Packages
+          # One project at a time, in dependency order, each packing on build into $(SolutionDir)Packages/.
+          for p in Gtk.Drawing Gtk.Windows.Forms Gtk.Resources.Extensions Gtk.Windows.FormsDesigner \
+                   Gtk.Windows.Forms.Automation Gtk.Windows.Forms.Automation.Xunit; do
+            dotnet build "_layer/$p/$p.csproj" -c Release -p:VersionSuffix=$build \
+              -p:SolutionDir="$GITHUB_WORKSPACE/_layer/" -p:PackageOutputPath="$GITHUB_WORKSPACE/Packages/"
+          done
+          ls -l Packages
+
+      - name: Build
+        run: |
+          dotnet build PdfViewerLibrary.Gtk.Tests/PdfViewerLibrary.Gtk.Tests.csproj -p:SolutionDir="$GITHUB_WORKSPACE/" -p:GeneratePackageOnBuild=false
+          dotnet build PdfEngine/tests/PdfViewerLibrary.Engine.Tests/PdfViewerLibrary.Engine.Tests.csproj -f net10.0
+          dotnet build PdfViewer.Gtk/PdfViewer.Gtk.Reference.csproj -c Release -p:SolutionDir="$GITHUB_WORKSPACE/" -p:GeneratePackageOnBuild=false
+
+      - name: Engine tests
+        run: dotnet test PdfEngine/tests/PdfViewerLibrary.Engine.Tests/PdfViewerLibrary.Engine.Tests.csproj -f net10.0 --logger "trx;LogFileName=engine.trx"
+
+      - name: GTK tests (Linux, xvfb)
+        if: runner.os == 'Linux'
+        env:
+          GDK_BACKEND: x11
+          GSK_RENDERER: cairo
+          DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY: 'false'
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" dotnet test PdfViewerLibrary.Gtk.Tests/PdfViewerLibrary.Gtk.Tests.csproj --no-build --logger "trx;LogFileName=gtk.trx"
+
+      - name: GTK tests (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet test PdfViewerLibrary.Gtk.Tests/PdfViewerLibrary.Gtk.Tests.csproj --no-build --logger "trx;LogFileName=gtk.trx"
+
+      - name: WinForms library tests (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet test PdfViewerLibrary.Test/PdfViewerLibrary.Tests.csproj -f net10.0-windows -p:GeneratePackageOnBuild=false --logger "trx;LogFileName=winforms.trx"
+
+      - name: GTK tests (macOS)
+        if: runner.os == 'macOS'
+        run: echo "::notice::The GTK UI suite does not run on macOS (GTK needs the process main thread, which vstest owns)."
+
+      - name: Pack Net4x.PdfViewerLibrary.Gtk
+        run: dotnet pack PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj -c Release -p:SolutionDir="$GITHUB_WORKSPACE/" -o artifacts
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: '**/TestResults/*.trx'
+          if-no-files-found: ignore
+
+      - name: Upload package
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Net4x.PdfViewerLibrary.Gtk
+          path: artifacts/*.nupkg

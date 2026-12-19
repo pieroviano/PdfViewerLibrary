@@ -530,7 +530,13 @@ The layer suites (`Gtk.Drawing.Tests`, `Gtk.Windows.Forms.Tests`) were not re-ru
 
 ##### CI note
 
-PdfViewerLibrary is hosted on Bitbucket and has no CI. No pipeline was added: the jobs need an interactive desktop on Windows (a locked or service session fails with "A generic error occurred in GDI+"),
+**Update (2026-12-19):** the repository moved to GitHub (`pieroviano/PdfViewerLibrary`, default branch `main`), and `.github/workflows/build-and-test.yml` now runs on
+`windows-latest`, `ubuntu-latest` and `macos-latest`. It builds the `Gtk.*` packages from `gtksharp4/Gtk4.Windows.Forms` (branch `gtk4`) into `Packages/` at
+`GtkWindowsFormsMinBuild`, and restores `Net4x.InputBoxLibrary.*` / `Net4x.WindowsFormsLibrary.Gtk` from nuget.org (the newest published build, 2.0.0.26350;
+InputBoxLibrary is not public). Windows runs the WinForms, GTK and engine suites; Linux the GTK suite under xvfb and the engine suite; macOS builds and runs the engine suite
+(the GTK UI suite needs the process main thread, which vstest owns). The text below is the earlier note, kept for the commands.
+
+PdfViewerLibrary was hosted on Bitbucket and had no CI. No pipeline was added then: the jobs need an interactive desktop on Windows (a locked or service session fails with "A generic error occurred in GDI+"),
 a Linux host with GTK 4, and a feed with the `Gtk.*` packages that are not published yet. Commands that a job must run (from the repository root, after `git submodule update --init PdfEngine/external/pdf.js`
 for the engine tests):
 
