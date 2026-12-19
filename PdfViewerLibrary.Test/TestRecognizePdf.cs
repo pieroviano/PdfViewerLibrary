@@ -59,11 +59,14 @@ namespace PdfViewerLibrary.Test
 
         private const int PageCount = 1500;
 
-        // The worker of a recognition that timed out cannot be stopped on .NET Core: it is a background thread that goes on
-        // with the file. Give it time to end before the file goes away and the next test starts.
+        // On GTK the worker of a recognition that timed out cannot be stopped nor observed: it is a background thread
+        // that goes on with the file. Give it time to end before the file goes away and the next test starts. The Windows
+        // build joins its threads before it throws.
         private static void WaitForAbandonedWorker()
         {
+#if GTK
             Thread.Sleep(4000);
+#endif
         }
 
         // A PDF of the given number of pages, each with a few lines of text.
