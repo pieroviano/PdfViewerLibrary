@@ -8,6 +8,19 @@ Company: AutoInform
 Documents are parsed and rendered by a managed C# engine behind the `IPdfWrapper`/`IPdfPage` interfaces; no native code
 is needed. The obsolete `Wrapping.x86` and `Wrapping.x64` types of the former native engine have been removed.
 
+## Zoom to a rectangle
+
+The toolbar of `PdfViewerControl` has a "Zoom area" toggle button. While it is checked (`ZoomRectangleMode` is `true`) the
+cursor is a cross and dragging the left button on the page draws a frame; on release the page is zoomed so that the framed
+area fills the view, and it is scrolled to the middle of the view. The mode then ends by itself (the button is unchecked and
+the page can be panned and its form fields used again). Choices:
+
+- A click without a drag, or a frame smaller than 5 pixels, does nothing and keeps the mode.
+- Esc, a second click on the button, or `ZoomRectangleMode = false` leaves the mode and cancels a drag in progress.
+- The zoom is limited to 600 dpi; links and form fields are not used while the mode is on.
+- The frame is an overlay of the page view paint on every build (no XOR drawing), and the selection is raised by the page
+  view's own mouse events, so it works the same with the Windows hooks and with the GTK pointer events.
+
 ## Forms
 
 AcroForm (interactive PDF form) fields can be read, filled and saved from code, and filled in place in
