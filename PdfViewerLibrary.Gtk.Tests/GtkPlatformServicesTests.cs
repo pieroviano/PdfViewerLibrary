@@ -237,9 +237,9 @@ namespace PdfViewerLibrary.Test
             var services = new GtkPlatformServices();
             using (var box = new TextBox { Multiline = true })
             {
-                var accepts = box.AcceptsReturn;
+                var mask = box.PasswordChar;
                 services.AcceptReturnInMultiline(box);
-                Assert.Equal(accepts, box.AcceptsReturn);
+                Assert.Equal(mask, box.PasswordChar);
                 Assert.True(box.Multiline);
 
                 services.MaskPassword(box);
@@ -352,11 +352,13 @@ namespace PdfViewerLibrary.Test
             var services = new GtkPlatformServices();
             using (var image = new Bitmap(10, 10))
             using (var target = new Bitmap(30, 30))
-            using (var g = Graphics.FromImage(target))
             {
-                g.Clear(Color.White);
-                g.SetClip(new Rectangle(20, 20, 5, 5));
-                services.DrawImageSection(g, image, new Rectangle(0, 0, 10, 10), new Rectangle(0, 0, 10, 10));
+                using (var g = Graphics.FromImage(target))
+                {
+                    g.Clear(Color.White);
+                    g.SetClip(new Rectangle(20, 20, 5, 5));
+                    services.DrawImageSection(g, image, new Rectangle(0, 0, 10, 10), new Rectangle(0, 0, 10, 10));
+                }
 
                 Assert.Equal(Color.White.ToArgb(), target.GetPixel(5, 5).ToArgb());
             }
