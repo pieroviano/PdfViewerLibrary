@@ -251,8 +251,16 @@ on a worker thread, go through `InvokeFromRenderThread`, which does nothing whil
 control is disposed, and swallows `ObjectDisposedException` and `InvalidOperationException` raised by a handle destroyed
 in between. A consumer that relied on the handle being created as a side effect of `LoadPdf` has to create it itself.
 
-**Exit:** the full `PdfViewerLibrary.Tests` suite passes on `net10.0-windows`. The Windows build has no `#if GTK`
-outside `Platform/`.
+**Exit:** the full `PdfViewerLibrary.Tests` suite passes on `net10.0-windows`. No preprocessor condition on GTK (`#if GTK`,
+`#if !GTK`, `#elif` or combined forms) in the library sources outside `Platform/` (`PdfViewerLibrary/Platform/` and
+`PdfViewerLibrary.Gtk/Platform/`). The only allowed remaining spot is `PdfViewerLibrary/Platform/PlatformServices.cs`,
+`PlatformServices.Create()`, the composition root that picks `Windows.WindowsPlatformServices` or `Gtk.GtkPlatformServices`.
+Code that differs by type or assembly is split by file, not by condition: `Platform/Windows/*` (excluded from the GTK project)
+and `PdfViewerLibrary.Gtk/Platform/Gtk/*` (for example `EngineBitmaps`, the GDI+ vs Gtk.Drawing bitmap bridge). UI and
+behaviour differences go through `IPlatformServices`. Framework conditions (`NETFRAMEWORK`, `NET40`, `NET5_0`/`NET6_0`) are
+not platform conditions and are allowed. The shared test sources in `PdfViewerLibrary.Test` are outside this criterion and may
+use `#if GTK` for harness differences only: input injection, screen capture, waits for deferred GTK mapping, and `Skip` of
+HDC/window-handle-only tests that have GTK counterparts.
 
 ### 3. Gtk project and dependencies (1–2 weeks)
 
