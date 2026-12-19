@@ -760,7 +760,9 @@ namespace PdfViewerLibrary.Test
                         var pageView = Ui.Find<PageViewer>(viewer, "pageViewControl1");
                         var wrapper = (PdfViewerLibrary.Wrapping.Managed.PdfWrapper)viewer.PdfDocument;
                         Assert.Equal(viewer.PdfDocument.CurrentPage, wrapper.RenderedPageNumber);
+                        Settle(viewer);
                         var before = DrawnDarkPixels(pageView);
+                        Assert.True(before > 0, "the page view shows nothing before the change");
 
                         viewer.Form.GetField("text").Value = "Changed by the host application";
                         Settle(viewer);
@@ -802,6 +804,7 @@ namespace PdfViewerLibrary.Test
                         viewer.Form.GetField("check").Checked = true;
                         Settle(viewer);
                         var before = DrawnDarkPixels(pageView);
+                        Assert.True(before > 0, "the page view shows nothing before the reset");
 
                         var renders = 0;
                         EventHandler<Args.RenderNotifyFinishedArgs> onNotify = (s, e) => renders++;
@@ -834,9 +837,10 @@ namespace PdfViewerLibrary.Test
 
         private static int DrawnDarkPixels(Control control)
         {
-            using (var bitmap = new Bitmap(control.Width, control.Height))
+            // On GTK, Control.DrawToBitmap renders the widget at an arbitrary moment and can return a blank
+            // image; Snapshot captures right after a paint.
+            using (var bitmap = Snapshot(control))
             {
-                control.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
                 return ImageAssert.CountDarkPixels(bitmap, new Rectangle(Point.Empty, bitmap.Size));
             }
         }
