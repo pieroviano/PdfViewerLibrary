@@ -127,6 +127,34 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
+        public void MouseEvents_OfAPageViewerInATabPageOfASplitContainerPanel_ReachTheHandlers()
+        {
+            var services = new GtkPlatformServices();
+            using (var host = new Panel { Size = new Size(400, 300) })
+            using (var split = new SplitContainer { Dock = DockStyle.Fill })
+            using (var tabs = new TabControl { Dock = DockStyle.Fill })
+            using (var page = new TabPage("page"))
+            using (var viewer = new PageViewer { Size = new Size(200, 200) })
+            {
+                page.Controls.Add(viewer);
+                tabs.TabPages.Add(page);
+                split.Panel2.Controls.Add(tabs);
+                host.Controls.Add(split);
+                var downs = 0;
+                MouseEventHandler onDown = (s, e) => downs++;
+                MouseEventHandler none = (s, e) => { };
+
+                services.SubscribeMouseEvents(host, onDown, none, none);
+                Raise(viewer, "OnMouseDown", new MouseEventArgs(MouseButtons.Left, 1, 5, 5, 0));
+                Assert.Equal(1, downs);
+
+                services.UnsubscribeMouseEvents(host, onDown, none, none);
+                Raise(viewer, "OnMouseDown", new MouseEventArgs(MouseButtons.Left, 1, 5, 5, 0));
+                Assert.Equal(1, downs);
+            }
+        }
+
+        [Fact]
         public void SubscribingTwice_DeliversEachEventOnce()
         {
             var services = new GtkPlatformServices();
