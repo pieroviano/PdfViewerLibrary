@@ -1075,10 +1075,15 @@ namespace PdfViewerLibrary.Wrapping.Managed
                             handlers(this, args);
                         }
 
+#if GTK
+                        // The engine's managed encoder, as the HTML export: the same bytes on every OS, no gdk-pixbuf saver.
+                        File.WriteAllBytes(JpgPath(fileName, page), document.Pages.RenderJpeg(page, dpi, quality));
+#else
                         using (var bitmap = document.Pages.Render(page, dpi, true))
                         {
                             bitmap.Save(JpgPath(fileName, page), codec, parameters);
                         }
+#endif
                     }
                 }
             }

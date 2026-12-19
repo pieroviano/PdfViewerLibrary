@@ -1,4 +1,7 @@
-﻿using System;
+﻿#if GTK
+using CoreLibrary.StringManipulation;
+#endif
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Windows.Forms;
@@ -15,7 +18,9 @@ namespace PdfViewerLibrary
         /// <summary>
         ///     The output
         /// </summary>
+#if !GTK
         private string _output;
+#endif
 
         /// <summary>
         ///     recognize files as an asynchronous operation.
@@ -74,6 +79,68 @@ namespace PdfViewerLibrary
         /// <returns>Task&lt;System.String&gt;.</returns>
         private string DoRecognizeFile(string fileName, int timeOut)
         {
+#if GTK
+            return ExtractText(fileName, timeOut);
+#else
+            return RecognizeWithViewer(fileName, timeOut);
+#endif
+        }
+
+#if GTK
+        /// <summary>
+        /// Extracts the text straight from the document. GTK cannot host the viewer form on a second thread (the host
+        /// crashes), and the form is only a means to load the document, so no form is created.
+        /// </summary>
+        private string ExtractText(string fileName, int timeOut)
+        {
+            string text = null;
+            Exception error = null;
+            var worker = new Thread(() =>
+            {
+                try
+                {
+                    using (var pdfDoc = new PdfWrapperCreator().GetPdfWrapper())
+                    {
+                        pdfDoc.LoadPdf(fileName);
+                        var pages = new List<string>();
+                        for (var i = 1; i <= pdfDoc.PageCount; i++)
+                        {
+                            pages.Add(pdfDoc.Pages[i].Text?.ReplaceTabsWithSpaces().ReplaceDiacritics());
+                        }
+
+                        text = string.Join("\n", pages);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    error = ex;
+                }
+            })
+            { IsBackground = true };
+            worker.Start();
+            if (timeOut > 0)
+            {
+                if (!worker.Join(timeOut))
+                {
+                    // A thread cannot be aborted on .NET Core: it is a background thread and ends with the process.
+                    throw new TimeoutException("Timeout recognizing file");
+                }
+            }
+            else
+            {
+                worker.Join();
+            }
+
+            if (error != null)
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+            }
+
+            return text;
+        }
+#else
+        private string RecognizeWithViewer(string fileName, int timeOut)
+        {
             var guard = new TimeoutGuard();
             var task =
                 new Thread(() =>
@@ -115,7 +182,9 @@ namespace PdfViewerLibrary
 
             return _output;
         }
+#endif
 
+#if !GTK
         /// <summary>
         ///     Stops a recognition that ran out of time: aborts the worker thread (.NET Framework) or closes the viewer
         ///     (.NET Core, where <see cref="Thread.Abort()" /> is not supported). <see cref="TimeoutGuard" /> runs it at most once,
@@ -163,5 +232,6 @@ namespace PdfViewerLibrary
             _output = string.Join("\n", pdfViewer.PdfToText());
             pdfViewer.Close();
         }
+#endif
     }
 }

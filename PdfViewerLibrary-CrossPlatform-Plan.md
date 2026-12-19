@@ -327,6 +327,7 @@ outside `Platform/`.
   time. Phase 4 decides: fix the Windows check (compare with `FindForm().Handle`) or keep the handlers inert on GTK, and adds a `PdfViewerControl` link/zoom test.
 - Phase 5: `EngineBitmaps` creates `Gtk.Drawing` bitmaps on whatever thread renders; the first `Image` initializes GTK there (on Windows a non-STA thread dies with "OleInitialize failed").
   Initialize GTK on the calling thread in `PdfWrapperCreator`, or fix the layer's `Image` static constructor, so console consumers of the exports are safe.
+- Phase 5 review: the GTK initialization thread has to pump messages and must not start when GTK is already initialized (fixed, see "Phase 5 results"); a process-isolated test of the STA-initialization path and a `TimeoutException` test for `PdfToTextUtility` are still missing.
 - Open nits: `GtkPlatformServices._subscriptions` keeps controls alive until `LoadBegin`/`FormClosing` (same as the Windows static hook events); `NoWarn NU1504` is project wide.
 
 ### 4. Controls and forms on GTK; fixes in Gtk4.Windows.Forms (4–6 weeks, the main risk)
@@ -403,6 +404,34 @@ return `Bitmap` return the `Gtk.Drawing.Bitmap` built through the Phase 0 bridge
 
 **Exit:** the platform-neutral functional tests (`PdfWrapper*Tests`, `PdfConversionUtilityTests`, ...) pass in the
 GTK test project (Phase 6).
+
+#### Phase 5 results (date 2026-12-18, branch `xplat/phase5`)
+
+All exports and utilities run on GTK. `PdfViewerLibrary.Gtk.Tests` passes on Windows and in WSL Ubuntu with `dotnet test`
+(246 passed, 2 skipped: the HDC and window-handle tests, which throw by design; 0 failed), and `PdfViewerLibrary.Test`
+(net10.0-windows) passes (402 passed, 0 failed, 0 skipped).
+
+- **`PdfToTextUtility`** (`Internals/PdfToTextUtilityInternal.cs`): under `#if GTK` it loads the document with `PdfWrapperCreator` on a background
+  thread and joins the page texts (`ReplaceTabsWithSpaces().ReplaceDiacritics()`, the same transformation as `PdfViewerControl.PdfToText`) with `"\n"`: no form and no UI thread. The timeout
+  throws `TimeoutException` and leaves the worker running as a background thread (a thread cannot be aborted on .NET Core). Errors of the worker are rethrown to the caller. The Windows
+  path is the same code as before. The four `Skip`s are gone from the shared tests.
+- **GTK initialization** (`EngineBitmaps.EnsureInitialized`, called by `PdfWrapperCreator.GetPdfWrapper`): initializing on the calling thread is not enough. GDK on Windows needs an
+  STA thread (`OleInitialize`), and the main thread of a console application is MTA, so a console that created the wrapper (even with an `Application.Init()` on that thread) died with
+  "COM runtime already initialized on the main thread with an incompatible apartment model ... OleInitialize failed". The library now initializes GTK once per process: on the calling
+  thread when it is STA (or not Windows), otherwise on a dedicated STA background thread that stays alive. Afterwards any thread can create pixbuf-based `Image`s (verified below).
+  **What the layer still has to do:** `Gtk.Drawing.Image`'s static constructor (`Application.Init()`) and `Application.Init` itself should do that on their own (marshal the one-time initialization to an STA thread on
+  Windows), so that consumers that use `Gtk.Drawing` without `PdfWrapperCreator` are safe too. Until then, a console application that creates a `Bitmap` before the first wrapper must be `[STAThread]`.
+- **Tests** (`PdfViewerLibrary.Gtk.Tests/ExportGtkTests.cs`): `GetBitmap` at 72 and 144 dpi against the engine `DibBitmap` (every third pixel, exact); `GetImage` pixels of an embedded 2x2 image;
+  PNG save and decode (exact pixels, PNG signature); JPG quality (quality 5 is smaller than quality 95, the decoded quality 95 file is within a mean error of 6 of the engine render and closer than quality 5, the
+  files decode as JPEG with the page size); one decodable JPG per page; HTML with jpg and png images; complex-mode HTML; PostScript print to file; text through the utility equals `ExportText` (as word sequences);
+  the utility creates no form; every export from a thread-pool thread and from a plain `Thread` (14 tests; they do not exercise the STA-thread path, because the test attribute has already initialized GTK; the console check below does).
+- **`ExportJpg` encodes with the engine's managed `JpegEncoder`** (review fix; decision 3), straight from the `DibBitmap`, as `ExportHtml` and the PostScript export do: the same bytes on every OS, no dependence on the gdk-pixbuf JPEG saver. (The first version of Phase 5 went through `Gtk.Drawing` `Image.Save` with `EncoderParameters`, which honoured the quality but contradicted decision 3.) The Windows build still uses GDI+.
+- **The GTK initialization thread pumps messages** (review fix). It was first parked with `Thread.Sleep(Timeout.Infinite)`. GDK creates a `GdkDisplayChange` and an `IME` window on the thread that initializes it, and a parked thread never answered them: `SendMessageTimeout(WM_NULL)` timed out after 3 s, so a broadcast `SendMessage` without timeout blocked on the process, `WM_QUERYENDSESSION` saw it as not responding, and `WM_DISPLAYCHANGE` was lost. The thread now runs a `GetMessage`/`DispatchMessage` loop, and is not started when GTK already has a display (`Gdk.Display.Default`; checking `Application.App` would run `Application`'s static constructor, which initializes on the calling thread). Verified with the console check (all four process windows answer in under 5 ms). Durable fix in Gtk4.Windows.Forms: `docs/EMULATION-GAPS.md` section 2.9.
+- **`PdfToTextUtility` on GTK differs from Windows** in error cases: an encrypted PDF throws `SecurityException` (Windows shows the password dialog); a missing or damaged file throws (on Windows `LoadPdf` fails silently and the call hangs until the timeout, forever with timeout 0, a pre-existing Windows problem). The `TimeoutException` branch has no test yet.
+- **Console check (manual, not a test):** a throw-away console application (not committed) referencing `PdfViewerLibrary.Gtk`, which creates the wrapper on a thread-pool thread first thing, exports JPG, renders
+  a bitmap, extracts text and converts to files. Before the STA thread it crashed the host on Windows; with it it ran to completion on Windows and in WSL Ubuntu. It cannot be an xUnit test: GTK is already
+  initialized by the test framework in that process.
+- **Not covered:** `PrintDocument` printing to a real printer (Phase 4/6); macOS.
 
 ### 6. Tests, sample, packaging, documentation (2 weeks)
 
