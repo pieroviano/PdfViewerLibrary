@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Text;
+using PdfViewerLibrary.Engine.Document.Annotations;
 using PdfViewerLibrary.Engine.Rendering;
 using PdfViewerLibrary.Engine.Text;
 
@@ -77,7 +78,8 @@ namespace PdfViewerLibrary.Wrapping.Managed
                     throw new ObjectDisposedException("The document was closed.");
                 }
 
-                var options = new PageRenderOptions { Dpi = dpi, AntiAlias = antialias };
+                // The viewer shows the appearances of the annotations (links, stamps, form fields), as the replaced engine did.
+                var options = new PageRenderOptions { Dpi = dpi, AntiAlias = antialias, DrawAnnotations = true, Intent = RenderingIntent.Display };
                 return EngineBitmaps.Render(_document.File, pageNumber - 1, options);
             }
         }

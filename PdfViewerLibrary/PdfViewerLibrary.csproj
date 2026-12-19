@@ -224,7 +224,7 @@
         <None Include="Resources\tsbAntialias.png" />
     </ItemGroup>
     <PropertyGroup>
-        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageId>Net4x.PdfViewerLibrary.Base</PackageId>
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
     </PropertyGroup>
     <ItemGroup>

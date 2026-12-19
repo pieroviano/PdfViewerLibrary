@@ -21,8 +21,6 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <DefineConstants>$(DefineConstants);GTK</DefineConstants>
         <NoWarn>$(NoWarn);NU1504</NoWarn>
-        <!-- First Gtk.* build with the Bitmap(width, height, stride, format, scan0) constructor that copies the pixels. Older ones return an empty bitmap, i.e. blank pages. -->
-        <GtkWindowsFormsMinBuild Condition="'$(GtkWindowsFormsMinBuild)'==''">26352</GtkWindowsFormsMinBuild>
     </PropertyGroup>
     <!-- Gtk.Windows.Forms.Base injects a global using for System.Windows.Forms; the shared sources carry their own usings. -->
     <ItemGroup>
@@ -31,18 +29,15 @@
     <!-- Resx links must not get a prefix: it would change the manifest resource names (PdfViewerLibrary.Properties.Resources, PdfViewerLibrary.Resources.UIStrings) that the designers look up. -->
     <!-- Shared sources of PdfViewerLibrary, minus the Win32-only pieces. -->
     <ItemGroup>
-        <Compile Include="..\PdfViewerLibrary\**\*.cs"
-                 Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**;..\PdfViewerLibrary\Wrapping\x86\**;..\PdfViewerLibrary\Wrapping\x64\**;..\PdfViewerLibrary\UserActivityMonitor\**;..\PdfViewerLibrary\Platform\Windows\**;..\PdfViewerLibrary\Utility\GdiInterop.cs;..\PdfViewerLibrary\Utility\RawPrinterHelper.cs"
-                 Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
-        <EmbeddedResource Include="..\PdfViewerLibrary\**\*.resx"
-                          Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**"
-                          Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <Compile Include="..\PdfViewerLibrary\**\*.cs" Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**;..\PdfViewerLibrary\Wrapping\x86\**;..\PdfViewerLibrary\Wrapping\x64\**;..\PdfViewerLibrary\UserActivityMonitor\**;..\PdfViewerLibrary\Platform\Windows\**;..\PdfViewerLibrary\Utility\GdiInterop.cs;..\PdfViewerLibrary\Utility\RawPrinterHelper.cs" Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\PdfViewerLibrary\**\*.resx" Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Gtk.Windows.Forms.Base" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
-        <PackageReference Include="Gtk.Drawing" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
+        <!-- Base 26352 contains the bitmap-copy API; Drawing 26353 is the first available compatible package. -->
+        <PackageReference Include="Gtk.Windows.Forms.Base" Version="[$(GtkWindowsFormsVersion).26352,)" />
+        <PackageReference Include="Gtk.Drawing" Version="[$(GtkWindowsFormsVersion).26353,)" />
         <!-- Gtk.Windows.Forms.Base declares this package in its build props, which a restore does not see (and which NU1504 flags on some hosts). It must flow to the consumers: it displaces Microsoft's System.Resources.Extensions in their output folder, so that the designer resources (bitmaps) are read by the GTK reader. -->
-        <PackageReference Include="Gtk.Resources.Extensions" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
+        <PackageReference Include="Gtk.Resources.Extensions" Version="[$(GtkWindowsFormsVersion).26352,)" />
         <PackageReference Include="Net4x.InputBoxLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.WindowsFormsLibrary.Gtk" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.*" />
@@ -58,8 +53,8 @@
         </ItemGroup>
     </Target>
     <!-- Windows only: the Linux host of NuGetUtility needs .NET 8 and hangs in -Prepare when it is rolled forward to .NET 10. -->
-    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
+    <ItemGroup>
+        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
     </ItemGroup>
     <PropertyGroup>
         <PackageReadmeFile>README.md</PackageReadmeFile>

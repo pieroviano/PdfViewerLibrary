@@ -96,6 +96,17 @@ namespace PdfViewerLibrary.Engine.Core
             }
         }
 
+        /// <summary>The first (topmost) trailer or XRef stream dictionary read, or null after a rebuild (writer accessor).</summary>
+        internal Dict TopDict { get { return _topDict; } }
+
+        /// <summary>Snapshot of every entry, free ones included, ordered by object number (writer accessor).</summary>
+        internal List<KeyValuePair<int, XRefEntry>> GetAllEntries()
+        {
+            var list = new List<KeyValuePair<int, XRefEntry>>(_entries);
+            list.Sort(delegate(KeyValuePair<int, XRefEntry> a, KeyValuePair<int, XRefEntry> b) { return a.Key.CompareTo(b.Key); });
+            return list;
+        }
+
         public void SetStartXRef(int startXRef)
         {
             // Store the starting positions of xref tables as we process them.

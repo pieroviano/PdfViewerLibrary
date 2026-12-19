@@ -305,7 +305,8 @@ outside `Platform/`.
   initializes GTK on the test thread before each test (without it a JPEG export, whose first `Image` is created by a pool thread, kills the host with "OleInitialize failed").
   New GTK tests: `GtkPlatformServicesTests`, `EngineBitmapsTests`, `PortableRenderingGtkTests`.
   - **Not linked** (they need WinForms or GDI+ specifics): `ColorControlsTests`, `DialogTests`, `ManagedStressTests`, `ManagedUiTests`, `PageViewerTests`, `PdfImagesThumbViewTests`,
-    `PdfViewerControlTests`, `PdfViewerCtrlTests` (real WinForms forms driven through `Ui`, STA, `Handle` and message pumping: Phase 4 ports them to `FormDriver`/`UiCapture`),
+    `PdfViewerControlTests`, `PdfViewerCtrlTests`, and since the AcroForms merge `FormCorpusUiTests`, `FormFillingUiTests`, `FormHitTesterTests`, `FormSaveUiTests`
+    (real WinForms forms driven through `Ui`, STA, `Handle` and message pumping: Phase 4 ports them to `FormDriver`/`UiCapture`),
     `Ui` (its helper), `DrawingUtilityTests` (uses `GdiInterop`, the Win32 GDI wrapper), `PdfPortableRenderingTests` (compares with `DrawPageHdc`/`FitToWidth(Handle)`; replaced by
     `PortableRenderingGtkTests`), `PlatformSeamTests` (`WindowsPlatformServices` and `Ui`; replaced by `GtkPlatformServicesTests`), `TestCollectionBehavior` (the Gtk assembly has its own).
   - **Skipped on GTK** (`#if GTK` `Skip` in the shared test files): `DrawPageHdc_PaintsThePageText` and `FitToWidthAndHeight_ShrinkTheZoomToTheWindow` (HDC and window handle members throw

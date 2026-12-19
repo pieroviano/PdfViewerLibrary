@@ -17,6 +17,7 @@
     </ItemGroup>
     <ItemGroup Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'">
         <Reference Include="System.Drawing" />
+        <Reference Include="System.Numerics" />
     </ItemGroup>
     <ItemGroup Condition="'$(TargetFramework)'!='net40' and '$(TargetFramework)'!='net45' and '$(TargetFramework)'!='net10.0'">
         <PackageReference Include="System.Drawing.Common" Version="8.0.0" />

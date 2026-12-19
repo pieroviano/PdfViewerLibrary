@@ -1,0 +1,14 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "Signature1": [
+      {
+        "id": "4R",
+        "value": null,
+        "page": 0,
+        "type": "signature"
+      }
+    ]
+  },
+  "widgets": []
+}

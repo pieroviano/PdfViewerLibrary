@@ -1,0 +1,6 @@
+{
+  "error": {
+    "name": "InvalidPDFException",
+    "message": "Invalid Root reference."
+  }
+}

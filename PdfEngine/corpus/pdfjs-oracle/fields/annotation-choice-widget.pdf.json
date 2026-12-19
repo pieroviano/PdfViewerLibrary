@@ -1,0 +1,834 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "formulier1[0]": [
+      {
+        "id": "15R",
+        "actions": null,
+        "name": "formulier1[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "16R"
+        ],
+        "page": -1,
+        "rotation": 0
+      }
+    ],
+    "formulier1[0].#subform[0]": [
+      {
+        "id": "16R",
+        "actions": null,
+        "name": "formulier1[0].#subform[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "57R",
+          "58R",
+          "59R",
+          "62R",
+          "63R"
+        ],
+        "page": -1,
+        "rotation": 0
+      }
+    ],
+    "formulier1[0].#subform[0].Vervolgkeuzelijst1[0]": [
+      {
+        "id": "57R",
+        "value": "Dolor",
+        "defaultValue": null,
+        "editable": true,
+        "name": "formulier1[0].#subform[0].Vervolgkeuzelijst1[0]",
+        "rect": [
+          128.071,
+          751.323,
+          348.165,
+          771.165
+        ],
+        "numItems": 1,
+        "currentValueIndices": 2,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "Lorem",
+            "displayValue": "Lorem"
+          },
+          {
+            "exportValue": "Ipsum",
+            "displayValue": "Ipsum"
+          },
+          {
+            "exportValue": "Dolor",
+            "displayValue": "Dolor"
+          },
+          {
+            "exportValue": "Sit",
+            "displayValue": "Sit"
+          },
+          {
+            "exportValue": "Amet",
+            "displayValue": "Amet"
+          },
+          {
+            "exportValue": "Consectetur",
+            "displayValue": "Consectetur"
+          },
+          {
+            "exportValue": "Adipiscing",
+            "displayValue": "Adipiscing"
+          },
+          {
+            "exportValue": "Elit",
+            "displayValue": "Elit"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "combobox"
+      }
+    ],
+    "formulier1[0].#subform[0].Vervolgkeuzelijst2[0]": [
+      {
+        "id": "58R",
+        "value": "",
+        "defaultValue": null,
+        "editable": false,
+        "name": "formulier1[0].#subform[0].Vervolgkeuzelijst2[0]",
+        "rect": [
+          128.071,
+          715.323,
+          348.165,
+          735.165
+        ],
+        "numItems": 1,
+        "currentValueIndices": -1,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "Lorem",
+            "displayValue": "Lorem"
+          },
+          {
+            "exportValue": "Ipsum",
+            "displayValue": "Ipsum"
+          },
+          {
+            "exportValue": "Dolor",
+            "displayValue": "Dolor"
+          },
+          {
+            "exportValue": "Sit",
+            "displayValue": "Sit"
+          },
+          {
+            "exportValue": "Amet",
+            "displayValue": "Amet"
+          },
+          {
+            "exportValue": "Consectetur",
+            "displayValue": "Consectetur"
+          },
+          {
+            "exportValue": "Adipiscing",
+            "displayValue": "Adipiscing"
+          },
+          {
+            "exportValue": "Elit",
+            "displayValue": "Elit"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "combobox"
+      }
+    ],
+    "formulier1[0].#subform[0].Keuzelijst1[0]": [
+      {
+        "id": "59R",
+        "value": "Sit",
+        "defaultValue": null,
+        "editable": true,
+        "name": "formulier1[0].#subform[0].Keuzelijst1[0]",
+        "rect": [
+          20.835,
+          614.835,
+          190.913,
+          684.992
+        ],
+        "numItems": 1,
+        "currentValueIndices": 3,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "Lorem",
+            "displayValue": "Lorem"
+          },
+          {
+            "exportValue": "Ipsum",
+            "displayValue": "Ipsum"
+          },
+          {
+            "exportValue": "Dolor",
+            "displayValue": "Dolor"
+          },
+          {
+            "exportValue": "Sit",
+            "displayValue": "Sit"
+          },
+          {
+            "exportValue": "Amet",
+            "displayValue": "Amet"
+          },
+          {
+            "exportValue": "Consectetur",
+            "displayValue": "Consectetur"
+          },
+          {
+            "exportValue": "Adipiscing",
+            "displayValue": "Adipiscing"
+          },
+          {
+            "exportValue": "Elit",
+            "displayValue": "Elit"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "listbox"
+      }
+    ],
+    "formulier1[0].#subform[0].Keuzelijst2[0]": [
+      {
+        "id": "62R",
+        "value": "Ipsum",
+        "defaultValue": null,
+        "editable": true,
+        "name": "formulier1[0].#subform[0].Keuzelijst2[0]",
+        "rect": [
+          20.835,
+          517.961,
+          190.913,
+          585.992
+        ],
+        "numItems": 4,
+        "currentValueIndices": [
+          1,
+          4,
+          5,
+          7
+        ],
+        "multipleSelection": true,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "Lorem",
+            "displayValue": "Lorem"
+          },
+          {
+            "exportValue": "Ipsum",
+            "displayValue": "Ipsum"
+          },
+          {
+            "exportValue": "Dolor",
+            "displayValue": "Dolor"
+          },
+          {
+            "exportValue": "Sit",
+            "displayValue": "Sit"
+          },
+          {
+            "exportValue": "Amet",
+            "displayValue": "Amet"
+          },
+          {
+            "exportValue": "Consectetur",
+            "displayValue": "Consectetur"
+          },
+          {
+            "exportValue": "Adipiscing",
+            "displayValue": "Adipiscing"
+          },
+          {
+            "exportValue": "Elit",
+            "displayValue": "Elit"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "listbox"
+      }
+    ],
+    "formulier1[0].#subform[0].Keuzelijst3[0]": [
+      {
+        "id": "63R",
+        "value": "",
+        "defaultValue": null,
+        "editable": false,
+        "name": "formulier1[0].#subform[0].Keuzelijst3[0]",
+        "rect": [
+          20.835,
+          418.961,
+          190.913,
+          486.63
+        ],
+        "numItems": 1,
+        "currentValueIndices": -1,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": null,
+        "items": [
+          {
+            "exportValue": "Lorem",
+            "displayValue": "Lorem"
+          },
+          {
+            "exportValue": "Ipsum",
+            "displayValue": "Ipsum"
+          },
+          {
+            "exportValue": "Dolor",
+            "displayValue": "Dolor"
+          },
+          {
+            "exportValue": "Sit",
+            "displayValue": "Sit"
+          },
+          {
+            "exportValue": "Amet",
+            "displayValue": "Amet"
+          },
+          {
+            "exportValue": "Consectetur",
+            "displayValue": "Consectetur"
+          },
+          {
+            "exportValue": "Adipiscing",
+            "displayValue": "Adipiscing"
+          },
+          {
+            "exportValue": "Elit",
+            "displayValue": "Elit"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "listbox"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "57R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Vervolgkeuzelijst1[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "Dolor"
+      ],
+      "defaultFieldValue": null,
+      "alternativeText": "Combo box",
+      "fieldFlags": 67239936,
+      "rect": [
+        128.071,
+        751.323,
+        348.165,
+        771.165
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "Lorem",
+          "displayValue": "Lorem"
+        },
+        {
+          "exportValue": "Ipsum",
+          "displayValue": "Ipsum"
+        },
+        {
+          "exportValue": "Dolor",
+          "displayValue": "Dolor"
+        },
+        {
+          "exportValue": "Sit",
+          "displayValue": "Sit"
+        },
+        {
+          "exportValue": "Amet",
+          "displayValue": "Amet"
+        },
+        {
+          "exportValue": "Consectetur",
+          "displayValue": "Consectetur"
+        },
+        {
+          "exportValue": "Adipiscing",
+          "displayValue": "Adipiscing"
+        },
+        {
+          "exportValue": "Elit",
+          "displayValue": "Elit"
+        }
+      ],
+      "combo": true,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "58R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Vervolgkeuzelijst2[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        ""
+      ],
+      "defaultFieldValue": null,
+      "alternativeText": "Combo box, read-only",
+      "fieldFlags": 67239937,
+      "rect": [
+        128.071,
+        715.323,
+        348.165,
+        735.165
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 68,
+      "options": [
+        {
+          "exportValue": "Lorem",
+          "displayValue": "Lorem"
+        },
+        {
+          "exportValue": "Ipsum",
+          "displayValue": "Ipsum"
+        },
+        {
+          "exportValue": "Dolor",
+          "displayValue": "Dolor"
+        },
+        {
+          "exportValue": "Sit",
+          "displayValue": "Sit"
+        },
+        {
+          "exportValue": "Amet",
+          "displayValue": "Amet"
+        },
+        {
+          "exportValue": "Consectetur",
+          "displayValue": "Consectetur"
+        },
+        {
+          "exportValue": "Adipiscing",
+          "displayValue": "Adipiscing"
+        },
+        {
+          "exportValue": "Elit",
+          "displayValue": "Elit"
+        }
+      ],
+      "combo": true,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "59R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Keuzelijst1[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "Sit"
+      ],
+      "defaultFieldValue": null,
+      "alternativeText": "List box, single selection",
+      "fieldFlags": 0,
+      "rect": [
+        20.835,
+        614.835,
+        190.913,
+        684.992
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "Lorem",
+          "displayValue": "Lorem"
+        },
+        {
+          "exportValue": "Ipsum",
+          "displayValue": "Ipsum"
+        },
+        {
+          "exportValue": "Dolor",
+          "displayValue": "Dolor"
+        },
+        {
+          "exportValue": "Sit",
+          "displayValue": "Sit"
+        },
+        {
+          "exportValue": "Amet",
+          "displayValue": "Amet"
+        },
+        {
+          "exportValue": "Consectetur",
+          "displayValue": "Consectetur"
+        },
+        {
+          "exportValue": "Adipiscing",
+          "displayValue": "Adipiscing"
+        },
+        {
+          "exportValue": "Elit",
+          "displayValue": "Elit"
+        }
+      ],
+      "combo": false,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "62R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Keuzelijst2[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "Ipsum",
+        "Amet",
+        "Consectetur",
+        "Elit"
+      ],
+      "defaultFieldValue": null,
+      "alternativeText": "List box, multiple selection",
+      "fieldFlags": 2097152,
+      "rect": [
+        20.835,
+        517.961,
+        190.913,
+        585.992
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "Lorem",
+          "displayValue": "Lorem"
+        },
+        {
+          "exportValue": "Ipsum",
+          "displayValue": "Ipsum"
+        },
+        {
+          "exportValue": "Dolor",
+          "displayValue": "Dolor"
+        },
+        {
+          "exportValue": "Sit",
+          "displayValue": "Sit"
+        },
+        {
+          "exportValue": "Amet",
+          "displayValue": "Amet"
+        },
+        {
+          "exportValue": "Consectetur",
+          "displayValue": "Consectetur"
+        },
+        {
+          "exportValue": "Adipiscing",
+          "displayValue": "Adipiscing"
+        },
+        {
+          "exportValue": "Elit",
+          "displayValue": "Elit"
+        }
+      ],
+      "combo": false,
+      "multiSelect": true,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "63R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Keuzelijst3[0]",
+      "fieldType": "Ch",
+      "fieldValue": [
+        ""
+      ],
+      "defaultFieldValue": null,
+      "alternativeText": "List box, read-only",
+      "fieldFlags": 1,
+      "rect": [
+        20.835,
+        418.961,
+        190.913,
+        486.63
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 68,
+      "options": [
+        {
+          "exportValue": "Lorem",
+          "displayValue": "Lorem"
+        },
+        {
+          "exportValue": "Ipsum",
+          "displayValue": "Ipsum"
+        },
+        {
+          "exportValue": "Dolor",
+          "displayValue": "Dolor"
+        },
+        {
+          "exportValue": "Sit",
+          "displayValue": "Sit"
+        },
+        {
+          "exportValue": "Amet",
+          "displayValue": "Amet"
+        },
+        {
+          "exportValue": "Consectetur",
+          "displayValue": "Consectetur"
+        },
+        {
+          "exportValue": "Adipiscing",
+          "displayValue": "Adipiscing"
+        },
+        {
+          "exportValue": "Elit",
+          "displayValue": "Elit"
+        }
+      ],
+      "combo": false,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 10,
+        "fontName": "MyriadPro-Regular",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

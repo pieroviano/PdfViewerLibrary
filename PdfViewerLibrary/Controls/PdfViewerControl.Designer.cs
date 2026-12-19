@@ -26,6 +26,11 @@ namespace PdfViewerLibrary.Controls
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
+            if (disposing)
+            {
+                DisposeFormSave();
+            }
+
             if (disposing && (components != null))
             {
                 components.Dispose();
@@ -67,6 +72,8 @@ namespace PdfViewerLibrary.Controls
             this.columnHeader6 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.toolStrip1 = new System.Windows.Forms.ToolStrip();
             this.tsbOpen = new System.Windows.Forms.ToolStripButton();
+            this.tsbSave = new System.Windows.Forms.ToolStripButton();
+            this.tsbSaveAs = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonSaveImages = new System.Windows.Forms.ToolStripButton();
             this.SaveToText = new System.Windows.Forms.ToolStripButton();
             this.tsbPrintAs = new System.Windows.Forms.ToolStripButton();
@@ -298,6 +305,8 @@ namespace PdfViewerLibrary.Controls
             resources.ApplyResources(this.toolStrip1, "toolStrip1");
             this.toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.tsbOpen,
+            this.tsbSave,
+            this.tsbSaveAs,
             this.toolStripButtonSaveImages,
             this.SaveToText,
             this.tsbPrintAs,
@@ -324,6 +333,24 @@ namespace PdfViewerLibrary.Controls
             this.tsbOpen.Image = global::PdfViewerLibrary.Properties.Resources.dmdskres_373_9_16x16x32;
             this.tsbOpen.Name = "tsbOpen";
             this.tsbOpen.Click += new System.EventHandler(this.tsbOpen_Click);
+            // 
+            // tsbSave
+            // 
+            this.tsbSave.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.tsbSave.Enabled = false;
+            this.tsbSave.Image = global::PdfViewerLibrary.Properties.Resources.Save_icon;
+            this.tsbSave.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.tsbSave.Name = "tsbSave";
+            this.tsbSave.Click += new System.EventHandler(this.tsbSave_Click);
+            // 
+            // tsbSaveAs
+            // 
+            this.tsbSaveAs.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.tsbSaveAs.Enabled = false;
+            this.tsbSaveAs.Image = global::PdfViewerLibrary.Properties.Resources.files_export;
+            this.tsbSaveAs.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.tsbSaveAs.Name = "tsbSaveAs";
+            this.tsbSaveAs.Click += new System.EventHandler(this.tsbSaveAs_Click);
             // 
             // toolStripButtonSaveImages
             // 
@@ -549,6 +576,8 @@ namespace PdfViewerLibrary.Controls
         /// The TSB open
         /// </summary>
         private System.Windows.Forms.ToolStripButton tsbOpen;
+        private System.Windows.Forms.ToolStripButton tsbSave;
+        private System.Windows.Forms.ToolStripButton tsbSaveAs;
         /// <summary>
         /// The TSB previous
         /// </summary>

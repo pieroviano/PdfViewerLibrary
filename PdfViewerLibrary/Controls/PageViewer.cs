@@ -226,6 +226,8 @@ namespace PdfViewerLibrary.Controls
             {
                 _pointCurrent = e.Location;
                 _pointStart = e.Location;
+                _pointX = ScrollPosition.X;
+                _pointY = ScrollPosition.Y;
                 _bMouseCaptured = true;
             }
 

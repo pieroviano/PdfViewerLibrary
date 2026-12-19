@@ -1,0 +1,44 @@
+{
+  "source": "annotation-choice-widget.pdf",
+  "widgets": [
+    {
+      "id": "57R",
+      "fieldName": "formulier1[0].#subform[0].Vervolgkeuzelijst1[0]",
+      "fieldType": "Ch",
+      "value": "Lorem",
+      "changed": true,
+      "as": null,
+      "apRef": "81R",
+      "streams": {
+        "": "/Tx BMC q BT /MyriadPro-Regular 10.00 Tf 0 g 1 0 0 1 0 0 Tm 2 6.41 Td (Lorem) Tj ET Q EMC"
+      }
+    },
+    {
+      "id": "59R",
+      "fieldName": "formulier1[0].#subform[0].Keuzelijst1[0]",
+      "fieldType": "Ch",
+      "value": "Lorem",
+      "changed": true,
+      "as": null,
+      "apRef": "79R",
+      "streams": {
+        "": "/Tx BMC q\n1 1 170.078 70.15699999999993 re W n\n0.600006 0.756866 0.854904 rg\n1 56.656999999999925 170.078 13.5 re f\nBT\n/MyriadPro-Regular 10.00 Tf 0 g\n1 0 0 1 0 70.15699999999993 Tm\n2 -11.75 Td (Lorem) Tj\n0 -13.5 Td (Ipsum) Tj\n0 -13.5 Td (Dolor) Tj\n0 -13.5 Td (Sit) Tj\n0 -13.5 Td (Amet) Tj\n0 -13.5 Td (Consectetur) Tj\nET Q EMC"
+      }
+    },
+    {
+      "id": "62R",
+      "fieldName": "formulier1[0].#subform[0].Keuzelijst2[0]",
+      "fieldType": "Ch",
+      "value": [
+        "Lorem",
+        "Ipsum"
+      ],
+      "changed": true,
+      "as": null,
+      "apRef": "80R",
+      "streams": {
+        "": "/Tx BMC q\n1 1 170.078 68.03099999999995 re W n\n0.600006 0.756866 0.854904 rg\n1 54.53099999999995 170.078 13.5 re f\n1 41.03099999999995 170.078 13.5 re f\nBT\n/MyriadPro-Regular 10.00 Tf 0 g\n1 0 0 1 0 68.03099999999995 Tm\n2 -11.75 Td (Lorem) Tj\n0 -13.5 Td (Ipsum) Tj\n0 -13.5 Td (Dolor) Tj\n0 -13.5 Td (Sit) Tj\n0 -13.5 Td (Amet) Tj\n0 -13.5 Td (Consectetur) Tj\nET Q EMC"
+      }
+    }
+  ]
+}

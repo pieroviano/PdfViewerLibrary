@@ -226,6 +226,8 @@ namespace PdfViewerLibrary.Test
             var converter = System.ComponentModel.TypeDescriptor.GetConverter(typeof(Padding));
 
             Assert.Equal(new Padding(3, 4, 5, 6), converter.ConvertFromInvariantString("3, 4, 5, 6"));
+            // As in WinForms, which accepts only the four-value form.
+            Assert.Throws<ArgumentException>(() => converter.ConvertFromInvariantString("7"));
             Assert.Equal("3, 4, 5, 6", converter.ConvertToInvariantString(new Padding(3, 4, 5, 6)));
         }
 

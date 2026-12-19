@@ -1,0 +1,861 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "formulier1[0]": [
+      {
+        "id": "15R",
+        "actions": null,
+        "name": "formulier1[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "16R"
+        ],
+        "page": -1,
+        "rotation": 0
+      }
+    ],
+    "formulier1[0].#subform[0]": [
+      {
+        "id": "16R",
+        "actions": null,
+        "name": "formulier1[0].#subform[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "105R",
+          "106R",
+          "107R",
+          "17R",
+          "18R",
+          "19R"
+        ],
+        "page": -1,
+        "rotation": 0
+      }
+    ],
+    "formulier1[0].#subform[0].Selectievakje1[0]": [
+      {
+        "id": "105R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "1",
+        "editable": true,
+        "name": "formulier1[0].#subform[0].Selectievakje1[0]",
+        "rect": [
+          20.835,
+          760.496,
+          30.835,
+          770.496
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "checkbox"
+      }
+    ],
+    "formulier1[0].#subform[0].Selectievakje2[0]": [
+      {
+        "id": "106R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "1",
+        "editable": false,
+        "name": "formulier1[0].#subform[0].Selectievakje2[0]",
+        "rect": [
+          20.835,
+          706.496,
+          30.835,
+          716.496
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "checkbox"
+      }
+    ],
+    "formulier1[0].#subform[0].Selectievakje3[0]": [
+      {
+        "id": "107R",
+        "value": "1",
+        "defaultValue": "Off",
+        "exportValues": "1",
+        "editable": true,
+        "name": "formulier1[0].#subform[0].Selectievakje3[0]",
+        "rect": [
+          20.835,
+          733.496,
+          30.835,
+          743.496
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "checkbox"
+      }
+    ],
+    "formulier1[0].#subform[0].LijstKeuzerondje[0]": [
+      {
+        "id": "17R",
+        "actions": null,
+        "name": "formulier1[0].#subform[0].LijstKeuzerondje[0]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "108R",
+          "109R"
+        ],
+        "page": -1,
+        "rotation": 0
+      },
+      {
+        "id": "108R",
+        "value": "2",
+        "defaultValue": "Off",
+        "exportValues": "1",
+        "editable": true,
+        "name": "formulier1[0].#subform[0].LijstKeuzerondje[0]",
+        "rect": [
+          20.835,
+          625.496,
+          30.835,
+          635.496
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "109R",
+        "value": "2",
+        "defaultValue": "Off",
+        "exportValues": "2",
+        "editable": true,
+        "name": "formulier1[0].#subform[0].LijstKeuzerondje[0]",
+        "rect": [
+          182.835,
+          625.496,
+          192.835,
+          635.496
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "radiobutton"
+      }
+    ],
+    "formulier1[0].#subform[0].LijstKeuzerondje[1]": [
+      {
+        "id": "18R",
+        "actions": null,
+        "name": "formulier1[0].#subform[0].LijstKeuzerondje[1]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "110R",
+          "111R"
+        ],
+        "page": -1,
+        "rotation": 0
+      },
+      {
+        "id": "110R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "1",
+        "editable": true,
+        "name": "formulier1[0].#subform[0].LijstKeuzerondje[1]",
+        "rect": [
+          20.835,
+          652.496,
+          30.835,
+          662.496
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "111R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "2",
+        "editable": true,
+        "name": "formulier1[0].#subform[0].LijstKeuzerondje[1]",
+        "rect": [
+          182.835,
+          652.496,
+          192.835,
+          662.496
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "radiobutton"
+      }
+    ],
+    "formulier1[0].#subform[0].LijstKeuzerondje[2]": [
+      {
+        "id": "19R",
+        "actions": null,
+        "name": "formulier1[0].#subform[0].LijstKeuzerondje[2]",
+        "strokeColor": null,
+        "fillColor": null,
+        "type": "",
+        "kidIds": [
+          "112R",
+          "113R"
+        ],
+        "page": -1,
+        "rotation": 0
+      },
+      {
+        "id": "112R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "1",
+        "editable": false,
+        "name": "formulier1[0].#subform[0].LijstKeuzerondje[2]",
+        "rect": [
+          20.835,
+          598.496,
+          30.835,
+          608.496
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "radiobutton"
+      },
+      {
+        "id": "113R",
+        "value": "Off",
+        "defaultValue": "Off",
+        "exportValues": "2",
+        "editable": false,
+        "name": "formulier1[0].#subform[0].LijstKeuzerondje[2]",
+        "rect": [
+          182.835,
+          598.496,
+          192.835,
+          608.496
+        ],
+        "hidden": false,
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "type": "radiobutton"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "105R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Selectievakje1[0]",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "Check box, unchecked",
+      "fieldFlags": 0,
+      "rect": [
+        20.835,
+        760.496,
+        30.835,
+        770.496
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "checkBox": true,
+      "radioButton": false,
+      "pushButton": false,
+      "exportValue": "1",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "106R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Selectievakje2[0]",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "Check box, read-only",
+      "fieldFlags": 1,
+      "rect": [
+        20.835,
+        706.496,
+        30.835,
+        716.496
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 68,
+      "checkBox": true,
+      "radioButton": false,
+      "pushButton": false,
+      "exportValue": "1",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "107R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].Selectievakje3[0]",
+      "fieldType": "Btn",
+      "fieldValue": "1",
+      "defaultFieldValue": "Off",
+      "alternativeText": "Check box, checked",
+      "fieldFlags": 0,
+      "rect": [
+        20.835,
+        733.496,
+        30.835,
+        743.496
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": true,
+      "radioButton": false,
+      "pushButton": false,
+      "exportValue": "1",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "108R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[0]",
+      "fieldType": "Btn",
+      "fieldValue": "2",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        20.835,
+        625.496,
+        30.835,
+        635.496
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "1",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "109R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[0]",
+      "fieldType": "Btn",
+      "fieldValue": "2",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        182.835,
+        625.496,
+        192.835,
+        635.496
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "2",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "110R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[1]",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        20.835,
+        652.496,
+        30.835,
+        662.496
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "1",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "111R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[1]",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49152,
+      "rect": [
+        182.835,
+        652.496,
+        192.835,
+        662.496
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 4,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "2",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "112R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[2]",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49153,
+      "rect": [
+        20.835,
+        598.496,
+        30.835,
+        608.496
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 68,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "1",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "113R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "formulier1[0].#subform[0].LijstKeuzerondje[2]",
+      "fieldType": "Btn",
+      "fieldValue": "Off",
+      "defaultFieldValue": "Off",
+      "alternativeText": "",
+      "fieldFlags": 49153,
+      "rect": [
+        182.835,
+        598.496,
+        192.835,
+        608.496
+      ],
+      "hidden": false,
+      "readOnly": true,
+      "required": false,
+      "password": false,
+      "hasAppearance": false,
+      "annotationFlags": 68,
+      "checkBox": false,
+      "radioButton": true,
+      "pushButton": false,
+      "buttonValue": "2",
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 8,
+        "fontName": "ZaDb",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

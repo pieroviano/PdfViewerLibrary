@@ -14,6 +14,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using PdfViewerLibrary.Engine.Core;
 using PdfViewerLibrary.Engine.Document;
+using PdfViewerLibrary.Engine.Document.Annotations;
 using PdfViewerLibrary.Engine.Evaluator;
 using PdfViewerLibrary.Engine.Rendering;
 using PdfViewerLibrary.Engine.Rendering.Canvas;
@@ -474,13 +475,16 @@ namespace PdfViewerLibrary.Engine.Export
             {
                 try
                 {
-                    OperatorList list = page.GetOperatorList();
+                    OperatorList list = page.GetOperatorList(RenderingIntent.Display, true);
                     OperatorList filtered = new OperatorList(false);
                     int count = Math.Min(list.FnArray.Count, list.ArgsArray.Count);
+                    int annotDepth = 0;
                     for (int i = 0; i < count; i++)
                     {
                         int fn = list.FnArray[i];
-                        if (fn == Ops.ShowText) continue;
+                        if (fn == Ops.BeginAnnotation) annotDepth++;
+                        else if (fn == Ops.EndAnnotation && annotDepth > 0) annotDepth--;
+                        if (fn == Ops.ShowText && annotDepth == 0) continue;
                         if (stripImages && IsImageOp(fn)) continue;
                         filtered.AddOp(fn, list.ArgsArray[i]);
                     }

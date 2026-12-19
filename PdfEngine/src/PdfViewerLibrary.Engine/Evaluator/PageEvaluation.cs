@@ -2,7 +2,7 @@
 // annotations, extractTextContent) (PDF.js, commit 79cabe3657648676ceaeb76d3677fd1abff73e77), Apache-2.0.
 // Copyright Mozilla Foundation. Part of PdfViewerLibrary.Engine, the C# PDF engine.
 //
-// Left out: annotation appearance operator lists (and form fields, XFA), the worker handler/task/sink, the structure
+// Annotation appearance operator lists are in Document/PageAnnotations.cs. Left out: form fields, XFA, the worker handler/task/sink, the structure
 // tree. The page geometry (MediaBox, CropBox, View, Rotate, UserUnit) is in Page.cs.
 using System;
 using System.Collections.Generic;
@@ -101,7 +101,7 @@ namespace PdfViewerLibrary.Engine.Document
         }
 
         /// <summary>
-        /// Evaluates the page content into an operator list (pdf.js Page.getOperatorList, without annotations). Images,
+        /// Evaluates the page content into an operator list (pdf.js Page.getOperatorList, without annotations; see the overload with an intent). Images,
         /// shading patterns and fonts the list refers to are available from <see cref="Objects"/>. The CTM starts as the
         /// identity: the consumer applies the page view transform.
         /// </summary>

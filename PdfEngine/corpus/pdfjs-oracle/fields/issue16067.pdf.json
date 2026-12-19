@@ -1,0 +1,220 @@
+{
+  "numPages": 1,
+  "fieldObjects": {
+    "Combo": [
+      {
+        "id": "6R",
+        "value": "Yes",
+        "defaultValue": "Yes",
+        "editable": true,
+        "name": "Combo",
+        "rect": [
+          122.758,
+          812.052,
+          194.901,
+          832.07
+        ],
+        "numItems": 1,
+        "currentValueIndices": 0,
+        "multipleSelection": false,
+        "hidden": false,
+        "actions": {
+          "Validate": [
+            "//this.getField(\"SelectedValue\").value = this.getField(\"Combo\").value\r\nthis.getField(\"SelectedValue\").value = event.value"
+          ]
+        },
+        "items": [
+          {
+            "exportValue": "Yes",
+            "displayValue": "Yes"
+          },
+          {
+            "exportValue": "No",
+            "displayValue": "No"
+          }
+        ],
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": [
+          255,
+          255,
+          255
+        ],
+        "rotation": 0,
+        "type": "combobox"
+      }
+    ],
+    "SelectedValue": [
+      {
+        "id": "44R",
+        "value": "",
+        "defaultValue": "",
+        "multiline": false,
+        "password": false,
+        "charLimit": 0,
+        "comb": false,
+        "editable": true,
+        "hidden": false,
+        "name": "SelectedValue",
+        "rect": [
+          122.002,
+          781.458,
+          267.423,
+          802.232
+        ],
+        "actions": null,
+        "page": 0,
+        "strokeColor": null,
+        "fillColor": null,
+        "rotation": 0,
+        "hasDatetimeHTML": false,
+        "type": "text"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "page": 1,
+      "id": "6R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "Combo",
+      "fieldType": "Ch",
+      "fieldValue": [
+        "Yes"
+      ],
+      "defaultFieldValue": "Yes",
+      "alternativeText": "",
+      "fieldFlags": 71434240,
+      "rect": [
+        122.758,
+        812.052,
+        194.901,
+        832.07
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "options": [
+        {
+          "exportValue": "Yes",
+          "displayValue": "Yes"
+        },
+        {
+          "exportValue": "No",
+          "displayValue": "No"
+        }
+      ],
+      "combo": true,
+      "multiSelect": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 0,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": [
+        255,
+        255,
+        255
+      ],
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 12,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "page": 1,
+      "id": "44R",
+      "annotationType": 20,
+      "subtype": "Widget",
+      "fieldName": "SelectedValue",
+      "fieldType": "Tx",
+      "fieldValue": "",
+      "defaultFieldValue": null,
+      "alternativeText": "",
+      "fieldFlags": 0,
+      "rect": [
+        122.002,
+        781.458,
+        267.423,
+        802.232
+      ],
+      "hidden": false,
+      "readOnly": false,
+      "required": false,
+      "password": false,
+      "hasAppearance": true,
+      "annotationFlags": 4,
+      "comb": false,
+      "multiLine": false,
+      "maxLen": 0,
+      "textAlignment": null,
+      "doNotScroll": false,
+      "rotation": 0,
+      "borderStyle": {
+        "width": 1,
+        "rawWidth": 1,
+        "style": 1,
+        "dashArray": [
+          3
+        ],
+        "horizontalCornerRadius": 0,
+        "verticalCornerRadius": 0
+      },
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "backgroundColor": null,
+      "borderColor": null,
+      "defaultAppearanceData": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "defaultAppearance": {
+        "fontSize": 0,
+        "fontName": "Helv",
+        "fontColor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

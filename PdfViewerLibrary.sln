@@ -38,7 +38,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Gtk", "Pdf
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PdfViewerLibrary.Gtk.Tests", "PdfViewerLibrary.Gtk.Tests\PdfViewerLibrary.Gtk.Tests.csproj", "{6FFB4424-B76D-4A91-8055-0A966E1489DE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfViewer.Gtk", "PdfViewer.Gtk\PdfViewer.Gtk.csproj", "{075CAF44-2A0D-43AC-B075-847F56AEB2BD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfViewer.Gtk.Reference", "PdfViewer.Gtk\PdfViewer.Gtk.Reference.csproj", "{405B9776-BFF0-CDD1-8051-AA0208568133}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -95,12 +95,12 @@ Global
 		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.Release|Any CPU.Build.0 = Release|Any CPU
 		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
 		{6FFB4424-B76D-4A91-8055-0A966E1489DE}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
-		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.Release|Any CPU.Build.0 = Release|Any CPU
-		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
-		{075CAF44-2A0D-43AC-B075-847F56AEB2BD}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
+		{405B9776-BFF0-CDD1-8051-AA0208568133}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{405B9776-BFF0-CDD1-8051-AA0208568133}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{405B9776-BFF0-CDD1-8051-AA0208568133}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{405B9776-BFF0-CDD1-8051-AA0208568133}.Release|Any CPU.Build.0 = Release|Any CPU
+		{405B9776-BFF0-CDD1-8051-AA0208568133}.ReleaseWithDocs|Any CPU.ActiveCfg = Release|Any CPU
+		{405B9776-BFF0-CDD1-8051-AA0208568133}.ReleaseWithDocs|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -111,6 +111,7 @@ Global
 		{98AE75CF-C13F-029A-1DFB-BF26494FE1FC} = {16528914-E696-40F1-B06A-BF64B94E891B}
 		{0AF2F265-C921-DF89-2022-6ED9AA4FEAC0} = {16528914-E696-40F1-B06A-BF64B94E891B}
 		{6FFB4424-B76D-4A91-8055-0A966E1489DE} = {16528914-E696-40F1-B06A-BF64B94E891B}
+		{405B9776-BFF0-CDD1-8051-AA0208568133} = {37DFB730-CF45-4BA4-85A2-5403490CADD4}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {83611D88-28D7-4D37-908D-61DA542E5A40}
