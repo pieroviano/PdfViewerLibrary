@@ -419,7 +419,7 @@ All exports and utilities run on GTK. `PdfViewerLibrary.Gtk.Tests` passes on Win
   STA thread (`OleInitialize`), and the main thread of a console application is MTA, so a console that created the wrapper (even with an `Application.Init()` on that thread) died with
   "COM runtime already initialized on the main thread with an incompatible apartment model ... OleInitialize failed". The library now initializes GTK once per process: on the calling
   thread when it is STA (or not Windows), otherwise on a dedicated STA background thread that stays alive. Afterwards any thread can create pixbuf-based `Image`s (verified below).
-  **What the layer still has to do:** `Gtk.Drawing.Image`'s static constructor (`Application.Init()`) and `Application.Init` itself should do that on their own (marshal the one-time initialization to an STA thread on
+  **What the layer still has to do** (see the merge note below: the `Image` part is done): `Gtk.Drawing.Image`'s static constructor (`Application.Init()`) and `Application.Init` itself should do that on their own (marshal the one-time initialization to an STA thread on
   Windows), so that consumers that use `Gtk.Drawing` without `PdfWrapperCreator` are safe too. Until then, a console application that creates a `Bitmap` before the first wrapper must be `[STAThread]`.
 - **Tests** (`PdfViewerLibrary.Gtk.Tests/ExportGtkTests.cs`): `GetBitmap` at 72 and 144 dpi against the engine `DibBitmap` (every third pixel, exact); `GetImage` pixels of an embedded 2x2 image;
   PNG save and decode (exact pixels, PNG signature); JPG quality (quality 5 is smaller than quality 95, the decoded quality 95 file is within a mean error of 6 of the engine render and closer than quality 5, the
@@ -432,6 +432,19 @@ All exports and utilities run on GTK. `PdfViewerLibrary.Gtk.Tests` passes on Win
   a bitmap, extracts text and converts to files. Before the STA thread it crashed the host on Windows; with it it ran to completion on Windows and in WSL Ubuntu. It cannot be an xUnit test: GTK is already
   initialized by the test framework in that process.
 - **Not covered:** `PrintDocument` printing to a real printer (Phase 4/6); macOS.
+
+#### Merge of Phases 4 and 5 (date 2026-12-19)
+
+- `xplat/phase4`, then `xplat/phase5`, merged into `xplat/integration` with no conflicts. The layer branch `xplat/p4-layer` merged into `gtk4` of Gtk4.Windows.Forms (`643f6998`).
+- `Gtk.*` 1.4.2464.26354 (Drawing, Windows.Forms.Base, Resources.Extensions, FormsDesigner, Automation, Automation.Xunit) repacked from `gtk4` `643f6998`, the same sources as the Phase 4 packages.
+- Tests on the merged tree:
+  - Windows: `PdfViewerLibrary.Gtk.Tests` 530 passed, 2 skipped; `PdfViewerLibrary.Test` (net10.0-windows) 572 passed; engine tests (net10.0) 4527 passed, 4 skipped.
+  - Linux (WSL): `PdfViewerLibrary.Gtk.Tests` 530 passed, 2 skipped.
+  - `PdfViewer.Gtk.Reference` builds on both OSes. On Linux it stays up until the timeout.
+- **Correction to the Phase 5 note on the layer:** `Gtk.Drawing.Image` no longer has the static constructor that called `Application.Init()` (removed in the layer during Phase 4). Creating a `Bitmap` on an MTA thread no longer initializes GTK. What remains for the layer is `Application.Init` itself (EMULATION-GAPS 2.9).
+- **Linux build notes:**
+  - `Directory.NuGet.props` sets `NuGetPackageRoot` to `$(HOME)/.nuget/packages/` when it is empty. With `NUGET_PACKAGES` pointing elsewhere, the `Gtk.Windows.Forms.Base` build props import is skipped, and the build fails with CS0433 on `ComponentResourceManager`. Use the default package folder.
+  - `PdfViewer.Gtk.Reference.csproj` imports `Net4x.NuGetUtility` whenever it is in the package folder, and its Linux host hangs in `-Prepare`. Build the sample on Linux with `-p:NuGetUtilityVersion=0.0.0-skip`.
 
 ### 6. Tests, sample, packaging, documentation (2 weeks)
 
