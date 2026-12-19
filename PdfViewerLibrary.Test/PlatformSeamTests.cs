@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Windows.Forms;
 using NSubstitute;
 using PdfViewerLibrary.Controls;
+using PdfViewerLibrary.Enums;
 using PdfViewerLibrary.Platform;
 using PdfViewerLibrary.Platform.Windows;
 using Xunit;
@@ -123,23 +124,27 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
-        public void PageViewer_DrawsTheRubberLineThroughThePlatformServices()
+        public void PageViewer_DraggingInZoomMode_ShowsTheFrameThroughThePlatformServices()
         {
             WithServices(substitute =>
             {
                 Ui.Run(() =>
                 {
-                    var pageViewer = new PageViewer();
+                    var pageViewer = new PageViewer { Size = new System.Drawing.Size(300, 300) };
                     var form = Ui.Host(pageViewer);
                     try
                     {
-                        var method = typeof(PageViewer).GetMethod("DrawRubberFrame", BindingFlags.Instance | BindingFlags.NonPublic);
-                        Assert.NotNull(method);
+                        pageViewer.PageSize = new System.Drawing.Size(250, 250);
+                        pageViewer.CursorStatus = PageViewerCursorStatus.Zoom;
+                        substitute.ClearReceivedCalls();
+                        var start = new System.Drawing.Point(40, 50);
+                        var end = new System.Drawing.Point(120, 140);
 
-                        method.Invoke(pageViewer, null);
+                        Raise(pageViewer, "OnMouseDown", new MouseEventArgs(MouseButtons.Left, 1, start.X, start.Y, 0));
+                        Raise(pageViewer, "OnMouseMove", new MouseEventArgs(MouseButtons.Left, 0, end.X, end.Y, 0));
 
-                        substitute.Received(1).DrawRubberLine(pageViewer, System.Drawing.Color.Gray,
-                            Arg.Any<System.Drawing.Point>(), Arg.Any<System.Drawing.Point>());
+                        substitute.Received(1).DrawRubberLine(pageViewer, System.Drawing.Color.Gray, start, end);
+                        substitute.DidNotReceive().EndRubberLine(pageViewer);
                     }
                     finally
                     {
@@ -150,27 +155,36 @@ namespace PdfViewerLibrary.Test
         }
 
         [Fact]
-        public void PageViewer_PaintsTheOverlayAndEndsTheRubberLineThroughThePlatformServices()
+        public void PageViewer_ReleasingInZoomMode_EndsTheFrameAndReportsTheRectangle()
         {
             WithServices(substitute =>
             {
                 Ui.Run(() =>
                 {
-                    var pageViewer = new PageViewer();
+                    var pageViewer = new PageViewer { Size = new System.Drawing.Size(300, 300) };
                     var form = Ui.Host(pageViewer);
                     try
                     {
+                        pageViewer.PageSize = new System.Drawing.Size(250, 250);
+                        pageViewer.CursorStatus = PageViewerCursorStatus.Zoom;
+                        substitute.ClearReceivedCalls();
                         pageViewer.Invalidate();
                         pageViewer.Update();
                         substitute.Received().PaintOverlay(pageViewer, Arg.Any<System.Drawing.Graphics>());
 
-                        var captured = typeof(PageViewer).GetField("_bMouseCaptured", BindingFlags.Instance | BindingFlags.NonPublic);
-                        Assert.NotNull(captured);
-                        captured.SetValue(pageViewer, true);
-                        var onMouseUp = typeof(PageViewer).GetMethod("OnMouseUp", BindingFlags.Instance | BindingFlags.NonPublic);
-                        onMouseUp.Invoke(pageViewer, new object[] { new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0) });
+                        System.Drawing.Rectangle? selected = null;
+                        pageViewer.ZoomRectangleSelected += (s, e) => selected = e.Area;
+                        Raise(pageViewer, "OnMouseDown", new MouseEventArgs(MouseButtons.Left, 1, 120, 140, 0));
+                        Raise(pageViewer, "OnMouseMove", new MouseEventArgs(MouseButtons.Left, 0, 40, 50, 0));
+                        Raise(pageViewer, "OnMouseUp", new MouseEventArgs(MouseButtons.Left, 1, 40, 50, 0));
 
                         substitute.Received(1).EndRubberLine(pageViewer);
+                        Assert.Equal(System.Drawing.Rectangle.FromLTRB(40, 50, 120, 140), selected);
+
+                        // The selection is over: a second release reports nothing.
+                        selected = null;
+                        Raise(pageViewer, "OnMouseUp", new MouseEventArgs(MouseButtons.Left, 1, 40, 50, 0));
+                        Assert.Null(selected);
                     }
                     finally
                     {
@@ -179,6 +193,77 @@ namespace PdfViewerLibrary.Test
                 });
             });
         }
+
+        [Fact]
+        public void PageViewer_ChangingTheModeDuringADrag_CancelsTheFrame()
+        {
+            WithServices(substitute =>
+            {
+                Ui.Run(() =>
+                {
+                    var pageViewer = new PageViewer { Size = new System.Drawing.Size(300, 300) };
+                    var form = Ui.Host(pageViewer);
+                    try
+                    {
+                        pageViewer.PageSize = new System.Drawing.Size(250, 250);
+                        pageViewer.CursorStatus = PageViewerCursorStatus.Zoom;
+                        substitute.ClearReceivedCalls();
+                        var selections = 0;
+                        pageViewer.ZoomRectangleSelected += (s, e) => selections++;
+                        Raise(pageViewer, "OnMouseDown", new MouseEventArgs(MouseButtons.Left, 1, 120, 140, 0));
+                        substitute.ClearReceivedCalls();
+
+                        pageViewer.CursorStatus = PageViewerCursorStatus.Move;
+                        Raise(pageViewer, "OnMouseUp", new MouseEventArgs(MouseButtons.Left, 1, 40, 50, 0));
+
+                        substitute.Received(1).EndRubberLine(pageViewer);
+                        Assert.Equal(0, selections);
+                    }
+                    finally
+                    {
+                        form.Close();
+                    }
+                });
+            });
+        }
+
+        [Fact]
+        public void WindowsServices_RubberFrame_IsPaintedAsAnOverlay_UntilItEnds()
+        {
+            var services = new WindowsPlatformServices();
+            using (var control = new Panel { Size = new System.Drawing.Size(80, 60) })
+            using (var bitmap = new System.Drawing.Bitmap(80, 60))
+            {
+                services.DrawRubberLine(control, System.Drawing.Color.Red, new System.Drawing.Point(60, 40), new System.Drawing.Point(10, 10));
+                using (var g = System.Drawing.Graphics.FromImage(bitmap))
+                {
+                    g.Clear(System.Drawing.Color.White);
+                    services.PaintOverlay(control, g);
+                }
+
+                var red = System.Drawing.Color.FromArgb(255, 255, 0, 0);
+                Assert.Equal(red, bitmap.GetPixel(30, 10));
+                Assert.Equal(red, bitmap.GetPixel(30, 40));
+                Assert.Equal(red, bitmap.GetPixel(10, 25));
+                Assert.Equal(red, bitmap.GetPixel(60, 25));
+                Assert.Equal(System.Drawing.Color.FromArgb(255, 255, 255, 255), bitmap.GetPixel(35, 25));
+
+                services.EndRubberLine(control);
+                using (var g = System.Drawing.Graphics.FromImage(bitmap))
+                {
+                    g.Clear(System.Drawing.Color.White);
+                    services.PaintOverlay(control, g);
+                }
+
+                Assert.Equal(System.Drawing.Color.FromArgb(255, 255, 255, 255), bitmap.GetPixel(30, 10));
+            }
+        }
+
+        private static void Raise(Control control, string method, MouseEventArgs args)
+        {
+            typeof(Control).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(control, new object[] { args });
+        }
+
 
         [Fact]
         public void WindowsServices_SupportWindowHandles()

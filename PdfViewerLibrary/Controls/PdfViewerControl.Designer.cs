@@ -75,6 +75,7 @@ namespace PdfViewerLibrary.Controls
             this.tsbSave = new System.Windows.Forms.ToolStripButton();
             this.tsbSaveAs = new System.Windows.Forms.ToolStripButton();
             this.tsbHighlightFields = new System.Windows.Forms.ToolStripButton();
+            this.tsbZoomRectangle = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonSaveImages = new System.Windows.Forms.ToolStripButton();
             this.SaveToText = new System.Windows.Forms.ToolStripButton();
             this.tsbPrintAs = new System.Windows.Forms.ToolStripButton();
@@ -320,6 +321,7 @@ namespace PdfViewerLibrary.Controls
             this.toolStripButton3,
             this.toolStripButton1,
             this.toolStripButton2,
+            this.tsbZoomRectangle,
             this.tsbAntialias,
             this.tsbVectorAntialias,
             this.toolStripButton4,
@@ -450,6 +452,13 @@ namespace PdfViewerLibrary.Controls
             this.toolStripButton2.Image = global::PdfViewerLibrary.Properties.Resources.ZoomOut;
             this.toolStripButton2.Name = "toolStripButton2";
             this.toolStripButton2.Click += new System.EventHandler(this.tsbZoomOut_Click);
+            //
+            // tsbZoomRectangle
+            //
+            this.tsbZoomRectangle.CheckOnClick = true;
+            this.tsbZoomRectangle.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.tsbZoomRectangle.Name = "tsbZoomRectangle";
+            this.tsbZoomRectangle.Click += new System.EventHandler(this.tsbZoomRectangle_Click);
             // 
             // tsbAntialias
             // 
@@ -591,6 +600,7 @@ namespace PdfViewerLibrary.Controls
         private System.Windows.Forms.ToolStripButton tsbSave;
         private System.Windows.Forms.ToolStripButton tsbSaveAs;
         private System.Windows.Forms.ToolStripButton tsbHighlightFields;
+        private System.Windows.Forms.ToolStripButton tsbZoomRectangle;
         /// <summary>
         /// The TSB previous
         /// </summary>

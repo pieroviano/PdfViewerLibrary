@@ -18,6 +18,8 @@ namespace PdfViewerLibrary.Platform.Windows
         [DllImport("user32.dll")]
         private static extern int GetForegroundWindow();
 
+        private readonly RubberFrameOverlay _overlay = new RubberFrameOverlay();
+
         /// <inheritdoc />
         public bool SupportsWindowHandles
         {
@@ -63,21 +65,19 @@ namespace PdfViewerLibrary.Platform.Windows
         /// <inheritdoc />
         public void DrawRubberLine(Control control, Color color, Point start, Point end)
         {
-            using (var g = Graphics.FromHwndInternal(control.Handle))
-            {
-                var gdi = new GdiInterop(g);
-                gdi.DrawLine(color, start, end);
-            }
+            _overlay.Set(control, color, start, end);
         }
 
         /// <inheritdoc />
         public void PaintOverlay(Control control, Graphics graphics)
         {
+            _overlay.Paint(control, graphics);
         }
 
         /// <inheritdoc />
         public void EndRubberLine(Control control)
         {
+            _overlay.Clear(control);
         }
 
         /// <inheritdoc />
