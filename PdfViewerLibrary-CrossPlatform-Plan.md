@@ -686,3 +686,31 @@ Evidence per phase, after the merge of the w4 tracks and this branch:
   than this pack at 09:59), so it was replaced by the new one (and the `.snupkg`); the old pair is in `...\scratchpad\w4-feed-backup-central`. Because the version number is the same, a NuGet cache that restored the
   old file keeps it: delete `%USERPROFILE%\.nuget\packages\net4x.pdfviewerlibrary.gtk` before restoring. The date-based version will collide again with any pack made on the same day from another checkout.
 - The `Gtk.*` 26354 packages were not touched.
+
+### Wave 5 (merged 2026-12-19)
+
+Merged with `--no-ff`: `xplat/w5-pdfv` into `xplat/integration` (no conflicts; see "Wave 5 follow-ups"). In Gtk4.Windows.Forms, `xplat/w5-layerhost` and then `xplat/w5-layergaps` into `gtk4` (`5dc4e546`).
+The only conflict was in `docs/EMULATION-GAPS.md` 2.9, and both additions were kept.
+- `xplat/w5-layerhost` derives the GApplication id from the entry assembly and creates the application `NonUnique`, so a second process starts. A mapped form now resizes to the chrome it measures. The viewer hosting tests wait for the layout to settle.
+- `xplat/w5-layergaps` fixes the five layer gaps listed in "Merge of the w4 tracks", with their review fixes: `ListBox.SelectedItems`/`SelectedIndices` no longer recurse, `CheckBox` events are raised when the box is not visible, `Control.Cursor` follows WinForms, `TextBox.MaxLength` limits user input only, and `UseSystemPasswordChar` and `AcceptsReturn` were added.
+
+This closes the open items "shared GApplication id" and "intermittent `ViewerHostingFunctionalTests`" of that section for the layer.
+
+| Suite (after the merges) | Windows (session unlocked) | Linux (WSL Ubuntu, Broadway, ICU, Debug) |
+|---|---|---|
+| `Gtk.Windows.Forms.Tests` (`gtk4` 5dc4e546) | 3089 passed, 22 skipped, 0 failed | 3089 passed, 22 skipped, 0 failed |
+| `Gtk.Drawing.Tests` | 1334 passed, 0 failed | 1334 passed, 0 failed |
+| `PdfViewerLibrary.Gtk.Tests` (`xplat/integration`) | 630 passed, 2 skipped, 0 failed | 627 passed, 3 skipped, 0 failed (the extra skip is `FormCorpusUiTests`: the pdf.js sources were not in the Linux copy) |
+| `PdfViewerLibrary.Test` (`net10.0-windows`) | 582 passed, 0 failed | n/a |
+
+Still to do:
+- **The layer is not repacked.** PdfViewerLibrary still restores the `Gtk.*` 1.4.2464.26354 packages, so none of the wave 5 layer fixes reach it yet, and the `FormFieldEditor.Apply` workaround for the ListBox recursion stays. The version number is the user's decision. After the repack, the consumer suites must be run against the new layer.
+- **Open layer gaps:**
+  - GTK selects the first row of a `ListBox` shown on a form.
+  - `UseWaitCursor` is only stored.
+  - `TextBox.MaxLength` defaults to 0, where WinForms uses 32767.
+  - `AcceptsReturn` is tested only through reflection, not through a real key press.
+  - `NonUnique` has no public opt-in API (only `GTK_WINFORMS_APPLICATION_UNIQUE=1`).
+  - The edge cases of the application id sanitizer are untested: a first element over 255 characters gives an invalid id.
+  - `xplat/w5-layerhost` added a UTF-8 BOM to three files.
+- **Unchanged since wave 4:** the rubber-band zoom decision; the scaled bridge paint (about 60-140 ms); WSLg, `xvfb`, macOS and a physical printer are not covered; the pdf.js harness and Windows-font engine tests are skipped on Linux.
