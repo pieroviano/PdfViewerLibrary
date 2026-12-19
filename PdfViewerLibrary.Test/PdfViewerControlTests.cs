@@ -17,10 +17,36 @@ namespace PdfViewerLibrary.Test
     /// </summary>
     public class PdfViewerControlTests
     {
+#if !GTK
         private const int WmKeyDown = 0x0100;
 
         [DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+#endif
+
+        // Presses Enter in the text box of a tool strip item the way the window would.
+        private static void PressEnter(ToolStripTextBox box)
+        {
+#if GTK
+            // The layer's strip text box is not backed by a TextBox: GTK's Return keyval (0xff0d) goes to the handler of its entry.
+            var handler = box.GetType().GetMethod("HandleEntryKeyPressed", BindingFlags.Instance | BindingFlags.NonPublic);
+            handler.Invoke(box, new object[] { 0xff0du, 36u, Enum.ToObject(handler.GetParameters()[2].ParameterType, 0) });
+#else
+            SendMessage(box.TextBox.Handle, WmKeyDown, (IntPtr)Keys.Return, IntPtr.Zero);
+#endif
+        }
+
+        // What the control shows on screen.
+        private static Bitmap Snapshot(Control control)
+        {
+#if GTK
+            return Ui.Capture(control);
+#else
+            var bitmap = new Bitmap(control.Width, control.Height);
+            control.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+            return bitmap;
+#endif
+        }
 
         [Fact]
         public void LoadPdf_ShowsTheFirstPageTheOutlineAndOneThumbnailPerPage()
@@ -131,12 +157,12 @@ namespace PdfViewerLibrary.Test
                 var pageBox = (ToolStripTextBox)Ui.FindItem(viewer.ToolStrip, "txtPage");
 
                 pageBox.Text = "2";
-                SendMessage(pageBox.TextBox.Handle, WmKeyDown, (IntPtr)Keys.Return, IntPtr.Zero);
+                PressEnter(pageBox);
                 Assert.Equal(2, viewer.PdfDocument.CurrentPage);
 
                 // A page outside the document is ignored.
                 pageBox.Text = "9";
-                SendMessage(pageBox.TextBox.Handle, WmKeyDown, (IntPtr)Keys.Return, IntPtr.Zero);
+                PressEnter(pageBox);
                 Assert.Equal(2, viewer.PdfDocument.CurrentPage);
             });
         }
@@ -523,9 +549,8 @@ namespace PdfViewerLibrary.Test
             WithLoadedViewer((viewer, form, files) =>
             {
                 var pageView = Ui.Find<PageViewer>(viewer, "pageViewControl1");
-                using (var bitmap = new Bitmap(pageView.Width, pageView.Height))
+                using (var bitmap = Snapshot(pageView))
                 {
-                    pageView.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
 
                     Assert.True(ImageAssert.CountDarkPixels(bitmap, new Rectangle(Point.Empty, bitmap.Size)) > 50);
                 }
@@ -540,11 +565,24 @@ namespace PdfViewerLibrary.Test
                 Ui.Find<TabControl>(viewer, "tabControl1").SelectedIndex = 1;
                 var thumbnails = Ui.Find<ListView>(viewer, "listView2");
                 Ui.Pump();
-
-                using (var bitmap = new Bitmap(thumbnails.Width, thumbnails.Height))
+#if GTK
+                // The tab page is mapped a few frames after it is selected.
+                Ui.PumpUntil(() =>
                 {
-                    thumbnails.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
-                    Ui.Pump();
+                    try
+                    {
+                        Snapshot(thumbnails).Dispose();
+                        return true;
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        return false;
+                    }
+                });
+#endif
+
+                using (var bitmap = Snapshot(thumbnails))
+                {
 
                     var firstItem = thumbnails.Items[0].Bounds;
                     firstItem.Intersect(new Rectangle(Point.Empty, bitmap.Size));

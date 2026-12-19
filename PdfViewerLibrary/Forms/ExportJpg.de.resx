@@ -142,7 +142,7 @@
     <value>AuflÃ¶sung:</value>
   </data>
   <data name="dlgSave.Filter" xml:space="preserve">
-    <value>Komprimiertes JPEG-Format (*.jpg)</value>
+    <value>Komprimiertes JPEG-Format (*.jpg)|*.jpg</value>
   </data>
   <data name="btnExport.Text" xml:space="preserve">
     <value>&amp;Exportieren</value>

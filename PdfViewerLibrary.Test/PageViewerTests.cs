@@ -285,9 +285,13 @@ namespace PdfViewerLibrary.Test
 
         private static Bitmap Render(Control control)
         {
+#if GTK
+            return Ui.Capture(control);
+#else
             var bitmap = new Bitmap(control.Width, control.Height);
             control.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
             return bitmap;
+#endif
         }
 
         private static void WithViewer(Size pageSize, Action<TestPageViewer> test)

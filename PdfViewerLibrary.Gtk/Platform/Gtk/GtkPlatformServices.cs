@@ -20,6 +20,15 @@ namespace PdfViewerLibrary.Platform.Gtk
         private const double MaxPrintDpi = 300;
         private const double DefaultPrintDpi = 300;
 
+        /// <summary>
+        /// The layer records every page of a print job (a Cairo snapshot of the bitmap each page draws) before GTK prints the
+        /// first one, so a job holds all of its page bitmaps at once. The resolution is lowered, down to
+        /// <see cref="MinBudgetDpi" />, until they fit in this many bytes.
+        /// </summary>
+        internal const long PrintMemoryBudget = 512L * 1024 * 1024;
+
+        internal const double MinBudgetDpi = 100;
+
         private readonly object _lock = new object();
         private readonly List<MouseSubscription> _subscriptions = new List<MouseSubscription>();
         private readonly ConditionalWeakTable<Control, RubberLine> _lines = new ConditionalWeakTable<Control, RubberLine>();
@@ -132,7 +141,15 @@ namespace PdfViewerLibrary.Platform.Gtk
                 return false;
             }
 
-            var dpi = GetPrintDpi(settings);
+            double firstWidth = 0, firstHeight = 0;
+            IPdfPage first;
+            if (document.Pages.TryGetValue(1, out first))
+            {
+                firstWidth = first.Width;
+                firstHeight = first.Height;
+            }
+
+            var dpi = GetPrintDpi(settings, pageCount, firstWidth, firstHeight);
             var page = 1;
             var queried = 1;
             using (var printDocument = new PrintDocument())
@@ -166,6 +183,29 @@ namespace PdfViewerLibrary.Platform.Gtk
 
         /// <summary>The resolution the engine renders the pages at: the printer's, kept within a range that is both sharp and affordable.</summary>
         internal static double GetPrintDpi(PrinterSettings settings)
+        {
+            return GetPrintDpi(settings, 1, 0, 0);
+        }
+
+        /// <summary>
+        /// As <see cref="GetPrintDpi(PrinterSettings)" />, lowered so that <paramref name="pageCount" /> pages of the given size
+        /// in points (estimated from the first page), at 4 bytes per pixel, fit in <see cref="PrintMemoryBudget" />; never below
+        /// <see cref="MinBudgetDpi" />.
+        /// </summary>
+        internal static double GetPrintDpi(PrinterSettings settings, int pageCount, double widthPoints, double heightPoints)
+        {
+            var dpi = GetPrinterDpi(settings);
+            if (pageCount < 1 || widthPoints <= 0 || heightPoints <= 0)
+            {
+                return dpi;
+            }
+
+            // pages * (w / 72 * d) * (h / 72 * d) * 4 <= budget
+            var budgetDpi = Math.Sqrt((double)PrintMemoryBudget * 72 * 72 / (4.0 * pageCount * widthPoints * heightPoints));
+            return Math.Min(dpi, Math.Max(MinBudgetDpi, budgetDpi));
+        }
+
+        private static double GetPrinterDpi(PrinterSettings settings)
         {
             double dpi = 0;
             try

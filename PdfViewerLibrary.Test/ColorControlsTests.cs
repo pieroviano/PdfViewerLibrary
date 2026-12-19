@@ -19,8 +19,10 @@ namespace PdfViewerLibrary.Test
         // Unsorted custom palette laid out in two columns:  Red  Lime / Blue  Yellow.
         private static readonly Color[] Palette = { Color.Red, Color.Lime, Color.Blue, Color.Yellow };
 
+#if !GTK
         [DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+#endif
 
         [Fact]
         public void ClickingAColorWell_PicksTheColorPaintedThere()
@@ -328,7 +330,11 @@ namespace PdfViewerLibrary.Test
                 var seen = Ui.WhenShown<ColorPanelForm>(dropDown =>
                 {
                     var panel = Ui.Find<ColorPanel>(dropDown, "_colorPanel");
+#if GTK
+                    Gtk.Windows.Forms.Automation.UiAutomation.Attach(dropDown).PressKey(panel, Keys.Escape);
+#else
                     SendMessage(panel.Handle, WmKeyDown, (IntPtr)Keys.Escape, IntPtr.Zero);
+#endif
                 });
                 picker.Color = Color.Red;
 
@@ -425,9 +431,13 @@ namespace PdfViewerLibrary.Test
 
         private static Bitmap Render(Control control)
         {
+#if GTK
+            return Ui.Capture(control);
+#else
             var bitmap = new Bitmap(control.Width, control.Height);
             control.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
             return bitmap;
+#endif
         }
 
         private static void WithPanel(Action<TestColorPanel, List<Color>> test)

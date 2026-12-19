@@ -29,6 +29,8 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\PdfViewerLibrary.Gtk\PdfViewerLibrary.Gtk.csproj" />
+		<!-- The library embeds the engine in its package; a ProjectReference does not flow it to the consumer. -->
+		<ProjectReference Include="..\PdfEngine\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" />
 	</ItemGroup>
 	<Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
 </Project>

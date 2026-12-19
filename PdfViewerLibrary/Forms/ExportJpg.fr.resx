@@ -142,7 +142,7 @@
     <value>RÃ©solution:</value>
   </data>
   <data name="dlgSave.Filter" xml:space="preserve">
-    <value>Format JPEG compressÃ© (*.jpg)</value>
+    <value>Format JPEG compressÃ© (*.jpg)|*.jpg</value>
   </data>
   <data name="btnExport.Text" xml:space="preserve">
     <value>&amp;Exporter</value>
