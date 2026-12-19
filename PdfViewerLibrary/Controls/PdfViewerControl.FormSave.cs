@@ -274,6 +274,7 @@ namespace PdfViewerLibrary.Controls
             var modified = form.IsModified;
             tsbSave.Enabled = form.HasForm && modified;
             tsbSaveAs.Enabled = PdfDocument != null;
+            tsbHighlightFields.Visible = form.HasForm;
             if (modified != _formModified)
             {
                 _formModified = modified;
