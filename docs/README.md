@@ -22,12 +22,13 @@ Index of the documentation of this repository. Start with the [repository README
 
 ## API reference (Doxygen)
 
-`PdfViewerLibrary/Doxyfile` in this folder generates the HTML (and HTML Help) API reference of `PdfViewerLibrary/` into
-`docs/PdfViewerLibrary`. The generated files are not committed. From `docs/PdfViewerLibrary`:
+`PdfViewerLibrary/Doxyfile` in this folder generates the HTML API reference of `PdfViewerLibrary/` (Doxygen 1.18). Its paths
+are relative to that folder, so run it from there:
 
 ```
+cd docs/PdfViewerLibrary
 doxygen Doxyfile
 ```
 
-The Doxyfile writes to `$(SolutionDir)docs\PdfViewerLibrary`: set the `SolutionDir` environment variable to the repository
-root (with a trailing separator) first.
+The output goes to `docs/PdfViewerLibrary/html` (not committed); open `html/index.html`. The Doxyfile also writes the
+HTML Help project (`html/index.hhp`): on Windows, `hhc html\index.hhp` (HTML Help Workshop) compiles it into a `.chm`.
