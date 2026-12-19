@@ -72,3 +72,7 @@ The package depends on packages that exist only in the local feed until they are
 
 The Gtk packages are versioned by date, so two different builds of the layer can carry the same number. Publish the set that
 was built from one layer commit, and do not restore an earlier build under the same number.
+
+## License
+
+The package is licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0), the licence of the Gtk4.Windows.Forms layer it is built on. See `LICENSE.txt` in the package.

@@ -60,9 +60,12 @@
     </ItemGroup>
     <PropertyGroup>
         <PackageReadmeFile>README.md</PackageReadmeFile>
+        <!-- LGPL-3.0, the licence of the Gtk4.Windows.Forms layer. A file, because NuGetUtility's targets replace a license expression with Apache-2.0. -->
+        <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     </PropertyGroup>
     <ItemGroup>
         <None Include="README.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+        <None Include="LICENSE.txt" Pack="true" PackagePath="\LICENSE.txt" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="PdfViewerLibrary.Gtk.Tests" Key="$(PdfViewerLibraryPublicKey)" />
