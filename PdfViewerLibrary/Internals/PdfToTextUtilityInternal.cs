@@ -68,6 +68,32 @@ namespace PdfViewerLibrary
             return recognizeFile;
         }
 
+        private static readonly object WorkerLock = new object();
+        private static int _runningWorkers;
+
+        /// <summary>
+        ///     Waits until every text extraction worker has ended, including those whose caller gave up with a
+        ///     <see cref="TimeoutException" />.
+        /// </summary>
+        /// <returns>True when no worker is running any more, false when the time out elapsed first.</returns>
+        internal static bool WaitForWorkers(int timeOut)
+        {
+            var end = DateTime.UtcNow.AddMilliseconds(timeOut);
+            lock (WorkerLock)
+            {
+                while (_runningWorkers > 0)
+                {
+                    var left = end - DateTime.UtcNow;
+                    if (left <= TimeSpan.Zero || !Monitor.Wait(WorkerLock, left))
+                    {
+                        return _runningWorkers == 0;
+                    }
+                }
+
+                return true;
+            }
+        }
+
         /// <summary>
         ///     recognize file as an asynchronous operation.
         /// </summary>
@@ -89,6 +115,11 @@ namespace PdfViewerLibrary
         {
             string text = null;
             Exception error = null;
+            lock (WorkerLock)
+            {
+                _runningWorkers++;
+            }
+
             var worker = new Thread(() =>
             {
                 try
@@ -108,6 +139,14 @@ namespace PdfViewerLibrary
                 catch (Exception ex)
                 {
                     error = ex;
+                }
+                finally
+                {
+                    lock (WorkerLock)
+                    {
+                        _runningWorkers--;
+                        Monitor.PulseAll(WorkerLock);
+                    }
                 }
             })
             { IsBackground = true };

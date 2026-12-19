@@ -59,13 +59,13 @@ namespace PdfViewerLibrary.Test
 
         private const int PageCount = 1500;
 
-        // On GTK the worker of a recognition that timed out cannot be stopped nor observed: it is a background thread
-        // that goes on with the file. Give it time to end before the file goes away and the next test starts. The Windows
-        // build joins its threads before it throws.
+        // On GTK the worker of a recognition that timed out cannot be stopped: it is a background thread that goes on
+        // with the file. Wait until it has ended before the file goes away and the next test starts. The Windows build
+        // joins its threads before it throws.
         private static void WaitForAbandonedWorker()
         {
 #if GTK
-            Thread.Sleep(4000);
+            Assert.True(PdfToTextUtilityInternal.WaitForWorkers(120000), "The abandoned recognition worker did not end.");
 #endif
         }
 
