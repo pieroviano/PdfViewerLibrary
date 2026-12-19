@@ -389,11 +389,13 @@ namespace PdfViewerLibrary.Platform.Gtk
                 return _down == down && _up == up && _move == move;
             }
 
+            // The same walk as the subscription: the Parent chain of a page viewer does not always lead through
+            // the panels of a split container and the pages of a tab control.
             public bool IsWithin(Control owner)
             {
-                for (Control c = _viewer; c != null; c = c.Parent)
+                foreach (var viewer in FindViewers(owner))
                 {
-                    if (ReferenceEquals(c, owner))
+                    if (ReferenceEquals(viewer, _viewer))
                     {
                         return true;
                     }
