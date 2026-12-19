@@ -30,5 +30,5 @@ cd docs/PdfViewerLibrary
 doxygen Doxyfile
 ```
 
-The output goes to `docs/PdfViewerLibrary/html`: [API reference](PdfViewerLibrary/html/index.html). The Doxyfile also writes the
+The output goes to `docs/PdfViewerLibrary/html`: [API reference](https://github.com/pieroviano/PdfViewerLibrary/blob/main/docs/PdfViewerLibrary/html/index.html). The Doxyfile also writes the
 HTML Help project (`html/index.hhp`): on Windows, `hhc html\index.hhp` (HTML Help Workshop) compiles it into a `.chm`.
