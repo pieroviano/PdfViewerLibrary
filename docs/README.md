@@ -19,16 +19,6 @@ Index of the documentation of this repository. Start with the [repository README
 | [PdfEngine/src/PdfViewerLibrary.Engine/Export/EXPORTS.md](https://github.com/pieroviano/PdfViewerLibrary/blob/main/PdfEngine/src/PdfViewerLibrary.Engine/Export/EXPORTS.md) | PostScript, HTML and image exports. |
 | [PdfEngine/corpus/TEXT-LAYOUT.md](https://github.com/pieroviano/PdfViewerLibrary/blob/main/PdfEngine/corpus/TEXT-LAYOUT.md) | Text layout rules and the evidence for them. |
 | [PdfEngine/corpus/ANNOTATIONS-COMPARE.md](https://github.com/pieroviano/PdfViewerLibrary/blob/main/PdfEngine/corpus/ANNOTATIONS-COMPARE.md) | Annotation drawing compared with the reference renders (generated). |
-| [PdfEngine/tools/pdfjs-harness/README.md](https://github.com/pieroviano/PdfViewerLibrary/blob/main/PdfEngine/tools/pdfjs-harness/README.md) | The Node harness that runs the pinned pdf.js as the reference for forms, and its oracle data. |
-
-## Plans and development notes
-
-| Document | Contents |
-|---|---|
-| [PdfViewerLibrary-CrossPlatform-Plan.md](https://github.com/pieroviano/PdfViewerLibrary/blob/main/PdfViewerLibrary-CrossPlatform-Plan.md) | Plan of the GTK (net10.0) package and the results of each phase. |
-| [PdfViewerLibrary-AcroForms-Plan.md](https://github.com/pieroviano/PdfViewerLibrary/blob/main/PdfViewerLibrary-AcroForms-Plan.md) | Plan of the AcroForm support. |
-| [CLAUDE.md](https://github.com/pieroviano/PdfViewerLibrary/blob/main/CLAUDE.md) | Build, test and architecture notes for contributors. |
-| [.github/workflows/build-and-test.yml](https://github.com/pieroviano/PdfViewerLibrary/blob/main/.github/workflows/build-and-test.yml) | The CI workflow (Windows, Linux, macOS). |
 
 ## API reference (Doxygen)
 
