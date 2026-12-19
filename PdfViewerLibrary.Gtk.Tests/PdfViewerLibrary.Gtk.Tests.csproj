@@ -39,8 +39,8 @@
         <PackageReference Include="xunit" Version="2.9.3" />
         <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
         <PackageReference Include="NSubstitute" Version="6.2.0" />
-        <!-- Runner 26353 requires Base 26353; use the available compatible runner build. -->
-        <PackageReference Include="Gtk.Windows.Forms.Automation.Xunit" Version="$(GtkWindowsFormsVersion).*" />
+        <!-- The runner needs the same build as Base (see GtkWindowsFormsMinBuild in PdfViewerLibrary.Gtk.csproj). -->
+        <PackageReference Include="Gtk.Windows.Forms.Automation.Xunit" Version="[$(GtkWindowsFormsVersion).26354,)" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\PdfViewerLibrary.Gtk\PdfViewerLibrary.Gtk.csproj" />
