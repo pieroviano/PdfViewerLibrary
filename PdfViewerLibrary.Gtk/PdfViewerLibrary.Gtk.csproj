@@ -33,8 +33,8 @@
         <EmbeddedResource Include="..\PdfViewerLibrary\**\*.resx" Exclude="..\PdfViewerLibrary\bin\**;..\PdfViewerLibrary\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
     <ItemGroup>
-        <!-- Build 26354 is the first with everything the GTK build relies on: the bitmap-copy constructor, the Padding converter, the image and print fixes (an older package with the same
-             version number as a day's earlier build cannot be told apart, so the minimum is a build number that was only ever packed from the current layer sources). -->
+        <!-- Build 26354 is the first with everything the GTK build relies on: the bitmap-copy constructor, the Padding converter, the image and print fixes. Repacking
+             the layer at this number is fine: Net4x.NuGetUtility evicts the cached package on build and these packages are not on nuget.org. -->
         <PackageReference Include="Gtk.Windows.Forms.Base" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
         <PackageReference Include="Gtk.Drawing" Version="[$(GtkWindowsFormsVersion).$(GtkWindowsFormsMinBuild),)" />
         <!-- Gtk.Windows.Forms.Base declares this package in its build props, which a restore does not see (and which NU1504 flags on some hosts). It must flow to the consumers: it displaces Microsoft's System.Resources.Extensions in their output folder, so that the designer resources (bitmaps) are read by the GTK reader. -->
