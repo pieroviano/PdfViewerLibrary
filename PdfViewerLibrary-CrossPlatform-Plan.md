@@ -404,7 +404,7 @@ Decisions and behaviour to know:
 - **Wayland:** `FormStartPosition.CenterScreen` is a no-op (the compositor places the window); screenshots do not depend on the position.
 - **`ResizeSource`** (`#if GTK` in `PdfViewerControl`): GTK allocates nested controls over several frames, so the control refits when the page view is resized. Windows keeps `this`. Difference: on GTK moving the splitter refits the page to the width; on Windows it does not. Accepted and recorded here; a late multi-frame Resize after a zoom click can reset the zoom to fit width (the suspected cause of a `ZoomButtons_ChangeTheZoom` flake, not reproduced in 423/423 runs on both OSes). Moving the choice behind `IPlatformServices` is a possible follow-up.
 - **Printing memory.** The layer records every page of a job (Cairo snapshots each bitmap that a page draws) before GTK prints the first one; GTK paginates before it draws, so a lazy `PrintPage` needs the handlers raised twice, and freeing a recording after `draw-page` would neither lower the peak nor survive the dialog preview. Measured with a 60-page Letter document printed to a file at 300 dpi: **2151 MB** of private memory growth without a budget, **268 MB** (Windows) and **233 MB** (Linux) with it. The viewer therefore lowers the resolution of a job until the page bitmaps fit in 512 MB (`GtkPlatformServices.PrintMemoryBudget`: Letter pages, 100 pages -> 120 dpi), never below 100 dpi; a document beyond about 600 pages still exceeds the budget. Covered by `PrintMemoryTests`. Recorded in the layer's EMULATION-GAPS 2.5.
-- **Same-version package hazard.** The Gtk packages version by date (`1.4.2464.<yyddd>`), so two different builds can carry the same number; a restore that finds the older one breaks every designer form (no Padding converter) without a clear message. All `Gtk.*` were repacked from the layer branch as **26354** (`-p:VersionSuffix=26354 -p:BuildProjectReferences=false`, one project at a time in dependency order: Drawing, Windows.Forms (Base), Resources.Extensions, FormsDesigner, Automation, Automation.Xunit) and copied into `C:\CommonLibrary\Packages`, the phase worktrees' `Packages/` and the global cache was evicted. `PdfViewerLibrary.Gtk` requires build `$(GtkWindowsFormsMinBuild)` = 26354. Rebuild at a new number whenever the layer changes, and publish the whole set together.
+- **Repacking the layer.** The Gtk packages version by date (`1.4.2464.<yyddd>`). Repacking at the same number is fine: `Net4x.NuGetUtility` evicts the cached package on build and the packages are not on nuget.org (a restore of a stale cached copy would break every designer form, no Padding converter, but the eviction prevents it). All `Gtk.*` were repacked from the layer branch as **26354** (`-p:VersionSuffix=26354 -p:BuildProjectReferences=false`, one project at a time in dependency order: Drawing, Windows.Forms (Base), Resources.Extensions, FormsDesigner, Automation, Automation.Xunit) and copied into `C:\CommonLibrary\Packages`, the phase worktrees' `Packages/` and the global cache was evicted. `PdfViewerLibrary.Gtk` requires build `$(GtkWindowsFormsMinBuild)` = 26354. Publish the whole set together after a repack.
 - **Merge with the user's `PdfViewer.Gtk.Reference`.** The two samples collided in `PdfViewer.Gtk/`. The user's project (`PdfViewer.Gtk.Reference.csproj`, `App.config`, `Program.cs`) is kept; the file argument handling and the engine `ProjectReference` were folded into it; phase 4's own csproj was removed.
 - **Localisation** after the merge: the tests expect the French (`Search.fr`, `About.fr`), Spanish (`About.es`: "Acerca de") and Portuguese satellites; a culture without a satellite (`ja`) tests the English fallback. The user's `ExportJpg.{de,fr,it,pt}.resx` had a save filter without `|*.jpg`, which made `FileDialog.Filter` throw (on Windows too); fixed. **Open:** the French `.resx` files are double-encoded or invalid UTF-8 (`Search.fr`, `ExportJpg.fr`, `Password.fr`, `UIStrings.fr`, `PdfViewerControl.fr` show `Ã©`; `About.fr` has a lone Latin-1 byte). Not touched: they are the user's files.
 - **Build host note (ICU).** A Linux host without ICU silently drops all satellite assemblies unless `DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=false` is set **at build time**, not only at test time (8 `LocalizationTests` failed with no `PdfViewerLibrary.Gtk.resources.dll` in `it/` and `es/`). Same requirement as the runtime ICU one in Phase 1.
@@ -458,7 +458,7 @@ All exports and utilities run on GTK. `PdfViewerLibrary.Gtk.Tests` passes on Win
 - **Correction to the Phase 5 note on the layer:** `Gtk.Drawing.Image` no longer has the static constructor that called `Application.Init()` (removed in the layer during Phase 4). Creating a `Bitmap` on an MTA thread no longer initializes GTK. What remains for the layer is `Application.Init` itself (EMULATION-GAPS 2.9).
 - **Linux build notes:**
   - `Directory.NuGet.props` sets `NuGetPackageRoot` to `$(HOME)/.nuget/packages/` when it is empty. With `NUGET_PACKAGES` pointing elsewhere, the `Gtk.Windows.Forms.Base` build props import is skipped, and the build fails with CS0433 on `ComponentResourceManager`. Use the default package folder.
-  - `PdfViewer.Gtk.Reference.csproj` imports `Net4x.NuGetUtility` whenever it is in the package folder, and its Linux host hangs in `-Prepare`. Build the sample on Linux with `-p:NuGetUtilityVersion=0.0.0-skip`.
+  - `PdfViewer.Gtk.Reference.csproj` imported `Net4x.NuGetUtility` on Linux, where its host hangs in `-Prepare`. Since `aba46d3` the import is Windows-only and no `-p:NuGetUtilityVersion=0.0.0-skip` is needed.
 
 ### 6. Tests, sample, packaging, documentation (2 weeks)
 
@@ -489,8 +489,7 @@ the consumer check. The tests and the sample already existed from Phases 3 to 5.
 Note: a `ProjectReference` build of the library from the sample or the tests deletes the freshly packed nupkg from the worktree's `Packages/` (Net4x.CleanCache): the copy there was
 deleted by the test run and restored from the central feed.
 
-**Correction (w4-docs, 2026-12-19).** The package that this phase put in `C:\CommonLibrary\Packages` did not stay there: it was overwritten by a same-version pack (`3.0.0.26353`, the date-based
-version collides) made from the main checkout, which carried the old README. The Phase 6 result therefore did not describe what the feed held. The package was packed again from the merged tree (see "Repack of the package"
+**Correction (w4-docs, 2026-12-19).** The package that this phase put in `C:\CommonLibrary\Packages` did not stay there: it was overwritten by a pack at the same version (`3.0.0.26353`) made from the main checkout, which carried the old README. The Phase 6 result therefore did not describe what the feed held. The package was packed again from the merged tree (see "Repack of the package"
 below). Other corrections to this section: the Linux `PdfViewerLibrary.Gtk.Tests` result (526 passed, 4 failed, Broadway) was superseded by the merge run (629 passed, 2 skipped, 0 failed, twice); the `node.exe` condition and the engine
 figures are in the next section.
 
@@ -508,7 +507,7 @@ figures are in the next section.
 | `PdfViewerLibrary.Gtk.Tests` | 530 passed, 2 skipped, 0 failed | **Environment-blocked, see below**: 526 passed, 2 skipped, 4 failed under Broadway; not a pass |
 | `PdfViewerLibrary.Test` (`net10.0-windows`) | 572 passed, 0 failed | n/a (Windows only) |
 | `PdfViewerLibrary.Engine.Tests` (`net10.0`) | 4527 passed, 4 skipped, 0 failed | 4504 passed, 21 skipped, 0 failed (ICU needed: see below) |
-| `PdfViewer.Gtk.Reference` build | 0 errors | 0 errors (`-p:NuGetUtilityVersion=0.0.0-skip`) |
+| `PdfViewer.Gtk.Reference` build | 0 errors | 0 errors (at that time with `-p:NuGetUtilityVersion=0.0.0-skip`, no longer needed) |
 
 The layer suites (`Gtk.Drawing.Tests`, `Gtk.Windows.Forms.Tests`) were not re-run: the layer did not change since the merge run (`gtk4` `643f6998`: 1334 and 3053 passed on Windows).
 
@@ -555,11 +554,10 @@ sudo apt-get install -y --no-install-recommends libgtk-4-1 libicu-dev xvfb      
 export DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=false GDK_BACKEND=x11 GSK_RENDERER=cairo
 xvfb-run -a dotnet test PdfViewerLibrary.Gtk.Tests/PdfViewerLibrary.Gtk.Tests.csproj -p:SolutionDir=$PWD/ -p:GeneratePackageOnBuild=false
 dotnet test PdfEngine/tests/PdfViewerLibrary.Engine.Tests -f net10.0
-dotnet build PdfViewer.Gtk/PdfViewer.Gtk.Reference.csproj -c Release -p:SolutionDir=$PWD/ -p:NuGetUtilityVersion=0.0.0-skip
+dotnet build PdfViewer.Gtk/PdfViewer.Gtk.Reference.csproj -c Release -p:SolutionDir=$PWD/
 dotnet build PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj -c Release -p:SolutionDir=$PWD/
 ```
-Keep the default NuGet package folder (not `NUGET_PACKAGES`). The Linux screenshot baselines were recorded under WSLg and passed under Broadway; they have not been run under `xvfb`, so the first
-CI run may need new baselines (`BaselineStore`). macOS: build only (`brew install gtk4`, `dotnet build PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj`), untested. On Bitbucket Pipelines the Linux job is
+Keep the default NuGet package folder (not `NUGET_PACKAGES`). The Linux screenshot baselines were recorded under WSLg and pass under Broadway and under `xvfb` (the page-view capture is sized to the baseline area, see "Wave 5 audit"). macOS: build only (`brew install gtk4`, `dotnet build PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj`), untested. On Bitbucket Pipelines the Linux job is
 a normal Docker step (image with the .NET 10 SDK), the Windows job needs a self-hosted Windows runner.
 
 **Gtk4.Windows.Forms CI** (`.github/workflows/build-and-test.yml`, read, not run). It runs on `windows-latest`, `ubuntu-latest` and `macos-latest`: it restores and builds `Gtk.Windows.Forms.GitHub.sln`
@@ -567,7 +565,7 @@ a normal Docker step (image with the .NET 10 SDK), the Windows job needs a self-
 `ResxProcessor.Tests`, `AutoClosingMessageBox.Tests` and `Gtk.Windows.Forms.Automation.Tests` (the last is skipped on macOS) under `xvfb-run` with the X11 backend. So the layer code that Phases 3 to 5 changed (Drawing,
 Forms, printing, Padding converter) is covered by the two main suites on Ubuntu. Gaps, recorded as open issues, nothing pushed:
 - The workflow triggers only on pushes and pull requests to `main`. The layer work is on `gtk4`, so the commits of Phases 3 to 5 have never run in CI.
-- No job restores or tests `PdfViewerLibrary.Gtk.Tests` against the layer, and none packs: the pack-time checks (the `Gtk.Resources.Extensions` dependency in the nuspec, the same-version hazard) are not exercised.
+- No job restores or tests `PdfViewerLibrary.Gtk.Tests` against the layer, and none packs: the pack-time checks (the `Gtk.Resources.Extensions` dependency in the nuspec) are not exercised.
 - `ubuntu-latest` has ICU, so the 20 no-ICU failures seen under WSL should not appear there; the layout tests that also fail on the base in WSL (`ListViewRowRendering` ScrollArea, TextBox and RichTextBox layout) may
   fail under `xvfb`. Unknown until the workflow runs.
 
@@ -685,7 +683,7 @@ Evidence per phase, after the merge of the w4 tracks and this branch:
   (exit 124), no exception in the output (session locked, see above). Linux (WSL Ubuntu, Broadway): 0 warnings, 0 errors, same behaviour, no exception. Nobody looked at the window.
 - Central feed: `C:\CommonLibrary\Packages\Net4x.PdfViewerLibrary.Gtk.3.0.0.26353.nupkg` held a different file (SHA256 `ee0e0596a4e70b0d9b1c6f62638c65ac9a2fd597b2f431c9e069f7795d42bb0d`, 2274814 bytes, written 09:01, older
   than this pack at 09:59), so it was replaced by the new one (and the `.snupkg`); the old pair is in `...\scratchpad\w4-feed-backup-central`. Because the version number is the same, a NuGet cache that restored the
-  old file keeps it: delete `%USERPROFILE%\.nuget\packages\net4x.pdfviewerlibrary.gtk` before restoring. The date-based version will collide again with any pack made on the same day from another checkout.
+  old file keeps it: delete `%USERPROFILE%\.nuget\packages\net4x.pdfviewerlibrary.gtk` before restoring.
 - The `Gtk.*` 26354 packages were not touched.
 
 ### Wave 5 (merged 2026-12-19)

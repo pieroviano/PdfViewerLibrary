@@ -14,7 +14,7 @@ on Linux and macOS.
 | OS | Status |
 |---|---|
 | Windows 10/11 | Built and tested (unit tests and screenshots). |
-| Linux | Built and tested on Ubuntu 24.04 under WSL2, with ICU and a headless Broadway display (`gtk4-broadwayd`, `GDK_BACKEND=broadway`): the test suite of this package passed twice there. Real desktops (WSLg, X11, Wayland) and `xvfb` were not covered by the latest run; the sample was only checked to start. Other distributions with GTK 4 should work but were not tested. |
+| Linux | Built and tested on Ubuntu 24.04 under WSL2, with ICU and a headless Broadway display (`gtk4-broadwayd`, `GDK_BACKEND=broadway`): the test suite of this package passed twice there. The suite also passes under `xvfb` (`GDK_BACKEND=x11`). Real desktops (WSLg, Wayland) were not covered; the sample was only checked to start. Other distributions with GTK 4 should work but were not tested. |
 | macOS | Not tested. GTK on macOS must run on the process main thread and there is no test host for it yet: treat it as build-only. |
 
 ## Requirements
