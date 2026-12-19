@@ -8,7 +8,7 @@ namespace PdfViewerLibrary.Test
     /// <summary>
     /// The main form of the library, as the PdfViewer.Gtk sample opens it.
     /// </summary>
-    public class PdfViewerFormTests
+    public class PdfViewerFormScreenshotTests
     {
         private static string Os => RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "windows" : "linux";
 

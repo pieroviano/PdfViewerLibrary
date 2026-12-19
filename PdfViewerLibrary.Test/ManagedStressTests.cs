@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Drawing;
 using System.Linq;
@@ -129,7 +129,16 @@ namespace PdfViewerLibrary.Test
                 Assert.True(SpinWait(() => !wrapper.IsBusy));
                 Thread.Sleep(100);
                 Assert.InRange(finished, 1, 200);
+#if GTK
+                // The device context members throw on GTK; the portable drawing path is the one in use there.
+                using (var bitmap = new Bitmap(100, 100))
+                using (var graphics = Graphics.FromImage(bitmap))
+                {
+                    Assert.True(wrapper.Portable().DrawPage(graphics));
+                }
+#else
                 Assert.True(wrapper.DrawPageHdc(IntPtr.Zero));
+#endif
             }
         }
 

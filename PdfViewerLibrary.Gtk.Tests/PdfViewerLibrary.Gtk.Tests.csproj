@@ -25,7 +25,7 @@
          PdfImagesThumbViewTests, PdfPortableRenderingTests (replaced by PortableRenderingGtkTests), PdfViewerControlTests, PdfViewerCtrlTests, PlatformSeamTests, Ui. -->
     <ItemGroup>
         <Compile Include="..\PdfViewerLibrary.Test\*.cs"
-                 Exclude="..\PdfViewerLibrary.Test\ColorControlsTests.cs;..\PdfViewerLibrary.Test\DialogTests.cs;..\PdfViewerLibrary.Test\DrawingUtilityTests.cs;..\PdfViewerLibrary.Test\ManagedStressTests.cs;..\PdfViewerLibrary.Test\ManagedUiTests.cs;..\PdfViewerLibrary.Test\PdfImagesThumbViewTests.cs;..\PdfViewerLibrary.Test\PdfPortableRenderingTests.cs;..\PdfViewerLibrary.Test\PdfViewerCtrlTests.cs;..\PdfViewerLibrary.Test\Ui.cs;..\PdfViewerLibrary.Test\PlatformSeamTests.cs;..\PdfViewerLibrary.Test\TestCollectionBehavior.cs"
+                 Exclude="..\PdfViewerLibrary.Test\DrawingUtilityTests.cs;..\PdfViewerLibrary.Test\PdfPortableRenderingTests.cs;..\PdfViewerLibrary.Test\Ui.cs;..\PdfViewerLibrary.Test\PlatformSeamTests.cs;..\PdfViewerLibrary.Test\TestCollectionBehavior.cs"
                  Link="Shared\%(Filename)%(Extension)" />
         <None Include="..\PdfViewerLibrary.Test\FilesToRecognize\stampeFineGiornata.pdf" Link="FilesToRecognize\stampeFineGiornata.pdf">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
