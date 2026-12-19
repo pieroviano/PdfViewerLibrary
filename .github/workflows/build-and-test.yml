@@ -86,14 +86,16 @@ jobs:
           build=$(sed -n 's:.*<GtkWindowsFormsMinBuild>\([0-9]*\)</GtkWindowsFormsMinBuild>.*:\1:p' PdfViewerLibrary.Gtk/PdfViewerLibrary.Gtk.csproj)
           echo "Gtk.* build: 1.4.2464.$build"
           mkdir -p Packages
-          # One project at a time, in dependency order, each packing on build into Packages/. Only the first builds its
-          # references: Net4x.CleanCache deletes a project's fresh nupkg when another build rebuilds it as a reference.
-          refs=true
-          for p in Gtk.Drawing Gtk.Windows.Forms Gtk.Resources.Extensions Gtk.Windows.FormsDesigner \
-                   Gtk.Windows.Forms.Automation Gtk.Windows.Forms.Automation.Xunit; do
-            dotnet build "_layer/$p/$p.csproj" -c Release -p:VersionSuffix=$build -p:BuildProjectReferences=$refs \
-              -p:SolutionDir="$GITHUB_WORKSPACE/_layer/" -p:PackageOutputPath="$GITHUB_WORKSPACE/Packages/"
-            refs=false
+          projects="Gtk.Drawing Gtk.Windows.Forms Gtk.Resources.Extensions Gtk.Windows.FormsDesigner Gtk.Windows.Forms.Automation Gtk.Windows.Forms.Automation.Xunit"
+          # Build everything first (references included, no packing), then pack without rebuilding:
+          # Net4x.CleanCache deletes a project's fresh nupkg whenever a later build rebuilds it as a reference.
+          for p in $projects; do
+            dotnet build "_layer/$p/$p.csproj" -c Release -p:VersionSuffix=$build -p:GeneratePackageOnBuild=false \
+              -p:SolutionDir="$GITHUB_WORKSPACE/_layer/"
+          done
+          for p in $projects; do
+            dotnet pack "_layer/$p/$p.csproj" -c Release --no-build -p:VersionSuffix=$build \
+              -p:SolutionDir="$GITHUB_WORKSPACE/_layer/" -o "$GITHUB_WORKSPACE/Packages"
           done
           ls -l Packages
           for p in Gtk.Drawing Gtk.Windows.Forms.Base Gtk.Resources.Extensions Gtk.Windows.Forms.Automation.Xunit; do
