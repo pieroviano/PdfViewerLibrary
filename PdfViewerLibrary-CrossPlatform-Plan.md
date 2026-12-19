@@ -312,8 +312,7 @@ HDC/window-handle-only tests that have GTK counterparts.
   initializes GTK on the test thread before each test (without it a JPEG export, whose first `Image` is created by a pool thread, kills the host with "OleInitialize failed").
   New GTK tests: `GtkPlatformServicesTests`, `EngineBitmapsTests`, `PortableRenderingGtkTests`.
   - **Not linked** (they need WinForms or GDI+ specifics): `ColorControlsTests`, `DialogTests`, `ManagedStressTests`, `ManagedUiTests`, `PageViewerTests`, `PdfImagesThumbViewTests`,
-    `PdfViewerControlTests`, `PdfViewerCtrlTests`, and since the AcroForms merge `FormCorpusUiTests`, `FormFillingUiTests`, `FormHitTesterTests`, `FormSaveUiTests`
-    (real WinForms forms driven through `Ui`, STA, `Handle` and message pumping: Phase 4 ports them to `FormDriver`/`UiCapture`),
+    `PdfViewerControlTests`, `PdfViewerCtrlTests`, (the four form UI tests are linked since `xplat/w4-formsui`, see the last section)
     `Ui` (its helper), `DrawingUtilityTests` (uses `GdiInterop`, the Win32 GDI wrapper), `PdfPortableRenderingTests` (compares with `DrawPageHdc`/`FitToWidth(Handle)`; replaced by
     `PortableRenderingGtkTests`), `PlatformSeamTests` (`WindowsPlatformServices` and `Ui`; replaced by `GtkPlatformServicesTests`), `TestCollectionBehavior` (the Gtk assembly has its own).
   - **Skipped on GTK** (`#if GTK` `Skip` in the shared test files): `DrawPageHdc_PaintsThePageText` and `FitToWidthAndHeight_ShrinkTheZoomToTheWindow` (HDC and window handle members throw
@@ -579,3 +578,17 @@ defects the viewer exposes.
 - `net40`/`net45`/`net*-windows` behaviour changes, beyond the Phase 2 refactor and the URI-opening change.
 - WPF or Avalonia front ends.
 - Shipping the native GTK runtime.
+
+## Form UI tests on GTK (branch `xplat/w4-formsui`, 2026-12-19)
+
+`FormCorpusUiTests`, `FormFillingUiTests`, `FormHitTesterTests` and `FormSaveUiTests` are no longer excluded from `PdfViewerLibrary.Gtk.Tests`: they are linked from `PdfViewerLibrary.Test`
+and use the GTK `Ui` (through `Ui.Capture`, `Ui.Pump`, `Ui.PumpUntil`) with small `#if GTK` helpers in the shared files. The pointer and key events are raised by reflection on `Control.OnMouse*`/`OnKeyDown`
+(as in the Windows version), so no `SendKeys` or HWND message is involved. Differences found and how they were handled:
+
+- `Page.DrawToBitmap` -> `Ui.Capture` (`Snapshot` helper). `TextBox.AcceptsReturn`/`UseSystemPasswordChar` do not exist on the layer: the assertions use `PasswordChar` (and skip `AcceptsReturn`, as `FormFieldEditor` does).
+- Layer gaps: `Control.Cursor` is `null` for the default cursor (the helper maps it to `Cursors.Default`); `ListBox.SelectedItems`/`SelectedIndices` recurse without end while an item is selected (stack overflow, kills the host):
+  `FormFieldEditor.Apply` now reads the selection with `GetSelected(i)` (same result on WinForms) and the tests do the same; `CheckBox.CheckedChanged` is raised only while the control is visible
+  (`FormSaveOptionsDialog.Flatten` now refreshes the enabled state itself); `TextBox.Text` is truncated to `MaxLength` on assignment (the test clears `MaxLength` to reach the refusal of the form API).
+- Platform difference, not a layer gap: the atomic save replaces the file by renaming a temporary one, so a read-only file does not make the save fail on Linux. The three failing-save tests make the folder unwritable there (`BlockWrites`).
+- Results: Linux (WSL, Broadway, ICU): 87 form tests pass; the whole project 613/614 passed, 2 skipped, 3 to 4 failed in two runs, the failures being the known blank-capture render-count tests
+  (`SettingAFieldValueThroughForm_RendersTheCurrentPageAgain`, `ResettingTheForm_RendersTheCurrentPageOnce`, in `PdfViewerControlTests` and `ManagedPdfViewerControlTests`). Windows: 617 passed, 2 skipped, 0 failed.

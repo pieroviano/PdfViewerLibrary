@@ -149,9 +149,13 @@ namespace PdfViewerLibrary.Test
         private static Bitmap Snapshot(PageViewer page)
         {
             Ui.Pump();
+#if GTK
+            return Ui.Capture(page);
+#else
             var bitmap = new Bitmap(page.Width, page.Height);
             page.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
             return bitmap;
+#endif
         }
 
         // The pixels that differ between two bitmaps of the same size.
@@ -424,6 +428,11 @@ namespace PdfViewerLibrary.Test
                             .Select(w => Rectangle.Inflate(Rectangle.Round(FormHitTester.DeviceToClient(page, tester.ToDevice(w))), 3, 3)).ToList();
                         var differences = Differences(before, after);
                         var outside = differences.Where(p => !regions.Any(r => r.Contains(p))).ToList();
+#if GTK
+                        // The scroll bar of the capture is drawn differently while the pointer is over the window (its trough
+                        // edge changes): only the page area counts.
+                        outside = outside.Where(p => p.X < page.Width - 20).ToList();
+#endif
                         Assert.True(differences.Count > 0, "Changing " + target.Field.FullName + " did not change the rendering");
                         Assert.True(outside.Count == 0, outside.Count + " pixels changed outside " + target.Field.FullName + ", first at " + outside.FirstOrDefault());
                         _output.WriteLine(name + ": " + target.Field.FullName + " changed " + differences.Count + " pixels, all in its widgets");

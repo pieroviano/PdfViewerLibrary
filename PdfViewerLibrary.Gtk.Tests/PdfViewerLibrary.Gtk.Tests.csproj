@@ -23,11 +23,11 @@
          Left out, because they drive WinForms/GDI+ specifics (see the list in README.md of this project):
          ColorControlsTests, DialogTests, DrawingUtilityTests, ManagedStressTests, ManagedUiTests, PageViewerTests,
          PdfImagesThumbViewTests, PdfPortableRenderingTests (replaced by PortableRenderingGtkTests), PdfViewerControlTests, PdfViewerCtrlTests, PlatformSeamTests, Ui,
-         and the form UI tests FormCorpusUiTests, FormFillingUiTests, FormHitTesterTests and FormSaveUiTests, which drive the
-         WinForms viewer through Ui (the form API tests PdfFormTests and FormPerformanceTests run here). -->
+         (the form UI tests FormCorpusUiTests, FormFillingUiTests, FormHitTesterTests and FormSaveUiTests run here, with #if GTK helpers)
+         -->
     <ItemGroup>
         <Compile Include="..\PdfViewerLibrary.Test\*.cs"
-                 Exclude="..\PdfViewerLibrary.Test\DrawingUtilityTests.cs;..\PdfViewerLibrary.Test\PdfPortableRenderingTests.cs;..\PdfViewerLibrary.Test\Ui.cs;..\PdfViewerLibrary.Test\PlatformSeamTests.cs;..\PdfViewerLibrary.Test\TestCollectionBehavior.cs;..\PdfViewerLibrary.Test\FormCorpusUiTests.cs;..\PdfViewerLibrary.Test\FormFillingUiTests.cs;..\PdfViewerLibrary.Test\FormHitTesterTests.cs;..\PdfViewerLibrary.Test\FormSaveUiTests.cs"
+                 Exclude="..\PdfViewerLibrary.Test\DrawingUtilityTests.cs;..\PdfViewerLibrary.Test\PdfPortableRenderingTests.cs;..\PdfViewerLibrary.Test\Ui.cs;..\PdfViewerLibrary.Test\PlatformSeamTests.cs;..\PdfViewerLibrary.Test\TestCollectionBehavior.cs"
                  Link="Shared\%(Filename)%(Extension)" />
         <None Include="..\PdfViewerLibrary.Test\FilesToRecognize\stampeFineGiornata.pdf" Link="FilesToRecognize\stampeFineGiornata.pdf">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
