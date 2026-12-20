@@ -2,8 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Project="..\BaseExtensions.props" />
     <PropertyGroup>
-        <ProjectGuid>{8A9C383C-C04B-4AA3-84C5-C27E057B5FA2}</ProjectGuid>
-        <TargetFrameworks>net40;net45;net6.0-windows;net8.0-windows;net10.0-windows</TargetFrameworks>
+        <TargetFrameworks>net35;net40;net45;net6.0-windows;net8.0-windows;net10.0-windows</TargetFrameworks>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <IncludeSymbols>true</IncludeSymbols>
         <AssemblyTitle>PdfViewerLibrary</AssemblyTitle>
@@ -17,6 +16,7 @@
         <UseWindowsForms>true</UseWindowsForms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <LangVersion>latest</LangVersion>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
         <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
@@ -25,13 +25,13 @@
         <UseVSHostingProcess>false</UseVSHostingProcess>
     </PropertyGroup>
     <ItemGroup>
-        <Reference Include="System.configuration" Condition="'$(TargetFrameworks)'=='net40' or '$(TargetFrameworks)'=='net45'" />
-        <Reference Include="System.Windows.Forms" Condition="'$(TargetFrameworks)'=='net40' or '$(TargetFrameworks)'=='net45'" />
-        <Reference Include="System.XML" Condition="'$(TargetFrameworks)'=='net40' or '$(TargetFrameworks)'=='net45'" />
+        <Reference Include="System.configuration" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFrameworks)'=='net45'" />
+        <Reference Include="System.Windows.Forms" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFrameworks)'=='net45'" />
+        <Reference Include="System.XML" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFrameworks)'=='net45'" />
     </ItemGroup>
     <ItemGroup>
-        <!-- Only reference AsyncInterfaces for target frameworks that support it (exclude net40/net45) -->
-        <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="7.0.0" Condition="'$(TargetFramework)' != 'net40' and '$(TargetFramework)' != 'net45'" />
+        <!-- Only reference AsyncInterfaces for target frameworks that support it (exclude net35/n40/net45) -->
+        <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="7.0.0" Condition="'$(TargetFramework)' != 'net35' and '$(TargetFramework)' != 'net40' and '$(TargetFramework)' != 'net45'" />
         <PackageReference Include="Net4x.Configuration.Library" Version="$(ConfigurationLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.InputBoxLibrary.WinForms" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.UtilityLibrary" Version="$(UtilityLibraryVersion).$(VersionBuildSuffix)" />
@@ -42,7 +42,7 @@
         <ProjectReference Include="..\PdfEngine\src\PdfViewerLibrary.Engine\PdfViewerLibrary.Engine.csproj" PrivateAssets="All" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Net4x.BaseExtensions" Version="$(BaseExtensionsVersion)" Condition="'$(TargetFramework)' == 'net40' or '$(TargetFramework)' == 'net45'" />
+        <PackageReference Include="Net4x.BaseExtensions" Version="$(BaseExtensionsVersion)" Condition="'$(TargetFramework)' == 'net35' or '$(TargetFramework)' == 'net40' or '$(TargetFramework)' == 'net45'" />
     </ItemGroup>
     <PropertyGroup>
         <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeEngineInPackage</TargetsForTfmSpecificBuildOutput>

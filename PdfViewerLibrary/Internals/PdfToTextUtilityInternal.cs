@@ -166,7 +166,7 @@ namespace PdfViewerLibrary
 
             if (error != null)
             {
-#if NET40
+#if NET35 || NET40
                 throw new System.Reflection.TargetInvocationException(error);
 #else
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
