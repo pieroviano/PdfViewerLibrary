@@ -26,6 +26,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="Gtk.Windows.Forms.Base" Version="1.4.2464.*" />
+		<PackageReference Include="Net4x.Configuration.Library" Version="$(ConfigurationLibraryVersion).$(VersionBuildSuffix)" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\PdfViewerLibrary.Gtk\PdfViewerLibrary.Gtk.csproj" />
