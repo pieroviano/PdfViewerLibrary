@@ -11,7 +11,7 @@
         <ConfigurationLibraryVersion>2.5.0</ConfigurationLibraryVersion>
         <GtkWindowsFormsVersion>1.4.2464</GtkWindowsFormsVersion>
         <InputBoxLibraryVersion>2.0.0</InputBoxLibraryVersion>
-        <ObfuscarVersion>2.2.37</ObfuscarVersion>
+        <ObfuscarVersion>3.0.5</ObfuscarVersion>
         <PdfViewerLibraryVersion>3.0.0</PdfViewerLibraryVersion>
         <UtilityLibraryVersion>1.5.1</UtilityLibraryVersion>
     </PropertyGroup>

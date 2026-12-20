@@ -304,6 +304,50 @@
             Tests of the platform seam: the default services and the controls calling them.
             </summary>
         </member>
+        <member name="T:PdfViewerLibrary.Test.MicrosoftPrintToPdfFactAttribute">
+            <summary>
+            A fact that runs only where the "Microsoft Print to PDF" printer is installed (Windows); elsewhere it is skipped with a reason.
+            </summary>
+        </member>
+        <member name="F:PdfViewerLibrary.Test.MicrosoftPrintToPdfFactAttribute.PrinterName">
+            <summary>The name of the printer.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.MicrosoftPrintToPdfFactAttribute.#ctor">
+            <summary>Skips the test when the printer is not installed.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.MicrosoftPrintToPdfFactAttribute.IsInstalled">
+            <summary>Whether the printer is installed.</summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.PrintToPdfPrinterTests">
+            <summary>
+            End-to-end printing through the real "Microsoft Print to PDF" printer, to a file named in the print settings so that
+            no "Save Print Output As" dialog opens. It covers <c>IPlatformServices.Print</c>, not the toolbar: the toolbar saves
+            the PostScript itself for "Print to file", so the PrintToFile branch is reachable only through the API.
+            On the GTK build a named file is the layer's print-to-file export (<c>PrintOperationAction.Export</c>); the named printer
+            itself is covered by <c>Print_ThroughGtkToMicrosoftPrintToPdfByName_WritesAPdfWithEveryPage</c>.
+            </summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.PrintToPdfPrinterTests.PrintWithTimeout(PdfViewerLibrary.IPdfWrapper,System.Drawing.Printing.PrinterSettings)">
+            <summary>Prints on a worker thread, so that a driver that prompts fails the test instead of hanging it.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.PrintToPdfPrinterTests.Print_ToMicrosoftPrintToPdf_WritesAPdfWithEveryPage">
+            <summary>Prints the test document to the printer and checks the PDF it writes.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.PrintToPdfPrinterTests.UsesGdiPrinting_WithAFileName_IsTrueEvenForAPostScriptPrinter">
+            <summary>A file named in the settings is a GDI job, whatever the printer.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.PrintToPdfPrinterTests.UsesGdiPrinting_PrintToFileWithoutAName_FollowsTheDriver">
+            <summary>PrintToFile without a file name is decided by the driver.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.PrintToPdfPrinterTests.UsesGdiPrinting_DoesNotDependOnTheName">
+            <summary>The decision does not depend on the printer's display name.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.PrintToPdfPrinterTests.UsesGdiPrinting_NullSettingsOrNoPrinter_IsFalse">
+            <summary>No settings or no printer name keeps the raw path, as before.</summary>
+        </member>
+        <member name="M:PdfViewerLibrary.Test.PrintToPdfPrinterTests.UsesGdiPrinting_MicrosoftPrintToPdf_IsTrue">
+            <summary>The real printer has a GDI driver, so it takes the GDI path.</summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.StringUtilityExtensionTests">
             <summary>
             Tests for <see cref="T:PdfViewerLibrary.StringUtilityExtension" />. Used on extracted page text by PdfViewerControl.
@@ -361,6 +405,12 @@
             Defines the test method TestRecognize.
             </summary>
         </member>
+        <member name="M:PdfViewerLibrary.Test.TestRecognizePdf.RecognizeFile_WithATimeOutShorterThanTheRecognition_ThrowsTimeoutException">
+            <summary>
+            A recognition that cannot finish within the time out throws a <see cref="T:System.TimeoutException" />. The document has
+            enough pages that a time out of one millisecond cannot be met, on the viewer and on the GTK implementation.
+            </summary>
+        </member>
         <member name="T:PdfViewerLibrary.Test.Ui">
             <summary>
             Helpers to drive WinForms controls from tests: an STA thread, an off-screen host form,
@@ -412,6 +462,12 @@
         <member name="T:PdfViewerLibrary.Test.UriLauncherTests">
             <summary>
             Tests of <see cref="T:PdfViewerLibrary.UriLauncher" />, which opens link URIs with the registered handler.
+            </summary>
+        </member>
+        <member name="T:PdfViewerLibrary.Test.ZoomRectangleUiTests">
+            <summary>
+            The zoom-rectangle mode of the viewer, off-screen: the toolbar button is clicked and the mouse and keyboard
+            events are raised on the page viewer as the window system would.
             </summary>
         </member>
     </members>
